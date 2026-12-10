@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useT } from '../lib/i18n.jsx'
-import { Reveal, CopyBtn, Ring, Count } from '../components/ui.jsx'
+import { Reveal, Ring, Count, copyText } from '../components/ui.jsx'
+import { ShareBloom } from '../components/liquid/Liquid.jsx'
 import Chart, { useChartTheme } from '../components/Chart.jsx'
 import { sectionsStacked, activityCalendar, quizRadar, minutesPerDay, daysGauge, stepsTimeline, sectionRows, minutesByDay } from '../lib/charts.js'
 import { overall, courseStats, daysLeft, currentStep, stepDone, isDone, doneKey, quizAvg } from '../lib/progress.js'
@@ -108,9 +109,8 @@ export default function Report({ data, store }) {
           <span className="chip"><span className="num">{p(S.generated)}: <b>{now}</b></span></span>
         </div>
       </div>
-      <div className="row noprint" style={{ gap: 8 }}>
-        <CopyBtn className="btn" text={text} />
-        <button type="button" className="btn ghost" onClick={() => window.print()}>{p(S.print)}</button>
+      <div className="row noprint report-share" style={{ gap: 8 }}>
+        <ShareBloom label={t('share')} closeLabel={t('close')} icon="external" color="info" items={[{ icon: 'copy', label: t('copy'), onSelect: () => copyText(text), done: t('copied') }, { icon: 'print', label: p(S.print), onSelect: () => { window.print(); return false } }]} />
       </div>
     </div>
 
@@ -214,9 +214,8 @@ export default function Report({ data, store }) {
     <div className="card" style={card}>
       <div className="sec-h">
         <div className="stack" style={{ gap: 2 }}><h2 className="h2" style={{ fontSize: 'var(--fs-lg)' }}>{p(S.export)}</h2><span className="muted">{p(S.exportHint)}</span></div>
-        <div className="row noprint" style={{ gap: 8 }}>
-          <CopyBtn className="btn sm" text={text} />
-          <button type="button" className="btn sm ghost" onClick={() => window.print()}>{p(S.print)}</button>
+        <div className="row noprint report-share" style={{ gap: 8 }}>
+          <ShareBloom label={t('share')} closeLabel={t('close')} icon="external" color="info" items={[{ icon: 'copy', label: t('copy'), onSelect: () => copyText(text), done: t('copied') }, { icon: 'print', label: p(S.print), onSelect: () => { window.print(); return false } }]} />
         </div>
       </div>
       <textarea

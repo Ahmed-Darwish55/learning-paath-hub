@@ -8,6 +8,7 @@ import { JellyMenu, JellyItem, JellyDivider } from '../components/JellyMenu.jsx'
 import { lessonsOf, lessonUrl } from '../lib/data.js'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
+import { LiquidButton, LiquidStepper } from '../components/liquid/Liquid.jsx'
 
 export default function LessonView({ data, store, route }) {
   const { t, p } = useT()
@@ -34,12 +35,14 @@ export default function LessonView({ data, store, route }) {
           <span className="chip"><Icon name="clock" size={14} />{l.min} {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
           {done && <span className="chip ok"><Icon name="check-circle" size={14} />{t('done')}</span>}
+          <span className="spacer" />
+          <LiquidStepper value={l.li + 1} min={1} max={sec.lessons.length} label={p(sec.title)} format={v => `${v} / ${sec.lessons.length}`} onChange={v => { const tgt = sec.lessons[v - 1]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
         </div>
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
         <p className="sub-en ltr">{l.title}</p>
         <div className="row actions">
-          <button type="button" className={'btn' + (done ? ' ok' : '')} onClick={toggle}><Icon name={done ? 'check-circle' : 'check'} size={18} />{done ? t('done') : t('markDone')}</button>
-          <a className="btn ghost" href={lessonUrl(c, l)} target="_blank" rel="noreferrer"><Icon name="play" size={18} />{t('openUdemy')}</a>
+          <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
+          <LiquidButton color="info" icon="play" label={t('openUdemy')} href={lessonUrl(c, l)} target="_blank" revert={900} />
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{t('openUdemy')}</JellyItem>
@@ -68,7 +71,7 @@ export default function LessonView({ data, store, route }) {
       </Reveal>
       <div className="navpair">
         {prev ? <a className="btn ghost" href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={18} className="ic-flip" style={{ transform: 'scaleX(-1)' }} />{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</a> : <span />}
-        {next ? <a className="btn" href={`#lesson-${c.id}-${next.id}`} onClick={() => { if (!done) toggle() }}>{t('markDone')} · {t('next')}<Icon name="chevron" size={18} className="ic-flip" /></a> : <a className="btn gold" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')}<Icon name="chevron" size={18} className="ic-flip" /></a>}
+        {next ? <LiquidButton color="lime" icon="chevron" label={t('markDone') + ' · ' + t('next')} href={`#lesson-${c.id}-${next.id}`} onAction={() => { if (!done) toggle() }} /> : <LiquidButton color="gold" icon="quiz" label={t('quiz')} href={`#quiz-${c.id}-${sec.id}`} />}
       </div>
     </article>
     <aside className="lesson-rail noprint">

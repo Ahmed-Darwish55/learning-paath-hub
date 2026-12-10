@@ -1,6 +1,7 @@
 import { useT } from '../lib/i18n.jsx'
 import { Suspense } from 'react'
 import { Reveal, Ring, Callout, Notice } from '../components/ui.jsx'
+import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { Icon } from '../icons/index.jsx'
 import { heroFor } from '../scenes/index.js'
 import { courseStats, isDone } from '../lib/progress.js'
@@ -17,7 +18,7 @@ export default function CourseView({ data, store, route }) {
         <h1 className="h1">{p(c.title)}</h1>
         <div className="row"><span className="pill">{c.provider}</span>{c.instructor && <span className="pill">{c.instructor}</span>}<span className="pill gold">{p(c.scope)}</span><span className="pill">{c.hours} {t('hours')}</span></div>
         {c.intro && <p className="lead">{p(c.intro)}</p>}
-        {c.url && <a className="btn ghost sm" style={{ alignSelf: 'flex-start' }} href={c.url} target="_blank" rel="noreferrer">{t('openCourse')} ↗</a>}
+        {c.url && <div className="row"><LiquidButton size="sm" color="info" icon="external" label={t('openCourse')} href={c.url} target="_blank" revert={900} /></div>}
       </div>
     </div>
     {c.status !== 'ready' && <Notice id={'status-'+c.id} kind={c.status === 'session' ? 'info' : 'warn'} title={c.status === 'session' ? t('session') : t('soon')}>{p(c.scope)}</Notice>}

@@ -36,7 +36,7 @@ function radiusOf(el, w, h) {
  *  opts.clearProps   props cleared from toEl at the end of an open (default 'height')
  * --------------------------------------------------------------------------------------------- */
 export function jellyMorph(fromEl, toEl, opts = {}) {
-  const { reverse = false, items = [], goo = null, gooShape = null, squash = true, duration = 0.6, ease = 'elastic.out(1, 0.72)',
+  const { reverse = false, items = [], goo = null, gooShape = null, squash = true, duration = 0.46, ease = 'back.out(1.25)',
     closeDuration = 0.26, onProgress, onComplete, clearProps = 'height', fromRect: fr0, toRect: tr0 } = opts
   const tl = gsap.timeline({ paused: true, onComplete, onUpdate: onProgress ? () => onProgress(tl.progress()) : undefined })
   if (!fromEl || !toEl) return tl.play()
@@ -52,23 +52,77 @@ export function jellyMorph(fromEl, toEl, opts = {}) {
     return tl.play()
   }
 
+  /* Apple (iOS 26) menu, studied frame by frame from the reference video:
+   * OPEN  : the round button itself swells (~1.12×) and goes soft, the blob stretches out of it towards the menu's
+   *         final rounded-rect while its content is still a blur; the box overshoots slightly, then the text sharpens.
+   * CLOSE : the panel blurs and shrinks back into the button as a drop — a thin goo neck connects the two for the
+   *         last part of the travel — and the button pops back to its normal size. */
   if (!reverse) {
-    tl.set(toEl, { autoAlpha: 1, ...startBox }, 0)
-    tl.to(toEl, { ...endBox, duration, ease, clearProps }, 0)
-    if (gooShape) tl.fromTo(gooShape, startBox, { ...endBox, duration, ease }, 0)
-    if (goo) tl.fromTo(goo, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.14, ease: 'power1.in' }, 0.1)
-    if (squash) tl.fromTo(fromEl, { scale: 1 }, { scale: 0.94, duration: 0.1, ease: 'power2.out' }, 0).to(fromEl, { scale: 1, duration: 0.36, ease: 'back.out(2)', clearProps: 'scale' }, 0.1)
-    if (nodes.length) tl.fromTo(nodes, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.28, stagger: 0.025, ease: 'power2.out', clearProps: 'transform' }, 0.12)
+    const swell = 0.11
+    if (squash) tl.fromTo(fromEl, { scale: 1 }, { scale: 1.12, filter: 'blur(1.5px)', duration: swell, ease: 'power2.out' }, 0)
+      .to(fromEl, { scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'elastic.out(1, 0.55)', clearProps: 'transform,filter' }, swell + 0.06)
+    tl.set(toEl, { autoAlpha: 1, ...startBox, filter: 'blur(14px)', opacity: 0.85 }, swell * 0.5)
+    tl.to(toEl, { ...endBox, duration, ease, clearProps }, swell * 0.5)
+    tl.to(toEl, { filter: 'blur(0px)', opacity: 1, duration: duration * 0.55, ease: 'power2.out', clearProps: 'filter,opacity' }, swell * 0.5 + duration * 0.12)
+    if (gooShape) tl.fromTo(gooShape, startBox, { ...endBox, duration, ease }, swell * 0.5)
+    if (goo) tl.fromTo(goo, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.16, ease: 'power1.in' }, swell * 0.5 + 0.12)
+    if (nodes.length) tl.fromTo(nodes, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.32, stagger: 0.028, ease: 'power3.out', clearProps: 'transform,filter' }, swell * 0.5 + duration * 0.22)
   } else {
-    const d = closeDuration
-    if (nodes.length) tl.to(nodes, { opacity: 0, y: 4, duration: 0.1, stagger: { each: 0.012, from: 'end' }, ease: 'power1.in' }, 0)
+    const d = closeDuration + 0.08
+    if (nodes.length) tl.to(nodes, { opacity: 0, filter: 'blur(5px)', duration: 0.12, stagger: { each: 0.01, from: 'end' }, ease: 'power1.in' }, 0)
+    tl.to(toEl, { filter: 'blur(10px)', duration: d * 0.7, ease: 'power2.in' }, 0.02)
     tl.to(toEl, { ...startBox, duration: d, ease: 'power3.in' }, 0.05)
     if (gooShape) tl.fromTo(gooShape, endBox, { ...startBox, duration: d, ease: 'power3.in' }, 0.05)
-    if (goo) tl.fromTo(goo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.05 + d * 0.55).to(goo, { autoAlpha: 0, duration: 0.1 }, 0.05 + d)
-    tl.to(toEl, { autoAlpha: 0, duration: 0.08 }, 0.05 + d - 0.02)
-    if (squash) tl.fromTo(fromEl, { scale: 0.96 }, { scale: 1, duration: 0.34, ease: 'back.out(2)', clearProps: 'scale' }, 0.05 + d - 0.04)
+    if (goo) tl.fromTo(goo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.05 + d * 0.45).to(goo, { autoAlpha: 0, duration: 0.12 }, 0.05 + d + 0.02)
+    tl.to(toEl, { autoAlpha: 0, duration: 0.08 }, 0.05 + d - 0.03)
+    if (squash) tl.fromTo(fromEl, { scale: 1.1, filter: 'blur(1px)' }, { scale: 1, filter: 'blur(0px)', duration: 0.55, ease: 'elastic.out(1, 0.5)', clearProps: 'transform,filter' }, 0.05 + d - 0.06)
   }
   return tl.play()
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * ghostMorph(fromEl, toEl, {reverse}) — the same Apple-menu morph for elements that live in normal flow.
+ * A fixed glass "ghost" box (plus a goo bridge) travels between the two rects while the real target
+ * blurs in (or out); nothing in the layout is touched. Returns a gsap.timeline.
+ * --------------------------------------------------------------------------------------------- */
+let gooCount = 0
+export function ghostMorph(fromEl, toEl, { reverse = false, fromRect, toRect, onComplete } = {}) {
+  const a = fromRect || fromEl?.getBoundingClientRect(), b = toRect || toEl?.getBoundingClientRect()
+  const tl = gsap.timeline({ onComplete })
+  if (!a || !b || reduce()) {
+    if (toEl) tl.fromTo(toEl, { opacity: reverse ? 1 : 0 }, { opacity: reverse ? 0 : 1, duration: 0.15, clearProps: 'opacity' })
+    return tl
+  }
+  const ra = fromEl ? radiusOf(fromEl, a.width, a.height) : 12, rb = toEl ? radiusOf(toEl, b.width, b.height) : 22
+  const box = r => ({ top: r.top, left: r.left, width: r.width, height: r.height })
+  const id = 'morph-goo-' + (++gooCount)
+  const wrap = document.createElement('div'); wrap.className = 'morph-goo'
+  wrap.innerHTML = `<svg width="0" height="0" style="position:absolute"><defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -7" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg><i></i><i></i>`
+  wrap.style.filter = `url(#${id})`
+  const [ga, gb] = wrap.querySelectorAll('i')
+  const ghost = document.createElement('div'); ghost.className = 'morph-ghost'
+  document.body.append(wrap, ghost)
+  const start = reverse ? b : a, end = reverse ? a : b, rs = reverse ? rb : ra, re = reverse ? ra : rb
+  gsap.set(ga, { ...box(start), borderRadius: rs }); gsap.set(gb, { ...box(start), borderRadius: rs })
+  gsap.set(ghost, { ...box(start), borderRadius: rs, opacity: 1, filter: 'blur(6px)' })
+  const dur = reverse ? 0.34 : 0.46, ease = reverse ? 'power3.in' : 'back.out(1.25)'
+  if (!reverse) {
+    if (fromEl) tl.fromTo(fromEl, { scale: 1 }, { scale: 1.12, duration: 0.1, ease: 'power2.out' }, 0).to(fromEl, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.55)', clearProps: 'transform' }, 0.16)
+    tl.to([ghost, gb], { ...box(end), borderRadius: re, duration: dur, ease }, 0.06)
+    tl.to(ghost, { filter: 'blur(0px)', duration: dur * 0.6 }, 0.1)
+    tl.fromTo(wrap, { opacity: 1 }, { opacity: 0, duration: 0.16 }, 0.2)
+    if (toEl) tl.fromTo(toEl, { opacity: 0, filter: 'blur(8px)', scale: 0.98 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 0.3, ease: 'power2.out', clearProps: 'opacity,filter,transform' }, 0.06 + dur * 0.45)
+    tl.to(ghost, { opacity: 0, duration: 0.14 }, 0.06 + dur * 0.7)
+  } else {
+    if (toEl) tl.to(toEl, { opacity: 0, filter: 'blur(8px)', duration: 0.16, ease: 'power2.in' }, 0)
+    tl.to([ghost, gb], { ...box(end), borderRadius: re, duration: dur, ease }, 0.08)
+    tl.to(ghost, { filter: 'blur(10px)', duration: dur * 0.8 }, 0.1)
+    tl.fromTo(wrap, { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.08 + dur * 0.45).to(wrap, { opacity: 0, duration: 0.12 }, 0.08 + dur + 0.02)
+    tl.to(ghost, { opacity: 0, duration: 0.1 }, 0.08 + dur - 0.04)
+    if (fromEl) tl.fromTo(fromEl, { scale: 1.1 }, { scale: 1, duration: 0.55, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' }, 0.08 + dur - 0.06)
+  }
+  tl.add(() => { wrap.remove(); ghost.remove() })
+  return tl
 }
 
 /* ------------------------------------------------------------------ placement */

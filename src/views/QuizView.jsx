@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Crumbs, Ring } from '../components/ui.jsx'
+import { LiquidButton } from '../components/liquid/Liquid.jsx'
 
 export default function QuizView({ data, store, route }) {
   const { t, p, isAr } = useT()
@@ -24,7 +25,7 @@ export default function QuizView({ data, store, route }) {
     <div className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
       <Ring value={answered ? right / total : 0} label={`${right}/${total}`} />
       <div className="stack" style={{ gap: 4, flex: 1 }}><h1 className="h1">{t('quiz')}: {p(sec.title)}</h1><p className="muted">{t('quizIntro')}</p>{best && <span className="pill ok">{t('best')}: {best.best}/{best.total}</span>}</div>
-      {answered === total && <button className="btn" onClick={() => { setAns({}); setRound(r => r + 1) }}>{t('retry')}</button>}
+      {answered === total && <LiquidButton color="violet" icon="undo" label={t('retry')} revert={600} onAction={() => { setAns({}); setRound(r => r + 1) }} />}
     </div>
     <Reveal k={round} className="stack">
       {sec.quiz.map((q, i) => { const a = ans[i]; return <div className="q" key={round + '-' + i}>
@@ -34,6 +35,6 @@ export default function QuizView({ data, store, route }) {
         {a != null && <div className="qwhy">{a === q.a ? '✓ ' : '✗ '}{p(q.why)}</div>}
       </div> })}
     </Reveal>
-    {si < c.sections.length - 1 && answered === total && <a className="btn" href={`#lesson-${c.id}-${c.sections[si + 1].lessons[0].id}`}>{p(c.sections[si + 1].title)} ›</a>}
+    {si < c.sections.length - 1 && answered === total && <div className="row"><LiquidButton color="lime" icon="chevron" label={`${t('next')}: ${p(c.sections[si + 1].title)}`} href={`#lesson-${c.id}-${c.sections[si + 1].lessons[0].id}`} /></div>}
   </div>
 }

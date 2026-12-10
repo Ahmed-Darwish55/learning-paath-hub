@@ -7,6 +7,7 @@ import { overall, currentStep, stepDone, courseStats, isDone } from '../../lib/p
 import { streak, today } from '../../lib/store.js'
 import { applyTheme } from './ThemeToggle.jsx'
 import { reduce } from '../../lib/motion.js'
+import { LiquidButton } from '../liquid/Liquid.jsx'
 
 const COURSE_ICON = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group' }
 const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber' }
@@ -144,7 +145,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
             {sec.quiz?.length > 0 && <Row href={`#quiz-${pc.id}-${sec.id}`} cls="lesson quiz" icon={<i className="ldot q"><Icon name="quiz" size={10} accent="none" /></i>} label={t('quiz') + ' · ' + sec.quiz.length} on={route.view === 'quiz' && route.section === sec.id} />}
           </div>)}
         </div>
-        {nextLesson ? <a href={`#lesson-${pc.id}-${nextLesson.l.id}`} className="sb-cta" onClick={onNav}><Icon name="play" size={16} accent="none" /><span>{t('sb.continue')}</span></a>
+        {nextLesson ? <LiquidButton color="lime" icon="play" label={t('sb.continue')} href={`#lesson-${pc.id}-${nextLesson.l.id}`} className="sb-cta-lq" onAction={onNav} />
           : <span className="sb-cta done"><Icon name="check" size={16} accent="none" /><span>{t('sb.allDone')}</span></span>}
       </> : <>
         {!rail && <span className="sb-sec">{t('sb.journey')}</span>}

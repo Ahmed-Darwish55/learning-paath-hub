@@ -135,7 +135,7 @@ button.chip[aria-pressed=true]{background:var(--gold-soft);color:var(--gold-ink)
 /* terminal (typed) */
 .terminal{background:var(--term-bg);color:var(--term-ink);border-radius:var(--r-md);overflow:hidden;direction:ltr;text-align:left;border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--shadow-1)}
 .term-head{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--mono);font-size:12px;color:var(--term-dim)}
-.term-head i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.term-head>i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .term-head .spacer{flex:1}
 .term-head button{min-height:30px;font-size:12px;padding:0 10px}
 .term-body{padding:10px 14px 14px;font-family:var(--mono);font-size:14px;line-height:1.7;overflow-x:auto}
@@ -270,3 +270,34 @@ code:not(.block):not(.cmd){white-space:nowrap}
 .scene-note{flex:1 1 100%}
 .codewrap{position:relative;min-width:0;max-width:100%}
 .codewrap-btn{position:absolute;top:8px;inset-inline-end:8px}
+
+/* liquid wiring (settings / glossary / task / report / sidebar) */
+.settings-row{gap:32px 48px;align-items:flex-start;flex-wrap:wrap}
+.glossary-search{display:flex;width:100%;max-width:560px;margin-top:6px}
+.handin{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.handin-hint{font-size:var(--fs-xs)}
+.handin-slide{display:flex;width:100%}
+.handin-slide.off{pointer-events:none;opacity:.5}
+.sb-cta-lq{width:100%;margin:10px 0 4px;display:flex}
+.sb-cta-lq .lq{width:100%}
+.card,.sec-h,.row{overflow:visible}
+.cpy-lq .lq{min-height:32px;padding:0 12px;font-size:12px}
+.lrow .lq-wrap{vertical-align:middle}
+
+/* liquid wiring */
+.chips-row{flex-wrap:wrap;gap:10px;align-items:center}
+.chips-row .spacer{flex:1;min-width:8px}
+.chips-row .lq-stepper{min-height:42px}
+.chips-row .lq-cap{height:40px;width:44px}
+.lesson-head .actions{gap:12px;flex-wrap:wrap}
+.navpair{gap:12px;flex-wrap:wrap}
+.terminal{overflow:visible}
+.terminal .term-head{border-radius:var(--r-md) var(--r-md) 0 0}
+.terminal .term-body{border-radius:0 0 var(--r-md) var(--r-md);overflow-x:auto}
+.term-head .lq-wrap.sm .lq{min-height:30px;padding:0 10px;font-size:11px}
+.term-line .lq-wrap.sm .lq{min-height:28px;padding:0 10px;font-size:11px}
+.term-line .lq-wrap{justify-self:end}
+.codewrap .lq-wrap.sm .lq{min-height:30px}
+.glossary-search .lq-search input,.lq-search input{background:transparent!important;border:0!important;box-shadow:none!important;min-height:0;padding:0;border-radius:0}
+.report-share{width:100%;justify-content:flex-start;margin-top:76px}
+.sec-h .report-share{width:auto;margin-top:0}

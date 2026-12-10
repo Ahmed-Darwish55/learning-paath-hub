@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import gsap from 'gsap'
+import { LiquidButton, copyText as _copyText } from './liquid/Liquid.jsx'
+import { ghostMorph } from './JellyMenu.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { Icon } from '../icons/index.jsx'
 
@@ -72,16 +74,11 @@ export function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true }, 1600)
 }
 
-export async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true } catch {
-    try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok } catch { return false }
-  }
-}
+export const copyText = _copyText
 
-export function CopyBtn({ text, className = 'cpy' }) {
+export function CopyBtn({ text, className = 'cpy', label, size = 'sm' }) {
   const { t } = useT()
-  const [ok, setOk] = useState(false)
-  return <button className={className} onClick={async () => { if (await copyText(text)) { setOk(true); toast(t('copied')); setTimeout(() => setOk(false), 1200) } }}>{ok ? '✓' : t('copy')}</button>
+  return <LiquidButton size={size} className={className === 'cpy' ? 'cpy-lq' : ''} icon="copy" color="violet" copy={text} label={label || t('copy')} doneLabel={t('copied')} />
 }
 
 /** Terminal-style command list. cmds: [{c, ar, en, danger}] */
@@ -124,22 +121,28 @@ export function Crumbs({ items }) {
 export function Notice({ id, kind = 'info', title, children, icon, auto = 6000 }) {
   const key = 'notice.' + id
   const [open, setOpen] = useState(() => { try { return sessionStorage.getItem(key) !== '1' } catch { return true } })
-  const box = useRef()
+  const box = useRef(), lastRect = useRef(null), pending = useRef(null)
   const ic = icon || { info: 'info', ok: 'check-circle', warn: 'bulb', bad: 'warning' }[kind]
-  const collapse = () => { setOpen(false); try { sessionStorage.setItem(key, '1') } catch {} }
+  const collapse = () => { if (box.current) lastRect.current = box.current.getBoundingClientRect(); pending.current = 'close'; setOpen(false); try { sessionStorage.setItem(key, '1') } catch {} }
+  const expand = () => { if (box.current) lastRect.current = box.current.getBoundingClientRect(); pending.current = 'open'; setOpen(true) }
   useEffect(() => {
     if (!open || !auto) return
     const h = setTimeout(collapse, auto)
     return () => clearTimeout(h)
   }, [open])
-  useEffect(() => {
-    if (!box.current || reduce()) return
-    gsap.fromTo(box.current, { opacity: 0, scale: 0.96, y: -6 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.6)', clearProps: 'all' })
+  // Apple-menu morph between the pin and the callout (both directions)
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return
+    const from = lastRect.current, act = pending.current; pending.current = null
+    if (!act || !from) { if (!reduce()) gsap.fromTo(el, { opacity: 0, scale: 0.96, y: -6 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.6)', clearProps: 'all' }); return }
+    const to = el.getBoundingClientRect()
+    gsap.set(el, { opacity: 0 })
+    ghostMorph(null, el, { fromRect: from, toRect: to })
   }, [open])
   return <div className={'notice ' + kind + (open ? ' open' : ' closed')}>
     {open
       ? <div ref={box} className={'callout ' + kind} role="status"><Icon name={ic} size={22} />{title && <b>{title}</b>}<div>{children}</div>
           <button type="button" className="notice-x" onClick={collapse} aria-label="close"><Icon name="close" size={16} /></button></div>
-      : <button ref={box} type="button" className={'notice-pin ' + kind} onClick={() => setOpen(true)} title={title} aria-label={title} aria-expanded="false"><Icon name={ic} size={18} /></button>}
+      : <button ref={box} type="button" className={'notice-pin ' + kind} onClick={expand} title={title} aria-label={title} aria-expanded="false"><Icon name={ic} size={18} /></button>}
   </div>
 }

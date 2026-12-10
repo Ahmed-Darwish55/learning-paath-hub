@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { Icon } from '../icons/index.jsx'
-import { CopyBtn, copyText, toast } from './ui.jsx'
+import { CopyBtn } from './ui.jsx'
 import { reduce, whenVisible } from '../lib/motion.js'
 
 /** Terminal window that "types" each command when scrolled into view. cmds: [{c, ar, en, out?, danger?}] */
@@ -33,7 +33,7 @@ export default function Terminal({ cmds = [], title = 'ahmed@testserv: ~', typin
   const all = cmds.map(x => x.c).join('\n')
   return <div className="terminal" ref={box} dir="ltr">
     <div className="term-head"><i style={{ background: '#ff5f57' }} /><i style={{ background: '#febc2e' }} /><i style={{ background: '#28c840' }} /><span>{title}</span><span className="spacer" />
-      <button type="button" className="cpy" onClick={async () => { if (await copyText(all)) toast(t('copied')) }}><Icon name="copy" size={14} /> {t('copy')} {p({ ar: 'الكل', en: 'all' })}</button></div>
+      <CopyBtn text={all} label={t('copy') + ' ' + p({ ar: 'الكل', en: 'all' })} /></div>
     <div className="term-body">
       {cmds.map((x, i) => {
         const full = i < shown, cur = i === shown

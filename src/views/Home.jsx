@@ -1,4 +1,5 @@
 import { Suspense, useMemo } from 'react'
+import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Count, Ring, Bar, Callout, Notice } from '../components/ui.jsx'
 import { Icon } from '../icons/index.jsx'
@@ -33,7 +34,7 @@ export default function Home({ data, store }) {
         <h1 className="h1 display">{p({ ar: `أهلًا ${first}`, en: `Hi ${first}` })}</h1>
         <p className="lead">{p({ ar: `انت في الخطوة ${step.n} من ${hub.path.steps.length}: `, en: `You are on step ${step.n} of ${hub.path.steps.length}: ` })}<b>{p(step.title)}</b></p>
         <div className="row">
-          {next[0] && <a className="btn gold" href={`#lesson-${next[0].c.id}-${next[0].l.id}`}><Icon name="play" size={18} />{st.last ? t('resume') : t('open')}: {p({ ar: next[0].l.ar, en: next[0].l.title })}</a>}
+          {next[0] && <LiquidButton color="gold" icon="play" label={`${st.last ? t('resume') : t('open')}: ${p({ ar: next[0].l.ar, en: next[0].l.title })}`} href={`#lesson-${next[0].c.id}-${next[0].l.id}`} />}
           <a className="btn ghost" href={'#task-' + step.task}><Icon name="task" size={18} />{t('nav.task')}</a>
         </div>
       </div>

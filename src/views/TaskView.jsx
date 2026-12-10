@@ -1,6 +1,7 @@
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Callout, CopyBtn, Notice } from '../components/ui.jsx'
 import { looksSecret } from '../lib/secrets.js'
+import { LiquidSlide } from '../components/liquid/Liquid.jsx'
 
 export default function TaskView({ data, store, route }) {
   const { t, p } = useT()
@@ -19,6 +20,12 @@ export default function TaskView({ data, store, route }) {
         <input type="checkbox" checked={!!st.tasks[i.id]} onChange={() => store.toggleTask(i.id)} style={{ width: 22, height: 22, accentColor: 'var(--accent)' }} />
         <span className="t"><b>{p(i.title)}</b>{i.detail && <span className="muted">{p(i.detail)}</span>}</span><span />
       </label>)}
+      <div className="handin">
+        {doneN < task.items.length && <span className="muted handin-hint">{p({ ar: 'خلّص البنود الأول', en: 'Finish the items first' })}</span>}
+        <div className={'handin-slide' + (doneN < task.items.length ? ' off' : '')}>
+          <LiquidSlide label={t('slideToHandIn')} releaseLabel={t('releaseToConfirm')} doneLabel={t('handedIn')} done={!!st.tasks['handin-' + task.id]} onConfirm={() => store.toggleTask('handin-' + task.id)} color="ok" />
+        </div>
+      </div>
     </section>
     <section className="card">
       <h2 className="h2">{t('envCard')}</h2><p className="muted">{t('envCardHint')}</p>
