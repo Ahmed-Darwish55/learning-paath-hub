@@ -250,3 +250,16 @@ pre.code{margin:0;background:var(--term-bg);color:var(--term-ink);padding:14px 1
 .step-img a{display:block;line-height:0}
 .step-img img{aspect-ratio:1568/773;object-fit:cover;background:#111}
 .step-img figcaption{line-height:1.6;font-size:var(--fs-sm);color:var(--text-2);border-top:1px solid var(--line-soft)}
+/* notices: callout that collapses into a side pin */
+.notice{display:flex;justify-content:flex-start;min-height:0}
+.notice.open{display:block}
+.notice .callout{position:relative;padding-inline-end:44px}
+.notice-x{position:absolute;top:8px;inset-inline-end:8px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line-soft);background:var(--glass-solid-2);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.notice-x:hover{color:var(--text);background:var(--accent-soft)}
+.notice-pin{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--glass-solid-2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-1);position:relative;transition:transform var(--dur-fast)}
+.notice-pin:hover{transform:translateY(-1px)}
+.notice-pin::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.notice-pin.info{color:var(--info);background:var(--info-soft);border-color:var(--info-line)}
+.notice-pin.ok{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-line)}
+.notice-pin.warn{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-line)}
+.notice-pin.bad{color:var(--bad);background:var(--bad-soft);border-color:var(--bad-line)}

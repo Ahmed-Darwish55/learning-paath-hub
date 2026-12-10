@@ -1,6 +1,6 @@
 import { useT } from '../lib/i18n.jsx'
 import { Suspense } from 'react'
-import { Reveal, Ring, Callout } from '../components/ui.jsx'
+import { Reveal, Ring, Callout, Notice } from '../components/ui.jsx'
 import { Icon } from '../icons/index.jsx'
 import { heroFor } from '../scenes/index.js'
 import { courseStats, isDone } from '../lib/progress.js'
@@ -20,7 +20,7 @@ export default function CourseView({ data, store, route }) {
         {c.url && <a className="btn ghost sm" style={{ alignSelf: 'flex-start' }} href={c.url} target="_blank" rel="noreferrer">{t('openCourse')} ↗</a>}
       </div>
     </div>
-    {c.status !== 'ready' && <Callout kind={c.status === 'session' ? 'info' : 'warn'} title={c.status === 'session' ? t('session') : t('soon')}>{p(c.scope)}</Callout>}
+    {c.status !== 'ready' && <Notice id={'status-'+c.id} kind={c.status === 'session' ? 'info' : 'warn'} title={c.status === 'session' ? t('session') : t('soon')}>{p(c.scope)}</Notice>}
     {c.sections.map((sec, si) => { const done = sec.lessons.filter(l => isDone(st, c.id, l.id)).length
       const Hero = heroFor(sec.id)
       return <Reveal key={sec.id} className="stack section-block" k={sec.id}>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useT } from '../lib/i18n.jsx'
-import { Reveal, CopyBtn, toast, Callout } from '../components/ui.jsx'
+import { Reveal, CopyBtn, toast, Callout, Notice } from '../components/ui.jsx'
 
 export default function Settings({ store }) {
   const { t, lang } = useT()
@@ -18,6 +18,6 @@ export default function Settings({ store }) {
       {!ask ? <button className="btn danger sm" style={{ alignSelf: 'flex-start' }} onClick={() => setAsk(true)}>{t('reset')}</button>
         : <Callout kind="bad" title={t('resetSure')}><div className="row" style={{ marginTop: 8 }}><button className="btn danger sm" onClick={() => { store.reset(); setAsk(false) }}>{t('yes')}</button><button className="btn ghost sm" onClick={() => setAsk(false)}>{t('cancel')}</button></div></Callout>}
     </section>
-    <Callout kind="info" title="JSON">{t('dataNote')}</Callout>
+    <Notice id="datanote" kind="info" title="JSON">{t('dataNote')}</Notice>
   </Reveal>
 }

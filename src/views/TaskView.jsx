@@ -1,5 +1,5 @@
 import { useT } from '../lib/i18n.jsx'
-import { Reveal, Callout, CopyBtn } from '../components/ui.jsx'
+import { Reveal, Callout, CopyBtn, Notice } from '../components/ui.jsx'
 import { looksSecret } from '../lib/secrets.js'
 
 export default function TaskView({ data, store, route }) {
@@ -12,7 +12,7 @@ export default function TaskView({ data, store, route }) {
   const anySecret = task.card.fields.some(f => looksSecret(st.card[f.id]))
   return <Reveal className="view">
     <div className="stack"><h1 className="h1">{p(task.title)}</h1><p className="lead">{p(task.accepts)}</p></div>
-    <Callout kind="bad" title={p(task.rule)} />
+    <Notice id={'rule-'+task.id} kind="bad" title={p(task.rule)} />
     <section className="card">
       <div className="sec-h"><h2 className="h2">{p({ ar: 'المطلوب تسلّمه', en: 'What to hand in' })}</h2><span className="pill ok">{doneN}/{task.items.length}</span></div>
       {task.items.map(i => <label key={i.id} className="lrow" style={{ cursor: 'pointer' }}>
@@ -35,7 +35,7 @@ export default function TaskView({ data, store, route }) {
         <div className="stack" style={{ gap: 8 }}>
           <div className="row" style={{ justifyContent: 'space-between' }}><b>{t('preview')}</b><CopyBtn className="btn sm ghost" text={md} /></div>
           <pre className="code" style={{ whiteSpace: 'pre-wrap', minHeight: 300, direction: 'ltr' }}>{card}</pre>
-          {anySecret && <Callout kind="bad" title={t('secretWarn')} />}
+          {anySecret && <Notice id={'secret-'+task.id} kind="bad" title={t('secretWarn')} auto={0} />}
         </div>
       </div>
     </section>

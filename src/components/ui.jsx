@@ -116,3 +116,30 @@ export function Callout({ kind = 'info', title, children, icon }) {
 export function Crumbs({ items }) {
   return <nav className="crumbs" aria-label="breadcrumb">{items.map((x, i) => <span key={i}>{i > 0 && ' / '}{x.href ? <a href={x.href}>{x.label}</a> : x.label}</span>)}</nav>
 }
+
+/**
+ * Notice = a Callout that shows up, auto-collapses after `auto` ms into a small icon pinned at the side,
+ * and can be re-opened / closed by clicking the icon. Seen-state is remembered per `id` for the session.
+ */
+export function Notice({ id, kind = 'info', title, children, icon, auto = 6000 }) {
+  const key = 'notice.' + id
+  const [open, setOpen] = useState(() => { try { return sessionStorage.getItem(key) !== '1' } catch { return true } })
+  const box = useRef()
+  const ic = icon || { info: 'info', ok: 'check-circle', warn: 'bulb', bad: 'warning' }[kind]
+  const collapse = () => { setOpen(false); try { sessionStorage.setItem(key, '1') } catch {} }
+  useEffect(() => {
+    if (!open || !auto) return
+    const h = setTimeout(collapse, auto)
+    return () => clearTimeout(h)
+  }, [open])
+  useEffect(() => {
+    if (!box.current || reduce()) return
+    gsap.fromTo(box.current, { opacity: 0, scale: 0.96, y: -6 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: 'back.out(1.6)', clearProps: 'all' })
+  }, [open])
+  return <div className={'notice ' + kind + (open ? ' open' : ' closed')}>
+    {open
+      ? <div ref={box} className={'callout ' + kind} role="status"><Icon name={ic} size={22} />{title && <b>{title}</b>}<div>{children}</div>
+          <button type="button" className="notice-x" onClick={collapse} aria-label="close"><Icon name="close" size={16} /></button></div>
+      : <button ref={box} type="button" className={'notice-pin ' + kind} onClick={() => setOpen(true)} title={title} aria-label={title} aria-expanded="false"><Icon name={ic} size={18} /></button>}
+  </div>
+}

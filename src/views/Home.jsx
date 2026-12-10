@@ -1,6 +1,6 @@
 import { Suspense, useMemo } from 'react'
 import { useT } from '../lib/i18n.jsx'
-import { Reveal, Count, Ring, Bar, Callout } from '../components/ui.jsx'
+import { Reveal, Count, Ring, Bar, Callout, Notice } from '../components/ui.jsx'
 import { Icon } from '../icons/index.jsx'
 import Chart, { useChartTheme } from '../components/Chart.jsx'
 import { minutesPerDay, daysGauge } from '../lib/charts.js'
@@ -67,7 +67,7 @@ export default function Home({ data, store }) {
           <Ring value={s.ratio} size={44} stroke={5} label={c.status === 'ready' ? undefined : ''} />
           <span className="t"><b>{p(c.title)}</b><small>{c.status === 'ready' ? `${s.done}/${s.total} ${t('lessons')}` : c.status === 'session' ? t('session') : t('soon')}</small></span>
           <Icon name="chevron" size={18} className="ic-flip" /></a> })}
-        <Callout kind="ok" title={t('noExam')}>{p(hub.path.about)}</Callout>
+        <Notice id="noexam" kind="ok" title={t('noExam')}>{p(hub.path.about)}</Notice>
       </section>
     </div>
 
