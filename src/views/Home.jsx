@@ -1,0 +1,79 @@
+import { Suspense, useMemo } from 'react'
+import { useT } from '../lib/i18n.jsx'
+import { Reveal, Count, Ring, Bar, Callout } from '../components/ui.jsx'
+import { Icon } from '../icons/index.jsx'
+import Chart, { useChartTheme } from '../components/Chart.jsx'
+import { minutesPerDay, daysGauge } from '../lib/charts.js'
+import { overall, nextLessons, daysLeft, currentStep, courseStats, quizAvg } from '../lib/progress.js'
+import { streak, today, daysBetween } from '../lib/store.js'
+import { stepState } from '../components/shell/Sidebar.jsx'
+import { JourneyMap } from '../scenes/index.js'
+import { go } from '../lib/router.js'
+
+export default function Home({ data, store }) {
+  const { t, p, lang } = useT()
+  const { hub, courses } = data, st = store.state
+  const all = overall(data, st)
+  const step = currentStep(hub.path, st, courses)
+  const next = nextLessons(data, st, 5)
+  const mins = next.reduce((a, x) => a + (x.l.min || 0), 0)
+  const avg = quizAvg(st)
+  const left = daysLeft(hub.path.deadline), total = daysBetween(hub.path.start, hub.path.deadline)
+  const tokens = useChartTheme()
+  const now = today()
+  const optMinutes = useMemo(() => minutesPerDay(data, st, { tokens, lang, start: hub.path.start, today: now, target: 45 }), [data, st, tokens, lang, now])
+  const optGauge = useMemo(() => daysGauge(left, total, { tokens, lang }), [left, total, tokens, lang])
+  const states = Object.fromEntries(hub.path.steps.map(s => [s.id, stepState(s, step, st, courses)]))
+  const first = p(hub.owner.name).split(' ')[0]
+  const sk = streak(st.done)
+  return <Reveal className="view">
+    <section className="hero-glass glass">
+      <div className="hero-txt">
+        <span className="eyebrow"><Icon name="path" size={16} />{p(hub.path.title)}</span>
+        <h1 className="h1 display">{p({ ar: `أهلًا ${first}`, en: `Hi ${first}` })}</h1>
+        <p className="lead">{p({ ar: `انت في الخطوة ${step.n} من ${hub.path.steps.length}: `, en: `You are on step ${step.n} of ${hub.path.steps.length}: ` })}<b>{p(step.title)}</b></p>
+        <div className="row">
+          {next[0] && <a className="btn gold" href={`#lesson-${next[0].c.id}-${next[0].l.id}`}><Icon name="play" size={18} />{st.last ? t('resume') : t('open')}: {p({ ar: next[0].l.ar, en: next[0].l.title })}</a>}
+          <a className="btn ghost" href={'#task-' + step.task}><Icon name="task" size={18} />{t('nav.task')}</a>
+        </div>
+      </div>
+      <div className="hero-map">
+        <Suspense fallback={<div style={{ minHeight: 220 }} />}>
+          <JourneyMap steps={hub.path.steps} states={states} current={step.id} progress={all.ratio} onPick={() => go('path')} />
+        </Suspense>
+      </div>
+    </section>
+
+    <div className="grid12 kpis">
+      <div className="kpi glass col-3"><Icon name="calendar" /><span className="v"><Count to={left} /></span><span className="l">{t('daysLeft')} · {t('deadline')} {hub.path.deadline}</span><Bar value={1 - left / total} /></div>
+      <div className="kpi glass col-3"><Icon name="check-circle" /><span className="v"><Count to={all.done} /><small className="muted"> / {all.total}</small></span><span className="l">{t('lessonsDone')}</span><Bar value={all.ratio} /></div>
+      <div className="kpi glass col-3"><Icon name="quiz" /><span className="v">{avg == null ? '—' : <Count to={avg} suffix="%" />}</span><span className="l">{t('quizAvg')}</span><Bar value={(avg || 0) / 100} /></div>
+      <div className="kpi glass col-3"><Icon name="streak" accent="gold" /><span className="v"><Count to={sk} /></span><span className="l">{t('streak')}</span><div className="dots-week">{[...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const on = Object.values(st.done).includes(k); return <i key={i} className={on ? 'on' : ''} title={k} /> })}</div></div>
+    </div>
+
+    <div className="grid12">
+      <section className="card col-7">
+        <div className="sec-h"><h2 className="h2"><Icon name="clock" />{t('today')}</h2><span className="chip gold num">{mins} {t('minutes')}</span></div>
+        <p className="muted">{t('todayHint')}</p>
+        <div className="stack" style={{ gap: 8 }}>
+          {next.map(({ c, l }, i) => <a key={c.id + l.id} className="lrow" href={`#lesson-${c.id}-${l.id}`}><span className="chk num">{i + 1}</span><span className="t"><b>{p({ ar: l.ar, en: l.title })}</b><small>{p(c.title)} · {l.min} {t('minutes')}</small></span><Icon name="chevron" size={18} className="ic-flip" /></a>)}
+          {next.length === 0 && <Callout kind="ok" title={t('done')}>{p({ ar: 'خلصت كل الدروس المتاحة.', en: 'All available lessons are done.' })}</Callout>}
+        </div>
+      </section>
+      <section className="card col-5">
+        <div className="sec-h"><h2 className="h2"><Icon name="flag" />{p(step.title)}</h2><span className="chip num ltr">{step.start.slice(5)} → {step.end.slice(5)}</span></div>
+        <p className="muted">{p(step.topics)}</p>
+        {step.courses.map(id => courses[id]).filter(Boolean).map(c => { const s = courseStats(c, st); return <a key={c.id} href={'#course-' + c.id} className="course-mini">
+          <Ring value={s.ratio} size={44} stroke={5} label={c.status === 'ready' ? undefined : ''} />
+          <span className="t"><b>{p(c.title)}</b><small>{c.status === 'ready' ? `${s.done}/${s.total} ${t('lessons')}` : c.status === 'session' ? t('session') : t('soon')}</small></span>
+          <Icon name="chevron" size={18} className="ic-flip" /></a> })}
+        <Callout kind="ok" title={t('noExam')}>{p(hub.path.about)}</Callout>
+      </section>
+    </div>
+
+    <div className="grid12">
+      <section className="card col-8"><div className="sec-h"><h2 className="h2"><Icon name="report" />{p({ ar: 'دقايق المذاكرة كل يوم', en: 'Minutes studied per day' })}</h2><span className="chip">{p({ ar: 'الهدف 45 دقيقة', en: 'Target 45 min' })}</span></div><Chart option={optMinutes} height={220} ariaLabel="minutes per day" /></section>
+      <section className="card col-4"><div className="sec-h"><h2 className="h2"><Icon name="calendar" />{t('daysLeft')}</h2></div><Chart option={optGauge} height={220} ariaLabel="days left" /></section>
+    </div>
+  </Reveal>
+}

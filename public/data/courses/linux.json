@@ -1,0 +1,5289 @@
+{
+ "id": "linux",
+ "step": 1,
+ "provider": "Udemy",
+ "url": "https://www.udemy.com/course/become-an-ubuntu-server-pro-in-just-3-days/",
+ "instructor": "Cody Ray Miller",
+ "title": {
+  "ar": "أساسيات Ubuntu Linux Server",
+  "en": "Ubuntu Linux Server Basics"
+ },
+ "scope": {
+  "ar": "المطلوب: الأقسام 1 لـ 4 بس (مقدمة، Day 1، Day 2، Day 3)",
+  "en": "Required: sections 1–4 only (Intro, Day 1, Day 2, Day 3)"
+ },
+ "intro": {
+  "ar": "كورس للمبتدئين خالص. بيبدأ من «يعني إيه سيرفر» لحد ما تشغّل خدمات حقيقية: SSH وSamba وApache وRAID. المدرّس شغال على Ubuntu 14.04 (قديم)، فهتلاقي تحت كل درس مربع «في الشغل النهاردة» بيقولك الأمر الحديث.",
+  "en": "A true beginner course: from \"what is a server\" to running real services (SSH, Samba, Apache, RAID). The instructor uses Ubuntu 14.04 (old), so each lesson has a \"Today at work\" box with the modern equivalent."
+ },
+ "sections": [
+  {
+   "id": "s1",
+   "title": {
+    "ar": "مقدمة وتسطيب Ubuntu",
+    "en": "Introduction to Linux & Installation"
+   },
+   "summary": {
+    "ar": "تفهم يعني إيه سيرفر، وإيه هو Linux وUbuntu، وتجهّز فلاشة وتسطّب Ubuntu Server خطوة بخطوة.",
+    "en": "Understand servers, Linux and Ubuntu, prepare install media and install Ubuntu Server step by step."
+   },
+   "lessons": [
+    {
+     "id": "l-1-1",
+     "lec": 2537864,
+     "min": 2,
+     "title": "Course Introduction",
+     "ar": "مقدمة الكورس",
+     "summary": {
+      "ar": [
+       "المدرّس اسمه Cody Ray Miller، شغال IT في تكساس. الكورس معمول لحد عمره ما لمس Linux ولا يعرف السيرفر بيشتغل إزاي، فكل حاجة هتمشي خطوة بخطوة.",
+       {
+        "lead": "خريطة الكورس:",
+        "items": [
+         {
+          "t": "تجهيز وسيلة التسطيب",
+          "d": "نزّل Ubuntu Server وجهّزه على CD أو فلاشة."
+         },
+         {
+          "t": "تسطيب Ubuntu Server",
+          "d": "خطوات التسطيب من الأول للآخر."
+         },
+         {
+          "t": "الـ shell والأوامر الأساسية",
+          "d": "إزاي تتحرك جوه السيرفر وتكتب أوامر."
+         },
+         {
+          "t": "Apache",
+          "d": "خدمة المواقع (web server)."
+         },
+         {
+          "t": "Samba",
+          "d": "مشاركة الملفات مع أجهزة ويندوز."
+         },
+         {
+          "t": "mdadm",
+          "d": "عمل RAID 1 لحماية الداتا."
+         },
+         {
+          "t": "SSH",
+          "d": "الدخول على السيرفر من بعيد."
+         }
+        ]
+       },
+       "بينصحك متعدّيش فيديوهات النظري: السيرفر وLinux وUbuntu. عليها أسئلة في الـ Review."
+      ],
+      "en": [
+       "The instructor, Cody Ray Miller, is an IT professional in Texas. The course assumes you have never touched Linux or a server, so everything goes step by step.",
+       {
+        "lead": "Course roadmap:",
+        "items": [
+         {
+          "t": "Prepare install media",
+          "d": "Download Ubuntu Server and put it on a CD or USB stick."
+         },
+         {
+          "t": "Install Ubuntu Server",
+          "d": "The installation from start to finish."
+         },
+         {
+          "t": "The shell and basic commands",
+          "d": "How to move around the server and type commands."
+         },
+         {
+          "t": "Apache",
+          "d": "Web server: serving websites."
+         },
+         {
+          "t": "Samba",
+          "d": "File sharing with Windows machines."
+         },
+         {
+          "t": "mdadm",
+          "d": "Building RAID 1 to protect data."
+         },
+         {
+          "t": "SSH",
+          "d": "Remote access to the server."
+         }
+        ]
+       },
+       "He advises not to skip the theory videos: server, Linux and Ubuntu. The review quiz asks about them."
+      ]
+     },
+     "points": {
+      "ar": [
+       "الكورس للمبتدئين تمامًا",
+       "آخره هتشغّل Apache وSamba وRAID 1 وSSH",
+       "فيديوهات النظري عليها أسئلة"
+      ],
+      "en": [
+       "Built for total beginners",
+       "Ends with Apache, Samba, RAID 1 and SSH",
+       "Theory videos are quizzed"
+      ]
+     },
+     "widgets": [
+      "roadmap"
+     ]
+    },
+    {
+     "id": "l-1-2",
+     "lec": 2399250,
+     "min": 9,
+     "title": "What is a computer server?",
+     "ar": "يعني إيه سيرفر؟",
+     "summary": {
+      "ar": [
+       "السيرفر كمبيوتر متصمّم إنه يستقبل ويبعت بيانات كتير طول الوقت، علشان «يخدم» أجهزة تانية اسمها clients.",
+       "اللابتوب عمره ما يبقى سيرفر حقيقي: بيسخن، والمعالج بتاعه بيتهدّى (throttling) علشان البطارية والحرارة.",
+       "معالجات السيرفر متصممة للحِمل ده. ومعظم السيرفرات مالهاش واجهة رسومية (GUI): كل حاجة بتتكتب أوامر، زي أيام DOS.",
+       {
+        "lead": "أشهر أنواع السيرفرات:",
+        "items": [
+         {
+          "t": "File server",
+          "d": "مخزن ملفات مركزي. كل واحد يقرا ويكتب حسب صلاحياته."
+         },
+         {
+          "t": "Web server",
+          "d": "بتكتب google.com، فالطلب يروح لسيرفر جوجل ويرجعلك الصفحة."
+         },
+         {
+          "t": "Mail server",
+          "d": "الإيميل بيروح من سيرفرك لسيرفر الطرف التاني، مش من جهازك لجهازه مباشرة."
+         }
+        ]
+       },
+       {
+        "lead": "حتى الهارد بيفرق:",
+        "items": [
+         {
+          "t": "هارد السيرفر (NAS)",
+          "d": "زي WD Red، بيعيش 5 لـ 10 سنين."
+         },
+         {
+          "t": "الهارد العادي",
+          "d": "ممكن يقع في سنتين تحت الضغط المستمر."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "A server is a computer designed to move a lot of data in and out continuously, to serve other machines called clients.",
+       "A laptop is never a real server: it overheats, and its CPU is throttled for battery and heat.",
+       "Server CPUs are built for this load. Most servers have no GUI: you type commands, like the DOS days.",
+       {
+        "lead": "Main server types:",
+        "items": [
+         {
+          "t": "File server",
+          "d": "A central data bank. Users read and write according to their permissions."
+         },
+         {
+          "t": "Web server",
+          "d": "You type google.com, a request goes to Google's server and the page comes back."
+         },
+         {
+          "t": "Mail server",
+          "d": "Mail hops from your mail server to the other side's mail server, not directly between PCs."
+         }
+        ]
+       },
+       {
+        "lead": "Even disks differ:",
+        "items": [
+         {
+          "t": "Server disk (NAS)",
+          "d": "Such as WD Red, lasts 5 to 10 years."
+         },
+         {
+          "t": "Consumer disk",
+          "d": "May fail in about two years under constant load."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "السيرفر = جهاز بيقدّم خدمة لأجهزة تانية (clients)",
+       "مفيش GUI: كله أوامر",
+       "أنواع: File / Web / Mail",
+       "اللابتوب مش سيرفر بسبب الحرارة",
+       "هارد السيرفر نوع مخصوص (NAS)"
+      ],
+      "en": [
+       "Server = a machine that serves clients",
+       "No GUI: everything is commands",
+       "Types: file / web / mail",
+       "Laptops overheat, so not servers",
+       "Server disks are NAS-grade"
+      ]
+     },
+     "story": {
+      "ar": "المدرّس بنى قبل كده media server كان بيعمل encoding طول الوقت، فالهارد كان شغال ومش بيقف، وده اللي خلاه يفهم ليه الهارد المخصوص للسيرفر بيفرق.",
+      "en": "He once built a media server that encoded constantly; the disk never rested, which taught him why server-grade drives matter."
+     },
+     "work": {
+      "ar": "في شغلكم هتتعامل مع سيرفرات Linux (غالبًا Virtual Machines) شغال عليها خدمات زي GeoServer وPostGIS جوه Docker. كلها بنفس فكرة client بيطلب وserver بيرد.",
+      "en": "At work you’ll use Linux servers (usually VMs) running services like GeoServer and PostGIS in Docker: same client-request / server-response idea."
+     },
+     "widgets": [
+      "client-server"
+     ]
+    },
+    {
+     "id": "l-1-3",
+     "lec": 2537870,
+     "min": 6,
+     "title": "What is Linux?",
+     "ar": "يعني إيه Linux؟",
+     "summary": {
+      "ar": [
+       "Linux نظام تشغيل زي Windows وmacOS، لكنه «شبه Unix» (Unix-like). اتعمل سنة 1991 على إيد Linus Torvalds.",
+       "Torvalds استلهم فكرته من Minix بتاع Andrew Tanenbaum، بس من غير ما ياخد ولا سطر كود منه. أما Unix الأصلي فبدأ في Bell Labs أوائل السبعينات وكان مقفول ومملوك لشركة.",
+       "على السيرفر مفيش واجهة رسومية، فانت اللي بتكتب الأوامر في الـ shell. الكمبيوتر مش بيفهم عربي ولا إنجليزي، والـ shell هو اللي بيترجم أوامرك له، وده في رأي المدرّس بيخليك تفهم الكمبيوتر بيفكر إزاي.",
+       "Linux مفتوح المصدر (open source): أي حد يقدر يقرا الكود، ويعدّل فيه، ويوزّعه، ومجانًا. زمان كان «open source» ساعات معناه تقرا بس، دلوقتي معناه قراية وتعديل وتوزيع."
+      ],
+      "en": [
+       "Linux is an operating system like Windows or macOS, but Unix-like. Linus Torvalds created it in 1991.",
+       "Torvalds was inspired by Andrew Tanenbaum's Minix but took none of its code. Original Unix began at Bell Labs in the early 1970s and was proprietary.",
+       "On a server there is no GUI, so you type commands in the shell. The computer does not understand human language, the shell interprets your commands, and he argues this teaches you how a computer really works.",
+       "Linux is open source: anyone can read, modify and redistribute the code, for free. Older \"open source\" sometimes meant read-only; today it means read, modify and redistribute."
+      ]
+     },
+     "points": {
+      "ar": [
+       "Linux = نظام تشغيل Unix-like",
+       "Linus Torvalds سنة 1991",
+       "اتلهم من Minix من غير كوده",
+       "Open source = قراية + تعديل + توزيع مجاني",
+       "الـ shell بيترجم أوامرك للجهاز"
+      ],
+      "en": [
+       "Linux is a Unix-like OS",
+       "Linus Torvalds, 1991",
+       "Inspired by Minix, no Minix code",
+       "Open source = read + modify + redistribute",
+       "The shell interprets your commands"
+      ]
+     },
+     "widgets": [
+      "shell-layers"
+     ]
+    },
+    {
+     "id": "l-1-4",
+     "lec": 2537872,
+     "min": 6,
+     "title": "What is Ubuntu?",
+     "ar": "يعني إيه Ubuntu؟",
+     "summary": {
+      "ar": [
+       "قلب Linux اسمه الـ kernel، اعتبره «أساس البيت». أي حد ياخد الأساس ده ويبني عليه البيت اللي هو عايزه، والبيت ده اسمه distribution أو distro (نسخة من Linux).",
+       {
+        "lead": "السلسلة: kernel ← Debian ← Ubuntu ← نسخ كتير:",
+        "items": [
+         {
+          "t": "Debian",
+          "d": "distro أساسية مبنية على الـ kernel."
+         },
+         {
+          "t": "Ubuntu",
+          "d": "بتتنطق أوبونتو، وهي مبنية على Debian."
+         },
+         {
+          "t": "Lubuntu وXubuntu وKubuntu",
+          "d": "نسخ ناس عملتها من Ubuntu."
+         }
+        ]
+       },
+       "تشبيه المدرّس: إصدارات Windows زي XP و7 و8 كلها Windows، وكذلك Ubuntu دايمًا Linux. الفرق إن Windows شركة واحدة ومقفول، وLinux أي حد يبني عليه."
+      ],
+      "en": [
+       "The core of Linux is the kernel; think of it as a house foundation. Anyone can build their own house on it, and that house is a distribution (distro).",
+       {
+        "lead": "The chain: kernel → Debian → Ubuntu → flavours:",
+        "items": [
+         {
+          "t": "Debian",
+          "d": "A base distro built on the kernel."
+         },
+         {
+          "t": "Ubuntu",
+          "d": "Pronounced oo-BOON-too, built on Debian."
+         },
+         {
+          "t": "Lubuntu, Xubuntu, Kubuntu",
+          "d": "Flavours other people built on Ubuntu."
+         }
+        ]
+       },
+       "His analogy: Windows XP, 7 and 8 are all Windows; likewise Ubuntu is always Linux. The difference: Windows is one closed company, Linux anyone can build on."
+      ]
+     },
+     "points": {
+      "ar": [
+       "kernel = القلب/الأساس",
+       "distro = البيت المبني على الأساس",
+       "Ubuntu مبني على Debian",
+       "Lubuntu وXubuntu وKubuntu مشتقّين من Ubuntu"
+      ],
+      "en": [
+       "Kernel = core/foundation",
+       "Distro = the house built on it",
+       "Ubuntu is based on Debian",
+       "Lubuntu, Xubuntu, Kubuntu derive from Ubuntu"
+      ]
+     },
+     "work": {
+      "ar": "اسأل على سيرفرات الشغل: `cat /etc/os-release` بيقولك الـ distro والإصدار (مثلًا Ubuntu 22.04 LTS).",
+      "en": "On work servers, `cat /etc/os-release` shows the distro and version (e.g. Ubuntu 22.04 LTS)."
+     },
+     "cmds": [
+      {
+       "c": "cat /etc/os-release",
+       "ar": "اعرف الـ distro والإصدار",
+       "en": "Show distro and version"
+      },
+      {
+       "c": "uname -r",
+       "ar": "إصدار الـ kernel",
+       "en": "Kernel version"
+      }
+     ],
+     "widgets": [
+      "kernel-house"
+     ],
+     "links": [
+      {
+       "label": {
+        "ar": "كل نسخ Ubuntu (Server / Desktop / flavours)",
+        "en": "All Ubuntu editions (Server / Desktop / flavours)"
+       },
+       "url": "https://ubuntu.com/download",
+       "kind": "site"
+      }
+     ]
+    },
+    {
+     "id": "l-1-5",
+     "lec": 2399268,
+     "min": 16,
+     "title": "Downloading Ubuntu and preparing installation media",
+     "ar": "تحميل Ubuntu وتجهيز وسيلة التسطيب",
+     "summary": {
+      "ar": [
+       "بتنزل ملف ISO من ubuntu.com قسم Server. المدرّس كان عنده لابتوب 32-bit فنزّل نسخة 32 من BitTorrent.",
+       {
+        "lead": "مهم تفهم الفرق:",
+        "items": [
+         {
+          "t": "64-bit",
+          "d": "برنامج أو نظام 64-bit بيشتغل على معالج 64-bit بس."
+         },
+         {
+          "t": "32-bit",
+          "d": "بيشتغل على الاتنين."
+         }
+        ]
+       },
+       {
+        "lead": "الـ ISO بيدخل على CD أو DVD أو فلاشة:",
+        "items": [
+         {
+          "t": "InfraRecorder",
+          "d": "لحرق CD أو DVD، مش أداة الحرق بتاعة ويندوز."
+         },
+         {
+          "t": "Universal USB Installer",
+          "d": "للفلاشة، من موقع pendrivelinux."
+         }
+        ]
+       },
+       "خلي بالك جدًا تختار الفلاشة الصح. لو اخترت غلط ممكن يعمل format لهارد تاني.",
+       "لو بعد التسطيب جالك شاشة سودا أو error عن الـ architecture، غالبًا بتسطّب 64-bit على جهاز 32-bit."
+      ],
+      "en": [
+       "Download the ISO from ubuntu.com, Server section. His laptop was 32-bit, so he fetched the 32-bit ISO via BitTorrent.",
+       {
+        "lead": "Key difference:",
+        "items": [
+         {
+          "t": "64-bit",
+          "d": "64-bit software only runs on a 64-bit CPU."
+         },
+         {
+          "t": "32-bit",
+          "d": "Runs on both."
+         }
+        ]
+       },
+       {
+        "lead": "The ISO goes on a CD, DVD or USB stick:",
+        "items": [
+         {
+          "t": "InfraRecorder",
+          "d": "For burning a CD or DVD, not Windows' built-in tool."
+         },
+         {
+          "t": "Universal USB Installer",
+          "d": "For USB, from the pendrivelinux site."
+         }
+        ]
+       },
+       "Be very careful to pick the right drive. Choosing wrong can format another disk.",
+       "A black screen or architecture error during install usually means a 64-bit image on a 32-bit machine."
+      ]
+     },
+     "points": {
+      "ar": [
+       "64-bit بيشتغل على معالج 64 بس",
+       "32-bit بيشتغل على الاتنين",
+       "CD/DVD بـ InfraRecorder",
+       "فلاشة بـ Universal USB Installer",
+       "اتأكد من الدرايف قبل الـ format"
+      ],
+      "en": [
+       "64-bit needs a 64-bit CPU",
+       "32-bit runs on both",
+       "CD/DVD via InfraRecorder",
+       "USB via Universal USB Installer",
+       "Double-check the drive before formatting"
+      ]
+     },
+     "work": {
+      "ar": "النهاردة Ubuntu Server بقى 64-bit بس، والإصدار الحالي 24.04 LTS. للفلاشة الناس بتستخدم Rufus أو balenaEtcher. وللتجربة الأسهل استخدم Virtual Machine زي VirtualBox أو Hyper-V، أو WSL على ويندوز، بدل ما تمسح لابتوب.",
+      "en": "Today Ubuntu Server is 64-bit only, and the current release is 24.04 LTS. People use Rufus or balenaEtcher for USB. Easiest practice: a VM such as VirtualBox or Hyper-V, or WSL on Windows, instead of wiping a laptop."
+     },
+     "widgets": [
+      "bits"
+     ],
+     "links": [
+      {
+       "label": {
+        "ar": "حمّل Ubuntu Server من الموقع الرسمي",
+        "en": "Download Ubuntu Server (official)"
+       },
+       "url": "https://ubuntu.com/download/server",
+       "kind": "download"
+      },
+      {
+       "label": {
+        "ar": "Rufus لحرق الـ ISO على فلاشة",
+        "en": "Rufus: write the ISO to a USB stick"
+       },
+       "url": "https://rufus.ie/",
+       "kind": "download"
+      },
+      {
+       "label": {
+        "ar": "balenaEtcher (بديل سهل لويندوز وماك)",
+        "en": "balenaEtcher (easy alternative, Win/Mac)"
+       },
+       "url": "https://etcher.balena.io/",
+       "kind": "download"
+      },
+      {
+       "label": {
+        "ar": "Universal USB Installer (اللي في الفيديو)",
+        "en": "Universal USB Installer (used in the video)"
+       },
+       "url": "https://pendrivelinux.com/universal-usb-installer-easy-as-1-2-3/",
+       "kind": "download"
+      },
+      {
+       "label": {
+        "ar": "InfraRecorder لحرق CD/DVD",
+        "en": "InfraRecorder: burn a CD/DVD"
+       },
+       "url": "https://infrarecorder.org/",
+       "kind": "download"
+      },
+      {
+       "label": {
+        "ar": "شرح التسطيب الرسمي من Ubuntu",
+        "en": "Official Ubuntu Server install guide"
+       },
+       "url": "https://ubuntu.com/tutorials/install-ubuntu-server",
+       "kind": "doc"
+      }
+     ],
+     "steps": [
+      {
+       "text": {
+        "ar": "افتح موقع ubuntu.com من زرار التحميل فوق.",
+        "en": "Open ubuntu.com using the download button above."
+       }
+      },
+      {
+       "text": {
+        "ar": "اختار Ubuntu Server، مش Desktop.",
+        "en": "Pick Ubuntu Server, not Desktop."
+       }
+      },
+      {
+       "text": {
+        "ar": "اضغط Download. هينزل ملف اسمه ينتهي بـ .iso.",
+        "en": "Click Download. You get a file ending in .iso."
+       }
+      },
+      {
+       "text": {
+        "ar": "اعرف معالجك: 64-bit ولا 32-bit. أجهزة النهاردة كلها 64-bit.",
+        "en": "Check your CPU: 64-bit or 32-bit. Modern machines are all 64-bit."
+       }
+      },
+      {
+       "text": {
+        "ar": "حط فلاشة 4 GB أو أكبر. كل اللي عليها هيتمسح.",
+        "en": "Plug a USB stick of 4 GB or more. Everything on it will be erased."
+       }
+      },
+      {
+       "text": {
+        "ar": "افتح Rufus أو Universal USB Installer.",
+        "en": "Open Rufus or Universal USB Installer."
+       }
+      },
+      {
+       "text": {
+        "ar": "اختار الفلاشة الصح من القايمة. اتأكد مرتين من الحرف بتاعها.",
+        "en": "Select the right USB stick from the list. Double-check its drive letter."
+       }
+      },
+      {
+       "text": {
+        "ar": "اختار ملف الـ ISO اللي نزّلته.",
+        "en": "Select the ISO file you downloaded."
+       }
+      },
+      {
+       "text": {
+        "ar": "اضغط Start واستنى لحد ما يخلص.",
+        "en": "Click Start and wait until it finishes."
+       }
+      },
+      {
+       "text": {
+        "ar": "الفلاشة بقت جاهزة. ركّبها في السيرفر وشغّله منها.",
+        "en": "The stick is ready. Plug it into the server and boot from it."
+       }
+      }
+     ]
+    },
+    {
+     "id": "l-1-6",
+     "lec": 2399272,
+     "min": 18,
+     "title": "Installing Ubuntu Server",
+     "ar": "تسطيب Ubuntu Server",
+     "summary": {
+      "ar": [
+       {
+        "lead": "تدخل الـ boot menu وتختار CD أو USB، وبعدين:",
+        "items": [
+         {
+          "t": "اللغة والبلد",
+          "d": "اختارهم."
+         },
+         {
+          "t": "الكيبورد",
+          "d": "اختاره بنفسك من غير detect."
+         },
+         {
+          "t": "كارت الشبكة",
+          "d": "eth0 يعني كابل، وwlan0 يعني واي فاي."
+         },
+         {
+          "t": "WEP ولا WPA",
+          "d": "لو مش عارف اختار WPA."
+         }
+        ]
+       },
+       {
+        "lead": "بعدين بيانات السيرفر والمستخدم:",
+        "items": [
+         {
+          "t": "hostname",
+          "d": "اسم السيرفر على الشبكة، وده مهم. اختار حاجة بسيطة، هو سمّاه testserv."
+         },
+         {
+          "t": "الاسم الكامل والـ username",
+          "d": "اليوزر اللي هتدخل بيه."
+         },
+         {
+          "t": "الباسورد",
+          "d": "التسطيب بيحذّرك لو أقل من 8 حروف. اختار باسورد قوي: كابيتال وسمول وأرقام ورمز، ومن غير كلمات معروفة."
+         },
+         {
+          "t": "Encrypt home",
+          "d": "مش هنعملها."
+         }
+        ]
+       },
+       {
+        "lead": "التقسيم (partitioning):",
+        "items": [
+         {
+          "t": "Guided – use entire disk",
+          "d": "ده الاختيار المطلوب. خلي بالك: ده بيمسح الهارد كله."
+         },
+         {
+          "t": "LVM",
+          "d": "Logical Volume Manager. متختاروش، ومش في الكورس."
+         }
+        ]
+       },
+       {
+        "lead": "آخر خطوات التسطيب:",
+        "items": [
+         {
+          "t": "HTTP proxy",
+          "d": "سيبه فاضي."
+         },
+         {
+          "t": "التحديثات",
+          "d": "اختار Install security updates automatically."
+         },
+         {
+          "t": "اختيار البرامج",
+          "d": "دوس Space مش Enter علشان تعلّم على OpenSSH server وDNS server وPrint server وSamba file server."
+         },
+         {
+          "t": "GRUB",
+          "d": "سطّبه على الـ master boot record."
+         },
+         {
+          "t": "نصيحة",
+          "d": "لو هتعمل ويندوز ولينكس على نفس الجهاز، سطّب ويندوز الأول."
+         }
+        ]
+       }
+      ],
+      "en": [
+       {
+        "lead": "Open the boot menu, choose CD or USB, then:",
+        "items": [
+         {
+          "t": "Language and country",
+          "d": "Pick them."
+         },
+         {
+          "t": "Keyboard",
+          "d": "Choose it yourself, no auto-detect."
+         },
+         {
+          "t": "Network card",
+          "d": "eth0 = cable, wlan0 = Wi-Fi."
+         },
+         {
+          "t": "WEP or WPA",
+          "d": "If unsure, pick WPA."
+         }
+        ]
+       },
+       {
+        "lead": "Then the server and user details:",
+        "items": [
+         {
+          "t": "Hostname",
+          "d": "The server's name on the network, and it matters. Keep it simple; he used testserv."
+         },
+         {
+          "t": "Full name and username",
+          "d": "The user you will log in with."
+         },
+         {
+          "t": "Password",
+          "d": "The installer warns under 8 characters. Use upper and lower case, digits and a symbol, no dictionary words."
+         },
+         {
+          "t": "Encrypt home",
+          "d": "Do not."
+         }
+        ]
+       },
+       {
+        "lead": "Partitioning:",
+        "items": [
+         {
+          "t": "Guided – use entire disk",
+          "d": "The option to choose. Careful: this wipes the whole disk."
+         },
+         {
+          "t": "LVM",
+          "d": "Logical Volume Manager. Do not pick it; out of scope."
+         }
+        ]
+       },
+       {
+        "lead": "Final install steps:",
+        "items": [
+         {
+          "t": "HTTP proxy",
+          "d": "Leave empty."
+         },
+         {
+          "t": "Updates",
+          "d": "Choose Install security updates automatically."
+         },
+         {
+          "t": "Software selection",
+          "d": "Press Space, not Enter, to tick OpenSSH server, DNS server, Print server and Samba file server."
+         },
+         {
+          "t": "GRUB",
+          "d": "Install it to the master boot record."
+         },
+         {
+          "t": "Tip",
+          "d": "When dual-booting Windows and Linux, install Windows first."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "hostname = اسم السيرفر على الشبكة",
+       "باسورد قوي أكتر من 8 حروف",
+       "Guided – use entire disk (من غير LVM)",
+       "تحديثات أمان أوتوماتيك",
+       "Space للاختيار، Enter للتأكيد",
+       "سطّب OpenSSH من البداية"
+      ],
+      "en": [
+       "Hostname = network name",
+       "Strong password, 8+ chars",
+       "Guided – entire disk (no LVM)",
+       "Automatic security updates",
+       "Space selects, Enter confirms",
+       "Install OpenSSH from the start"
+      ]
+     },
+     "work": {
+      "ar": "الـ installer الجديد (Subiquity) شكله مختلف بس نفس الخطوات: اسم السيرفر، المستخدم، الشبكة، الهارد. وفيه اختيار «Install OpenSSH server» علّم عليه دايمًا.",
+      "en": "The modern installer (Subiquity) looks different but asks the same: hostname, user, network, disk. It has an \"Install OpenSSH server\" option; always tick it."
+     },
+     "widgets": [
+      "install-flow",
+      "password"
+     ],
+     "steps": [
+      {
+       "text": {
+        "ar": "شغّل السيرفر والفلاشة متركّبة. من الـ boot menu اختار الفلاشة.",
+        "en": "Power on with the stick plugged in. In the boot menu choose the USB stick."
+       }
+      },
+      {
+       "text": {
+        "ar": "اختار اللغة: English.",
+        "en": "Choose the language: English."
+       }
+      },
+      {
+       "text": {
+        "ar": "اختار Install Ubuntu Server.",
+        "en": "Choose Install Ubuntu Server."
+       }
+      },
+      {
+       "text": {
+        "ar": "اختار الـ keyboard layout. سيبه English US لو مش متأكد.",
+        "en": "Choose the keyboard layout. Keep English US if unsure."
+       }
+      },
+      {
+       "text": {
+        "ar": "الشبكة: السيرفر هياخد IP من DHCP لوحده. لو عندك كابل سيبه eth0.",
+        "en": "Network: the server gets an IP from DHCP by itself. With a cable keep eth0."
+       }
+      },
+      {
+       "text": {
+        "ar": "اكتب الـ hostname. ده اسم السيرفر على الشبكة.",
+        "en": "Type the hostname. This is the server name on the network."
+       },
+       "cmd": "hostname: testserv"
+      },
+      {
+       "text": {
+        "ar": "اعمل user جديد باسمك. ده اللي هتدخل بيه.",
+        "en": "Create a new user with your name. You will log in with it."
+       }
+      },
+      {
+       "text": {
+        "ar": "اكتب password قوي: 8 حروف أو أكتر، فيه حروف وأرقام.",
+        "en": "Type a strong password: 8+ characters with letters and numbers."
+       }
+      },
+      {
+       "text": {
+        "ar": "التقسيم: اختار Guided، use entire disk. الهارد كله هيتمسح.",
+        "en": "Partitioning: choose Guided, use entire disk. The whole disk is erased."
+       }
+      },
+      {
+       "text": {
+        "ar": "الـ software: علّم OpenSSH server بزرار Space. ده مهم علشان تدخل من بعيد.",
+        "en": "Software: tick OpenSSH server with Space. You need it to connect remotely."
+       }
+      },
+      {
+       "text": {
+        "ar": "GRUB: اختار Yes علشان يتسطّب على الهارد.",
+        "en": "GRUB: choose Yes to install it on the disk."
+       }
+      },
+      {
+       "text": {
+        "ar": "شيل الفلاشة واضغط Continue. السيرفر هيعمل reboot ويطلب login.",
+        "en": "Remove the stick and press Continue. The server reboots and asks for login."
+       }
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q": {
+      "en": "Linux is open source: anyone can read and modify the source code.",
+      "ar": "Linux مفتوح المصدر: أي حد يقدر يقرا ويعدّل الكود."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح. وكمان تقدر توزّعه.",
+      "en": "True — and redistribute it."
+     }
+    },
+    {
+     "q": {
+      "en": "64-bit programs run on 32- and 64-bit processors; 32-bit only on 32-bit.",
+      "ar": "برامج 64-bit بتشتغل على معالجات 32 و64."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط. العكس: 32-bit بيشتغل على الاتنين، و64-bit محتاج معالج 64.",
+      "en": "False — the reverse is true."
+     }
+    },
+    {
+     "q": {
+      "en": "Which program is recommended for creating an Ubuntu Server USB installer?",
+      "ar": "أنهي برنامج بيعمل فلاشة تسطيب؟"
+     },
+     "o": [
+      "Universal USB Installer",
+      "USB Installer Pro",
+      "Microsoft Windows",
+      "Ubuntu USB Installer"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "ده اللي استخدمه المدرّس.",
+      "en": "The one used in the course."
+     }
+    },
+    {
+     "q": {
+      "en": "The Ubuntu Server ISO image fits on either a CD or a DVD.",
+      "ar": "ملف الـ ISO بيدخل على CD أو DVD."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح، أقل من 600MB وقتها.",
+      "en": "True, under ~600MB then."
+     }
+    },
+    {
+     "q": {
+      "en": "You should use Windows’ built-in burning tool to burn the ISO.",
+      "ar": "استخدم أداة الحرق بتاعة ويندوز."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط، استخدم InfraRecorder.",
+      "en": "False — use InfraRecorder."
+     }
+    },
+    {
+     "q": {
+      "en": "A strong password is not necessary for your server account.",
+      "ar": "مش لازم باسورد قوي."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط. حتى على test server.",
+      "en": "False, even on a test server."
+     }
+    },
+    {
+     "q": {
+      "en": "What does LVM stand for?",
+      "ar": "LVM اختصار إيه؟"
+     },
+     "o": [
+      "Local Volume Manager",
+      "Logical Volume Manager",
+      "Limited Volume Mode",
+      "Linux Virtual Machine"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "Logical Volume Manager.",
+      "en": "Logical Volume Manager."
+     }
+    },
+    {
+     "q": {
+      "en": "Select the strongest example password:",
+      "ar": "اختار أقوى باسورد:"
+     },
+     "o": [
+      "password123",
+      "Cody1986",
+      "J3r!cH04b$#",
+      "ubuntu"
+     ],
+     "a": 2,
+     "why": {
+      "ar": "طويل وفيه كابيتال وسمول وأرقام ورموز.",
+      "en": "Long, mixed case, digits and symbols."
+     }
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": {
+    "ar": "Day 1: الأساسيات",
+    "en": "Day 1 – The Basics"
+   },
+   "summary": {
+    "ar": "الـ root والـ sudo، الحركة بين الفولدرات، قراية الملفات، الـ pipe وgrep، النسخ والنقل، الإطفاء، وإزاي تلاقي مساعدة.",
+    "en": "root and sudo, navigating directories, reading files, pipes and grep, copying/moving, shutdown and finding help."
+   },
+   "lessons": [
+    {
+     "id": "l-2-1",
+     "lec": 2399604,
+     "min": 8,
+     "title": "Security 101: 'sudo' and the 'root' user",
+     "ar": "الأمان 101: الـ root والـ sudo",
+     "summary": {
+      "ar": [
+       "الـ root (أو superuser) زي الـ Administrator في ويندوز: يقدر يعمل أي حاجة على السيرفر. وعلشان كده القاعدة الذهبية: متدخلش أبدًا كـ root.",
+       "في Ubuntu الـ root بيتعمل أوتوماتيك وقت التسطيب، لكنه مقفول (locked / not authenticatable): مالوش باسورد، ومهما كتبت مش هتعرف تدخل بيه. إنت بتدخل باليوزر اللي عملته وقت التسطيب.",
+       "طب لو محتاج صلاحية أدمن؟ بتكتب sudo قبل الأمر. بياخد باسوردك انت مش باسورد root، ويدّيك صلاحيات root للأمر ده بس، وبيفتكر الباسورد حوالي 15 دقيقة.",
+       {
+        "lead": "ليه ده أحسن؟ سببين:",
+        "items": [
+         {
+          "t": "الأمان",
+          "d": "أي هاكر عارف إن فيه root على أي Linux. لو ادّيته باسورد بقى ناقصه حاجة واحدة يخمّنها، خصوصًا في هجوم man-in-the-middle."
+         },
+         {
+          "t": "الحماية من الغلط",
+          "d": "لو كتبت أمر غلط من غير sudo، النظام هيرفض بدل ما يبوّظ السيستم."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "root (superuser) is like Windows Administrator: it can do anything on the server. Golden rule: never log in as root.",
+       "Ubuntu creates root at install but locks it (not authenticatable): no password, so you cannot log in as root. You log in with the user you created.",
+       "Need admin rights? Prefix the command with sudo. It asks for your own password, not root's, grants root privileges for that command only, and caches it for about 15 minutes.",
+       {
+        "lead": "Why is this better? Two reasons:",
+        "items": [
+         {
+          "t": "Security",
+          "d": "Attackers know every Linux box has root. Giving it a password leaves only one thing to guess, especially in a man-in-the-middle attack."
+         },
+         {
+          "t": "Protection from mistakes",
+          "d": "A mistyped command without sudo is refused instead of breaking the system."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "root = الأدمن اللي يعمل أي حاجة",
+       "root مقفول ومالوش باسورد",
+       "sudo + باسوردك = صلاحية root مؤقتة",
+       "sudo بيفتكرك ~15 دقيقة",
+       "متدّيش root باسورد أبدًا"
+      ],
+      "en": [
+       "root can do anything",
+       "root is locked, no password",
+       "sudo + your password = temporary root",
+       "sudo caches ~15 min",
+       "Never give root a password"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo apt update",
+       "ar": "نفّذ الأمر بصلاحية أدمن",
+       "en": "Run a command as root"
+      },
+      {
+       "c": "whoami",
+       "ar": "انا داخل بأنهي يوزر؟",
+       "en": "Which user am I?"
+      },
+      {
+       "c": "sudo -k",
+       "ar": "انسى الباسورد المحفوظ فورًا",
+       "en": "Forget cached sudo credentials"
+      }
+     ],
+     "widgets": [
+      "sudo-flow"
+     ]
+    },
+    {
+     "id": "l-2-2",
+     "lec": 2399278,
+     "min": 16,
+     "title": "Getting Around (ls, cd, mkdir, nano, rm, rmdir)",
+     "ar": "التنقّل: ls وcd وmkdir وnano وrm",
+     "summary": {
+      "ar": [
+       "وانت بتكتب الباسورد مش هتشوف أي نجوم ولا حركة، وده طبيعي. بعد الدخول انت في shell اسمه Bash (Bourne Again Shell).",
+       {
+        "lead": "السطر cody@testserv:~$ معناه:",
+        "items": [
+         {
+          "t": "cody",
+          "d": "اليوزر."
+         },
+         {
+          "t": "testserv",
+          "d": "اسم السيرفر."
+         },
+         {
+          "t": "~",
+          "d": "الفولدر الحالي، و~ يعني فولدر البيت بتاعك."
+         }
+        ]
+       },
+       {
+        "lead": "أوامر التحرك (الفولدر في Linux اسمه directory):",
+        "items": [
+         {
+          "t": "ls",
+          "d": "بيعرض محتويات الفولدر. الألوان بتساعدك: الأزرق فولدرات."
+         },
+         {
+          "t": "cd",
+          "d": "بيغيّر الفولدر."
+         },
+         {
+          "t": "cd /",
+          "d": "بيوديك للـ root directory، أول الشجرة."
+         },
+         {
+          "t": "cd ~",
+          "d": "يرجّعك البيت."
+         },
+         {
+          "t": "cd ..",
+          "d": "يرجّعك خطوة لورا."
+         }
+        ]
+       },
+       {
+        "lead": "إنشاء ومسح وتحرير:",
+        "items": [
+         {
+          "t": "mkdir",
+          "d": "بيعمل فولدر."
+         },
+         {
+          "t": "rmdir",
+          "d": "بيمسح فولدر فاضي بس."
+         },
+         {
+          "t": "nano",
+          "d": "محرر نصوص. nano test2.txt بيفتح الملف باسمه علطول."
+         },
+         {
+          "t": "Ctrl+O",
+          "d": "حفظ (Write Out)."
+         },
+         {
+          "t": "Ctrl+X",
+          "d": "خروج."
+         }
+        ]
+       },
+       {
+        "lead": "المسح:",
+        "items": [
+         {
+          "t": "rm",
+          "d": "بيمسح ملف."
+         },
+         {
+          "t": "rm -R",
+          "d": "للفولدر المليان لأن rmdir هيرفض. R يعني recursive: يمسح كل اللي جواه وبعدين الفولدر."
+         },
+         {
+          "t": "تحذير",
+          "d": "مفيش سلة محذوفات. الأمر ده ممكن يمسح شغل سنين في ثانية."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "Typing your password shows nothing, and that is normal. After login you are in a shell called Bash (Bourne Again Shell).",
+       {
+        "lead": "The prompt cody@testserv:~$ means:",
+        "items": [
+         {
+          "t": "cody",
+          "d": "The user."
+         },
+         {
+          "t": "testserv",
+          "d": "The hostname."
+         },
+         {
+          "t": "~",
+          "d": "The current directory, and ~ is your home."
+         }
+        ]
+       },
+       {
+        "lead": "Moving around (a folder in Linux is a directory):",
+        "items": [
+         {
+          "t": "ls",
+          "d": "Lists the directory. Colours help: blue = directories."
+         },
+         {
+          "t": "cd",
+          "d": "Changes directory."
+         },
+         {
+          "t": "cd /",
+          "d": "Goes to the root of the tree."
+         },
+         {
+          "t": "cd ~",
+          "d": "Goes home."
+         },
+         {
+          "t": "cd ..",
+          "d": "Goes one level up."
+         }
+        ]
+       },
+       {
+        "lead": "Create, remove, edit:",
+        "items": [
+         {
+          "t": "mkdir",
+          "d": "Creates a directory."
+         },
+         {
+          "t": "rmdir",
+          "d": "Removes an empty directory only."
+         },
+         {
+          "t": "nano",
+          "d": "A text editor. nano test2.txt opens or creates that file directly."
+         },
+         {
+          "t": "Ctrl+O",
+          "d": "Write out (save)."
+         },
+         {
+          "t": "Ctrl+X",
+          "d": "Exit."
+         }
+        ]
+       },
+       {
+        "lead": "Deleting:",
+        "items": [
+         {
+          "t": "rm",
+          "d": "Deletes a file."
+         },
+         {
+          "t": "rm -R",
+          "d": "For a non-empty directory, since rmdir refuses. R = recursive: delete everything inside, then the directory."
+         },
+         {
+          "t": "Warning",
+          "d": "There is no recycle bin. This can erase years of work instantly."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "~ = البيت، / = أول الشجرة",
+       "cd .. خطوة لورا",
+       "rmdir للفاضي بس",
+       "rm -R للفولدر المليان (خطر)",
+       "nano: Ctrl+O حفظ، Ctrl+X خروج"
+      ],
+      "en": [
+       "~ = home, / = root of tree",
+       "cd .. goes up",
+       "rmdir only for empty dirs",
+       "rm -R for non-empty (dangerous)",
+       "nano: Ctrl+O save, Ctrl+X exit"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "pwd",
+       "ar": "انا واقف فين؟",
+       "en": "Where am I?"
+      },
+      {
+       "c": "ls",
+       "ar": "اعرض الملفات",
+       "en": "List files"
+      },
+      {
+       "c": "cd /etc",
+       "ar": "ادخل /etc",
+       "en": "Go to /etc"
+      },
+      {
+       "c": "cd ..",
+       "ar": "ارجع خطوة",
+       "en": "Up one level"
+      },
+      {
+       "c": "cd ~",
+       "ar": "ارجع البيت",
+       "en": "Go home"
+      },
+      {
+       "c": "mkdir newdir",
+       "ar": "فولدر جديد",
+       "en": "New directory"
+      },
+      {
+       "c": "rmdir newdir",
+       "ar": "امسح فولدر فاضي",
+       "en": "Remove empty dir"
+      },
+      {
+       "c": "nano test1.txt",
+       "ar": "افتح/اعمل ملف",
+       "en": "Edit/create a file"
+      },
+      {
+       "c": "rm test1.txt",
+       "ar": "امسح ملف",
+       "en": "Delete a file"
+      },
+      {
+       "c": "rm -R new",
+       "ar": "امسح فولدر بكل اللي فيه",
+       "en": "Delete dir recursively",
+       "danger": true
+      }
+     ],
+     "tryIt": {
+      "ar": [
+       "اعمل فولدر اسمه practice وادخله",
+       "اعمل ملف notes.txt بـ nano واكتب فيه سطر",
+       "ارجع خطوة وجرّب rmdir practice (هيرفض) وبعدين rm -R practice"
+      ],
+      "en": [
+       "Create and enter a \"practice\" directory",
+       "Create notes.txt in nano with one line",
+       "Go up, try rmdir practice (fails), then rm -R practice"
+      ]
+     },
+     "widgets": [
+      "fs-tree"
+     ]
+    },
+    {
+     "id": "l-2-3",
+     "lec": 2399450,
+     "min": 15,
+     "title": "Reading Files & Shell Navigation Tips (TAB, cat, &&, \"\", \\ )",
+     "ar": "قراية الملفات وحيل الـ shell",
+     "summary": {
+      "ar": [
+       {
+        "lead": "حركات بتوفّر وقت:",
+        "items": [
+         {
+          "t": "cd ../..",
+          "d": "بيرجعك خطوتين، وتقدر تكرّرها قد ما تحب."
+         },
+         {
+          "t": "سهم فوق وتحت",
+          "d": "بيجيبوا الأوامر اللي كتبتها قبل كده (command history)."
+         }
+        ]
+       },
+       "زرار TAB بيكمّلك الاسم. لو فيه أكتر من احتمال زي postinst وpostrm، اكتب حرف زيادة واضغط TAB تاني.",
+       "cat (اختصار concatenate) بيعرض محتوى الملف على الشاشة من غير ما يسمحلك تعدّله. نصيحة المدرّس: لو عايز تقرا بس استخدم cat، ومتفتحش الملف في nano علشان متعدّلش فيه بالغلط.",
+       {
+        "lead": "حاجتين كمان:",
+        "items": [
+         {
+          "t": "&&",
+          "d": "بتشغّل أكتر من أمر في سطر واحد ورا بعض."
+         },
+         {
+          "t": "الأسماء اللي فيها مسافات",
+          "d": "زي اللي بيعمله موظفين ويندوز على Samba. حطها بين \"\" أو حط \\ قبل كل مسافة، أو الأسهل استخدم TAB."
+         },
+         {
+          "t": "أفضل ممارسة",
+          "d": "متحطش مسافات في الأسماء أصلًا."
+         }
+        ]
+       }
+      ],
+      "en": [
+       {
+        "lead": "Time savers:",
+        "items": [
+         {
+          "t": "cd ../..",
+          "d": "Goes up two levels; chain as many as you like."
+         },
+         {
+          "t": "Up and Down arrows",
+          "d": "Cycle through the commands you typed before (command history)."
+         }
+        ]
+       },
+       "TAB completes names. If ambiguous, like postinst vs postrm, type one more letter and press TAB again.",
+       "cat (concatenate) prints a file without letting you edit it. His advice: to only read, use cat, and do not open it in nano where you might change it.",
+       {
+        "lead": "Two more things:",
+        "items": [
+         {
+          "t": "&&",
+          "d": "Runs several commands in sequence on one line."
+         },
+         {
+          "t": "Names with spaces",
+          "d": "Common from Windows users on Samba. Wrap them in \"quotes\" or put \\ before each space, or simply use TAB."
+         },
+         {
+          "t": "Best practice",
+          "d": "Avoid spaces in names altogether."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "سهم فوق = الأوامر القديمة",
+       "TAB يكمّل الأسماء",
+       "cat للقراية بس (آمن)",
+       "&& أوامر ورا بعض",
+       "\"...\" أو \\ للمسافات"
+      ],
+      "en": [
+       "Up arrow = history",
+       "TAB completes",
+       "cat = read-only, safe",
+       "&& chains commands",
+       "\"...\" or \\ for spaces"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "cd ../..",
+       "ar": "ارجع خطوتين",
+       "en": "Up two levels"
+      },
+      {
+       "c": "cat test.txt",
+       "ar": "اقرا ملف",
+       "en": "Print a file"
+      },
+      {
+       "c": "cat test.txt && cd /",
+       "ar": "اقرا وبعدين روح /",
+       "en": "Read then go to /"
+      },
+      {
+       "c": "cd \"New folder (2)\"",
+       "ar": "اسم فيه مسافات",
+       "en": "Name with spaces"
+      },
+      {
+       "c": "cd New\\ folder\\ \\(2\\)",
+       "ar": "نفس الحاجة بـ \\",
+       "en": "Same with backslashes"
+      }
+     ],
+     "widgets": [
+      "tab-complete"
+     ]
+    },
+    {
+     "id": "l-2-4",
+     "lec": 2570736,
+     "min": 8,
+     "title": "Managing output (grep, less, |)",
+     "ar": "التحكم في الناتج: grep وless والـ pipe",
+     "summary": {
+      "ar": [
+       "لما تعمل cat لملف كبير زي /var/log/syslog، الناتج أكبر من اللي الشاشة تقدر تحفظه. فهتفتكر إنك شفت كل حاجة وانت فعلًا مشفتش أوله.",
+       {
+        "lead": "الحل: pager.",
+        "items": [
+         {
+          "t": "less",
+          "d": "أشهرهم. بيقسّم الناتج صفحات، تتحرك بـ Page Up وPage Down، وq للخروج."
+         },
+         {
+          "t": "more",
+          "d": "pager تاني بس مبيرجعش لفوق، فالمدرّس بيقول استخدم less دايمًا."
+         }
+        ]
+       },
+       {
+        "lead": "الـ pipe | (Shift + \\) بياخد ناتج أمر ويدّيه لأمر تاني:",
+        "items": [
+         {
+          "t": "cat syslog | less",
+          "d": "يعرض الملف صفحات."
+         },
+         {
+          "t": "cat syslog | grep register",
+          "d": "يطلّعلك بس السطور اللي فيها الكلمة دي وملوّنها."
+         }
+        ]
+       },
+       {
+        "lead": "الفرق بين && و|:",
+        "items": [
+         {
+          "t": "&&",
+          "d": "بتشغّل أمرين ورا بعض، كل واحد لوحده."
+         },
+         {
+          "t": "|",
+          "d": "بتوصّل ناتج الأول جوه التاني قبل ما يطلع على الشاشة."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "cat on a big file like /var/log/syslog produces more than the terminal history can hold. You may think you saw everything when the start scrolled away.",
+       {
+        "lead": "The fix: a pager.",
+        "items": [
+         {
+          "t": "less",
+          "d": "The common one. Splits output into pages, Page Up and Page Down to move, q to quit."
+         },
+         {
+          "t": "more",
+          "d": "Another pager, but it cannot scroll back up, so he says always use less."
+         }
+        ]
+       },
+       {
+        "lead": "The pipe | (Shift + \\) feeds one command's output into another:",
+        "items": [
+         {
+          "t": "cat syslog | less",
+          "d": "Pages through the file."
+         },
+         {
+          "t": "cat syslog | grep register",
+          "d": "Shows only the lines containing that word, highlighted."
+         }
+        ]
+       },
+       {
+        "lead": "&& vs |:",
+        "items": [
+         {
+          "t": "&&",
+          "d": "Runs two commands one after another, each on its own."
+         },
+         {
+          "t": "|",
+          "d": "Passes the first command's output into the second before anything is printed."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "الملفات الكبيرة محتاجة pager",
+       "less أحسن من more",
+       "| بيوصّل ناتج لأمر تاني",
+       "grep يدوّر على كلمة",
+       "/var/log فيه الـ logs"
+      ],
+      "en": [
+       "Big files need a pager",
+       "less beats more",
+       "| pipes output",
+       "grep filters lines",
+       "Logs live in /var/log"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "cat /var/log/syslog | less",
+       "ar": "اقرا صفحة صفحة",
+       "en": "Page through"
+      },
+      {
+       "c": "cat /var/log/syslog | grep error",
+       "ar": "السطور اللي فيها error",
+       "en": "Lines containing error"
+      },
+      {
+       "c": "grep -i error /var/log/syslog",
+       "ar": "نفس الحاجة من غير cat ومن غير حساسية للحروف",
+       "en": "Same, case-insensitive, no cat"
+      }
+     ],
+     "work": {
+      "ar": "ده بالظبط اللي هتعمله مع Docker: `docker logs geoserver | grep -i error` أو `journalctl -u docker | less`. وفي الـ environment card لازم تكتب فين الـ logs.",
+      "en": "Exactly what you’ll do with Docker: `docker logs geoserver | grep -i error` or `journalctl -u docker | less`. The environment card asks where logs are."
+     },
+     "widgets": [
+      "pipe-flow"
+     ]
+    },
+    {
+     "id": "l-2-5",
+     "lec": 2570728,
+     "min": 10,
+     "title": "Copying and moving files (mv, cp, rsync)",
+     "ar": "النسخ والنقل: cp وmv وrsync",
+     "summary": {
+      "ar": [
+       "mv (move) بينقل ملف أو فولدر: mv المصدر المكان. بعد النقل مبيبقاش موجود في المكان القديم، وmv كمان بيغيّر الاسم.",
+       {
+        "lead": "النسخ:",
+        "items": [
+         {
+          "t": "cp",
+          "d": "copy: بينسخ ملف."
+         },
+         {
+          "t": "cp -R",
+          "d": "لنسخ فولدر. R يعني recursive، زي ما rm محتاج -R للفولدر المليان. المدرّس بيقول دي من الحاجات اللي بتتنسي بسهولة."
+         }
+        ]
+       },
+       {
+        "lead": "rsync أقوى: بيوريك التقدّم والسرعة والوقت. الخيارات اللي استخدمها:",
+        "items": [
+         {
+          "t": "-a",
+          "d": "archive."
+         },
+         {
+          "t": "-v",
+          "d": "verbose: يكتبلك اللي بيحصل."
+         },
+         {
+          "t": "-z",
+          "d": "ضغط."
+         },
+         {
+          "t": "-P",
+          "d": "progress: يوريك التقدّم."
+         }
+        ]
+       },
+       "مع cp العادي لو بتنسخ داتا كبيرة هتفضل باصص على cursor بيرمش من غير ما تعرف فاضل قد إيه."
+      ],
+      "en": [
+       "mv (move) moves a file or directory: mv source destination. It no longer exists at the source, and mv also renames.",
+       {
+        "lead": "Copying:",
+        "items": [
+         {
+          "t": "cp",
+          "d": "copy: copies a file."
+         },
+         {
+          "t": "cp -R",
+          "d": "To copy a directory. R = recursive, just like rm needs -R for a non-empty directory. He says this is easy to forget."
+         }
+        ]
+       },
+       {
+        "lead": "rsync is more powerful: it shows progress, speed and time. Options he used:",
+        "items": [
+         {
+          "t": "-a",
+          "d": "archive."
+         },
+         {
+          "t": "-v",
+          "d": "verbose: prints what is happening."
+         },
+         {
+          "t": "-z",
+          "d": "compress."
+         },
+         {
+          "t": "-P",
+          "d": "progress: shows how far along it is."
+         }
+        ]
+       },
+       "With plain cp on big data you just stare at a blinking cursor with no idea how much is left."
+      ]
+     },
+     "points": {
+      "ar": [
+       "mv = نقل أو تغيير اسم",
+       "cp للملفات",
+       "cp -R للفولدرات",
+       "rsync -avzP للداتا الكبيرة",
+       "من غير -v مش هتشوف حاجة"
+      ],
+      "en": [
+       "mv = move or rename",
+       "cp for files",
+       "cp -R for directories",
+       "rsync -avzP for big data",
+       "Without -v you see nothing"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "mv moveme ~",
+       "ar": "انقل للبيت",
+       "en": "Move to home"
+      },
+      {
+       "c": "mv old.txt new.txt",
+       "ar": "غيّر اسم",
+       "en": "Rename"
+      },
+      {
+       "c": "cp test1 ~",
+       "ar": "انسخ ملف",
+       "en": "Copy a file"
+      },
+      {
+       "c": "cp -R copyme ~",
+       "ar": "انسخ فولدر",
+       "en": "Copy a directory"
+      },
+      {
+       "c": "rsync -avzP copyme ~",
+       "ar": "انسخ وشوف التقدّم",
+       "en": "Copy with progress"
+      }
+     ],
+     "widgets": [
+      "cp-mv"
+     ]
+    },
+    {
+     "id": "l-2-6",
+     "lec": 2570730,
+     "min": 8,
+     "title": "How do I turn this thing off? (shutdown)",
+     "ar": "إزاي أطفي السيرفر؟",
+     "summary": {
+      "ar": [
+       "الإطفاء محتاج صلاحية root، فلازم sudo. sudo shutdown -h now بيطفي خالص: الـ h يعني halt، ومن غيرها بعض الأنظمة بتنزل لـ single user mode بس ومبتطفيش.",
+       {
+        "lead": "تقدر تحدد وقت ورسالة للمستخدمين، مثلًا: sudo shutdown -h +10 \"System going down for repair\"",
+        "items": [
+         {
+          "t": "+10",
+          "d": "بعد 10 دقايق."
+         },
+         {
+          "t": "17:00",
+          "d": "ساعة معيّنة بنظام 24 ساعة."
+         },
+         {
+          "t": "Ctrl+C",
+          "d": "بيلغي الإطفاء المجدول."
+         }
+        ]
+       },
+       {
+        "lead": "الـ restart:",
+        "items": [
+         {
+          "t": "sudo shutdown -r now",
+          "d": "بيعمل restart."
+         },
+         {
+          "t": "sudo reboot",
+          "d": "نفس الحاجة، هو أصلًا بينادي shutdown -r. بس المدرّس بيفضّل shutdown لأنك تقدر تحدد وقت ورسالة."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "Shutting down needs root, hence sudo. sudo shutdown -h now powers off: -h = halt, and without it some systems only drop to single-user mode.",
+       {
+        "lead": "You can set a time and a message for logged-in users, for example: sudo shutdown -h +10 \"System going down for repair\"",
+        "items": [
+         {
+          "t": "+10",
+          "d": "In ten minutes."
+         },
+         {
+          "t": "17:00",
+          "d": "A specific 24-hour time."
+         },
+         {
+          "t": "Ctrl+C",
+          "d": "Cancels the scheduled shutdown."
+         }
+        ]
+       },
+       {
+        "lead": "Rebooting:",
+        "items": [
+         {
+          "t": "sudo shutdown -r now",
+          "d": "Reboots."
+         },
+         {
+          "t": "sudo reboot",
+          "d": "Does the same; it calls shutdown -r. He prefers shutdown for the time and message options."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "محتاج sudo",
+       "-h = اطفي، -r = restart",
+       "+10 أو 17:00 للتوقيت",
+       "رسالة للمستخدمين",
+       "reboot = shutdown -r"
+      ],
+      "en": [
+       "Needs sudo",
+       "-h halt, -r reboot",
+       "+10 or 17:00 timing",
+       "Message to users",
+       "reboot = shutdown -r"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo shutdown -h now",
+       "ar": "اطفي دلوقتي",
+       "en": "Power off now",
+       "danger": true
+      },
+      {
+       "c": "sudo shutdown -r now",
+       "ar": "restart دلوقتي",
+       "en": "Reboot now",
+       "danger": true
+      },
+      {
+       "c": "sudo shutdown -h +10 \"Maintenance\"",
+       "ar": "اطفي بعد 10 دقايق برسالة",
+       "en": "Halt in 10 min with message"
+      },
+      {
+       "c": "sudo shutdown -c",
+       "ar": "الغي الإطفاء المجدول",
+       "en": "Cancel scheduled shutdown"
+      }
+     ],
+     "work": {
+      "ar": "⚠️ على سيرفر الشغل (حتى testing) متعملش reboot ولا shutdown من غير ما تستأذن مدير التسليم أو Poula. ده بيوقّف الخدمة على ناس تانية.",
+      "en": "⚠️ Never reboot or shut down a work server (even testing) without asking the Delivery Manager or Poula: it stops services for others."
+     }
+    },
+    {
+     "id": "l-2-7",
+     "lec": 2580208,
+     "min": 9,
+     "bonus": true,
+     "title": "BONUS: System runlevels (telinit)",
+     "ar": "فيديو إضافي: الـ runlevels",
+     "summary": {
+      "ar": [
+       {
+        "lead": "الـ runlevel هو «وضع» النظام:",
+        "items": [
+         {
+          "t": "0",
+          "d": "مطفي (halt)."
+         },
+         {
+          "t": "1 أو S",
+          "d": "single user mode، زي Safe Mode: الأدمن بس."
+         },
+         {
+          "t": "2",
+          "d": "الوضع العادي في Ubuntu."
+         },
+         {
+          "t": "3 لـ 5",
+          "d": "في Ubuntu وDebian زي 2 بالظبط."
+         },
+         {
+          "t": "6",
+          "d": "reboot."
+         },
+         {
+          "t": "الأمر runlevel",
+          "d": "بيوريك الوضع السابق والحالي. N 2 يعني مفيش سابق والحالي 2."
+         }
+        ]
+       },
+       "telinit بيغيّر الـ runlevel. المدرّس جرّب telinit 1 في الفيديو فقفل اتصال SSH بتاعه، ولما رجع لـ 2 السيرفر علّق واضطر يعمل hard reboot.",
+       "الدرس: متستخدمش telinit 0 للإطفاء، استخدم shutdown لأنه بيقفل البرامج صح. الفيديو ده مش عليه أسئلة."
+      ],
+      "en": [
+       {
+        "lead": "A runlevel is a system mode:",
+        "items": [
+         {
+          "t": "0",
+          "d": "Halt (off)."
+         },
+         {
+          "t": "1 or S",
+          "d": "Single-user mode, like Safe Mode: admin only."
+         },
+         {
+          "t": "2",
+          "d": "Normal mode on Ubuntu."
+         },
+         {
+          "t": "3 to 5",
+          "d": "Same as 2 on Ubuntu and Debian."
+         },
+         {
+          "t": "6",
+          "d": "Reboot."
+         },
+         {
+          "t": "The runlevel command",
+          "d": "Shows previous and current. N 2 means no previous, current is 2."
+         }
+        ]
+       },
+       "telinit changes the runlevel. He tried telinit 1 in the video, lost his SSH session, and the box froze returning to 2, needing a hard reboot.",
+       "Lesson: do not use telinit 0 to power off; use shutdown so programs close cleanly. This video is not quizzed."
+      ]
+     },
+     "points": {
+      "ar": [
+       "0 مطفي، 1 single user، 2 عادي، 6 reboot",
+       "telinit خطر",
+       "استخدم shutdown دايمًا"
+      ],
+      "en": [
+       "0 halt, 1 single, 2 normal, 6 reboot",
+       "telinit is risky",
+       "Always use shutdown"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "runlevel",
+       "ar": "الوضع الحالي (قديم)",
+       "en": "Current runlevel (legacy)"
+      },
+      {
+       "c": "systemctl get-default",
+       "ar": "الوضع الافتراضي (حديث)",
+       "en": "Default target (modern)"
+      }
+     ],
+     "work": {
+      "ar": "Ubuntu الحديث بيستخدم systemd بدل runlevels، والمقابل اسمه targets (multi-user.target = الوضع العادي للسيرفر). والأمر اللي هتعيش بيه في الشغل: `systemctl status docker` و`sudo systemctl restart docker`.",
+      "en": "Modern Ubuntu uses systemd targets instead (multi-user.target ≈ normal server mode). Your daily commands: `systemctl status docker`, `sudo systemctl restart docker`."
+     },
+     "widgets": [
+      "runlevels"
+     ]
+    },
+    {
+     "id": "l-2-8",
+     "lec": 2580248,
+     "min": 9,
+     "title": "Root privileges (sudo, su, /etc/sudoers)",
+     "ar": "صلاحيات root: sudo وsu وsudoers",
+     "summary": {
+      "ar": [
+       "sudo بيشتغل لأن اليوزر بتاعك عضو في جروب اسمه sudo، والملف /etc/sudoers فيه سطر بيقول «أعضاء جروب sudo يقدروا ينفذوا أي أمر». الطريف إنك محتاج sudo علشان تقرا الملف ده أصلًا.",
+       "أفضل ممارسة: ادّي كل يوزر الصلاحيات اللي محتاجها لشغله بس (least privilege). حتى لو الموظفين أمناء، الناس بتغلط، وممكن حد يسرق حساب.",
+       {
+        "lead": "su (substitute user) بيخليك تبقى يوزر تاني، وبتكتب باسورد اليوزر ده مش باسوردك:",
+        "items": [
+         {
+          "t": "su test1",
+          "d": "لما بقى test1 وجرّب sudo طلعله: test1 is not in the sudoers file. This incident will be reported."
+         },
+         {
+          "t": "exit",
+          "d": "بيرجّعك ليوزرك."
+         },
+         {
+          "t": "su لوحدها",
+          "d": "بتحاول تخليك root وهتفشل لأن root مالوش باسورد."
+         }
+        ]
+       },
+       "الملف /etc/sudoers ميتعدّلش بـ nano أبدًا. بيتعدّل بـ visudo بس، لأنه بيتأكد إن الملف سليم قبل ما يحفظ، وغلطة فيه ممكن تقفلك برّا السيستم."
+      ],
+      "en": [
+       "sudo works because your user is in the sudo group, and /etc/sudoers has a line saying members of group sudo may run any command. Ironically you need sudo just to read that file.",
+       "Best practice: give each user only what their job needs (least privilege). Trustworthy people still make mistakes, and accounts get stolen.",
+       {
+        "lead": "su (substitute user) makes you another user; you type that user's password, not yours:",
+        "items": [
+         {
+          "t": "su test1",
+          "d": "As test1, sudo replied: test1 is not in the sudoers file. This incident will be reported."
+         },
+         {
+          "t": "exit",
+          "d": "Returns you to your own user."
+         },
+         {
+          "t": "Plain su",
+          "d": "Tries to make you root and fails, since root has no password."
+         }
+        ]
+       },
+       "Never edit /etc/sudoers with nano. Use visudo only: it validates the file before saving, and a broken sudoers can lock you out."
+      ]
+     },
+     "points": {
+      "ar": [
+       "جروب sudo = صلاحية root",
+       "/etc/sudoers بيحدد مين يعمل إيه",
+       "least privilege",
+       "su = بقيت يوزر تاني بباسورده",
+       "visudo بس لتعديل sudoers"
+      ],
+      "en": [
+       "sudo group = root rights",
+       "/etc/sudoers defines who can do what",
+       "Least privilege",
+       "su = become another user (their password)",
+       "Edit sudoers only with visudo"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo cat /etc/sudoers",
+       "ar": "اقرا الملف",
+       "en": "Read sudoers"
+      },
+      {
+       "c": "su test1",
+       "ar": "ابقى test1",
+       "en": "Become test1"
+      },
+      {
+       "c": "groups",
+       "ar": "انا في أنهي جروبات",
+       "en": "My groups"
+      },
+      {
+       "c": "exit",
+       "ar": "ارجع لليوزر بتاعك",
+       "en": "Back to your user"
+      },
+      {
+       "c": "sudo visudo",
+       "ar": "عدّل sudoers بأمان",
+       "en": "Safely edit sudoers"
+      }
+     ],
+     "widgets": [
+      "users-groups"
+     ]
+    },
+    {
+     "id": "l-2-9",
+     "lec": 2399628,
+     "min": 6,
+     "title": "Finding help when you need it",
+     "ar": "إزاي تلاقي مساعدة",
+     "summary": {
+      "ar": [
+       "مفيش checkbox ولا قوائم على السيرفر، فلازم تعرف الأمر بيعمل إيه وخياراته. man (manual) بيفتح الكتالوج وq للخروج: man cat بيقولك إنه بيعمل concatenate ويطبع على الشاشة.",
+       {
+        "lead": "أمثلة:",
+        "items": [
+         {
+          "t": "man df",
+          "d": "يوريك إن df بيعرض مساحة الهارد، وإن -h معناها human-readable: بالـ GB بدل أرقام طويلة."
+         },
+         {
+          "t": "man rsync",
+          "d": "فيه أمثلة جاهزة."
+         }
+        ]
+       },
+       {
+        "lead": "الطريقة التانية: --help، وبتختلف من برنامج للتاني:",
+        "items": [
+         {
+          "t": "rsync",
+          "d": "بيقبل -help."
+         },
+         {
+          "t": "cat",
+          "d": "محتاج --help، ولو كتبت حاجة غلط cat نفسه بيقولك جرّب cat --help."
+         },
+         {
+          "t": "الفكرة",
+          "d": "مش لازم تحفظ كل حاجة، لازم تعرف تدوّر."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "No checkboxes or menus on a server, so you must know what a command does and its options. man (manual) opens the catalogue and q quits: man cat says it concatenates and prints to the screen.",
+       {
+        "lead": "Examples:",
+        "items": [
+         {
+          "t": "man df",
+          "d": "Shows that df reports disk usage and that -h means human-readable: GB instead of long numbers."
+         },
+         {
+          "t": "man rsync",
+          "d": "Includes ready examples."
+         }
+        ]
+       },
+       {
+        "lead": "The other way: --help, and it varies by program:",
+        "items": [
+         {
+          "t": "rsync",
+          "d": "Accepts -help."
+         },
+         {
+          "t": "cat",
+          "d": "Needs --help, and on a bad option cat itself suggests trying cat --help."
+         },
+         {
+          "t": "The idea",
+          "d": "You do not memorise everything; you learn to look it up."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "man <أمر> = الكتالوج",
+       "q للخروج",
+       "--help ملخص سريع",
+       "مش لازم تحفظ، لازم تعرف تدوّر"
+      ],
+      "en": [
+       "man <cmd> = manual",
+       "q quits",
+       "--help = quick summary",
+       "Look up, don’t memorise"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "man cat",
+       "ar": "كتالوج cat",
+       "en": "Manual for cat"
+      },
+      {
+       "c": "man df",
+       "ar": "كتالوج df",
+       "en": "Manual for df"
+      },
+      {
+       "c": "cat --help",
+       "ar": "ملخص خيارات cat",
+       "en": "cat options"
+      }
+     ],
+     "work": {
+      "ar": "جرّب كمان `tldr docker` (بعد `sudo apt install tldr`): أمثلة قصيرة جاهزة. ومع Docker: `docker logs --help`.",
+      "en": "Also try `tldr docker` (after `sudo apt install tldr`) for short examples, and `docker logs --help`."
+     }
+    }
+   ],
+   "quiz": [
+    {
+     "q": {
+      "en": "The 'root' account is locked by default, so you cannot login or su as root.",
+      "ar": "الـ root مقفول افتراضيًا، فمش هتعرف تدخل بيه ولا تعمل su."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح، بنستخدم sudo.",
+      "en": "True — use sudo."
+     }
+    },
+    {
+     "q": {
+      "en": "Which command gains root privileges while root is locked?",
+      "ar": "إزاي تاخد صلاحية أدمن والـ root مقفول؟"
+     },
+     "o": [
+      "su",
+      "sudo",
+      "root",
+      "admin"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "sudo.",
+      "en": "sudo."
+     }
+    },
+    {
+     "q": {
+      "en": "The command 'rmdir' will only work on empty directories.",
+      "ar": "rmdir بيمسح الفولدر الفاضي بس."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح. للمليان rm -R.",
+      "en": "True. Use rm -R otherwise."
+     }
+    },
+    {
+     "q": {
+      "en": "Which command lists the contents of the current directory?",
+      "ar": "أنهي أمر بيعرض محتويات الفولدر؟"
+     },
+     "o": [
+      "cd",
+      "ls",
+      "pwd",
+      "cat"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "ls.",
+      "en": "ls."
+     }
+    },
+    {
+     "q": {
+      "en": "The TAB key can be used to complete file names and paths.",
+      "ar": "TAB بيكمّل الأسماء."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "Quotes can be used for paths and file names which include spaces.",
+      "ar": "ممكن تستخدم \"\" للأسماء اللي فيها مسافات."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح، أو \\.",
+      "en": "True, or backslashes."
+     }
+    },
+    {
+     "q": {
+      "en": "Which symbols run additional commands from a single command line?",
+      "ar": "إيه الرمز اللي بيشغّل أكتر من أمر في سطر؟"
+     },
+     "o": [
+      "&&",
+      "||",
+      "##",
+      "%%"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "&&.",
+      "en": "&&."
+     }
+    },
+    {
+     "q": {
+      "en": "What is a pager?",
+      "ar": "يعني إيه pager؟"
+     },
+     "o": [
+      "A program that manages output by creating pages to browse",
+      "A network messenger",
+      "A text editor"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "زي less.",
+      "en": "Like less."
+     }
+    },
+    {
+     "q": {
+      "en": "Using 'cp', the -verbose option will show copy progress.",
+      "ar": "cp -v بيوريك التقدّم."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط. للتقدّم rsync -P.",
+      "en": "False — use rsync -P."
+     }
+    },
+    {
+     "q": {
+      "en": "The command 'mv' is short for:",
+      "ar": "mv اختصار إيه؟"
+     },
+     "o": [
+      "move",
+      "make volume",
+      "multi-view"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "move.",
+      "en": "move."
+     }
+    },
+    {
+     "q": {
+      "en": "'rsync' is useful for copying large amounts of data because it can show progress.",
+      "ar": "rsync كويس للداتا الكبيرة لأنه بيوريك التقدّم."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "Select the correct shutdown (halt) syntax:",
+      "ar": "الأمر الصح للإطفاء:"
+     },
+     "o": [
+      "sudo shutdown -h now",
+      "shutdown off",
+      "sudo halt -r"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "-h = halt.",
+      "en": "-h = halt."
+     }
+    },
+    {
+     "q": {
+      "en": "'sudo reboot' and 'sudo shutdown -r now' do the same thing.",
+      "ar": "sudo reboot وsudo shutdown -r now نفس الحاجة."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "Select the command for displaying a program's manual.",
+      "ar": "أمر الكتالوج:"
+     },
+     "o": [
+      "help",
+      "man",
+      "info-me"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "man.",
+      "en": "man."
+     }
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": {
+    "ar": "Day 2: إدارة النظام",
+    "en": "Day 2 – System Management"
+   },
+   "summary": {
+    "ar": "الوقت، المستخدمين والجروبات، تسطيب البرامج، الشبكة، الصلاحيات، والهاردات.",
+    "en": "Date/time, users and groups, installing software, networking, permissions and disks."
+   },
+   "lessons": [
+    {
+     "id": "l-3-1",
+     "lec": 2581424,
+     "min": 4,
+     "title": "Changing the system date and time",
+     "ar": "التاريخ والوقت",
+     "summary": {
+      "ar": [
+       "date بيعرض التاريخ والوقت ومحتاجش root.",
+       {
+        "lead": "التعديل محتاج sudo وبصيغة ثابتة: sudo date MMDDhhmmYYYY.ss",
+        "items": [
+         {
+          "t": "MM",
+          "d": "الشهر."
+         },
+         {
+          "t": "DD",
+          "d": "اليوم."
+         },
+         {
+          "t": "hh",
+          "d": "الساعة."
+         },
+         {
+          "t": "mm",
+          "d": "الدقيقة."
+         },
+         {
+          "t": "YYYY",
+          "d": "السنة 4 أرقام."
+         },
+         {
+          "t": ".ss",
+          "d": "نقطة وبعدها الثواني."
+         }
+        ]
+       },
+       "مثال المدرّس: sudo date 082117051986.59 = 21 أغسطس 1986 الساعة 17:05:59. متنساش النقطة قبل الثواني.",
+       "حكايته: كان عنده سيرفر ساعة حضور وانصراف بيقدّم 5 لـ 10 دقايق كل شهر أو اتنين، فكان لازم يظبطه يدويًا."
+      ],
+      "en": [
+       "date shows the date and time without root.",
+       {
+        "lead": "Setting it needs sudo and a fixed format: sudo date MMDDhhmmYYYY.ss",
+        "items": [
+         {
+          "t": "MM",
+          "d": "Month."
+         },
+         {
+          "t": "DD",
+          "d": "Day."
+         },
+         {
+          "t": "hh",
+          "d": "Hour."
+         },
+         {
+          "t": "mm",
+          "d": "Minute."
+         },
+         {
+          "t": "YYYY",
+          "d": "4-digit year."
+         },
+         {
+          "t": ".ss",
+          "d": "A dot, then seconds."
+         }
+        ]
+       },
+       "His example: sudo date 082117051986.59 = 21 Aug 1986 at 17:05:59. Do not forget the dot before seconds.",
+       "Story: a time-clock server drifted 5 to 10 minutes fast every month or two, so he had to correct it manually."
+      ]
+     },
+     "points": {
+      "ar": [
+       "date للعرض من غير root",
+       "sudo date MMDDhhmmYYYY.ss",
+       "النقطة قبل الثواني",
+       "الوقت المظبوط مهم للـ logs"
+      ],
+      "en": [
+       "date needs no root to view",
+       "sudo date MMDDhhmmYYYY.ss",
+       "Dot before seconds",
+       "Correct time matters for logs"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "date",
+       "ar": "التاريخ والوقت",
+       "en": "Show date/time"
+      },
+      {
+       "c": "sudo date 031322302015.00",
+       "ar": "اضبط الوقت (طريقة الكورس)",
+       "en": "Set time (course way)"
+      }
+     ],
+     "work": {
+      "ar": "النهاردة: `timedatectl` يعرض الوقت والـ timezone وهل NTP شغال (مزامنة أوتوماتيك، فمش هتحتاج تظبط يدوي). `sudo timedatectl set-timezone Asia/Riyadh` لتغيير المنطقة.",
+      "en": "Today: `timedatectl` shows time, timezone and NTP sync (so manual fixes are rarely needed). `sudo timedatectl set-timezone Asia/Riyadh` changes zone."
+     }
+    },
+    {
+     "id": "l-3-2",
+     "lec": 2570734,
+     "min": 5,
+     "title": "User & group management, Part 1 (adduser, addgroup)",
+     "ar": "المستخدمين والجروبات (1)",
+     "summary": {
+      "ar": [
+       "sudo adduser test1 بيعمل يوزر. بيسألك على الباسورد ومش هتشوفه وانت بتكتب، وبعدين شوية بيانات اختيارية زي الاسم والغرفة والتليفون، وبعدين Y.",
+       "sudo addgroup testgroup بيعمل جروب. فايدة الجروب: تدّي الصلاحيات للجروب مرة واحدة، وأي موظف جديد تضيفه للجروب ياخدها، بدل ما تظبط صلاحيات كل واحد لوحده.",
+       {
+        "lead": "أوامر وملفات مهمة:",
+        "items": [
+         {
+          "t": "groups",
+          "d": "بيعرض جروبات اليوزر الحالي بس. ناس كتير فاكرة إنه بيعرض كل جروبات السيرفر."
+         },
+         {
+          "t": "groups test1",
+          "d": "جروبات يوزر معيّن."
+         },
+         {
+          "t": "cat /etc/group",
+          "d": "كل الجروبات على السيرفر."
+         },
+         {
+          "t": "cat /etc/passwd",
+          "d": "كل اليوزرز. آخر خانة فيه (/bin/bash) هي الـ shell الافتراضي."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "sudo adduser test1 creates a user. It prompts for a hidden password, then optional details like name, room and phone, then Y.",
+       "sudo addgroup testgroup creates a group. Groups let you grant permissions once, and any new staff member added to the group gets them, instead of configuring each person.",
+       {
+        "lead": "Key commands and files:",
+        "items": [
+         {
+          "t": "groups",
+          "d": "Shows only the current user's groups. Many people think it lists all groups on the server."
+         },
+         {
+          "t": "groups test1",
+          "d": "Groups of a specific user."
+         },
+         {
+          "t": "cat /etc/group",
+          "d": "All groups on the server."
+         },
+         {
+          "t": "cat /etc/passwd",
+          "d": "All users. Its last field (/bin/bash) is the default shell."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "adduser للمستخدم، addgroup للجروب",
+       "الصلاحيات على الجروب أسهل",
+       "groups = جروبات اليوزر الحالي",
+       "/etc/group كل الجروبات",
+       "/etc/passwd كل اليوزرز"
+      ],
+      "en": [
+       "adduser / addgroup",
+       "Grant permissions to groups",
+       "groups = current user only",
+       "/etc/group lists groups",
+       "/etc/passwd lists users"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo adduser test1",
+       "ar": "يوزر جديد",
+       "en": "New user"
+      },
+      {
+       "c": "sudo addgroup testgroup",
+       "ar": "جروب جديد",
+       "en": "New group"
+      },
+      {
+       "c": "groups test1",
+       "ar": "جروبات test1",
+       "en": "test1’s groups"
+      },
+      {
+       "c": "cat /etc/group",
+       "ar": "كل الجروبات",
+       "en": "All groups"
+      },
+      {
+       "c": "cat /etc/passwd",
+       "ar": "كل اليوزرز",
+       "en": "All users"
+      }
+     ],
+     "widgets": [
+      "passwd-line"
+     ]
+    },
+    {
+     "id": "l-3-3",
+     "lec": 2581992,
+     "min": 4,
+     "title": "User & group management, Part 2 (passwd, userdel, groupdel)",
+     "ar": "المستخدمين والجروبات (2)",
+     "summary": {
+      "ar": [
+       "sudo passwd test1 بيغيّر باسورد test1 من غير ما يسألك على الباسورد القديم. ده بيوريك قوة sudo، وعلشان كده متضيفش أي حد لجروب sudo.",
+       {
+        "lead": "المسح والجروبات:",
+        "items": [
+         {
+          "t": "sudo deluser اسم",
+          "d": "يمسح يوزر."
+         },
+         {
+          "t": "sudo delgroup اسم",
+          "d": "يمسح جروب."
+         },
+         {
+          "t": "sudo adduser test1 testi",
+          "d": "يضيف test1 لجروب testi."
+         },
+         {
+          "t": "sudo deluser test1 testi",
+          "d": "يشيله من الجروب."
+         },
+         {
+          "t": "groups test1",
+          "d": "تتأكد بيه."
+         }
+        ]
+       },
+       {
+        "lead": "ملاحظات:",
+        "items": [
+         {
+          "t": "useradd وuserdel وgroupdel",
+          "d": "أوامر شبه اللي فوق بتعمل نفس الفكرة، بس المدرّس بيفضّل adduser وdeluser لأنها أبسط."
+         },
+         {
+          "t": "sudo adduser اسم sudo",
+          "d": "بيدّيه صلاحية sudo من غير ما تلمس ملف sudoers."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "sudo passwd test1 changes test1's password without asking for the old one. That shows sudo's power, so do not add everyone to the sudo group.",
+       {
+        "lead": "Deleting and groups:",
+        "items": [
+         {
+          "t": "sudo deluser name",
+          "d": "Deletes a user."
+         },
+         {
+          "t": "sudo delgroup name",
+          "d": "Deletes a group."
+         },
+         {
+          "t": "sudo adduser test1 testi",
+          "d": "Adds test1 to group testi."
+         },
+         {
+          "t": "sudo deluser test1 testi",
+          "d": "Removes it from the group."
+         },
+         {
+          "t": "groups test1",
+          "d": "Verifies."
+         }
+        ]
+       },
+       {
+        "lead": "Notes:",
+        "items": [
+         {
+          "t": "useradd, userdel, groupdel",
+          "d": "Similar commands doing the same job, but he prefers adduser and deluser for simplicity."
+         },
+         {
+          "t": "sudo adduser name sudo",
+          "d": "Grants sudo without touching the sudoers file."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "sudo passwd مش بيسأل على القديم",
+       "deluser / delgroup للمسح",
+       "adduser user group = ضيفه للجروب",
+       "deluser user group = شيله",
+       "adduser user sudo = اديله أدمن"
+      ],
+      "en": [
+       "sudo passwd skips old password",
+       "deluser / delgroup",
+       "adduser user group adds",
+       "deluser user group removes",
+       "adduser user sudo grants admin"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo passwd test1",
+       "ar": "غيّر باسورد",
+       "en": "Change password"
+      },
+      {
+       "c": "sudo deluser quest1",
+       "ar": "امسح يوزر",
+       "en": "Delete user",
+       "danger": true
+      },
+      {
+       "c": "sudo delgroup luda",
+       "ar": "امسح جروب",
+       "en": "Delete group"
+      },
+      {
+       "c": "sudo adduser test1 testi",
+       "ar": "ضيف لجروب",
+       "en": "Add to group"
+      },
+      {
+       "c": "sudo deluser test1 testi",
+       "ar": "شيل من جروب",
+       "en": "Remove from group"
+      },
+      {
+       "c": "sudo usermod -aG docker ahmed",
+       "ar": "نفس الفكرة بـ usermod (هتحتاجها مع Docker)",
+       "en": "Same via usermod (needed for Docker)"
+      }
+     ],
+     "work": {
+      "ar": "علشان تشغّل docker من غير sudo بيضيفوا اليوزر لجروب docker: `sudo usermod -aG docker $USER` وبعدين تخرج وتدخل تاني. اسأل Poula الأول لأن جروب docker تقريبًا زي root.",
+      "en": "To run docker without sudo, users are added to the docker group (`sudo usermod -aG docker $USER`, then re-login). Ask Poula first: the docker group is nearly root."
+     }
+    },
+    {
+     "id": "l-3-4",
+     "lec": 2570726,
+     "min": 9,
+     "title": "Installing programs and understanding dependencies (apt-get, do-release-upgrade)",
+     "ar": "تسطيب البرامج والـ dependencies",
+     "summary": {
+      "ar": [
+       "sudo apt-get install اسم_البرنامج بيسطّب البرنامج. أي برنامج في Linux محتاج حاجات تانية علشان يشتغل زي مكتبات وملفات وبرامج تانية، اسمها dependencies، وapt بيجيبها لوحده (هتشوف Building dependency tree).",
+       "مش عارف اسم البرنامج؟ apt-cache search ftp بيدوّرلك على كل البرامج اللي ليها علاقة بـ FTP.",
+       {
+        "lead": "البرامج بتيجي من مخازن اسمها repositories، متغلّفة في package بامتداد .deb زي setup.exe في ويندوز:",
+        "items": [
+         {
+          "t": "sudo apt-get update",
+          "d": "بيحدّث «فهرس» المخازن بس، ومش بيحدّث البرامج."
+         },
+         {
+          "t": "sudo apt-get upgrade",
+          "d": "هو اللي بيحدّث البرامج نفسها. الخلط بينهم غلطة شائعة جدًا."
+         }
+        ]
+       },
+       {
+        "lead": "كمان:",
+        "items": [
+         {
+          "t": "/etc/apt/sources.list",
+          "d": "قايمة المخازن. السطر اللي قبله # ده comment متعطّل: شيل الـ # علشان تفعّل مخزن، وبعدين اعمل update."
+         },
+         {
+          "t": "sudo do-release-upgrade",
+          "d": "بيطلّعك إصدار Ubuntu أحدث. نسخ LTS بتاخد دعم سنين."
+         },
+         {
+          "t": "sudo apt-get remove",
+          "d": "بيشيل البرنامج."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "sudo apt-get install name installs a program. Linux programs need other pieces like libraries, files and programs, called dependencies, and apt fetches them automatically (you see Building dependency tree).",
+       "Do not know the name? apt-cache search ftp lists everything FTP-related.",
+       {
+        "lead": "Software comes from repositories, wrapped as .deb packages like setup.exe on Windows:",
+        "items": [
+         {
+          "t": "sudo apt-get update",
+          "d": "Only refreshes the repository indexes; it does not upgrade programs."
+         },
+         {
+          "t": "sudo apt-get upgrade",
+          "d": "Actually upgrades the installed programs. Mixing them up is a very common mistake."
+         }
+        ]
+       },
+       {
+        "lead": "Also:",
+        "items": [
+         {
+          "t": "/etc/apt/sources.list",
+          "d": "The list of repositories. A line starting with # is a disabled comment: remove the # to enable a repo, then update."
+         },
+         {
+          "t": "sudo do-release-upgrade",
+          "d": "Moves to a newer Ubuntu release. LTS releases get years of support."
+         },
+         {
+          "t": "sudo apt-get remove",
+          "d": "Uninstalls a program."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "install يسطّب ويجيب الـ dependencies",
+       "update = الفهرس بس",
+       "upgrade = البرامج نفسها",
+       "apt-cache search يدوّر",
+       "sources.list = قايمة المخازن، # = comment",
+       "remove يشيل"
+      ],
+      "en": [
+       "install pulls dependencies",
+       "update = indexes only",
+       "upgrade = programs",
+       "apt-cache search finds",
+       "sources.list, # = comment",
+       "remove uninstalls"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo apt-get update",
+       "ar": "حدّث الفهرس",
+       "en": "Refresh indexes"
+      },
+      {
+       "c": "sudo apt-get upgrade",
+       "ar": "حدّث البرامج",
+       "en": "Upgrade programs"
+      },
+      {
+       "c": "apt-cache search ftp",
+       "ar": "دوّر على برنامج",
+       "en": "Search packages"
+      },
+      {
+       "c": "sudo apt-get install htop",
+       "ar": "سطّب",
+       "en": "Install"
+      },
+      {
+       "c": "sudo apt-get remove htop",
+       "ar": "شيل",
+       "en": "Remove"
+      },
+      {
+       "c": "sudo nano /etc/apt/sources.list",
+       "ar": "عدّل المخازن",
+       "en": "Edit repositories"
+      }
+     ],
+     "work": {
+      "ar": "النهاردة بنكتب `apt` بدل `apt-get` (أسهل وبيوريك progress)، و`apt search` بدل apt-cache search. والمخازن بقت في `/etc/apt/sources.list.d/`. وعلى سيرفر شغل: متعملش upgrade ولا do-release-upgrade من غير موافقة، لأنها ممكن تغيّر نسخ برامج شغالة.",
+      "en": "Today we type `apt` (friendlier, shows progress) and `apt search`; repos live in `/etc/apt/sources.list.d/`. On work servers, never upgrade or do-release-upgrade without approval."
+     },
+     "widgets": [
+      "apt-flow"
+     ]
+    },
+    {
+     "id": "l-3-5",
+     "lec": 2541082,
+     "min": 11,
+     "title": "Basic networking (ifconfig, ifup, ifdown, /etc/network/interfaces)",
+     "ar": "أساسيات الشبكة",
+     "summary": {
+      "ar": [
+       {
+        "lead": "ifconfig زي ipconfig في ويندوز (if = interface). بيعرض كروت الشبكة:",
+        "items": [
+         {
+          "t": "eth0",
+          "d": "كابل."
+         },
+         {
+          "t": "wlan0",
+          "d": "واي فاي."
+         },
+         {
+          "t": "lo",
+          "d": "loopback، متشغلش بالك بيه."
+         },
+         {
+          "t": "inet addr",
+          "d": "جنبه هتلاقي الـ IP."
+         },
+         {
+          "t": "MAC address",
+          "d": "عنوان الكارت نفسه."
+         }
+        ]
+       },
+       "أسهل اختبار للإنترنت: ping google.com. لو ردود جاية بالـ milliseconds يبقى متصل، وCtrl+C يوقفه.",
+       {
+        "lead": "ملفين مهمين:",
+        "items": [
+         {
+          "t": "/etc/hostname",
+          "d": "فيه اسم السيرفر بس. غيّره واعمل reboot."
+         },
+         {
+          "t": "/etc/network/interfaces",
+          "d": "فيه إعدادات كل كارت، وده اللي جواه:"
+         },
+         {
+          "t": "auto eth0",
+          "d": "الكارت يشتغل لوحده."
+         },
+         {
+          "t": "iface eth0 inet dhcp",
+          "d": "ياخد IP أوتوماتيك من الراوتر."
+         },
+         {
+          "t": "iface eth0 inet static",
+          "d": "تكتب address وnetmask وgateway بإيدك. المدرّس بيقول: السيرفر الحقيقي لازم IP ثابت."
+         },
+         {
+          "t": "wpa-ssid وwpa-psk",
+          "d": "للواي فاي: اسم الشبكة والباسورد."
+         }
+        ]
+       },
+       {
+        "lead": "قفل وتشغيل الكارت (زي ipconfig /release و/renew):",
+        "items": [
+         {
+          "t": "sudo ifdown eth0",
+          "d": "يقفل الكارت."
+         },
+         {
+          "t": "sudo ifup eth0",
+          "d": "يشغّله."
+         },
+         {
+          "t": "تحذير مهم",
+          "d": "لو قفلت الكارت اللي انت داخل منه بـ SSH، هتفصل نفسك من السيرفر."
+         }
+        ]
+       }
+      ],
+      "en": [
+       {
+        "lead": "ifconfig is like Windows ipconfig (if = interface). It lists the network cards:",
+        "items": [
+         {
+          "t": "eth0",
+          "d": "Wired."
+         },
+         {
+          "t": "wlan0",
+          "d": "Wi-Fi."
+         },
+         {
+          "t": "lo",
+          "d": "Loopback, ignore it."
+         },
+         {
+          "t": "inet addr",
+          "d": "Next to it is the IP."
+         },
+         {
+          "t": "MAC address",
+          "d": "The card's own hardware address."
+         }
+        ]
+       },
+       "Quick internet test: ping google.com. Replies in milliseconds mean you are online, and Ctrl+C stops it.",
+       {
+        "lead": "Two key files:",
+        "items": [
+         {
+          "t": "/etc/hostname",
+          "d": "Holds only the server name. Change it and reboot."
+         },
+         {
+          "t": "/etc/network/interfaces",
+          "d": "Configures each card, with lines like these:"
+         },
+         {
+          "t": "auto eth0",
+          "d": "Bring the card up automatically."
+         },
+         {
+          "t": "iface eth0 inet dhcp",
+          "d": "Get an IP automatically from the router."
+         },
+         {
+          "t": "iface eth0 inet static",
+          "d": "You type address, netmask and gateway yourself. He says a real server should use a static IP."
+         },
+         {
+          "t": "wpa-ssid and wpa-psk",
+          "d": "For Wi-Fi: network name and password."
+         }
+        ]
+       },
+       {
+        "lead": "Bringing a card down and up (like ipconfig /release and /renew):",
+        "items": [
+         {
+          "t": "sudo ifdown eth0",
+          "d": "Brings the card down."
+         },
+         {
+          "t": "sudo ifup eth0",
+          "d": "Brings it up."
+         },
+         {
+          "t": "Important warning",
+          "d": "Downing the interface you SSH through cuts you off from the server."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "ifconfig = ipconfig بتاع Linux",
+       "eth0 كابل، wlan0 واي فاي، lo تجاهله",
+       "ping للتأكد من الاتصال",
+       "/etc/hostname اسم السيرفر",
+       "/etc/network/interfaces: dhcp أو static",
+       "السيرفر الحقيقي = IP ثابت",
+       "ifdown على كارت الـ SSH = هتفصل نفسك"
+      ],
+      "en": [
+       "ifconfig ≈ ipconfig",
+       "eth0 wired, wlan0 Wi-Fi, lo ignore",
+       "ping tests connectivity",
+       "/etc/hostname = name",
+       "interfaces: dhcp or static",
+       "Real servers use static IPs",
+       "ifdown on your SSH link disconnects you"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "ifconfig",
+       "ar": "اعرض الـ IP (قديم)",
+       "en": "Show IP (legacy)"
+      },
+      {
+       "c": "ping google.com",
+       "ar": "اختبار الاتصال",
+       "en": "Connectivity test"
+      },
+      {
+       "c": "sudo nano /etc/hostname",
+       "ar": "اسم السيرفر",
+       "en": "Server name"
+      },
+      {
+       "c": "sudo nano /etc/network/interfaces",
+       "ar": "إعدادات الشبكة (قديم)",
+       "en": "Network config (legacy)"
+      },
+      {
+       "c": "sudo ifdown eth0 && sudo ifup eth0",
+       "ar": "اقفل وشغّل الكارت",
+       "en": "Bounce interface",
+       "danger": true
+      }
+     ],
+     "work": {
+      "ar": "ده أكتر درس اتغيّر: `ip a` بدل ifconfig (غالبًا مش متسطّب أصلًا)، والإعدادات في `/etc/netplan/*.yaml` وبعدين `sudo netplan apply`، والكارت اسمه زي `ens18` بدل eth0. وأهم أمر لمهمتك: `ss -tulpn` بيوريك كل port مفتوح وأنهي برنامج فاتحه. وفي الشغل لازم VPN الأول قبل ما توصل لأي سيرفر.",
+      "en": "This changed most: `ip a` replaces ifconfig; config lives in `/etc/netplan/*.yaml` + `sudo netplan apply`; NICs are named like `ens18`. Key for your task: `ss -tulpn` lists listening ports and their programs. At work, connect the VPN first."
+     },
+     "widgets": [
+      "net-config"
+     ]
+    },
+    {
+     "id": "l-3-6",
+     "lec": 2570738,
+     "min": 10,
+     "title": "File permissions, Part 1 (ls -l)",
+     "ar": "الصلاحيات (1): قراية ls -l",
+     "summary": {
+      "ar": [
+       "ls -l يعني long format. بيعرض لكل ملف: الصلاحيات، المالك، الجروب المالك، الحجم، آخر تعديل، والاسم.",
+       {
+        "lead": "الصلاحيات 10 حروف زي -rwxrw-r--:",
+        "items": [
+         {
+          "t": "أول حرف",
+          "d": "- يعني ملف، وd يعني directory."
+         },
+         {
+          "t": "أول 3 حروف بعده",
+          "d": "صلاحيات المالك (owner)."
+         },
+         {
+          "t": "الـ 3 اللي بعدهم",
+          "d": "صلاحيات الجروب."
+         },
+         {
+          "t": "آخر 3",
+          "d": "أي حد تاني (others)."
+         }
+        ]
+       },
+       {
+        "lead": "معنى الحروف:",
+        "items": [
+         {
+          "t": "r",
+          "d": "read: تشوف المحتوى."
+         },
+         {
+          "t": "w",
+          "d": "write: تعدّل."
+         },
+         {
+          "t": "x",
+          "d": "execute: تشغّل البرنامج أو السكريبت. ولو فولدر يبقى تقدر تدخله."
+         },
+         {
+          "t": "-",
+          "d": "الصلاحية مش موجودة."
+         }
+        ]
+       },
+       {
+        "lead": "وبالأرقام:",
+        "items": [
+         {
+          "t": "7",
+          "d": "rwx."
+         },
+         {
+          "t": "6",
+          "d": "rw."
+         },
+         {
+          "t": "5",
+          "d": "r-x."
+         },
+         {
+          "t": "4",
+          "d": "r."
+         },
+         {
+          "t": "0",
+          "d": "مفيش حاجة."
+         },
+         {
+          "t": "777",
+          "d": "الكل يعمل كل حاجة، وده أخطر حاجة."
+         },
+         {
+          "t": "770",
+          "d": "المالك والجروب كل حاجة، والباقي ولا حاجة."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "ls -l means long format. For each file it shows: permissions, owner, owning group, size, modified date and name.",
+       {
+        "lead": "Permissions are 10 characters like -rwxrw-r--:",
+        "items": [
+         {
+          "t": "First character",
+          "d": "- means file, d means directory."
+         },
+         {
+          "t": "Next 3",
+          "d": "Owner permissions."
+         },
+         {
+          "t": "Following 3",
+          "d": "Group permissions."
+         },
+         {
+          "t": "Last 3",
+          "d": "Everyone else (others)."
+         }
+        ]
+       },
+       {
+        "lead": "What the letters mean:",
+        "items": [
+         {
+          "t": "r",
+          "d": "read: view the content."
+         },
+         {
+          "t": "w",
+          "d": "write: modify."
+         },
+         {
+          "t": "x",
+          "d": "execute: run the program or script. For a directory, enter it."
+         },
+         {
+          "t": "-",
+          "d": "Permission not granted."
+         }
+        ]
+       },
+       {
+        "lead": "As numbers:",
+        "items": [
+         {
+          "t": "7",
+          "d": "rwx."
+         },
+         {
+          "t": "6",
+          "d": "rw."
+         },
+         {
+          "t": "5",
+          "d": "r-x."
+         },
+         {
+          "t": "4",
+          "d": "r."
+         },
+         {
+          "t": "0",
+          "d": "Nothing."
+         },
+         {
+          "t": "777",
+          "d": "Everyone can do everything, the least secure."
+         },
+         {
+          "t": "770",
+          "d": "Owner and group everything, others nothing."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "أول حرف: - ملف، d فولدر",
+       "owner ثم group ثم others",
+       "r قراية، w كتابة، x تشغيل/دخول",
+       "7=rwx، 6=rw، 5=rx، 4=r، 0=لا شيء",
+       "777 أخطر صلاحية"
+      ],
+      "en": [
+       "First char: - file, d dir",
+       "owner, group, others",
+       "r read, w write, x run/enter",
+       "7=rwx, 6=rw, 5=rx, 4=r, 0=none",
+       "777 is the most dangerous"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "ls -l",
+       "ar": "الصلاحيات والمالك",
+       "en": "Permissions and owner"
+      },
+      {
+       "c": "ls -la",
+       "ar": "ومعاها الملفات المخفية",
+       "en": "Including hidden files"
+      }
+     ],
+     "widgets": [
+      "ls-decoder"
+     ]
+    },
+    {
+     "id": "l-3-7",
+     "lec": 2620408,
+     "min": 4,
+     "title": "File permissions, Part 2 (chmod, chown, chgrp)",
+     "ar": "الصلاحيات (2): chmod وchown وchgrp",
+     "summary": {
+      "ar": [
+       {
+        "lead": "chmod بيغيّر الصلاحيات بالأرقام:",
+        "items": [
+         {
+          "t": "chmod 777 test.txt",
+          "d": "الكل يعمل كل حاجة. الملف بيتلوّن أخضر لأنه بقى executable."
+         },
+         {
+          "t": "chmod 664 test.txt",
+          "d": "يرجّعه rw-rw-r--."
+         },
+         {
+          "t": "chmod 700 test.txt",
+          "d": "المالك بس يعمل كل حاجة."
+         }
+        ]
+       },
+       {
+        "lead": "تغيير المالك والجروب:",
+        "items": [
+         {
+          "t": "sudo chown root test.txt",
+          "d": "بيغيّر المالك لـ root."
+         },
+         {
+          "t": "sudo chgrp root test.txt",
+          "d": "بيغيّر الجروب لـ root."
+         },
+         {
+          "t": "ملاحظة",
+          "d": "لما الملف يبقى ملك root لازم sudo علشان ترجّعه. أما لو الملف ملكك تقدر تغيّر جروبه لجروب انت فيه من غير sudo."
+         }
+        ]
+       }
+      ],
+      "en": [
+       {
+        "lead": "chmod changes permissions numerically:",
+        "items": [
+         {
+          "t": "chmod 777 test.txt",
+          "d": "Everyone can do everything. The file turns green because it is now executable."
+         },
+         {
+          "t": "chmod 664 test.txt",
+          "d": "Back to rw-rw-r--."
+         },
+         {
+          "t": "chmod 700 test.txt",
+          "d": "Owner only, everything."
+         }
+        ]
+       },
+       {
+        "lead": "Changing owner and group:",
+        "items": [
+         {
+          "t": "sudo chown root test.txt",
+          "d": "Changes the owner to root."
+         },
+         {
+          "t": "sudo chgrp root test.txt",
+          "d": "Changes the group to root."
+         },
+         {
+          "t": "Note",
+          "d": "Once root owns it you need sudo to change it back. For your own file you can chgrp to one of your groups without sudo."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "chmod = الصلاحيات",
+       "chown = المالك",
+       "chgrp = الجروب",
+       "ملف root محتاج sudo"
+      ],
+      "en": [
+       "chmod = permissions",
+       "chown = owner",
+       "chgrp = group",
+       "root-owned needs sudo"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "chmod 777 test.txt",
+       "ar": "الكل كل حاجة (متعملهاش في الشغل)",
+       "en": "Everyone everything (avoid)",
+       "danger": true
+      },
+      {
+       "c": "chmod 664 test.txt",
+       "ar": "rw-rw-r--",
+       "en": "rw-rw-r--"
+      },
+      {
+       "c": "chmod 700 test.txt",
+       "ar": "المالك بس",
+       "en": "Owner only"
+      },
+      {
+       "c": "chmod +x script.sh",
+       "ar": "خلّيه يتشغّل",
+       "en": "Make executable"
+      },
+      {
+       "c": "sudo chown root test.txt",
+       "ar": "غيّر المالك",
+       "en": "Change owner"
+      },
+      {
+       "c": "sudo chgrp root test.txt",
+       "ar": "غيّر الجروب",
+       "en": "Change group"
+      },
+      {
+       "c": "sudo chown ahmed:gis file",
+       "ar": "المالك والجروب مرة واحدة",
+       "en": "Owner and group at once"
+      }
+     ],
+     "work": {
+      "ar": "مع Docker هتقابل مشاكل permission denied على الفولدرات اللي بتتربط بالـ container (volumes) زي فولدر بيانات GeoServer. الحل غالبًا chown للـ UID اللي الـ container شغال بيه، مش chmod 777.",
+      "en": "With Docker you’ll hit \"permission denied\" on mounted volumes (e.g. GeoServer data dir). Fix with chown to the container’s UID, not chmod 777."
+     },
+     "widgets": [
+      "chmod-calc"
+     ]
+    },
+    {
+     "id": "l-3-8",
+     "lec": 2625262,
+     "min": 10,
+     "bonus": true,
+     "title": "BONUS: Managing file permissions with ACLs (getfacl, setfacl)",
+     "ar": "إضافي: صلاحيات ACL",
+     "summary": {
+      "ar": [
+       {
+        "lead": "نظام الـ 9 حروف أحيانًا مش كفاية. الـ ACL (Access Control List) بيخليك تدّي يوزر أو جروب معيّن صلاحيات على ملف بالاسم:",
+        "items": [
+         {
+          "t": "getfacl",
+          "d": "يعرض الـ ACL بتاع الملف."
+         },
+         {
+          "t": "setfacl -m u:liam:rwx",
+          "d": "يدّي ليام rwx على الملف."
+         },
+         {
+          "t": "setfacl -x u:liam",
+          "d": "يشيله."
+         }
+        ]
+       },
+       "فيه حاجة اسمها mask: ده «سقف» الصلاحيات للجروب واليوزرز المسمّيين. لو الـ mask = --- يبقى حتى لو ادّيت ليام rwx، الصلاحية الفعلية (effective) صفر.",
+       "رأي المدرّس: ACL قوي بس بيعكّ السيستم مع الوقت، لأن موظفين بيمشوا وصلاحياتهم بتفضل. استخدمه بس لو محتاجه، خصوصًا مع Samba. الفيديو ده مش عليه أسئلة."
+      ],
+      "en": [
+       {
+        "lead": "The 9-bit model is not always enough. An ACL (Access Control List) grants a named user or group rights on a file:",
+        "items": [
+         {
+          "t": "getfacl",
+          "d": "Shows the file's ACL."
+         },
+         {
+          "t": "setfacl -m u:liam:rwx",
+          "d": "Gives Liam rwx on the file."
+         },
+         {
+          "t": "setfacl -x u:liam",
+          "d": "Removes him."
+         }
+        ]
+       },
+       "There is a mask: a ceiling on rights for the group owner and named entries. With mask ---, even if Liam has rwx, his effective rights are nothing.",
+       "His view: ACLs are powerful but clutter systems over time, as staff leave and their rights remain. Use them only when needed, for example with Samba. This video is not quizzed."
+      ]
+     },
+     "points": {
+      "ar": [
+       "ACL = صلاحيات لشخص بالاسم",
+       "mask = السقف",
+       "effective = الصلاحية الحقيقية",
+       "استخدمه وقت الحاجة بس"
+      ],
+      "en": [
+       "ACL = per-named-user rights",
+       "mask = ceiling",
+       "effective = real rights",
+       "Use sparingly"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "getfacl test36",
+       "ar": "اعرض الـ ACL",
+       "en": "Show ACL"
+      },
+      {
+       "c": "setfacl -m u:liam:rwx test36",
+       "ar": "ادّي ليام صلاحيات",
+       "en": "Grant Liam rwx"
+      },
+      {
+       "c": "setfacl -m m::r test36",
+       "ar": "غيّر الـ mask",
+       "en": "Set mask"
+      },
+      {
+       "c": "setfacl -x u:liam test36",
+       "ar": "شيل ليام",
+       "en": "Remove Liam"
+      }
+     ]
+    },
+    {
+     "id": "l-3-9",
+     "lec": 2625200,
+     "min": 11,
+     "title": "Managing the filesystem, Part 1 (df, fdisk, parted, mkfs)",
+     "ar": "الهاردات (1): df وfdisk وparted وmkfs",
+     "summary": {
+      "ar": [
+       "df -h بيعرض الهاردات المتركّبة (mounted) ومساحتها بشكل مقروء، h يعني human readable. الهارد ممكن يبقى متوصّل بالجهاز بس مش mounted، ساعتها مش هتعرف تقرا ولا تكتب عليه، زي فلاشة عملتلها eject وهي لسه في الجهاز.",
+       {
+        "lead": "الأسماء:",
+        "items": [
+         {
+          "t": "/dev/sda",
+          "d": "الهارد كله."
+         },
+         {
+          "t": "/dev/sda1",
+          "d": "أول partition عليه."
+         },
+         {
+          "t": "/dev/sdb",
+          "d": "الهارد التاني، وهكذا."
+         },
+         {
+          "t": "partition",
+          "d": "زي ما تقسّم أوضة كبيرة بستاير لأوض أصغر."
+         }
+        ]
+       },
+       {
+        "lead": "sudo fdisk -l بيعرض كل الهاردات حتى اللي مش mounted. وsudo fdisk /dev/sdb بيفتح قايمة:",
+        "items": [
+         {
+          "t": "m",
+          "d": "مساعدة."
+         },
+         {
+          "t": "d",
+          "d": "مسح partition."
+         },
+         {
+          "t": "n",
+          "d": "partition جديد."
+         },
+         {
+          "t": "p",
+          "d": "primary."
+         },
+         {
+          "t": "w",
+          "d": "اكتب التغييرات. أي حاجة من غير w مش بتتنفذ."
+         }
+        ]
+       },
+       {
+        "lead": "أدوات تانية:",
+        "items": [
+         {
+          "t": "parted",
+          "d": "أقوى من fdisk. لازم تستخدمه لو الهارد أكبر من 2TB، لأنه محتاج partition table نوع GPT بدل msdos. أوامره: print all، select /dev/sdc، quit."
+         },
+         {
+          "t": "sudo mkfs.ext3 /dev/sdb1",
+          "d": "بيعمل file system (format) وبيمسح أي داتا."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "df -h shows mounted filesystems in human-readable sizes (h = human readable). A disk can be attached but not mounted, and then you cannot read or write it, like an ejected USB stick still plugged in.",
+       {
+        "lead": "Naming:",
+        "items": [
+         {
+          "t": "/dev/sda",
+          "d": "The whole disk."
+         },
+         {
+          "t": "/dev/sda1",
+          "d": "Its first partition."
+         },
+         {
+          "t": "/dev/sdb",
+          "d": "The second disk, and so on."
+         },
+         {
+          "t": "partition",
+          "d": "Like curtaining a big room into smaller ones."
+         }
+        ]
+       },
+       {
+        "lead": "sudo fdisk -l lists all disks, mounted or not. sudo fdisk /dev/sdb opens a menu:",
+        "items": [
+         {
+          "t": "m",
+          "d": "Help."
+         },
+         {
+          "t": "d",
+          "d": "Delete a partition."
+         },
+         {
+          "t": "n",
+          "d": "New partition."
+         },
+         {
+          "t": "p",
+          "d": "Primary."
+         },
+         {
+          "t": "w",
+          "d": "Write changes. Nothing sticks without w."
+         }
+        ]
+       },
+       {
+        "lead": "Other tools:",
+        "items": [
+         {
+          "t": "parted",
+          "d": "More powerful than fdisk. Required for disks over 2 TB, which need a GPT partition table instead of msdos. Its commands: print all, select /dev/sdc, quit."
+         },
+         {
+          "t": "sudo mkfs.ext3 /dev/sdb1",
+          "d": "Creates a filesystem (format) and destroys any data."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "df -h = المتركّب ومساحته",
+       "متوصّل ≠ mounted",
+       "sda هارد، sda1 partition",
+       "fdisk: n جديد، d مسح، w حفظ",
+       "أكبر من 2TB = parted + GPT",
+       "mkfs = format (بيمسح)"
+      ],
+      "en": [
+       "df -h = mounted usage",
+       "Attached ≠ mounted",
+       "sda disk, sda1 partition",
+       "fdisk: n new, d delete, w write",
+       ">2TB = parted + GPT",
+       "mkfs formats (destroys data)"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "df -h",
+       "ar": "المساحة",
+       "en": "Disk usage"
+      },
+      {
+       "c": "sudo fdisk -l",
+       "ar": "كل الهاردات",
+       "en": "All disks"
+      },
+      {
+       "c": "sudo fdisk /dev/sdb",
+       "ar": "قسّم الهارد",
+       "en": "Partition disk",
+       "danger": true
+      },
+      {
+       "c": "sudo parted",
+       "ar": "أداة أقوى (>2TB)",
+       "en": "For >2TB"
+      },
+      {
+       "c": "sudo mkfs.ext4 /dev/sdb1",
+       "ar": "format",
+       "en": "Make filesystem",
+       "danger": true
+      }
+     ],
+     "work": {
+      "ar": "أوامر هتستخدمها كتير: `lsblk` بيرسم الهاردات والـ partitions كشجرة، و`du -sh /var/lib/docker` يوريك Docker واكل قد إيه، و`docker system df` نفس الفكرة جوه Docker. الهارد المليان من أشهر أسباب وقوع الخدمات.",
+      "en": "Handy: `lsblk` draws disks as a tree; `du -sh /var/lib/docker` and `docker system df` show Docker’s footprint. Full disks are a top cause of outages."
+     },
+     "widgets": [
+      "disk-pipeline"
+     ]
+    },
+    {
+     "id": "l-3-10",
+     "lec": 2623078,
+     "min": 9,
+     "title": "Managing the filesystem, Part 2 (blkid, mount, umount, /etc/fstab)",
+     "ar": "الهاردات (2): mount وfstab",
+     "summary": {
+      "ar": [
+       "علشان تستخدم partition لازم تربطه بفولدر اسمه mount point، والعادة تعملهم جوه /mnt: sudo mkdir /mnt/sdb. بعدين sudo mount -t ext3 /dev/sdb1 /mnt/sdb، وأي حاجة تكتبها في /mnt/sdb بتتكتب على الهارد ده.",
+       "الفصل بـ umount (مش unmount!). لو قالك device is busy غالبًا لأنك واقف جوه الفولدر نفسه: اخرج منه الأول.",
+       {
+        "lead": "علشان متكتبش النوع والمكان كل مرة، وعلشان يتركّب لوحده مع كل boot، ضيفه في /etc/fstab. هات الـ UUID بـ sudo blkid. السطر فيه 6 خانات:",
+        "items": [
+         {
+          "t": "UUID=...",
+          "d": "رقم مميز للـ partition."
+         },
+         {
+          "t": "مكان الـ mount",
+          "d": "الفولدر اللي هيتركّب فيه."
+         },
+         {
+          "t": "النوع",
+          "d": "زي ext4."
+         },
+         {
+          "t": "الخيارات",
+          "d": "defaults."
+         },
+         {
+          "t": "dump",
+          "d": "0، خيار قديم."
+         },
+         {
+          "t": "pass",
+          "d": "ترتيب فحص الأخطاء: 1 للهارد الأساسي، 2 للباقي، 0 مفيش فحص."
+         }
+        ]
+       },
+       "بعدها sudo mount /dev/sdb1 لوحدها تكفي."
+      ],
+      "en": [
+       "To use a partition, attach it to a directory called a mount point, usually under /mnt: sudo mkdir /mnt/sdb. Then sudo mount -t ext3 /dev/sdb1 /mnt/sdb, and anything written in /mnt/sdb lands on that disk.",
+       "Detach with umount (not unmount!). \"device is busy\" usually means you are inside that directory: cd out first.",
+       {
+        "lead": "To avoid typing type and place each time, and to mount at boot, add it to /etc/fstab. Get the UUID with sudo blkid. The line has six fields:",
+        "items": [
+         {
+          "t": "UUID=...",
+          "d": "The partition's unique id."
+         },
+         {
+          "t": "Mount point",
+          "d": "The directory it mounts on."
+         },
+         {
+          "t": "Type",
+          "d": "Such as ext4."
+         },
+         {
+          "t": "Options",
+          "d": "defaults."
+         },
+         {
+          "t": "dump",
+          "d": "0, a legacy option."
+         },
+         {
+          "t": "pass",
+          "d": "fsck order: 1 for the root disk, 2 for others, 0 never."
+         }
+        ]
+       },
+       "Afterwards sudo mount /dev/sdb1 alone is enough."
+      ]
+     },
+     "points": {
+      "ar": [
+       "mount point غالبًا في /mnt",
+       "umount مش unmount",
+       "busy = انت جوه الفولدر",
+       "blkid = الـ UUID",
+       "fstab = تركيب أوتوماتيك مع الـ boot",
+       "6 خانات: UUID، مكان، نوع، خيارات، dump، pass"
+      ],
+      "en": [
+       "Mount points under /mnt",
+       "umount, not unmount",
+       "busy = you’re inside it",
+       "blkid gives UUID",
+       "fstab mounts at boot",
+       "6 fields: UUID, point, type, opts, dump, pass"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo mkdir /mnt/sdb",
+       "ar": "فولدر للتركيب",
+       "en": "Mount point"
+      },
+      {
+       "c": "sudo mount -t ext3 /dev/sdb1 /mnt/sdb",
+       "ar": "ركّب",
+       "en": "Mount"
+      },
+      {
+       "c": "sudo umount /dev/sdb1",
+       "ar": "افصل",
+       "en": "Unmount"
+      },
+      {
+       "c": "sudo blkid",
+       "ar": "الـ UUID",
+       "en": "UUIDs"
+      },
+      {
+       "c": "sudo nano /etc/fstab",
+       "ar": "التركيب الأوتوماتيك",
+       "en": "Auto-mount table",
+       "danger": true
+      }
+     ],
+     "work": {
+      "ar": "غلطة في /etc/fstab ممكن تخلّي السيرفر ميقومش. بعد أي تعديل جرّب `sudo mount -a` قبل أي reboot: لو مطلّعش error يبقى تمام.",
+      "en": "A bad /etc/fstab can stop a server booting. After editing, run `sudo mount -a` before any reboot; no error = OK."
+     },
+     "widgets": [
+      "fstab"
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q": {
+      "en": "Root privileges are required to view the system date and time.",
+      "ar": "لازم root علشان تشوف الوقت."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط، date لأي حد.",
+      "en": "False."
+     }
+    },
+    {
+     "q": {
+      "en": "Select the command for adding a user account.",
+      "ar": "أمر إضافة مستخدم:"
+     },
+     "o": [
+      "adduser",
+      "newuser",
+      "mkuser"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "adduser.",
+      "en": "adduser."
+     }
+    },
+    {
+     "q": {
+      "en": "The command 'passwd' is used to create and modify user passwords.",
+      "ar": "passwd بيعمل ويغيّر الباسوردات."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "'apt-get' downloads and installs programs from active Ubuntu repositories.",
+      "ar": "apt-get بيسطّب من المخازن."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "'apt-cache' compiles programs from source code.",
+      "ar": "apt-cache بيعمل compile."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط، بيدوّر بس.",
+      "en": "False — it searches."
+     }
+    },
+    {
+     "q": {
+      "en": "To locate the server's IP address, you could:",
+      "ar": "إزاي تعرف الـ IP؟"
+     },
+     "o": [
+      "Run 'ifconfig'",
+      "Run 'ipfind'",
+      "Run 'df'"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "ifconfig (والحديث ip a).",
+      "en": "ifconfig (modern: ip a)."
+     }
+    },
+    {
+     "q": {
+      "en": "Which command brings a network interface down?",
+      "ar": "أنهي أمر بيقفل كارت الشبكة؟"
+     },
+     "o": [
+      "ifdown",
+      "ifoff",
+      "netstop"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "ifdown.",
+      "en": "ifdown."
+     }
+    },
+    {
+     "q": {
+      "en": "The 'ls -l' command only works on directories.",
+      "ar": "ls -l بيشتغل على الفولدرات بس."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط، والملفات كمان.",
+      "en": "False."
+     }
+    },
+    {
+     "q": {
+      "en": "/etc/fstab allows filesystems to be mounted at boot without specifying the mount point.",
+      "ar": "fstab بيخلّي الهارد يتركّب لوحده."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "'fdisk' cannot properly partition disks larger than 2TB.",
+      "ar": "fdisk مش بينفع مع أكبر من 2TB."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح حسب الكورس، استخدم parted.",
+      "en": "True per course — use parted."
+     }
+    },
+    {
+     "q": {
+      "en": "'df' stands for 'direct forwarding' and displays port forwarding.",
+      "ar": "df معناها direct forwarding."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط، disk free.",
+      "en": "False — disk free."
+     }
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": {
+    "ar": "Day 3: خدمات حقيقية",
+    "en": "Day 3 – Core Features & Functions"
+   },
+   "summary": {
+    "ar": "RAID، سيرفر ملفات Samba، المهام الأوتوماتيك cron، الدخول بـ SSH، وسيرفر مواقع Apache.",
+    "en": "RAID, Samba file server, cron automation, SSH and the Apache web server."
+   },
+   "lessons": [
+    {
+     "id": "l-4-1",
+     "lec": 2665768,
+     "min": 7,
+     "title": "Introduction to RAID",
+     "ar": "يعني إيه RAID",
+     "summary": {
+      "ar": [
+       "RAID = Redundant Array of Inexpensive (أو Independent) Disks: إنك تربط كذا هارد ببعض علشان يعملوا حاجة هارد واحد ميعرفش يعملها. فيه مستويات كتير من 0 لـ 6 و10، وأشهرهم 0 و1 و10.",
+       {
+        "lead": "RAID 0 (striping): الهدف السرعة.",
+        "items": [
+         {
+          "t": "الفكرة",
+          "d": "الداتا متقسّمة على الهاردات، والملف الواحد حتته على الاتنين."
+         },
+         {
+          "t": "المساحة",
+          "d": "هاردين 1TB = 2TB."
+         },
+         {
+          "t": "تشبيهه",
+          "d": "بدل موظف واحد يجيب ملفين من دولابين بعاد، موظفين كل واحد يجيب ملف."
+         },
+         {
+          "t": "العيب",
+          "d": "مفيش حماية: هارد يقع = الداتا كلها تروح."
+         }
+        ]
+       },
+       {
+        "lead": "RAID 1 (mirror): الهدف الحماية، يعني redundancy.",
+        "items": [
+         {
+          "t": "الفكرة",
+          "d": "كل حاجة بتتكتب على الهاردين زي المراية."
+         },
+         {
+          "t": "المساحة",
+          "d": "هاردين 1TB = 1TB بس."
+         },
+         {
+          "t": "لو هارد وقع",
+          "d": "التاني فيه كل حاجة ومحدّث. بتعلّم على الهارد الواقع بـ mdadm، تطفي، تغيّره، والجديد يتزامن."
+         }
+        ]
+       },
+       {
+        "lead": "ملاحظات مهمة:",
+        "items": [
+         {
+          "t": "redundancy ≠ backup",
+          "d": "الاتنين لازم يبقوا موجودين."
+         },
+         {
+          "t": "RAID 10",
+          "d": "1+0: سرعة وحماية مع بعض."
+         },
+         {
+          "t": "hardware وsoftware",
+          "d": "فيه RAID بكارت hardware وفيه software. هنعمل software بـ mdadm."
+         },
+         {
+          "t": "الهاردات",
+          "d": "استخدم هاردات متطابقة في الحجم والموديل."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "RAID = Redundant Array of Inexpensive (or Independent) Disks: linking several disks to do what one cannot. There are many levels, 0 to 6 and 10; the common ones are 0, 1 and 10.",
+       {
+        "lead": "RAID 0 (striping): the goal is speed.",
+        "items": [
+         {
+          "t": "Idea",
+          "d": "Data is split across the disks, and a single file lives on both."
+         },
+         {
+          "t": "Capacity",
+          "d": "Two 1 TB disks = 2 TB."
+         },
+         {
+          "t": "His analogy",
+          "d": "Instead of one worker fetching two files from two far cabinets, two workers each fetch one."
+         },
+         {
+          "t": "Downside",
+          "d": "No redundancy: one disk dies, everything is lost."
+         }
+        ]
+       },
+       {
+        "lead": "RAID 1 (mirror): the goal is protection, meaning redundancy.",
+        "items": [
+         {
+          "t": "Idea",
+          "d": "Everything is written to both disks, like a mirror."
+         },
+         {
+          "t": "Capacity",
+          "d": "Two 1 TB disks = only 1 TB."
+         },
+         {
+          "t": "If a disk dies",
+          "d": "The other has everything, up to date. Mark the failed disk with mdadm, power off, swap it, and the new one resyncs."
+         }
+        ]
+       },
+       {
+        "lead": "Important notes:",
+        "items": [
+         {
+          "t": "redundancy ≠ backup",
+          "d": "You need both."
+         },
+         {
+          "t": "RAID 10",
+          "d": "1+0: speed plus redundancy."
+         },
+         {
+          "t": "Hardware and software",
+          "d": "RAID can be a hardware card or software. We use software with mdadm."
+         },
+         {
+          "t": "Disks",
+          "d": "Use disks identical in size and model."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "RAID 0 = سرعة، مفيش حماية، 2×1TB = 2TB",
+       "RAID 1 = مراية، حماية، 2×1TB = 1TB",
+       "RAID 10 = الاتنين",
+       "redundancy ≠ backup",
+       "هاردات متطابقة"
+      ],
+      "en": [
+       "RAID 0 = speed, no safety, 2×1TB=2TB",
+       "RAID 1 = mirror, 2×1TB=1TB",
+       "RAID 10 = both",
+       "Redundancy ≠ backup",
+       "Identical disks"
+      ]
+     },
+     "widgets": [
+      "raid"
+     ]
+    },
+    {
+     "id": "l-4-2",
+     "lec": 2665772,
+     "min": 12,
+     "title": "Creating a RAID 1 array with 'mdadm'",
+     "ar": "عمل RAID 1 بـ mdadm",
+     "summary": {
+      "ar": [
+       {
+        "lead": "الخطوات بالترتيب:",
+        "items": [
+         {
+          "t": "1. سطّب mdadm",
+          "d": "البرنامج اللي بيعمل software RAID."
+         },
+         {
+          "t": "2. اعمل الـ array",
+          "d": "sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1."
+         },
+         {
+          "t": "3. اعمل file system",
+          "d": "على الـ array نفسه مش على الهاردات: sudo mkfs.ext4 /dev/md0."
+         },
+         {
+          "t": "4. اتأكد",
+          "d": "sudo mdadm --detail /dev/md0، هتلاقيه resyncing."
+         }
+        ]
+       },
+       {
+        "lead": "5. احفظ الإعداد في /etc/mdadm/mdadm.conf:",
+        "items": [
+         {
+          "t": "اللي حصل مع المدرّس",
+          "d": "جاله permission denied وفاكرها bug، فعمل chmod 777 للملف مؤقتًا."
+         },
+         {
+          "t": "السبب الحقيقي",
+          "d": "علامة >> بتتنفذ بصلاحياتك انت مش بصلاحية sudo."
+         },
+         {
+          "t": "الحل الصح",
+          "d": "sudo mdadm --detail --scan | sudo tee -a /etc/mdadm/mdadm.conf."
+         }
+        ]
+       },
+       {
+        "lead": "باقي الخطوات:",
+        "items": [
+         {
+          "t": "6. sudo update-initramfs -u",
+          "d": "شغّله بعد حفظ الإعداد."
+         },
+         {
+          "t": "7. mount point",
+          "d": "اعمل /mnt/raid، هات الـ UUID بـ blkid، وضيفه في /etc/fstab."
+         },
+         {
+          "t": "8. sudo mount /dev/md0",
+          "d": "يركّب الـ array."
+         },
+         {
+          "t": "cat /proc/mdstat",
+          "d": "تتابع بيه المزامنة. وتقدر تستخدم الـ array حتى وهو بيتزامن."
+         }
+        ]
+       }
+      ],
+      "en": [
+       {
+        "lead": "Steps in order:",
+        "items": [
+         {
+          "t": "1. Install mdadm",
+          "d": "The software RAID tool."
+         },
+         {
+          "t": "2. Create the array",
+          "d": "sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1."
+         },
+         {
+          "t": "3. Create the filesystem",
+          "d": "On the array itself, not the disks: sudo mkfs.ext4 /dev/md0."
+         },
+         {
+          "t": "4. Verify",
+          "d": "sudo mdadm --detail /dev/md0, which shows resyncing."
+         }
+        ]
+       },
+       {
+        "lead": "5. Save the config to /etc/mdadm/mdadm.conf:",
+        "items": [
+         {
+          "t": "What happened to him",
+          "d": "He got permission denied, blamed a bug and briefly chmod 777'd the file."
+         },
+         {
+          "t": "The real cause",
+          "d": "The >> redirection runs as you, not via sudo."
+         },
+         {
+          "t": "The correct fix",
+          "d": "sudo mdadm --detail --scan | sudo tee -a /etc/mdadm/mdadm.conf."
+         }
+        ]
+       },
+       {
+        "lead": "Remaining steps:",
+        "items": [
+         {
+          "t": "6. sudo update-initramfs -u",
+          "d": "Run it after saving the config."
+         },
+         {
+          "t": "7. Mount point",
+          "d": "Create /mnt/raid, get the UUID with blkid, add it to /etc/fstab."
+         },
+         {
+          "t": "8. sudo mount /dev/md0",
+          "d": "Mounts the array."
+         },
+         {
+          "t": "cat /proc/mdstat",
+          "d": "Watch the sync. The array is usable while syncing."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "create ← mkfs على md0 ← detail",
+       "احفظ في mdadm.conf",
+       "sudo مش بيشمل >> (استخدم tee)",
+       "update-initramfs -u",
+       "fstab + mount",
+       "/proc/mdstat للمتابعة"
+      ],
+      "en": [
+       "create → mkfs md0 → detail",
+       "Save mdadm.conf",
+       "sudo doesn’t cover >> (use tee)",
+       "update-initramfs -u",
+       "fstab + mount",
+       "/proc/mdstat to watch"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo apt-get install mdadm",
+       "ar": "سطّب",
+       "en": "Install"
+      },
+      {
+       "c": "sudo mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1",
+       "ar": "اعمل RAID 1",
+       "en": "Create RAID 1",
+       "danger": true
+      },
+      {
+       "c": "sudo mkfs.ext4 /dev/md0",
+       "ar": "file system على الـ array",
+       "en": "Filesystem on array",
+       "danger": true
+      },
+      {
+       "c": "sudo mdadm --detail /dev/md0",
+       "ar": "تفاصيل",
+       "en": "Details"
+      },
+      {
+       "c": "sudo mdadm --detail --scan | sudo tee -a /etc/mdadm/mdadm.conf",
+       "ar": "احفظ الإعداد صح",
+       "en": "Save config correctly"
+      },
+      {
+       "c": "sudo update-initramfs -u",
+       "ar": "حدّث الـ initramfs",
+       "en": "Update initramfs"
+      },
+      {
+       "c": "cat /proc/mdstat",
+       "ar": "حالة المزامنة",
+       "en": "Sync status"
+      }
+     ],
+     "work": {
+      "ar": "السيرفرات عندكم غالبًا VMs والـ RAID معمول تحت في الـ storage، فمش هتعمل ده بإيدك. بس الدرس المهم هنا هو موضوع sudo مع >>: هتقابله كتير وانت بتكتب ملفات config.",
+      "en": "Your servers are likely VMs with RAID handled by storage, so you won’t do this by hand. The real lesson is sudo vs >> — you’ll hit it writing config files."
+     }
+    },
+    {
+     "id": "l-4-3",
+     "lec": 2652237,
+     "min": 1,
+     "title": "Removing a RAID array",
+     "ar": "مسح RAID",
+     "summary": {
+      "ar": [
+       {
+        "lead": "بالترتيب:",
+        "items": [
+         {
+          "t": "sudo umount /dev/md0",
+          "d": "فك الـ array، واتأكد بـ df."
+         },
+         {
+          "t": "sudo mdadm --stop /dev/md0",
+          "d": "وقّفه."
+         },
+         {
+          "t": "sudo mdadm --remove /dev/md0",
+          "d": "شيله."
+         },
+         {
+          "t": "sudo mdadm --zero-superblock /dev/sdb1 /dev/sdc1",
+          "d": "امسح الـ superblock من كل partition كان في الـ array."
+         },
+         {
+          "t": "التنضيف",
+          "d": "شيل سطره من mdadm.conf ومن /etc/fstab."
+         }
+        ]
+       }
+      ],
+      "en": [
+       {
+        "lead": "In order:",
+        "items": [
+         {
+          "t": "sudo umount /dev/md0",
+          "d": "Unmount the array, and verify with df."
+         },
+         {
+          "t": "sudo mdadm --stop /dev/md0",
+          "d": "Stop it."
+         },
+         {
+          "t": "sudo mdadm --remove /dev/md0",
+          "d": "Remove it."
+         },
+         {
+          "t": "sudo mdadm --zero-superblock /dev/sdb1 /dev/sdc1",
+          "d": "Zero the superblock on each partition that was in the array."
+         },
+         {
+          "t": "Cleanup",
+          "d": "Delete its lines from mdadm.conf and /etc/fstab."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "umount ← stop ← remove ← zero-superblock",
+       "نضّف mdadm.conf وfstab"
+      ],
+      "en": [
+       "umount → stop → remove → zero-superblock",
+       "Clean mdadm.conf and fstab"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo umount /dev/md0",
+       "ar": "افصل",
+       "en": "Unmount"
+      },
+      {
+       "c": "sudo mdadm --stop /dev/md0",
+       "ar": "وقّف",
+       "en": "Stop"
+      },
+      {
+       "c": "sudo mdadm --remove /dev/md0",
+       "ar": "شيل",
+       "en": "Remove"
+      },
+      {
+       "c": "sudo mdadm --zero-superblock /dev/sdb1 /dev/sdc1",
+       "ar": "امسح الـ superblock",
+       "en": "Zero superblocks",
+       "danger": true
+      }
+     ]
+    },
+    {
+     "id": "l-4-4",
+     "lec": 2399452,
+     "min": 12,
+     "title": "Creating a simple fileserver using Samba",
+     "ar": "سيرفر ملفات بـ Samba",
+     "summary": {
+      "ar": [
+       "Samba بيخلّي أجهزة ويندوز تشوف فولدرات على سيرفر Linux كأنها فولدرات شبكة. اتأكد إنه شغال بـ service samba status، وهو جزئين: smbd وnmbd.",
+       {
+        "lead": "الإعداد في /etc/samba/smb.conf:",
+        "items": [
+         {
+          "t": "#",
+          "d": "السطر اللي يبدأ بيها شرح."
+         },
+         {
+          "t": ";",
+          "d": "قيمة افتراضية متعطّلة. المدرّس بيسيبهم كمرجع."
+         },
+         {
+          "t": "[hello]",
+          "d": "الـ share بيتعمل باسم بين [ ]."
+         },
+         {
+          "t": "path = /mnt/sdb",
+          "d": "تحت الاسم، وده الفولدر الحقيقي."
+         }
+        ]
+       },
+       "خطوة بتتنسي: لازم تضيف اليوزرز لـ Samba بـ sudo smbpasswd -a bob. ولازم يكونوا يوزرز Linux أصلًا.",
+       {
+        "lead": "الإعدادات:",
+        "items": [
+         {
+          "t": "browseable = yes",
+          "d": "يظهر في الشبكة. no يخفيه بس تقدر توصله بـ \\\\testserv\\hello."
+         },
+         {
+          "t": "guest ok = yes",
+          "d": "يدخل من غير باسورد، للقراية."
+         },
+         {
+          "t": "read only = no",
+          "d": "يساوي writeable = yes."
+         },
+         {
+          "t": "valid users = bob liam",
+          "d": "بيحدد مين يدخل."
+         },
+         {
+          "t": "hide unreadable = yes",
+          "d": "بيخفي الملفات اللي مالكش صلاحية عليها. حكايته إن قسم الحسابات عندهم ملفاته متخفية عن باقي الأقسام."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "Samba lets Windows PCs browse folders on a Linux server as network shares. Check it runs with service samba status; it has two parts, smbd and nmbd.",
+       {
+        "lead": "Config in /etc/samba/smb.conf:",
+        "items": [
+         {
+          "t": "#",
+          "d": "A line starting with it is a comment."
+         },
+         {
+          "t": ";",
+          "d": "A commented-out default. He keeps them for reference."
+         },
+         {
+          "t": "[hello]",
+          "d": "A share is a name between [ ]."
+         },
+         {
+          "t": "path = /mnt/sdb",
+          "d": "Under the name: the real folder."
+         }
+        ]
+       },
+       "Often forgotten: add users to Samba with sudo smbpasswd -a bob. They must already be Linux users.",
+       {
+        "lead": "Options:",
+        "items": [
+         {
+          "t": "browseable = yes",
+          "d": "Shows it on the network. no hides it, but \\\\testserv\\hello still works."
+         },
+         {
+          "t": "guest ok = yes",
+          "d": "Access without a password, for reading."
+         },
+         {
+          "t": "read only = no",
+          "d": "Equals writeable = yes."
+         },
+         {
+          "t": "valid users = bob liam",
+          "d": "Restricts who may enter."
+         },
+         {
+          "t": "hide unreadable = yes",
+          "d": "Hides files you cannot read. His accounting department's files are hidden from other departments this way."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "smb.conf: # شرح، ; افتراضي",
+       "[share] + path",
+       "smbpasswd -a لازم",
+       "browseable، guest ok، writeable",
+       "valid users = مين يدخل",
+       "hide unreadable للملفات الحساسة"
+      ],
+      "en": [
+       "smb.conf: # comment, ; default",
+       "[share] + path",
+       "smbpasswd -a required",
+       "browseable, guest ok, writeable",
+       "valid users",
+       "hide unreadable for sensitive files"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "service samba status",
+       "ar": "هل شغال؟",
+       "en": "Is it running?"
+      },
+      {
+       "c": "sudo nano /etc/samba/smb.conf",
+       "ar": "الإعدادات",
+       "en": "Config"
+      },
+      {
+       "c": "sudo smbpasswd -a bob",
+       "ar": "يوزر Samba",
+       "en": "Samba user"
+      },
+      {
+       "c": "sudo service smbd restart",
+       "ar": "طبّق التعديل",
+       "en": "Apply changes"
+      }
+     ],
+     "code": "[hello]\n   path = /mnt/sdb\n   browseable = yes\n   guest ok = no\n   writeable = yes\n   valid users = bob liam\n   hide unreadable = yes",
+     "widgets": [
+      "samba"
+     ],
+     "links": [
+      {
+       "label": {
+        "ar": "شرح Samba الرسمي من Ubuntu",
+        "en": "Official Ubuntu Samba guide"
+       },
+       "url": "https://ubuntu.com/tutorials/install-and-configure-samba",
+       "kind": "doc"
+      }
+     ]
+    },
+    {
+     "id": "l-4-5",
+     "lec": 2399502,
+     "min": 9,
+     "title": "Setting cron jobs to automate tasks",
+     "ar": "المهام الأوتوماتيك cron",
+     "summary": {
+      "ar": [
+       "المدرّس بيقول أحسن sysadmin هو اللي بيعمل automation: الباك أب يشتغل لوحده حتى لو انت عيان. cron هو المسؤول عن المهام المجدولة.",
+       {
+        "lead": "أسهل طريقة: فولدرات في /etc، أي script تحطه فيها بيشتغل كـ root:",
+        "items": [
+         {
+          "t": "cron.hourly",
+          "d": "كل ساعة."
+         },
+         {
+          "t": "cron.daily",
+          "d": "كل يوم."
+         },
+         {
+          "t": "cron.weekly",
+          "d": "كل أسبوع."
+         },
+         {
+          "t": "cron.monthly",
+          "d": "كل شهر."
+         }
+        ]
+       },
+       {
+        "lead": "للتحكم الكامل: crontab -e لمهامك انت بصلاحياتك، أو sudo crontab -e لمهام root. كل سطر 5 خانات وبعدين الأمر:",
+        "items": [
+         {
+          "t": "الخانة 1",
+          "d": "دقيقة."
+         },
+         {
+          "t": "الخانة 2",
+          "d": "ساعة."
+         },
+         {
+          "t": "الخانة 3",
+          "d": "يوم في الشهر."
+         },
+         {
+          "t": "الخانة 4",
+          "d": "شهر."
+         },
+         {
+          "t": "الخانة 5",
+          "d": "يوم في الأسبوع، والأحد = 0."
+         },
+         {
+          "t": "*",
+          "d": "أي قيمة."
+         }
+        ]
+       },
+       {
+        "lead": "أمثلته:",
+        "items": [
+         {
+          "t": "* * * * *",
+          "d": "يشتغل كل دقيقة."
+         },
+         {
+          "t": "0 6 * * 1",
+          "d": "كل اتنين الساعة 6 الصبح."
+         },
+         {
+          "t": "55 17 * * 5 cp ...",
+          "d": "كل جمعة 5:55 بالليل، 17 بنظام 24 ساعة، ياخد باك أب."
+         },
+         {
+          "t": "تصحيح من المدرّس",
+          "d": "أمر زي service ssh restart محتاج root، فلازم يتحط في crontab بتاع root مش بتاعك."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "He says the best sysadmins automate: backups run even when you are sick. cron is in charge of scheduled tasks.",
+       {
+        "lead": "Simplest way: folders in /etc; any script dropped there runs as root:",
+        "items": [
+         {
+          "t": "cron.hourly",
+          "d": "Every hour."
+         },
+         {
+          "t": "cron.daily",
+          "d": "Every day."
+         },
+         {
+          "t": "cron.weekly",
+          "d": "Every week."
+         },
+         {
+          "t": "cron.monthly",
+          "d": "Every month."
+         }
+        ]
+       },
+       {
+        "lead": "Full control: crontab -e for your jobs with your rights, or sudo crontab -e for root's. Each line has 5 fields, then the command:",
+        "items": [
+         {
+          "t": "Field 1",
+          "d": "Minute."
+         },
+         {
+          "t": "Field 2",
+          "d": "Hour."
+         },
+         {
+          "t": "Field 3",
+          "d": "Day of month."
+         },
+         {
+          "t": "Field 4",
+          "d": "Month."
+         },
+         {
+          "t": "Field 5",
+          "d": "Day of week, Sunday = 0."
+         },
+         {
+          "t": "*",
+          "d": "Any value."
+         }
+        ]
+       },
+       {
+        "lead": "His examples:",
+        "items": [
+         {
+          "t": "* * * * *",
+          "d": "Runs every minute."
+         },
+         {
+          "t": "0 6 * * 1",
+          "d": "Mondays at 06:00."
+         },
+         {
+          "t": "55 17 * * 5 cp ...",
+          "d": "Fridays at 17:55 (24-hour clock), a backup."
+         },
+         {
+          "t": "His correction",
+          "d": "service ssh restart needs root, so it belongs in root's crontab, not yours."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "/etc/cron.daily وأخواته = أسهل طريقة (كـ root)",
+       "crontab -e لمهامك",
+       "sudo crontab -e لمهام root",
+       "دقيقة ساعة يوم شهر يوم-أسبوع",
+       "* = أي، الأحد = 0"
+      ],
+      "en": [
+       "/etc/cron.* folders run as root",
+       "crontab -e for you",
+       "sudo crontab -e for root",
+       "min hour dom month dow",
+       "* = any, Sunday = 0"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "crontab -e",
+       "ar": "مهامك",
+       "en": "Your jobs"
+      },
+      {
+       "c": "sudo crontab -e",
+       "ar": "مهام root",
+       "en": "Root’s jobs"
+      },
+      {
+       "c": "crontab -l",
+       "ar": "اعرض مهامك",
+       "en": "List your jobs"
+      },
+      {
+       "c": "0 6 * * 1 service ssh restart",
+       "ar": "كل اتنين 6 الصبح",
+       "en": "Mondays 06:00"
+      },
+      {
+       "c": "55 17 * * 5 cp -R /home/cody/original /mnt/backup",
+       "ar": "باك أب كل جمعة 5:55 م",
+       "en": "Friday 17:55 backup"
+      }
+     ],
+     "widgets": [
+      "cron"
+     ]
+    },
+    {
+     "id": "l-4-6",
+     "lec": 2399506,
+     "min": 6,
+     "title": "Remote connecting to the server via SSH",
+     "ar": "الدخول من بعيد بـ SSH",
+     "summary": {
+      "ar": [
+       "المدرّس كان شغال طول الكورس من ويندوز على السيرفر بـ SSH. اتأكد إن الخدمة شغالة: service ssh status.",
+       {
+        "lead": "من ويندوز استخدم برنامج PuTTY:",
+        "items": [
+         {
+          "t": "Host Name",
+          "d": "اكتب الـ hostname أو الـ IP."
+         },
+         {
+          "t": "Port",
+          "d": "22."
+         },
+         {
+          "t": "Connection type",
+          "d": "SSH."
+         },
+         {
+          "t": "Open",
+          "d": "اضغطه، وبعدين اكتب اليوزر والباسورد."
+         }
+        ]
+       },
+       "أكبر خطر في رأيه: هجوم man-in-the-middle. حد بيقف بينك وبين السيرفر وبيعمل نفسه السيرفر، فتكتبله اليوزر والباسورد وهو ياخدهم.",
+       "الحماية: SSH بيحفظ «بصمة» (fingerprint/key) السيرفر، ولو البصمة اتغيرت هيحذّرك. الإجابة الآمنة الوحيدة: Cancel واخرج، إلا لو انت عارف إن السيرفر اتسطّب من جديد.",
+       "الدخول بالمفاتيح (key authentication) أأمن من الباسورد بس محتاج إعداد. وأهم قاعدة: متدخلش بـ SSH كـ root أبدًا، لأن الهاكر عارف إن فيه root وناقصه الباسورد بس."
+      ],
+      "en": [
+       "He has worked from Windows over SSH the whole course. Check the service runs: service ssh status.",
+       {
+        "lead": "On Windows use PuTTY:",
+        "items": [
+         {
+          "t": "Host Name",
+          "d": "Type the hostname or the IP."
+         },
+         {
+          "t": "Port",
+          "d": "22."
+         },
+         {
+          "t": "Connection type",
+          "d": "SSH."
+         },
+         {
+          "t": "Open",
+          "d": "Press it, then type username and password."
+         }
+        ]
+       },
+       "Biggest threat in his view: a man-in-the-middle attack. Someone sits between you and the server pretending to be it, you type your username and password, and they capture them.",
+       "Protection: SSH remembers the server's fingerprint (host key) and warns if it changes. The only safe answer is Cancel and leave, unless you know the server was reinstalled.",
+       "Key authentication is more secure than passwords but takes setup. Top rule: never SSH in as root, because attackers already know root exists and only lack the password."
+      ]
+     },
+     "points": {
+      "ar": [
+       "port 22",
+       "PuTTY من ويندوز",
+       "man-in-the-middle = أكبر خطر",
+       "البصمة اتغيّرت = Cancel",
+       "المفاتيح أأمن من الباسورد",
+       "ممنوع root بـ SSH"
+      ],
+      "en": [
+       "Port 22",
+       "PuTTY on Windows",
+       "MITM is the main risk",
+       "Changed fingerprint = cancel",
+       "Keys beat passwords",
+       "Never SSH as root"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "service ssh status",
+       "ar": "هل SSH شغال؟",
+       "en": "Is SSH running?"
+      },
+      {
+       "c": "ssh ahmed@10.0.0.15",
+       "ar": "ادخل على السيرفر",
+       "en": "Connect"
+      },
+      {
+       "c": "ssh-keygen -t ed25519",
+       "ar": "اعمل مفتاح",
+       "en": "Create a key"
+      },
+      {
+       "c": "ssh-copy-id ahmed@10.0.0.15",
+       "ar": "حط مفتاحك على السيرفر",
+       "en": "Install your key"
+      }
+     ],
+     "work": {
+      "ar": "ويندوز 10/11 فيه ssh جاهز في PowerShell، فمش لازم PuTTY. في الشغل: شغّل VPN، وبعدين ssh. المفتاح الخاص (~/.ssh/id_ed25519) زي الباسورد بالظبط: ممنوع يتحط في الـ environment card ولا أي تسليم.",
+      "en": "Windows 10/11 ships ssh in PowerShell, so PuTTY is optional. At work: VPN, then ssh. Your private key (~/.ssh/id_ed25519) is a secret — never in the environment card or any hand-in."
+     },
+     "widgets": [
+      "mitm"
+     ],
+     "links": [
+      {
+       "label": {
+        "ar": "حمّل PuTTY (SSH client لويندوز)",
+        "en": "Download PuTTY (Windows SSH client)"
+       },
+       "url": "https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html",
+       "kind": "download"
+      },
+      {
+       "label": {
+        "ar": "شرح OpenSSH الرسمي",
+        "en": "Official OpenSSH docs"
+       },
+       "url": "https://ubuntu.com/server/docs/openssh-server",
+       "kind": "doc"
+      }
+     ]
+    },
+    {
+     "id": "l-4-7",
+     "lec": 2399494,
+     "min": 6,
+     "title": "Configuring Apache",
+     "ar": "سيرفر مواقع Apache",
+     "summary": {
+      "ar": [
+       "Apache أشهر web server في العالم، ومعظمه شغال على Linux. التسطيب: sudo apt-get update وبعدين sudo apt-get install apache2، والاسم apache2 مش apache.",
+       "افتح المتصفح على IP السيرفر (من ifconfig، عنده كان 10.0.0.15) هتلاقي صفحة Apache2 Ubuntu Default Page مكتوب فيها It works. لو عايز الناس من برا توصله محتاج port forwarding على الراوتر.",
+       {
+        "lead": "ملفات الموقع:",
+        "items": [
+         {
+          "t": "/var/www/html",
+          "d": "فولدر الموقع. مش بيظهر إلا بعد تسطيب Apache."
+         },
+         {
+          "t": "index.html",
+          "d": "الصفحة الافتراضية. عدّلها بـ nano واعمل refresh."
+         },
+         {
+          "t": "title",
+          "d": "بيغيّر اسم التاب."
+         },
+         {
+          "t": "body",
+          "d": "بيغيّر المحتوى."
+         }
+        ]
+       },
+       {
+        "lead": "التحكم في الخدمة بـ sudo service apache2 وبعدها:",
+        "items": [
+         {
+          "t": "status",
+          "d": "حالة الخدمة."
+         },
+         {
+          "t": "stop",
+          "d": "يوقفها. لما عمل stop الصفحة وقعت."
+         },
+         {
+          "t": "start",
+          "d": "يشغّلها. لما عمل start الصفحة رجعت."
+         },
+         {
+          "t": "restart",
+          "d": "يعيد تشغيلها."
+         }
+        ]
+       }
+      ],
+      "en": [
+       "Apache is the most popular web server in the world, mostly running on Linux. Install: sudo apt-get update then sudo apt-get install apache2, and the name is apache2, not apache.",
+       "Browse to the server IP (from ifconfig; his was 10.0.0.15) to see the Apache2 Ubuntu Default Page saying It works. External access needs port forwarding on the router.",
+       {
+        "lead": "Site files:",
+        "items": [
+         {
+          "t": "/var/www/html",
+          "d": "The site folder. It appears only after Apache is installed."
+         },
+         {
+          "t": "index.html",
+          "d": "The default page. Edit it with nano and refresh."
+         },
+         {
+          "t": "title",
+          "d": "Changes the tab text."
+         },
+         {
+          "t": "body",
+          "d": "Changes the content."
+         }
+        ]
+       },
+       {
+        "lead": "Control the service with sudo service apache2 followed by:",
+        "items": [
+         {
+          "t": "status",
+          "d": "Service state."
+         },
+         {
+          "t": "stop",
+          "d": "Stops it. When he stopped it the page went down."
+         },
+         {
+          "t": "start",
+          "d": "Starts it. When he started it the page came back."
+         },
+         {
+          "t": "restart",
+          "d": "Restarts it."
+         }
+        ]
+       }
+      ]
+     },
+     "points": {
+      "ar": [
+       "الباكدج apache2",
+       "افتح IP السيرفر = It works",
+       "/var/www/html/index.html",
+       "service apache2 status/stop/start/restart",
+       "برّا الشبكة = port forwarding"
+      ],
+      "en": [
+       "Package apache2",
+       "Browse to IP = It works",
+       "/var/www/html/index.html",
+       "service apache2 status/stop/start/restart",
+       "Outside access = port forwarding"
+      ]
+     },
+     "cmds": [
+      {
+       "c": "sudo apt-get install apache2",
+       "ar": "سطّب",
+       "en": "Install"
+      },
+      {
+       "c": "sudo nano /var/www/html/index.html",
+       "ar": "عدّل الصفحة",
+       "en": "Edit page"
+      },
+      {
+       "c": "sudo service apache2 status",
+       "ar": "الحالة",
+       "en": "Status"
+      },
+      {
+       "c": "sudo service apache2 restart",
+       "ar": "restart",
+       "en": "Restart"
+      },
+      {
+       "c": "curl -I http://localhost",
+       "ar": "جرّب من السيرفر نفسه",
+       "en": "Test locally"
+      }
+     ],
+     "work": {
+      "ar": "نفس طريقة التفكير هتعملها مع GeoServer في مهمة الأسبوع. أولًا: الخدمة شغالة؟ `docker ps`. تانيًا: الـ port مفتوح؟ `ss -tulpn | grep 8080`. تالتًا: الصفحة بترد؟ `curl -I http://localhost:8080/geoserver/`. ولو فيه مشكلة: `docker logs geoserver`. والأمر الحديث بدل service هو `systemctl status apache2`.",
+      "en": "Same thinking for GeoServer in your weekly task. First: is it running? `docker ps`. Second: is the port open? `ss -tulpn | grep 8080`. Third: does the page respond? `curl -I http://localhost:8080/geoserver/`. If there is a problem: `docker logs geoserver`. The modern command instead of service is `systemctl status apache2`."
+     },
+     "widgets": [
+      "web-request"
+     ],
+     "links": [
+      {
+       "label": {
+        "ar": "شرح Apache الرسمي من Ubuntu",
+        "en": "Official Ubuntu Apache guide"
+       },
+       "url": "https://ubuntu.com/tutorials/install-and-configure-apache",
+       "kind": "doc"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "q": {
+      "en": "The term 'RAID' stands for 'Redundant Array of Isolated Drives.'",
+      "ar": "RAID معناها Redundant Array of Isolated Drives."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط: Inexpensive أو Independent Disks.",
+      "en": "False: Inexpensive/Independent Disks."
+     }
+    },
+    {
+     "q": {
+      "en": "RAID level 0 lacks redundancy.",
+      "ar": "RAID 0 مفيهوش حماية."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "A RAID 1 array of two 4TB disks will be 8TB.",
+      "ar": "RAID 1 من هاردين 4TB = 8TB."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط، 4TB لأنه مراية.",
+      "en": "False — 4TB, it’s a mirror."
+     }
+    },
+    {
+     "q": {
+      "en": "'smbpasswd' creates Samba users and sets their passwords.",
+      "ar": "smbpasswd بيعمل يوزر Samba."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "The asterisk (*) is a wildcard in crontab.",
+      "ar": "* في crontab معناها أي قيمة."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "Scripts in cron.daily will not run as 'root' by default.",
+      "ar": "السكريبتات في cron.daily مش بتشتغل كـ root."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط، بتشتغل كـ root.",
+      "en": "False — they run as root."
+     }
+    },
+    {
+     "q": {
+      "en": "Which command would access root's crontab?",
+      "ar": "إزاي تفتح crontab بتاع root؟"
+     },
+     "o": [
+      "sudo crontab -e",
+      "crontab root",
+      "cron -r"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "sudo crontab -e.",
+      "en": "sudo crontab -e."
+     }
+    },
+    {
+     "q": {
+      "en": "Best practice: never enable the root account or login via SSH as root.",
+      "ar": "متفعّلش root ومتدخلش بيه SSH."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    },
+    {
+     "q": {
+      "en": "To install Apache, one would issue 'sudo wget install apache.'",
+      "ar": "لتسطيب Apache: sudo wget install apache."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "غلط: sudo apt-get install apache2.",
+      "en": "False: sudo apt-get install apache2."
+     }
+    },
+    {
+     "q": {
+      "en": "What is the Apache web server package called?",
+      "ar": "اسم باكدج Apache؟"
+     },
+     "o": [
+      "apache",
+      "apache2",
+      "httpd"
+     ],
+     "a": 1,
+     "why": {
+      "ar": "apache2.",
+      "en": "apache2."
+     }
+    },
+    {
+     "q": {
+      "en": "'index.html' is the default file displayed by Apache.",
+      "ar": "index.html هي الصفحة الافتراضية."
+     },
+     "o": [
+      "True",
+      "False"
+     ],
+     "a": 0,
+     "why": {
+      "ar": "صح.",
+      "en": "True."
+     }
+    }
+   ]
+  }
+ ],
+ "lectureUrl": "https://www.udemy.com/course/become-an-ubuntu-server-pro-in-just-3-days/learn/lecture/"
+}

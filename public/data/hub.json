@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "owner": { "name": { "ar": "أحمد درويش", "en": "Ahmed Darwish" }, "role": { "ar": "Solution Engineer", "en": "Solution Engineer" } },
+  "path": {
+    "id": "se-onboarding",
+    "title": { "ar": "مسار Solution Engineer onboarding", "en": "Solution Engineer onboarding" },
+    "about": { "ar": "مسار إلزامي من مدير التسليم: 6 أسابيع ومشروع عملي. مفيش امتحان مكتوب، كل خطوة بتخلص بمهمة عملية بيراجعها مدير التسليم.", "en": "Mandatory path assigned by the Delivery Manager: six weeks plus a practice case. No written exam; every step ends with a hands-on task reviewed by the Delivery Manager." },
+    "start": "2026-12-10",
+    "deadline": "2027-01-29",
+    "mentor": "Poula Mories",
+    "reviewer": { "ar": "مدير التسليم", "en": "Delivery Manager" },
+    "platformUrl": "https://openproject.penta-b.net/learning/paths/6ca5ad86-c734-4a79-a762-edb9c2258924",
+    "steps": [
+      { "id": "step-1", "n": 1, "start": "2026-12-10", "end": "2026-12-15", "title": { "ar": "الأساسيات والشغل بأمان", "en": "Foundations, our platform, working safely" }, "topics": { "ar": "Linux، الشبكات، Docker، والتعامل الآمن مع التغييرات والـ credentials", "en": "Linux, networks, Docker, safe changes and credentials" }, "courses": ["linux", "networks", "docker", "buddy-demo"], "task": "task-step-1" },
+      { "id": "step-2", "n": 2, "start": "2026-12-16", "end": "2026-12-21", "title": { "ar": "PostgreSQL وQGIS", "en": "PostgreSQL and QGIS basics" }, "topics": { "ar": "قواعد البيانات وبرنامج QGIS", "en": "Databases and QGIS" }, "courses": [] },
+      { "id": "step-3", "n": 3, "start": "2026-12-22", "end": "2026-12-29", "title": { "ar": "PostGIS ونمذجة البيانات والداشبوردات", "en": "PostGIS, data modelling and dashboards" }, "topics": { "ar": "بيانات جغرافية في قاعدة البيانات", "en": "Spatial data in the database" }, "courses": [] },
+      { "id": "step-4", "n": 4, "start": "2026-12-30", "end": "2027-01-05", "title": { "ar": "GeoServer", "en": "GeoServer" }, "topics": { "ar": "نشر الخرائط كخدمات", "en": "Publishing maps as services" }, "courses": [] },
+      { "id": "step-5", "n": 5, "start": "2027-01-06", "end": "2027-01-11", "title": { "ar": "Maps & Apps Admin والـ office apps", "en": "Maps & Apps Admin and the office apps" }, "topics": { "ar": "إدارة الخرائط والتطبيقات", "en": "Administering maps and apps" }, "courses": [] },
+      { "id": "step-6", "n": 6, "start": "2027-01-12", "end": "2027-01-18", "title": { "ar": "الميدان والمراجعة والطباعة والتسليم", "en": "The field, review, print and handover" }, "topics": { "ar": "من الميدان للتسليم للعميل", "en": "From field to client handover" }, "courses": [] },
+      { "id": "step-7", "n": 7, "start": "2027-01-19", "end": "2027-01-22", "title": { "ar": "Practice case: حل لعميل في 3 أيام", "en": "Practice case: a client solution in 3 days" }, "topics": { "ar": "بيتفتح بعد ما تخلّص الـ 6 خطوات", "en": "Unlocks after steps 1–6" }, "courses": [] }
+    ],
+    "buffer": { "start": "2027-01-23", "end": "2027-01-29" }
+  },
+  "courses": [
+    { "id": "linux", "file": "courses/linux.json", "status": "ready", "step": "step-1", "provider": "Udemy", "hours": 5.5, "title": { "ar": "أساسيات Ubuntu Linux Server", "en": "Ubuntu Linux Server Basics" }, "scope": { "ar": "الأقسام 1–4", "en": "Sections 1–4" }, "url": "https://www.udemy.com/course/become-an-ubuntu-server-pro-in-just-3-days/", "icon": "terminal" },
+    { "id": "networks", "status": "soon", "step": "step-1", "provider": "Udemy", "hours": 4.5, "title": { "ar": "أساسيات شبكات الكمبيوتر", "en": "Computer Networks Fundamentals" }, "scope": { "ar": "الكورس كله", "en": "Whole course" }, "url": "https://www.udemy.com/course/computer-networks-fundamentals/", "icon": "network" },
+    { "id": "docker", "status": "soon", "step": "step-1", "provider": "Udemy", "hours": 2, "title": { "ar": "Docker للمبتدئين", "en": "Docker for the Absolute Beginner" }, "scope": { "ar": "الأقسام 1–3 و5–8 ومحاضرات Swarm في 10 (التشغيل والفحص بس)", "en": "Sections 1–3, 5–8 and Swarm lectures of 10 (running and checking only)" }, "url": "https://www.udemy.com/course/learn-docker/", "icon": "container" },
+    { "id": "buddy-demo", "status": "session", "step": "step-1", "provider": "Poula Mories", "hours": 2.5, "title": { "ar": "Buddy demo: منصتنا والشغل بأمان", "en": "Buddy demo: our platform and working safely" }, "scope": { "ar": "جلسة مع الـ buddy", "en": "Session with your buddy" }, "icon": "people" }
+  ]
+}

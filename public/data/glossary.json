@@ -1,0 +1,522 @@
+{
+ "terms": [
+  {
+   "term": "server",
+   "ar": "سيرفر: جهاز بيقدّم خدمة لأجهزة تانية",
+   "en": "A machine that serves other machines",
+   "lesson": "l-1-2"
+  },
+  {
+   "term": "client",
+   "ar": "الجهاز اللي بيطلب الخدمة",
+   "en": "The machine requesting a service",
+   "lesson": "l-1-2"
+  },
+  {
+   "term": "kernel",
+   "ar": "قلب نظام Linux (الأساس)",
+   "en": "The core of the OS",
+   "lesson": "l-1-4"
+  },
+  {
+   "term": "distribution (distro)",
+   "ar": "نسخة من Linux مبنية على الـ kernel زي Ubuntu",
+   "en": "A Linux flavour built on the kernel",
+   "lesson": "l-1-4"
+  },
+  {
+   "term": "open source",
+   "ar": "كود مفتوح: تقرا وتعدّل وتوزّع",
+   "en": "Code you may read, modify, redistribute",
+   "lesson": "l-1-3"
+  },
+  {
+   "term": "ISO",
+   "ar": "ملف صورة لقرص التسطيب",
+   "en": "Disk image file",
+   "lesson": "l-1-5"
+  },
+  {
+   "term": "hostname",
+   "ar": "اسم السيرفر على الشبكة",
+   "en": "Server name on the network",
+   "lesson": "l-1-6"
+  },
+  {
+   "term": "LVM",
+   "ar": "Logical Volume Manager: طريقة مرنة لتقسيم الهارد",
+   "en": "Logical Volume Manager",
+   "lesson": "l-1-6"
+  },
+  {
+   "term": "shell / Bash",
+   "ar": "البرنامج اللي بتكتب فيه الأوامر",
+   "en": "The command interpreter",
+   "lesson": "l-2-2"
+  },
+  {
+   "term": "root",
+   "ar": "الأدمن اللي يعمل أي حاجة (مقفول في Ubuntu)",
+   "en": "Superuser, locked on Ubuntu",
+   "lesson": "l-2-1"
+  },
+  {
+   "term": "sudo",
+   "ar": "نفّذ الأمر بصلاحية root بباسوردك",
+   "en": "Run a command as root",
+   "lesson": "l-2-1"
+  },
+  {
+   "term": "directory",
+   "ar": "فولدر",
+   "en": "Folder",
+   "lesson": "l-2-2"
+  },
+  {
+   "term": "home directory (~)",
+   "ar": "فولدر البيت بتاعك /home/اسمك",
+   "en": "Your home folder",
+   "lesson": "l-2-2"
+  },
+  {
+   "term": "recursive (-R)",
+   "ar": "على الفولدر وكل اللي جواه",
+   "en": "Apply to a folder and everything inside",
+   "lesson": "l-2-2"
+  },
+  {
+   "term": "pager (less)",
+   "ar": "برنامج يعرض ناتج طويل صفحة صفحة",
+   "en": "Shows long output page by page",
+   "lesson": "l-2-4"
+  },
+  {
+   "term": "pipe (|)",
+   "ar": "يوصّل ناتج أمر لأمر تاني",
+   "en": "Feeds one command’s output into another",
+   "lesson": "l-2-4"
+  },
+  {
+   "term": "grep",
+   "ar": "يدوّر على كلمة جوه نص",
+   "en": "Searches text for a pattern",
+   "lesson": "l-2-4"
+  },
+  {
+   "term": "verbose (-v)",
+   "ar": "يكتبلك تفاصيل اللي بيحصل",
+   "en": "Prints detailed output",
+   "lesson": "l-2-5"
+  },
+  {
+   "term": "runlevel / target",
+   "ar": "وضع النظام (مطفي، عادي، restart)",
+   "en": "System mode",
+   "lesson": "l-2-7"
+  },
+  {
+   "term": "least privilege",
+   "ar": "ادّي كل واحد الصلاحية اللي محتاجها بس",
+   "en": "Grant only what’s needed",
+   "lesson": "l-2-8"
+  },
+  {
+   "term": "man page",
+   "ar": "كتالوج الأمر",
+   "en": "A command’s manual",
+   "lesson": "l-2-9"
+  },
+  {
+   "term": "group",
+   "ar": "مجموعة يوزرز ليهم نفس الصلاحيات",
+   "en": "Set of users sharing permissions",
+   "lesson": "l-3-2"
+  },
+  {
+   "term": "repository",
+   "ar": "مخزن برامج",
+   "en": "Software source",
+   "lesson": "l-3-4"
+  },
+  {
+   "term": "package (.deb)",
+   "ar": "البرنامج متغلّف جاهز للتسطيب",
+   "en": "Installable bundle",
+   "lesson": "l-3-4"
+  },
+  {
+   "term": "dependency",
+   "ar": "حاجة تانية البرنامج محتاجها علشان يشتغل",
+   "en": "Something a program needs to run",
+   "lesson": "l-3-4"
+  },
+  {
+   "term": "interface",
+   "ar": "كارت شبكة (eth0, wlan0, ens18)",
+   "en": "Network card",
+   "lesson": "l-3-5"
+  },
+  {
+   "term": "DHCP",
+   "ar": "IP أوتوماتيك من الراوتر",
+   "en": "Automatic IP from router",
+   "lesson": "l-3-5"
+  },
+  {
+   "term": "static IP",
+   "ar": "IP ثابت بتكتبه بإيدك (للسيرفرات)",
+   "en": "Fixed IP, used on servers",
+   "lesson": "l-3-5"
+  },
+  {
+   "term": "MAC address",
+   "ar": "عنوان كارت الشبكة نفسه",
+   "en": "Hardware address of the NIC",
+   "lesson": "l-3-5"
+  },
+  {
+   "term": "gateway",
+   "ar": "الراوتر اللي بيطلّعك برّا الشبكة",
+   "en": "Router to other networks",
+   "lesson": "l-3-5"
+  },
+  {
+   "term": "port",
+   "ar": "رقم الباب اللي الخدمة بتستقبل عليه (22، 80، 8080)",
+   "en": "Numbered door a service listens on",
+   "lesson": "l-3-5"
+  },
+  {
+   "term": "permissions (rwx)",
+   "ar": "صلاحيات قراية وكتابة وتشغيل",
+   "en": "Read, write, execute rights",
+   "lesson": "l-3-6"
+  },
+  {
+   "term": "owner",
+   "ar": "مالك الملف",
+   "en": "File owner",
+   "lesson": "l-3-6"
+  },
+  {
+   "term": "ACL",
+   "ar": "صلاحيات لشخص معيّن بالاسم",
+   "en": "Access Control List",
+   "lesson": "l-3-8"
+  },
+  {
+   "term": "partition",
+   "ar": "جزء من الهارد",
+   "en": "A slice of a disk",
+   "lesson": "l-3-9"
+  },
+  {
+   "term": "file system (ext4)",
+   "ar": "طريقة تنظيم الداتا على الـ partition",
+   "en": "How data is organised on a partition",
+   "lesson": "l-3-9"
+  },
+  {
+   "term": "mount / mount point",
+   "ar": "تربط partition بفولدر علشان تستخدمه",
+   "en": "Attach a partition to a folder",
+   "lesson": "l-3-10"
+  },
+  {
+   "term": "UUID",
+   "ar": "رقم مميز لكل partition",
+   "en": "Unique partition identifier",
+   "lesson": "l-3-10"
+  },
+  {
+   "term": "fstab",
+   "ar": "ملف التركيب الأوتوماتيك مع الـ boot",
+   "en": "Auto-mount table",
+   "lesson": "l-3-10"
+  },
+  {
+   "term": "RAID",
+   "ar": "ربط كذا هارد للسرعة أو الحماية",
+   "en": "Combining disks for speed/redundancy",
+   "lesson": "l-4-1"
+  },
+  {
+   "term": "redundancy",
+   "ar": "نسخة احتياطية حية لو حاجة وقعت",
+   "en": "Live duplicate for failures",
+   "lesson": "l-4-1"
+  },
+  {
+   "term": "mirror (RAID 1)",
+   "ar": "نسخة مطابقة على هاردين",
+   "en": "Identical copy on two disks",
+   "lesson": "l-4-1"
+  },
+  {
+   "term": "striping (RAID 0)",
+   "ar": "تقسيم الداتا على الهاردات للسرعة",
+   "en": "Splitting data across disks",
+   "lesson": "l-4-1"
+  },
+  {
+   "term": "share (Samba)",
+   "ar": "فولدر متشارك على الشبكة لويندوز",
+   "en": "Network folder for Windows",
+   "lesson": "l-4-4"
+  },
+  {
+   "term": "cron job",
+   "ar": "مهمة بتشتغل لوحدها في وقت محدد",
+   "en": "Scheduled task",
+   "lesson": "l-4-5"
+  },
+  {
+   "term": "wildcard (*)",
+   "ar": "رمز معناه أي قيمة",
+   "en": "Matches anything",
+   "lesson": "l-4-5"
+  },
+  {
+   "term": "SSH",
+   "ar": "دخول آمن على السيرفر من بعيد (port 22)",
+   "en": "Secure remote shell",
+   "lesson": "l-4-6"
+  },
+  {
+   "term": "man-in-the-middle",
+   "ar": "حد في النص بيعمل نفسه السيرفر ويسرق بياناتك",
+   "en": "Attacker impersonating the server",
+   "lesson": "l-4-6"
+  },
+  {
+   "term": "fingerprint / host key",
+   "ar": "بصمة السيرفر، لو اتغيرت يبقى فيه مشكلة",
+   "en": "Server identity key",
+   "lesson": "l-4-6"
+  },
+  {
+   "term": "web server (Apache)",
+   "ar": "برنامج بيعرض المواقع",
+   "en": "Serves web pages",
+   "lesson": "l-4-7"
+  },
+  {
+   "term": "port forwarding",
+   "ar": "توجيه port من الراوتر للسيرفر علشان يتشاف من برّا",
+   "en": "Router rule exposing a server",
+   "lesson": "l-4-7"
+  },
+  {
+   "term": "credentials",
+   "ar": "بيانات الدخول: password أو token أو key",
+   "en": "Login secrets",
+   "lesson": ""
+  },
+  {
+   "term": "environment",
+   "ar": "بيئة: مجموعة سيرفرات (testing أو production)",
+   "en": "A set of servers (testing/production)",
+   "lesson": ""
+  },
+  {
+   "term": "image tag",
+   "ar": "رقم نسخة الـ Docker image مثلًا 2.24.1",
+   "en": "Docker image version",
+   "lesson": ""
+  },
+  {
+   "term": "container",
+   "ar": "برنامج شغال معزول جوه Docker",
+   "en": "An isolated running app (Docker)",
+   "lesson": ""
+  },
+  {
+   "term": "deprecated",
+   "ar": "قديم ومش مستحب تستخدمه",
+   "en": "Old, avoid using",
+   "lesson": ""
+  }
+ ],
+ "commands": [
+  {
+   "cmd": "sudo <cmd>",
+   "ar": "نفّذ كأدمن",
+   "en": "Run as root",
+   "lesson": "l-2-1"
+  },
+  {
+   "cmd": "pwd",
+   "ar": "انا فين",
+   "en": "Where am I",
+   "lesson": "l-2-2"
+  },
+  {
+   "cmd": "ls -la",
+   "ar": "الملفات بالتفاصيل والمخفي",
+   "en": "List all, long",
+   "lesson": "l-3-6"
+  },
+  {
+   "cmd": "cd / , cd ~ , cd ..",
+   "ar": "أول الشجرة / البيت / لورا",
+   "en": "Root / home / up",
+   "lesson": "l-2-2"
+  },
+  {
+   "cmd": "mkdir / rmdir / rm -R",
+   "ar": "فولدر جديد / امسح فاضي / امسح كله",
+   "en": "Make / remove empty / remove all",
+   "lesson": "l-2-2"
+  },
+  {
+   "cmd": "nano <file>",
+   "ar": "عدّل ملف",
+   "en": "Edit file",
+   "lesson": "l-2-2"
+  },
+  {
+   "cmd": "cat <file>",
+   "ar": "اقرا ملف",
+   "en": "Print file",
+   "lesson": "l-2-3"
+  },
+  {
+   "cmd": "<cmd> | less",
+   "ar": "صفحة صفحة",
+   "en": "Page output",
+   "lesson": "l-2-4"
+  },
+  {
+   "cmd": "grep -i <word> <file>",
+   "ar": "دوّر على كلمة",
+   "en": "Search text",
+   "lesson": "l-2-4"
+  },
+  {
+   "cmd": "cp -R / mv / rsync -avzP",
+   "ar": "نسخ / نقل / نسخ كبير",
+   "en": "Copy / move / big copy",
+   "lesson": "l-2-5"
+  },
+  {
+   "cmd": "sudo shutdown -h now / -r now",
+   "ar": "اطفي / restart",
+   "en": "Halt / reboot",
+   "lesson": "l-2-6"
+  },
+  {
+   "cmd": "man <cmd> , <cmd> --help",
+   "ar": "المساعدة",
+   "en": "Help",
+   "lesson": "l-2-9"
+  },
+  {
+   "cmd": "sudo adduser <u> [group]",
+   "ar": "يوزر جديد أو ضيفه لجروب",
+   "en": "Add user / to group",
+   "lesson": "l-3-2"
+  },
+  {
+   "cmd": "sudo passwd <u>",
+   "ar": "غيّر باسورد",
+   "en": "Change password",
+   "lesson": "l-3-3"
+  },
+  {
+   "cmd": "sudo apt update && sudo apt install <pkg>",
+   "ar": "حدّث وسطّب",
+   "en": "Refresh and install",
+   "lesson": "l-3-4"
+  },
+  {
+   "cmd": "ip a",
+   "ar": "الـ IP",
+   "en": "Show IP",
+   "lesson": "l-3-5"
+  },
+  {
+   "cmd": "ss -tulpn",
+   "ar": "مين فاتح أنهي port",
+   "en": "Listening ports",
+   "lesson": "l-3-5"
+  },
+  {
+   "cmd": "ping <host>",
+   "ar": "فيه اتصال؟",
+   "en": "Connectivity",
+   "lesson": "l-3-5"
+  },
+  {
+   "cmd": "chmod 755 <f> , chmod +x",
+   "ar": "الصلاحيات",
+   "en": "Permissions",
+   "lesson": "l-3-7"
+  },
+  {
+   "cmd": "sudo chown <u>:<g> <f>",
+   "ar": "المالك والجروب",
+   "en": "Owner and group",
+   "lesson": "l-3-7"
+  },
+  {
+   "cmd": "df -h , du -sh , lsblk",
+   "ar": "المساحة / حجم فولدر / الهاردات",
+   "en": "Usage / dir size / disks",
+   "lesson": "l-3-9"
+  },
+  {
+   "cmd": "sudo mount -a",
+   "ar": "جرّب fstab",
+   "en": "Test fstab",
+   "lesson": "l-3-10"
+  },
+  {
+   "cmd": "crontab -e",
+   "ar": "المهام المجدولة",
+   "en": "Scheduled jobs",
+   "lesson": "l-4-5"
+  },
+  {
+   "cmd": "ssh <user>@<host>",
+   "ar": "ادخل من بعيد",
+   "en": "Remote login",
+   "lesson": "l-4-6"
+  },
+  {
+   "cmd": "systemctl status <svc>",
+   "ar": "حالة خدمة",
+   "en": "Service status",
+   "lesson": "l-2-7"
+  },
+  {
+   "cmd": "journalctl -u <svc>",
+   "ar": "logs خدمة",
+   "en": "Service logs",
+   "lesson": "l-2-4"
+  },
+  {
+   "cmd": "curl -I http://host:port",
+   "ar": "الصفحة بترد؟",
+   "en": "Is it responding?",
+   "lesson": "l-4-7"
+  },
+  {
+   "cmd": "docker ps",
+   "ar": "الـ containers الشغالة",
+   "en": "Running containers",
+   "lesson": ""
+  },
+  {
+   "cmd": "docker logs --tail 100 <name>",
+   "ar": "logs الـ container",
+   "en": "Container logs",
+   "lesson": ""
+  },
+  {
+   "cmd": "docker exec -it <name> bash",
+   "ar": "ادخل جوه الـ container",
+   "en": "Shell into container",
+   "lesson": ""
+  }
+ ]
+}

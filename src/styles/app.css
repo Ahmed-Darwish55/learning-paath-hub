@@ -1,0 +1,23 @@
+/* legacy aliases → new semantic tokens (tokens.css). Remove once all views use the new names. */
+:root{--surface:var(--glass-solid);--surface-2:var(--glass-solid-2);--accent-ink:var(--accent);--shadow:var(--shadow-1);--ease:var(--ease-out);--flag-600:var(--green);--flag-800:var(--green-deep)}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+/* VOICE: a calm, confident study companion in Egyptian Arabic — the company's DGA look, not a toy.
+   IDEA: a server-room control desk: each course is a rack, each lesson a lit unit you switch on.
+   PICTURE: Three.js network of server nodes in the home hero; live SVG mechanisms inside lessons.
+   COLOUR/TYPE: DGA flag green + gold accent on neutral; IBM Plex Sans Arabic / Plex Mono. Same idea at night.
+   LAYOUT: sticky top bar + scrollable nav; content max 1120px; cards stack below 600px. */
+h1,h2,h3,h4{margin:0;line-height:1.35;text-wrap:balance;color:var(--text)}
+p{margin:0}a{color:var(--accent-ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+code,.mono{font-family:var(--mono)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,3vw)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+
+/* top bar */
+
+
+/* cards */

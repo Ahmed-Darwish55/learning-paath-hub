@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Jelly menu / popover — iOS 26 Liquid Glass morph (import after tokens.css)
+   Structure (portal → body):
+   .jelly-root > .jelly-goo(svg filter) > .jelly-goo-shape ×2   (silhouettes only)
+              > .jelly-panel[role=menu|dialog] > .jelly-content > .jelly-item …
+   ========================================================================== */
+
+.jelly-root {
+  position: fixed; inset: 0; z-index: var(--z-popover, 60);
+  pointer-events: none;                    /* only the panel catches input */
+  direction: inherit;
+}
+.jelly-goo-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ---- goo bridge: two plain rounded rects, blurred + thresholded (never text) */
+.jelly-goo {
+  position: fixed; inset: 0; pointer-events: none; opacity: 0;
+  will-change: opacity;
+}
+.jelly-goo-shape {
+  position: fixed; display: block;
+  background: var(--glass-bg-strong);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+
+/* ---- the panel: glass-3 recipe, written out so it never depends on nesting rules */
+.jelly-panel {
+  position: fixed; top: 0; left: 0;
+  visibility: hidden;                        /* GSAP flips to visible at t=0 */
+  isolation: isolate; overflow: hidden;
+  padding: 6px;
+  border-radius: 22px;
+  color: var(--text);
+  background: linear-gradient(var(--glass-tint), transparent 40%), var(--glass-bg-3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid var(--glass-border-out);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),     /* specular rim */
+    inset 0 -1px 0 rgba(255,255,255,.12),
+    inset 1px 0 0 rgba(255,255,255,.10),
+    var(--shadow-3);
+  pointer-events: auto;
+  will-change: top, left, width, height;
+  font: var(--fs-sm)/var(--lh-snug) var(--font);
+  --hx: 15;                                   /* highlight x (%), driven by GSAP */
+  --hi-a: .34;
+}
+.jelly-panel:focus { outline: none; }
+/* moving specular highlight — slides across while the jelly opens */
+.jelly-panel::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(70% 55% at calc(var(--hx) * 1%) -10%, rgba(255,255,255,var(--hi-a)), transparent 65%),
+    radial-gradient(60% 40% at calc(100% - var(--hx) * 1%) 110%, rgba(255,255,255,.08), transparent 60%);
+}
+/* fine grain so the glass reads as material, not a flat tint */
+.jelly-panel::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  opacity: var(--noise-opacity); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+:root[data-theme=dark] .jelly-panel {
+  --hi-a: .12;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(255,255,255,.05),
+    inset 1px 0 0 rgba(255,255,255,.05),
+    var(--shadow-3);
+}
+
+/* content keeps its final width while the box is still growing (no reflow) */
+.jelly-content {
+  display: flex; flex-direction: column; gap: 2px;
+  box-sizing: border-box; padding: 0;
+  max-height: calc(100dvh - 24px - 12px); overflow: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.jelly-panel[role=dialog] .jelly-content { gap: 0; }
+
+/* ---- items ------------------------------------------------------------- */
+.jelly-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: 40px; padding: 0 10px; border-radius: 12px;
+  width: 100%; margin: 0; border: 0; background: transparent;
+  color: var(--text); font: inherit; font-weight: 600; text-align: start; text-decoration: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-fast), transform var(--dur-fast) var(--ease-out), color var(--dur-fast);
+  will-change: opacity, transform;
+}
+.jelly-item:not(:has(.jelly-ico)) { grid-template-columns: minmax(0, 1fr) auto; }
+.jelly-item:hover, .jelly-item:focus-visible { background: var(--accent-soft); color: var(--text); }
+.jelly-item:focus-visible { outline: var(--focus-w) solid var(--gold-hi); outline-offset: -3px; box-shadow: none; }
+.jelly-item:active { transform: scale(.98); background: var(--accent-soft); }
+.jelly-item[aria-disabled=true], .jelly-item:disabled { opacity: .45; cursor: default; transform: none; background: transparent; }
+.jelly-item[data-tone=danger] { color: var(--bad); }
+.jelly-item[data-tone=danger]:hover, .jelly-item[data-tone=danger]:focus-visible { background: var(--bad-soft); color: var(--bad); }
+.jelly-item[data-tone=ok] { color: var(--ok); }
+.jelly-item[data-tone=ok]:hover, .jelly-item[data-tone=ok]:focus-visible { background: var(--ok-soft); color: var(--ok); }
+.jelly-item[data-tone=gold] { color: var(--gold-ink); }
+.jelly-item[data-tone=gold]:hover, .jelly-item[data-tone=gold]:focus-visible { background: var(--gold-soft); }
+
+.jelly-ico { display: inline-grid; place-items: center; width: 18px; height: 18px; color: var(--accent); flex: none; }
+.jelly-item[data-tone] .jelly-ico { color: currentColor; }
+.jelly-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jelly-kbd, .jelly-check { justify-self: end; margin-inline-start: 12px; }
+.jelly-kbd { font: 600 var(--fs-2xs)/1 var(--mono); color: var(--muted); direction: ltr; unicode-bidi: isolate; letter-spacing: .04em; }
+.jelly-check { display: inline-grid; place-items: center; color: var(--accent); }
+.jelly-item[aria-checked=true] { color: var(--accent); }
+.jelly-item .jelly-kbd + .jelly-check { margin-inline-start: 6px; }
+
+.jelly-divider { height: 1px; margin: 4px 8px; background: var(--line); border: 0; }
+.jelly-heading { padding: 8px 10px 4px; font-size: var(--fs-2xs); font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+
+/* ---- trigger pressed look while open ----------------------------------- */
+.jelly-trigger[data-open=true], [data-jelly-trigger][data-open=true] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+[data-jelly-trigger] { transform-origin: 50% 50%; }
+
+/* ---- fallbacks ----------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .jelly-panel { background: var(--glass-solid); }
+  .jelly-panel::before { opacity: .5; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .jelly-panel { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .jelly-panel { border-color: currentColor; }
+  .jelly-item:hover, .jelly-item:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jelly-goo { display: none; }
+  .jelly-item { transition: none; }
+  .jelly-item:active { transform: none; }
+}
+@media print { .jelly-root { display: none !important; } }

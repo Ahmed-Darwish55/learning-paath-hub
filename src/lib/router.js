@@ -1,0 +1,21 @@
+import { useEffect, useState } from 'react'
+// Hash routes: #home, #path, #courses, #course-linux, #lesson-linux-l-2-3, #quiz-linux-s2, #task-step-1, #glossary, #report, #settings
+export function parse(h) {
+  const r = (h || '').replace(/^#/, '') || 'home'
+  let m
+  if ((m = r.match(/^lesson-([a-z0-9]+)-(.+)$/))) return { view: 'lesson', course: m[1], lesson: m[2] }
+  if ((m = r.match(/^quiz-([a-z0-9]+)-(.+)$/))) return { view: 'quiz', course: m[1], section: m[2] }
+  if ((m = r.match(/^course-([a-z0-9-]+)$/))) return { view: 'course', course: m[1] }
+  if ((m = r.match(/^task-(.+)$/))) return { view: 'task', task: m[1] }
+  return { view: r }
+}
+export function useRoute() {
+  const [route, setRoute] = useState(() => parse(location.hash))
+  useEffect(() => {
+    const on = () => { setRoute(parse(location.hash)); window.scrollTo({ top: 0 }) }
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
+  return route
+}
+export const go = h => { location.hash = h }
