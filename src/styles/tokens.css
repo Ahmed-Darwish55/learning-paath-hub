@@ -179,9 +179,9 @@
   color-scheme: dark;
   --bg:            var(--night);
   --bg-2:          #0f1a17;
-  --stage-a:       rgba(77,127,113,.42);
-  --stage-b:       rgba(185,156,22,.26);
-  --stage-c:       rgba(78,115,138,.22);
+  --stage-a:       rgba(77,127,113,.34);
+  --stage-b:       rgba(185,156,22,.10);
+  --stage-c:       rgba(78,115,138,.26);
 
   --text:          var(--ink-dark);
   --text-2:        #cdd6d1;

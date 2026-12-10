@@ -18,7 +18,7 @@ export function Steps({ steps = [], p }) {
   return <ol className="steps">
     {steps.map((s, i) => {
       const txt = s.text ? p(s.text) : p(s)
-      return <li key={i} className="step glass-2">
+      return <li key={i} className="pstep glass-2">
         <span className="step-n">{i + 1}</span>
         <div className="step-body">
           <p><Rich text={txt} /></p>
