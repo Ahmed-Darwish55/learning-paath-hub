@@ -308,3 +308,5 @@ code:not(.block):not(.cmd){white-space:nowrap}
 .glossary-search .lq-search input,.lq-search input{background:transparent!important;border:0!important;box-shadow:none!important;min-height:0;padding:0;border-radius:0}
 .report-share{width:100%;justify-content:flex-start;margin-top:76px}
 .sec-h .report-share{width:auto;margin-top:0}
+
+.ibtn.round{border-radius:50%}

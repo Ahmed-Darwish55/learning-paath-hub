@@ -33,7 +33,7 @@ function useStagger(ref, deps) {
   useLayoutEffect(() => {
     const el = ref.current; if (!el || reduce()) return
     const kids = [...el.children].slice(0, 24)
-    const tw = gsap.fromTo(kids, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.42, stagger: 0.035, ease: 'power3.out', clearProps: 'filter,transform,opacity' })
+    const tw = gsap.fromTo(kids, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.5, stagger: 0.03, ease: 'back.out(1.5)', clearProps: 'filter,transform,opacity' })
     return () => tw.kill()
   }, deps)
 }

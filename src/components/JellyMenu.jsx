@@ -36,7 +36,7 @@ function radiusOf(el, w, h) {
  *  opts.clearProps   props cleared from toEl at the end of an open (default 'height')
  * --------------------------------------------------------------------------------------------- */
 export function jellyMorph(fromEl, toEl, opts = {}) {
-  const { reverse = false, items = [], goo = null, gooShape = null, squash = true, duration = 0.46, ease = 'back.out(1.25)',
+  const { reverse = false, items = [], goo = null, gooShape = null, squash = true, duration = 0.5, ease = 'back.out(1.25)',
     closeDuration = 0.26, onProgress, onComplete, clearProps = 'height', fromRect: fr0, toRect: tr0 } = opts
   const tl = gsap.timeline({ paused: true, onComplete, onUpdate: onProgress ? () => onProgress(tl.progress()) : undefined })
   if (!fromEl || !toEl) return tl.play()
@@ -67,9 +67,14 @@ export function jellyMorph(fromEl, toEl, opts = {}) {
     tl.set(toEl, { autoAlpha: 1, ...startBox, filter: 'blur(0px)', opacity: 1, transformOrigin: '50% 50%' }, 0)
     tl.set(fromEl, { visibility: 'hidden' }, 0)
     if (seed) tl.set(seed, { opacity: 1, filter: 'blur(0px)', scale: 1 }, 0).to(seed, { opacity: 0, filter: 'blur(5px)', scale: 0.7, duration: 0.18, ease: 'power2.in' }, swell * 0.6)
-    tl.to(toEl, { scale: 1.1, duration: swell, ease: 'power2.out' }, 0)
-      .to(toEl, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.6)', clearProps: 'transform' }, swell)
-    tl.to(toEl, { ...endBox, duration, ease, clearProps }, swell * 0.6)
+    const endOrigin = (Math.abs((endBox.left + endBox.width) - (startBox.left + startBox.width)) < Math.abs(endBox.left - startBox.left) ? '100%' : '0%') + ' 0%'
+    tl.set(toEl, { transformOrigin: endOrigin }, 0)
+    // jelly: the circle swells, then bulges unevenly (scaleX / scaleY out of phase) while it grows into the rounded square
+    tl.to(toEl, { scale: 1.12, duration: swell, ease: 'power2.out' }, 0)
+      .to(toEl, { scaleX: 1.06, scaleY: 0.94, duration: 0.14, ease: 'power2.inOut' }, swell)
+      .to(toEl, { scaleX: 1, scaleY: 1, duration: 0.62, ease: 'elastic.out(1, 0.52)', clearProps: 'transform' }, swell + 0.14)
+    tl.to(toEl, { top: endBox.top, left: endBox.left, duration, ease: 'power3.out' }, swell * 0.6)
+    tl.to(toEl, { width: endBox.width, height: endBox.height, borderRadius: endBox.borderRadius, duration: duration + 0.12, ease: 'elastic.out(1, 0.82)', clearProps }, swell * 0.6)
     tl.fromTo(toEl, { filter: 'blur(0px)' }, { filter: 'blur(9px)', duration: duration * 0.28, ease: 'power1.in' }, swell * 0.6)
       .to(toEl, { filter: 'blur(0px)', duration: duration * 0.5, ease: 'power2.out', clearProps: 'filter' }, swell * 0.6 + duration * 0.3)
     if (goo) tl.set(goo, { autoAlpha: 0 }, 0)

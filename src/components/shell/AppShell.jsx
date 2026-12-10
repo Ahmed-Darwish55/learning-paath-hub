@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import Stage from './Stage.jsx'
 import Sidebar, { SideContent } from './Sidebar.jsx'
 import Topbar from './Topbar.jsx'
+import Tabbar from './Tabbar.jsx'
 import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
@@ -93,10 +94,7 @@ export default function AppShell({ data, store, route, children }) {
         <footer className="foot muted">{t('dataNote')}</footer>
       </div>
     </div>
-    {mobile && <nav className="tabbar glass-2" aria-label="primary">
-      {[['home', 'home'], ['courses', 'courses'], ['glossary', 'glossary'], ['report', 'report']].map(([v, ic]) => <a key={v} href={'#' + v} className={isActive(v) ? 'on' : ''} aria-current={isActive(v) ? 'page' : undefined}><Icon name={ic} /><span>{t('nav.' + v)}</span></a>)}
-      <button type="button" onClick={() => setDrawer(true)} aria-label={t('nav.path')}><span className="tab-ring" style={{ '--v': prog.ratio }}><b className="num">{Math.round(prog.ratio * 100)}</b></span><span>{t('nav.path')}</span></button>
-    </nav>}
+    {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={() => setDrawer(true)} />}
     {mobile && drawer && <>
       <div className="scrim" onClick={() => setDrawer(false)} />
       <aside ref={drawerRef} className="drawer glass-3" role="dialog" aria-modal="true" aria-label={t('nav.path')}>
