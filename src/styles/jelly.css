@@ -25,7 +25,7 @@
 
 /* ---- the panel: glass-3 recipe, written out so it never depends on nesting rules */
 .jelly-panel {
-  position: fixed; top: 0; left: 0;
+  position: fixed; top: 0; left: 0; box-sizing: border-box;
   visibility: hidden;                        /* GSAP flips to visible at t=0 */
   isolation: isolate; overflow: hidden;
   padding: 6px;
@@ -139,3 +139,8 @@
   .jelly-item:active { transform: none; }
 }
 @media print { .jelly-root { display: none !important; } }
+
+/* seed = clone of the trigger's content, shown while the panel still has the trigger's box */
+.jelly-seed { position: absolute; display: grid; place-items: center; pointer-events: none; opacity: 0; z-index: 2; color: var(--text-2); }
+.jelly-seed > * { pointer-events: none; }
+.jelly-panel[data-state] .jelly-content { position: relative; z-index: 1; }

@@ -36,7 +36,7 @@ function Strip({ x, y, h = 32, fields, sel, onSel, gap = 4, size = 12 }) {
 }
 /** The same fields as buttons under the SVG (keyboard/touch equivalent). */
 function FieldChips({ fields, sel, onSel, label }) {
-  return <div className="seg ltr" role="group" aria-label={label} style={{ direction: 'ltr' }}>{fields.map((f, i) => <button key={i} type="button" className="mono" aria-pressed={sel === i} onClick={() => onSel(i)}>{f.s || '␣'}</button>)}</div>
+  return <Seg size="sm" className="mono ltr" ariaLabel={label} value={sel} onChange={onSel} items={fields.map((f, i) => ({ id: i, label: f.s || '␣' }))} />
 }
 
 /** r / w / x lamp. on = granted, eff=false = granted but masked (ACL). */

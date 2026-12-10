@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Seg from '../components/Seg.jsx'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { Fig } from './basics.jsx'
@@ -64,7 +65,7 @@ export function NetConfig() {
   const legacy = mode === 'dhcp' ? 'auto eth0\niface eth0 inet dhcp' : 'auto eth0\niface eth0 inet static\n    address 10.0.0.15\n    netmask 255.255.255.0\n    gateway 10.0.0.1'
   const netplan = mode === 'dhcp' ? 'network:\n  version: 2\n  ethernets:\n    ens18:\n      dhcp4: true' : 'network:\n  version: 2\n  ethernets:\n    ens18:\n      addresses: [10.0.0.15/24]\n      routes:\n        - to: default\n          via: 10.0.0.1\n      nameservers:\n        addresses: [10.0.0.1]'
   return <Fig title={p(L('IP ثابت ولا أوتوماتيك؟ القديم والجديد', 'Static or DHCP? Old vs new'))} cap={p(L('السيرفر الحقيقي = static. وبعد netplan اكتب sudo netplan apply.', 'Real servers use static. After netplan edits run sudo netplan apply.'))}>
-    <div className="seg"><button aria-pressed={mode === 'static'} onClick={() => setMode('static')}>static</button><button aria-pressed={mode === 'dhcp'} onClick={() => setMode('dhcp')}>dhcp</button></div>
+    <Seg size="sm" className="mono ltr" value={mode} onChange={setMode} items={[{ id: 'static', label: 'static' }, { id: 'dhcp', label: 'dhcp' }]} />
     <div className="grid2"><div><span className="muted">{p(L('الكورس: /etc/network/interfaces', 'Course: /etc/network/interfaces'))}</span><pre className="code">{legacy}</pre></div><div><span className="muted">{p(L('النهاردة: /etc/netplan/01-net.yaml', 'Today: /etc/netplan/01-net.yaml'))}</span><pre className="code">{netplan}</pre></div></div>
   </Fig>
 }

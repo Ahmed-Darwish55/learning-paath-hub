@@ -1,5 +1,5 @@
 /* Liquid — "Smoked Optical Glass" micro-interactions (reference reel: 9 smoked glass micro-interactions).
- * Shared language: black smoked-glass pills with a 1px light rim + inner top highlight; a completed action
+ * Shared language: frosted theme-glass pills with a 1px light rim + inner top highlight; a completed action
  * fills the pill with a liquid colour sweep (caustic front), snaps to "✓ label" with a soft overshoot and
  * sheds 2–4 droplets; springs are outBack/elastic; everything respects Reduce Motion.
  * Components: LiquidButton (press / hold / copy / link), LiquidToggle (solar/lunar), LiquidSearch (live bud chip),
@@ -102,7 +102,7 @@ export function LiquidButton({ children, label, doneLabel, icon, doneIcon = 'che
   const Tag = 'button'
   return <span className={'lq-wrap' + (size === 'sm' ? ' sm' : '') + (className ? ' ' + className : '')}>
     {chipTxt && <span ref={chip} className="lq-chip" dir="ltr"><i style={{ background: col }} />{t('clipboardReady') === 'clipboardReady' ? 'Clipboard ready' : t('clipboardReady')} · <code>{chipTxt}</code></span>}
-    <Tag ref={pill} type="button" className={'lq lq-btn' + (done ? ' done' : '') + (hold ? ' hold' : '')} style={{ '--c': col }} disabled={disabled} title={title} aria-live="polite"
+    <Tag ref={pill} type="button" className={'lq lq-btn' + (done ? ' done' : '') + (hold ? ' hold' : '')} data-tone={color} style={{ '--c': col }} disabled={disabled} title={title} aria-live="polite"
       onPointerDown={e => { press(e); down(e) }} onPointerUp={up} onPointerLeave={up} onPointerCancel={up}
       onClick={e => { if (hold || disabled) return; complete() }} {...rest}>
       <i ref={fill} className="lq-fill" aria-hidden />
@@ -116,23 +116,35 @@ export function LiquidButton({ children, label, doneLabel, icon, doneIcon = 'che
 }
 
 /* ────────────────────────────────────────── LiquidToggle (solar / lunar) */
-export function LiquidToggle({ on, onChange, labelOn, labelOff, iconOn = 'moon', iconOff = 'sun', size = 'lg', className = '' }) {
+const TOGGLE_LAST = new Map() // remembers the last state per toggle so a remount (e.g. the theme wipe re-rendering the app) still animates
+export function LiquidToggle({ on, onChange, labelOn, labelOff, iconOn = 'moon', iconOff = 'sun', size = 'md', className = '' }) {
   const root = useRef(), knob = useRef(), first = useRef(true)
+  const key = `${labelOff}|${labelOn}|${iconOn}`
+  const travel = () => { const r = root.current, k = knob.current; if (!r || !k) return 0; const pad = (r.clientHeight - k.offsetHeight) / 2; return r.clientWidth - k.offsetWidth - pad * 2 }
   useLayoutEffect(() => {
-    const k = knob.current, r = root.current; if (!k || !r) return
-    const w = r.clientWidth, kw = k.offsetWidth, pad = size === 'lg' ? 6 : 3
-    const x = (on ? w - kw - pad * 2 : 0) * (rtl() ? -1 : 1)
-    if (first.current || reduce()) { gsap.set(k, { x }); first.current = false; return }
-    gsap.timeline()
-      .to(k, { x, duration: 0.55, ease: 'elastic.out(1, 0.6)' }, 0)
-      .fromTo(k, { scaleX: 1 }, { scaleX: 1.35, scaleY: 0.86, duration: 0.14, ease: 'power2.out' }, 0)
-      .to(k, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' }, 0.14)
+    const k = knob.current; if (!k) return
+    const x = (on ? travel() : 0) * (rtl() ? -1 : 1)
+    const prev = TOGGLE_LAST.get(key); TOGGLE_LAST.set(key, on)
+    const remountedFlip = first.current && prev !== undefined && prev !== on
+    if ((first.current && !remountedFlip) || reduce()) { gsap.set(k, { x, scaleX: 1, scaleY: 1 }); first.current = false; return }
+    first.current = false
+    gsap.killTweensOf(k)
+    const tl = gsap.timeline()
+    if (remountedFlip) tl.set(k, { x: (prev ? travel() : 0) * (rtl() ? -1 : 1), scaleX: 1.2, scaleY: 0.92 }, 0)
+    tl.to(k, { x, duration: 0.55, ease: 'elastic.out(1, 0.72)' }, 0)
+      .to(k, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' }, 0.1)
   }, [on, size])
-  return <button ref={root} type="button" role="switch" aria-checked={on} className={'lq lq-toggle ' + size + (on ? ' on' : '') + (className ? ' ' + className : '')} onClick={e => { onChange?.(!on, e.currentTarget) }}>
-    <span className="lq-tg-label off">{labelOff}</span>
-    <span className="lq-tg-label on">{labelOn}</span>
-    <span ref={knob} className="lq-knob"><Icon name={on ? iconOn : iconOff} size={size === 'lg' ? 22 : 14} accent="none" /><i className="lq-knob-glow" /></span>
-  </button>
+  // press: the knob stretches toward where it will travel (jelly), released by the change tween
+  const press = () => { const k = knob.current; if (!k || reduce()) return; gsap.to(k, { scaleX: 1.25, scaleY: 0.92, transformOrigin: (on ? (rtl() ? '0% 50%' : '100% 50%') : (rtl() ? '100% 50%' : '0% 50%')), duration: 0.16, ease: 'power2.out' }) }
+  const release = () => { const k = knob.current; if (!k || reduce()) return; gsap.to(k, { scaleX: 1, scaleY: 1, duration: 0.45, ease: 'elastic.out(1, 0.5)' }) }
+  const label = on ? labelOn : labelOff
+  return <span className={'lq-tg-wrap ' + size + (className ? ' ' + className : '')}>
+    <button ref={root} type="button" role="switch" aria-checked={on} aria-label={label} className={'lq-toggle ' + size + (on ? ' on' : '')}
+      onPointerDown={press} onPointerCancel={release} onPointerLeave={release} onClick={e => { onChange?.(!on, e.currentTarget) }}>
+      <span ref={knob} className="lq-knob"><Icon name={on ? iconOn : iconOff} size={size === 'lg' ? 16 : 14} accent="none" /></span>
+    </button>
+    {label && <span className="lq-tg-txt" aria-hidden>{label}</span>}
+  </span>
 }
 
 /* ────────────────────────────────────────── LiquidSearch (live bud chip) */
@@ -198,7 +210,7 @@ export function LiquidSlide({ label, releaseLabel, doneLabel, onConfirm, done: d
     if (ok) { gsap.to(puck.current, { x: (rtl() ? -1 : 1) * span(), duration: 0.2 }); gsap.to(wake.current, { '--p': 1.2, duration: 0.35, ease: 'power2.out', onComplete: () => { setDone(true); droplets(track.current, col, 4); onConfirm?.() } }) }
     else { gsap.to(puck.current, { x: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' }); gsap.to(wake.current, { '--p': 0, duration: 0.4, ease: 'power2.out' }); setArmed(false) }
   }
-  return <div ref={track} className={'lq lq-slide' + (done ? ' done' : '') + (armed ? ' armed' : '')} style={{ '--c': col }}>
+  return <div ref={track} className={'lq lq-slide' + (done ? ' done' : '') + (armed ? ' armed' : '')} data-tone={color} style={{ '--c': col }}>
     <i ref={wake} className="lq-fill" aria-hidden />
     <span className="lq-slide-label">{done ? <><Icon name={icon} size={18} accent="none" />{doneLabel}</> : armed ? releaseLabel : label}</span>
     {!done && <span className="lq-slide-ghost" aria-hidden><i /><i /><i /></span>}
@@ -238,7 +250,7 @@ export function ShareBloom({ label, closeLabel, icon = 'external', items = [], d
     }
   }
   const n = items.length, R = 64
-  return <div ref={root} className={'lq-bloom' + (open ? ' open' : '')} style={{ '--c': col }}>
+  return <div ref={root} className={'lq-bloom' + (open ? ' open' : '')} data-tone={color} style={{ '--c': col }}>
     <svg width="0" height="0" aria-hidden><defs><filter id={fid}><feGaussianBlur stdDeviation="5" result="b" /><feColorMatrix in="b" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 16 -6" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter></defs></svg>
     <div ref={orbs} className="lq-orbs" style={{ filter: open ? undefined : `url(#${fid})` }}>
       {items.map((it, i) => { const a = Math.PI * (0.15 + 0.7 * (n === 1 ? 0.5 : i / (n - 1))); const x = Math.cos(a) * R * (rtl() ? -1 : 1), y = -Math.sin(a) * R; return <button key={i} type="button" className="lq-orb-btn" data-x={x} data-y={y} onClick={() => pick(it)} title={it.label} aria-label={it.label} tabIndex={open ? 0 : -1}><Icon name={it.icon} size={18} accent="none" /><span className="lq-orb-tip">{it.label}</span></button> })}

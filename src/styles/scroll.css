@@ -1,0 +1,19 @@
+/* Themed scrollbars: thin, rounded lime-glass thumb, transparent track, no arrows (DESIGN: nothing default-looking) */
+:root{--sb-thumb:color-mix(in srgb,var(--lime) 55%,var(--text-2));--sb-thumb-hi:color-mix(in srgb,var(--lime) 85%,var(--text))}
+:root[data-theme=light]{--sb-thumb:color-mix(in srgb,var(--lime-ink) 55%,var(--lime));--sb-thumb-hi:var(--lime-ink)}
+/* Chromium ignores ::-webkit-scrollbar-* as soon as scrollbar-width/color are set, so the standard props only go to engines without the pseudo-elements (Firefox) */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}}
+@supports selector(::-webkit-scrollbar){*:not(.sb-scroll):not(.sb-scroll *){scrollbar-width:auto;scrollbar-color:auto}}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{border-radius:999px;background:var(--sb-thumb);border:2px solid transparent;background-clip:padding-box;min-height:28px}
+*::-webkit-scrollbar-thumb:hover,*::-webkit-scrollbar-thumb:active{background:var(--sb-thumb-hi);background-clip:padding-box}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+html{scrollbar-gutter:auto}
+pre.code::-webkit-scrollbar,code.block::-webkit-scrollbar,.term-line .cmd::-webkit-scrollbar,.hscroll::-webkit-scrollbar{height:6px;width:6px}
+textarea{resize:vertical}
+textarea::-webkit-resizer{background:transparent;background-image:linear-gradient(135deg,transparent 0 50%,var(--sb-thumb) 50% 60%,transparent 60% 72%,var(--sb-thumb) 72% 82%,transparent 82%);background-size:12px 12px;background-repeat:no-repeat;background-position:100% 100%;border-radius:0 0 var(--r-sm) 0}
+[dir=rtl] textarea::-webkit-resizer{background-position:100% 100%}
+.sb-scroll,.sb-scroll *{scrollbar-width:none}
+.sb-scroll::-webkit-scrollbar{display:none;width:0;height:0}

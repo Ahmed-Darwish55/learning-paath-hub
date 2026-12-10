@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Seg from '../components/Seg.jsx'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 
@@ -85,8 +86,8 @@ export function Bits() {
   const [os, setOs] = useState(64), [cpu, setCpu] = useState(32)
   const ok = os <= cpu
   return <Fig title={p(L('هيشتغل ولا لأ؟ 32-bit و64-bit', 'Will it run? 32 vs 64-bit'))}>
-    <div className="row"><span>{p(L('النظام', 'OS'))}</span><div className="seg">{[32, 64].map(v => <button key={v} aria-pressed={os === v} onClick={() => setOs(v)}>{v}-bit</button>)}</div>
-      <span>{p(L('المعالج', 'CPU'))}</span><div className="seg">{[32, 64].map(v => <button key={v} aria-pressed={cpu === v} onClick={() => setCpu(v)}>{v}-bit</button>)}</div></div>
+    <div className="row"><span>{p(L('النظام', 'OS'))}</span><Seg size="sm" className="ltr" value={os} onChange={setOs} items={[32, 64].map(v => ({ id: v, label: v + '-bit' }))} />
+      <span>{p(L('المعالج', 'CPU'))}</span><Seg size="sm" className="ltr" value={cpu} onChange={setCpu} items={[32, 64].map(v => ({ id: v, label: v + '-bit' }))} /></div>
     <div className={'callout ' + (ok ? 'ok' : 'bad')}><b>{ok ? p(L('هيشتغل ✓', 'It runs ✓')) : p(L('مش هيشتغل: شاشة سودا أو error', 'It won’t run: black screen or arch error'))}</b></div>
   </Fig>
 }
@@ -117,7 +118,7 @@ export function SudoFlow() {
   const { p } = useT()
   const [sudo, setSudo] = useState(false)
   return <Fig title={p(L('بـ sudo ومن غيرها', 'With and without sudo'))}>
-    <div className="seg"><button aria-pressed={!sudo} onClick={() => setSudo(false)}>apt update</button><button aria-pressed={sudo} onClick={() => setSudo(true)}>sudo apt update</button></div>
+    <Seg size="sm" className="mono ltr" value={sudo ? 1 : 0} onChange={v => setSudo(!!v)} items={[{ id: 0, label: 'apt update' }, { id: 1, label: 'sudo apt update' }]} />
     <pre className="code">{sudo ? '$ sudo apt update\n[sudo] password for cody: ••••••••\nHit:1 http://archive.ubuntu.com/ubuntu jammy InRelease\nReading package lists... Done' : '$ apt update\nE: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)\nE: Unable to lock directory /var/lib/apt/lists/\nW: Problem unlinking ... are you root?'}</pre>
     <div className={'callout ' + (sudo ? 'ok' : 'warn')}><b>{sudo ? p(L('اشتغل: باسوردك انت، صلاحية root للأمر ده بس', 'Works: your password, root for this command only')) : p(L('اترفض: محتاج صلاحية root. وده كويس، بيحميك من الغلط.', 'Refused: needs root — which protects you from mistakes.'))}</b></div>
   </Fig>

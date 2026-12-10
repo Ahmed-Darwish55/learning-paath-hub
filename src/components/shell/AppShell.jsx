@@ -43,21 +43,37 @@ export default function AppShell({ data, store, route, children }) {
     const from = prevMode.current === 'full' ? 300 : prevMode.current === 'rail' ? 72 : 0
     prevMode.current = mode
     if (reduce() || from === w || mobile) { el.style.setProperty('--sb', w + 'px'); return }
-    const sb = el.querySelector('.sidebar')
-    gsap.killTweensOf(el); gsap.fromTo(el, { '--sb': from + 'px' }, { '--sb': w + 'px', duration: 0.9, ease: 'elastic.out(1, 0.68)' })
-    if (sb) gsap.fromTo(sb, { scaleY: 0.94, scaleX: from > w ? 1.06 : 0.9 }, { scaleY: 1, scaleX: 1, duration: 0.9, ease: 'elastic.out(1, 0.6)', clearProps: 'transform' })
+    const sb = el.querySelector('.sidebar'), body = sb?.querySelector('.sb-scroll')
+    // reference reel: content blurs out, the panel resizes fast with a light overshoot, new content sharpens in
+    gsap.killTweensOf(el)
+    const tl = gsap.timeline({ onComplete: () => window.dispatchEvent(new Event('sb-settle')) })
+    if (body) tl.fromTo(body, { filter: 'blur(0px)', opacity: 1 }, { filter: 'blur(10px)', opacity: 0.35, duration: 0.14, ease: 'power2.in' }, 0)
+    tl.fromTo(el, { '--sb': from + 'px' }, { '--sb': w + 'px', duration: 0.46, ease: 'back.out(1.35)' }, 0.1)
+    if (body) {
+      tl.to(body, { filter: 'blur(0px)', opacity: 1, duration: 0.36, ease: 'power2.out', clearProps: 'filter,opacity' }, 0.3)
+      tl.fromTo([...body.children].slice(0, 16), { opacity: 0, y: 6, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.34, stagger: 0.022, ease: 'power3.out', clearProps: 'filter,transform,opacity' }, 0.26)
+    }
   }, [mode, mobile])
-  // sliding gold indicator behind the active sidebar row (jelly move between items)
+  // sliding indicator behind the active sidebar row (jelly move between items); re-measured when the panel settles/resizes
   useEffect(() => {
-    const sb = shellRef.current?.querySelector('.sidebar'); if (!sb || mobile) return
+    const sb = shellRef.current?.querySelector('.sidebar .sb-scroll'); if (!sb || mobile) return
     let ind = sb.querySelector('.sb-ind'); if (!ind) { ind = document.createElement('i'); ind.className = 'sb-ind'; sb.appendChild(ind) }
-    const rows = [...sb.querySelectorAll('.srow.on')]; const row = rows[rows.length - 1]
-    if (!row) { gsap.to(ind, { opacity: 0, duration: 0.2 }); return }
-    const r = row.getBoundingClientRect(), b = sb.getBoundingClientRect()
-    const top = r.top - b.top + sb.scrollTop, h = r.height
-    const vis = +getComputedStyle(ind).opacity > 0
-    if (reduce() || !vis) gsap.set(ind, { top, height: h, opacity: 1 })
-    else gsap.to(ind, { top, height: h, opacity: 1, duration: 0.7, ease: 'elastic.out(1, 0.7)' })
+    let first = true
+    const placeInd = () => {
+      const rows = [...sb.querySelectorAll('.srow.on')]; const row = rows[rows.length - 1]
+      if (!row) { gsap.to(ind, { opacity: 0, duration: 0.2 }); return }
+      const r = row.getBoundingClientRect(), b = sb.getBoundingClientRect()
+      const top = r.top - b.top + sb.scrollTop, h = r.height, w = r.width, left = r.left - b.left
+      const vis = +getComputedStyle(ind).opacity > 0
+      const to = { top, height: h, width: w, left, opacity: 1 }
+      if (reduce() || !vis || !first) gsap.to(ind, { ...to, duration: first ? 0 : 0.25, ease: 'power2.out', overwrite: true })
+      else gsap.to(ind, { ...to, duration: 0.7, ease: 'elastic.out(1, 0.7)', overwrite: true })
+      first = false
+    }
+    placeInd()
+    const ro = new ResizeObserver(() => placeInd()); ro.observe(sb)
+    window.addEventListener('sb-settle', placeInd)
+    return () => { ro.disconnect(); window.removeEventListener('sb-settle', placeInd) }
   })
   // page enter: jelly pop of the new view
   useEffect(() => {
@@ -72,7 +88,7 @@ export default function AppShell({ data, store, route, children }) {
     <div ref={shellRef} className={'shell ' + mode}>
       {!mobile && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={() => store.set('sidebar', mode === 'rail' ? 'full' : 'rail')} />}
       <div className="main-col">
-        <Topbar route={route} mobile={mobile} onMenu={() => setDrawer(true)} />
+        <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={() => setDrawer(true)} />
         <main ref={contentRef} className="content" id="main">{children}</main>
         <footer className="foot muted">{t('dataNote')}</footer>
       </div>

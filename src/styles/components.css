@@ -38,7 +38,7 @@
 .chip.gold{background:var(--gold-soft);color:var(--gold-ink);border-color:var(--gold-line)}
 .chip.info{background:var(--info-soft);color:var(--info);border-color:var(--info-line)}
 .chip.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
-.chip.dark{background:var(--term-bg);color:var(--term-ink);border-color:transparent}
+.chip.dark{background:var(--sb-row-on);color:var(--text);border-color:var(--sb-row-line);font-family:var(--mono)}
 button.chip{cursor:pointer;font-family:inherit}
 button.chip[aria-pressed=true]{background:var(--gold-soft);color:var(--gold-ink);border-color:var(--gold-line);box-shadow:var(--shadow-glow-gold)}
 .pill{composes:chip}
@@ -95,8 +95,10 @@ button.chip[aria-pressed=true]{background:var(--gold-soft);color:var(--gold-ink)
 .lrow .t small{font-size:var(--fs-2xs);color:var(--muted);font-family:var(--mono)}
 .lrow.done .t b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
 .lrow.cur{border-color:var(--gold-line);box-shadow:var(--shadow-glow-gold)}
-.chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;color:#fff;flex:none}
-.chk.done{background:var(--accent-fill);border-color:var(--accent-fill)}
+.chk{width:28px;height:28px;border-radius:50%;border:1px solid var(--sb-row-line);background:var(--sb-row-on);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.12);display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);flex:none;font-family:var(--font);font-weight:700;font-size:12px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0;padding:0;direction:ltr}
+.chk>svg{display:block}
+.chk.on,.chk.done{background:var(--lime);border-color:transparent;color:#14231f;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 3px var(--lime-soft)}
+.lrow:hover .chk{border-color:var(--lime-line)}
 .lrow .go{color:var(--muted)}
 
 /* ring + bar */
@@ -273,6 +275,11 @@ code:not(.block):not(.cmd){white-space:nowrap}
 
 /* liquid wiring (settings / glossary / task / report / sidebar) */
 .settings-row{gap:32px 48px;align-items:flex-start;flex-wrap:wrap}
+.settings-card{gap:0;padding-block:6px}
+.set-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;min-height:56px;padding:6px 0}
+.set-item+.set-item{border-top:1px solid var(--line-soft)}
+.set-item>b{font-size:var(--fs-sm);font-weight:650}
+.set-item>*:last-child{justify-self:end}
 .glossary-search{display:flex;width:100%;max-width:560px;margin-top:6px}
 .handin{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft)}
 .handin-hint{font-size:var(--fs-xs)}

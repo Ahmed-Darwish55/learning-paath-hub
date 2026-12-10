@@ -57,7 +57,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const [panelCourse, setPanelCourse] = useState(inCourse?.id)
   useEffect(() => { if (inCourse) { setPanelCourse(inCourse.id); setLevel('course') } else if (!['course', 'lesson', 'quiz'].includes(route.view)) setLevel('journey') }, [route.course, route.view])
   useEffect(() => {
-    const el = curRef.current, sb = el?.closest('.sidebar, .drawer'); if (!el || !sb) return
+    const el = curRef.current, sb = el?.closest('.sb-scroll, .drawer'); if (!el || !sb) return
     const r = el.getBoundingClientRect(), b = sb.getBoundingClientRect()
     if (r.top < b.top + 80 || r.bottom > b.bottom - 80) sb.scrollTo({ top: sb.scrollTop + (r.top - b.top) - b.height / 2 + r.height / 2, behavior: 'smooth' })
   }, [route.lesson, route.course, level])
@@ -109,12 +109,13 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   useStagger(hitsRef, [q])
 
   return <>
+    {onToggle && <button type="button" className="sb-collapse" onClick={onToggle} aria-label={rail ? t('sb.expand') : t('sb.collapse')} aria-expanded={!rail} data-tip={rail ? t('sb.expand') : undefined}><Icon name="chevron" size={14} className={rail ? 'flip' : ''} /></button>}
+    <div className="sb-scroll">
     <div className="sb-head">
       <a href="#home" className="brand" onClick={onNav} data-tip={rail ? t('appName') : undefined}>
         <span className="brand-mark"><Icon name="server" size={18} accent="none" /></span>
         {!rail && <span className="brand-txt"><b>{t('appName')}</b><span>{t('sb.subtitle')}</span></span>}
       </a>
-      {onToggle && <button type="button" className="sb-collapse" onClick={onToggle} aria-label={rail ? t('sb.expand') : t('sb.collapse')} aria-expanded={!rail} data-tip={rail ? t('sb.expand') : undefined}><Icon name="chevron" size={14} className={rail ? 'flip' : ''} /></button>}
     </div>
 
     {!rail && <label className="sb-search">
@@ -157,7 +158,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
             return <div key={s.id} className={'sstep ' + state + (isOpen ? ' open' : '')}>
               <button type="button" className={'srow step' + (state === 'current' ? ' cur' : '')} onClick={() => rail ? (location.hash = '#path') : setOpen(o => ({ ...o, [s.id]: !o[s.id] }))} aria-expanded={rail ? undefined : isOpen} data-tip={rail ? p(s.title) : undefined}>
                 <StepNode state={state} n={s.n} size={rail ? 30 : 26} />
-                {!rail && <span className="slabel"><span className="st">{p(s.title)}</span><span className="sd num ltr">{s.start.slice(5)} → {s.end.slice(5)}</span></span>}
+                {!rail && <span className="slabel"><span className="st">{p(s.title)}</span></span>}
                 {!rail && (state === 'current' ? <i className="pip lime" /> : cs.length > 1 ? <span className="sbadge">{cs.length}</span> : null)}
                 {!rail && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
               </button>
@@ -190,6 +191,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
       <Row onClick={e => applyTheme(theme === 'dark' ? 'light' : 'dark', e.currentTarget, store)} icon={<Icon name={theme === 'dark' ? 'moon' : 'sun'} size={18} />} label={t('sb.night')} cls="nav" tip={t('theme')} end={<Switch on={theme === 'dark'} />} />
       <Row onClick={() => { const apply = () => store.set('lang', lang === 'ar' ? 'en' : 'ar'); document.startViewTransition && !reduce() ? document.startViewTransition(apply) : apply() }} icon={<Icon name="lang" size={18} />} label={t('sb.lang')} cls="nav" tip={t('language')} end={<span className="lang-code">{lang === 'ar' ? 'EN' : 'ع'}</span>} />
     </nav>
+  </div>
   </>
 }
 

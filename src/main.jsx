@@ -9,4 +9,6 @@ import './styles/app.css'
 import './styles/components.css'
 import './styles/jelly.css'
 import './styles/liquid.css'
+import './styles/seg.css'
+import './styles/scroll.css'
 createRoot(document.getElementById('root')).render(<App />)

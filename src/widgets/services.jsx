@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Seg from '../components/Seg.jsx'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { Fig } from './basics.jsx'
@@ -21,7 +22,7 @@ export function Raid() {
     {data.map((b, i) => <g key={b + i} className="blk"><rect x={(name === 'sdb' ? 60 : 270)} y={58 + i * 36} width="110" height="28" rx="6" fill={dead ? 'var(--line)' : lvl === 0 ? 'var(--gold)' : 'var(--accent)'} /><text x={(name === 'sdb' ? 115 : 325)} y={77 + i * 36} textAnchor="middle" fontFamily="var(--mono)" fontSize="13" fill={dead ? 'var(--muted)' : lvl === 0 ? '#1a1300' : '#fff'}>{b}</text></g>)}
   </g>
   return <Fig title={p(L('RAID 0 ضد RAID 1', 'RAID 0 vs RAID 1'))} cap={p(L('اختار المستوى، وبعدين «وقّع هارد» وشوف الداتا.', 'Choose a level, then fail a disk and watch the data.'))}>
-    <div className="row"><div className="seg">{[0, 1].map(v => <button key={v} aria-pressed={lvl === v} onClick={() => { setLvl(v); setFailed(false) }}>RAID {v}</button>)}</div>
+    <div className="row"><Seg size="sm" className="ltr" value={lvl} onChange={v => { setLvl(v); setFailed(false) }} items={[0, 1].map(v => ({ id: v, label: 'RAID ' + v }))} />
       <button className="btn sm ghost" onClick={() => setFailed(f => !f)}>{failed ? p(L('رجّع الهارد', 'Restore disk')) : p(L('وقّع /dev/sdc', 'Fail /dev/sdc'))}</button>
       <label className="row muted">{p(L('حجم كل هارد', 'Each disk'))} <select value={size} onChange={e => setSize(+e.target.value)} style={{ minHeight: 40, borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface)', color: 'var(--text)' }}>{[1, 2, 4].map(v => <option key={v} value={v}>{v} TB</option>)}</select></label></div>
     <svg viewBox="0 0 440 220" ref={g} direction="ltr" role="img">{disk('sdb', d1, false)}{disk('sdc', d2, failed)}</svg>
@@ -101,7 +102,7 @@ export function Mitm() {
     return () => ctx.revert()
   }, [attack])
   return <Fig title={p(L('هجوم man-in-the-middle', 'Man-in-the-middle attack'))} cap={p(L('SSH بيحفظ بصمة السيرفر. لو اتغيّرت: Cancel.', 'SSH remembers the server fingerprint. If it changes: cancel.'))}>
-    <div className="seg"><button aria-pressed={!attack} onClick={() => setAttack(false)}>{p(L('اتصال سليم', 'Normal'))}</button><button aria-pressed={attack} onClick={() => setAttack(true)}>{p(L('فيه حد في النص', 'Attacker in the middle'))}</button></div>
+    <Seg size="sm" value={attack ? 1 : 0} onChange={v => setAttack(!!v)} items={[{ id: 0, label: p(L('اتصال سليم', 'Normal')) }, { id: 1, label: p(L('فيه حد في النص', 'Attacker in the middle')) }]} />
     <svg viewBox="0 0 440 150" ref={g} direction="ltr" role="img">
       <rect x="10" y="45" width="100" height="60" rx="10" fill="var(--surface-2)" stroke="var(--line)" /><text x="60" y="80" textAnchor="middle" fontWeight="700" fill="var(--text)">{p(L('انت', 'You'))}</text>
       <rect x="330" y="45" width="100" height="60" rx="10" fill="var(--flag-800)" /><text x="380" y="80" textAnchor="middle" fontWeight="700" fill="#fff">Server</text>
@@ -122,7 +123,7 @@ export function WebRequest() {
     ? { url: 'http://10.0.0.15', port: 80, prog: 'apache2', file: '/var/www/html/index.html', chk: ['sudo service apache2 status', 'ss -tulpn | grep :80', 'curl -I http://localhost'] }
     : { url: 'http://10.0.0.15:8080/geoserver', port: 8080, prog: 'docker: geoserver', file: '/opt/geoserver/data_dir', chk: ['docker ps --filter name=geoserver', 'ss -tulpn | grep :8080', 'curl -I http://localhost:8080/geoserver/', 'docker logs --tail 50 geoserver'] }
   return <Fig title={p(L('الطلب بيوصل للصفحة إزاي', 'How a request reaches the page'))} cap={p(L('نفس طريقة الفحص بالظبط هتستخدمها في مهمة الأسبوع مع GeoServer.', 'You’ll use exactly this check for GeoServer in the weekly task.'))}>
-    <div className="seg"><button aria-pressed={svc === 'apache'} onClick={() => setSvc('apache')}>Apache ({p(L('الكورس', 'course'))})</button><button aria-pressed={svc === 'geo'} onClick={() => setSvc('geo')}>GeoServer ({p(L('شغلك', 'your job'))})</button></div>
+    <Seg size="sm" value={svc} onChange={setSvc} items={[{ id: 'apache', label: 'Apache · ' + p(L('الكورس', 'course')) }, { id: 'geo', label: 'GeoServer · ' + p(L('شغلك', 'your job')) }]} />
     <div className="ltr" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 6, alignItems: 'stretch' }}>
       {[['Browser', S.url], ['Port', String(S.port)], ['Service', S.prog], ['Files', S.file]].map(([a, b], i) => <div key={i} style={{ ...box, textAlign: 'center', background: i === 2 ? 'var(--accent-soft)' : 'var(--surface-2)' }}><b>{a}</b><div className="mono" style={{ fontSize: 12, overflowWrap: 'anywhere' }}>{b}</div></div>)}
     </div>

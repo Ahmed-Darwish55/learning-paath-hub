@@ -1,4 +1,5 @@
 // <Scene> = glass figure + responsive SVG + build-in animation + optional legend/controls row.
+import JellySeg from '../components/Seg.jsx'
 // Children are illustration primitives positioned in viewBox units (default 640×320).
 import { useEffect, useRef } from 'react'
 import { sceneBuild, whenVisible } from '../lib/motion.js'
@@ -22,8 +23,8 @@ export function Scene({ title, desc, viewBox = '0 0 640 320', build = 'draw', ch
 }
 
 /** Segmented control for scene toggles. items: [{v,label,icon?}] */
-export function Seg({ value, onChange, items, ariaLabel }) {
-  return <div className="seg" role="group" aria-label={ariaLabel}>{items.map(i => <button key={i.v} type="button" aria-pressed={value === i.v} onClick={() => onChange(i.v)}>{i.label}</button>)}</div>
+export function Seg({ value, onChange, items, ariaLabel, size = 'sm', className }) {
+  return <JellySeg value={value} onChange={onChange} ariaLabel={ariaLabel} size={size} className={className} items={items.map(i => ({ id: i.v, label: i.label, icon: i.icon }))} />
 }
 
 /** Stepper (prev/next with counter) for multi-step scenes. */

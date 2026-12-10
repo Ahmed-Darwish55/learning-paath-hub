@@ -57,25 +57,35 @@ export function jellyMorph(fromEl, toEl, opts = {}) {
    *         final rounded-rect while its content is still a blur; the box overshoots slightly, then the text sharpens.
    * CLOSE : the panel blurs and shrinks back into the button as a drop — a thin goo neck connects the two for the
    *         last part of the travel — and the button pops back to its normal size. */
+  /* ONE element: the trigger is hidden the instant the panel takes its exact box (same size/radius, showing a
+   * clone of the trigger's content = `.jelly-seed`), then that box swells, stretches into the menu while the
+   * content is still a blur, and sharpens with a light overshoot. Closing runs the same path backwards and
+   * only then hands the box back to the trigger. */
+  const seed = toEl.querySelector('.jelly-seed')
   if (!reverse) {
-    const swell = 0.11
-    if (squash) tl.fromTo(fromEl, { scale: 1 }, { scale: 1.12, filter: 'blur(1.5px)', duration: swell, ease: 'power2.out' }, 0)
-      .to(fromEl, { scale: 1, filter: 'blur(0px)', duration: 0.5, ease: 'elastic.out(1, 0.55)', clearProps: 'transform,filter' }, swell + 0.06)
-    tl.set(toEl, { autoAlpha: 1, ...startBox, filter: 'blur(14px)', opacity: 0.85 }, swell * 0.5)
-    tl.to(toEl, { ...endBox, duration, ease, clearProps }, swell * 0.5)
-    tl.to(toEl, { filter: 'blur(0px)', opacity: 1, duration: duration * 0.55, ease: 'power2.out', clearProps: 'filter,opacity' }, swell * 0.5 + duration * 0.12)
-    if (gooShape) tl.fromTo(gooShape, startBox, { ...endBox, duration, ease }, swell * 0.5)
-    if (goo) tl.fromTo(goo, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.16, ease: 'power1.in' }, swell * 0.5 + 0.12)
-    if (nodes.length) tl.fromTo(nodes, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.32, stagger: 0.028, ease: 'power3.out', clearProps: 'transform,filter' }, swell * 0.5 + duration * 0.22)
+    const swell = 0.1
+    tl.set(toEl, { autoAlpha: 1, ...startBox, filter: 'blur(0px)', opacity: 1, transformOrigin: '50% 50%' }, 0)
+    tl.set(fromEl, { visibility: 'hidden' }, 0)
+    if (seed) tl.set(seed, { opacity: 1, filter: 'blur(0px)', scale: 1 }, 0).to(seed, { opacity: 0, filter: 'blur(5px)', scale: 0.7, duration: 0.18, ease: 'power2.in' }, swell * 0.6)
+    tl.to(toEl, { scale: 1.1, duration: swell, ease: 'power2.out' }, 0)
+      .to(toEl, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.6)', clearProps: 'transform' }, swell)
+    tl.to(toEl, { ...endBox, duration, ease, clearProps }, swell * 0.6)
+    tl.fromTo(toEl, { filter: 'blur(0px)' }, { filter: 'blur(9px)', duration: duration * 0.28, ease: 'power1.in' }, swell * 0.6)
+      .to(toEl, { filter: 'blur(0px)', duration: duration * 0.5, ease: 'power2.out', clearProps: 'filter' }, swell * 0.6 + duration * 0.3)
+    if (goo) tl.set(goo, { autoAlpha: 0 }, 0)
+    if (nodes.length) tl.fromTo(nodes, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.32, stagger: 0.028, ease: 'power3.out', clearProps: 'transform,filter' }, swell * 0.6 + duration * 0.3)
   } else {
-    const d = closeDuration + 0.08
+    const d = closeDuration + 0.1
     if (nodes.length) tl.to(nodes, { opacity: 0, filter: 'blur(5px)', duration: 0.12, stagger: { each: 0.01, from: 'end' }, ease: 'power1.in' }, 0)
-    tl.to(toEl, { filter: 'blur(10px)', duration: d * 0.7, ease: 'power2.in' }, 0.02)
-    tl.to(toEl, { ...startBox, duration: d, ease: 'power3.in' }, 0.05)
-    if (gooShape) tl.fromTo(gooShape, endBox, { ...startBox, duration: d, ease: 'power3.in' }, 0.05)
-    if (goo) tl.fromTo(goo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.05 + d * 0.45).to(goo, { autoAlpha: 0, duration: 0.12 }, 0.05 + d + 0.02)
-    tl.to(toEl, { autoAlpha: 0, duration: 0.08 }, 0.05 + d - 0.03)
-    if (squash) tl.fromTo(fromEl, { scale: 1.1, filter: 'blur(1px)' }, { scale: 1, filter: 'blur(0px)', duration: 0.55, ease: 'elastic.out(1, 0.5)', clearProps: 'transform,filter' }, 0.05 + d - 0.06)
+    tl.to(toEl, { filter: 'blur(8px)', duration: d * 0.6, ease: 'power2.in' }, 0.02)
+      .to(toEl, { filter: 'blur(0px)', duration: d * 0.35, ease: 'power2.out' }, 0.02 + d * 0.65)
+    tl.to(toEl, { ...startBox, duration: d, ease: 'back.in(1.1)' }, 0.04)
+    if (seed) tl.fromTo(seed, { opacity: 0, scale: 0.7, filter: 'blur(5px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, 0.04 + d * 0.7)
+    tl.fromTo(toEl, { scale: 1 }, { scale: 1.08, duration: 0.08, ease: 'power2.out' }, 0.04 + d - 0.06)
+    tl.set(fromEl, { clearProps: 'visibility' }, 0.04 + d + 0.02)
+    tl.set(toEl, { autoAlpha: 0 }, 0.04 + d + 0.02)
+    tl.fromTo(fromEl, { scale: 1.08 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' }, 0.04 + d + 0.02)
+    if (goo) tl.set(goo, { autoAlpha: 0 }, 0)
   }
   return tl.play()
 }
@@ -195,6 +205,12 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     p.style.top = pos.top + 'px'; p.style.left = pos.left + 'px'
     p.dataset.side = pos.side
     p.style.setProperty('--hx', String(isRTL() ? 85 : 15))
+    const seed = p.querySelector('.jelly-seed')
+    if (seed) {
+      seed.innerHTML = t.innerHTML
+      const anchorEnd = Math.abs((pos.left + pw) - tr.right) < Math.abs(pos.left - tr.left)
+      Object.assign(seed.style, { width: tr.width + 'px', height: tr.height + 'px', top: '0px', left: anchorEnd ? 'auto' : '0px', right: anchorEnd ? '0px' : 'auto' })
+    }
     gsap.set(gooARef.current, { top: tr.top, left: tr.left, width: tr.width, height: tr.height, borderRadius: radiusOf(t, tr.width, tr.height) })
     tlRef.current?.kill()
     tlRef.current = jellyMorph(t, p, {
@@ -298,6 +314,7 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
             data-state={open ? 'open' : 'closing'}
             onKeyDown={onPanelKey}
           >
+            <div className="jelly-seed" aria-hidden="true" />
             <div className="jelly-content" ref={contentRef}>{children}</div>
           </div>
         </div>,
