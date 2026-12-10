@@ -57,40 +57,61 @@ export function jellyMorph(fromEl, toEl, opts = {}) {
    *         final rounded-rect while its content is still a blur; the box overshoots slightly, then the text sharpens.
    * CLOSE : the panel blurs and shrinks back into the button as a drop — a thin goo neck connects the two for the
    *         last part of the travel — and the button pops back to its normal size. */
-  /* ONE element: the trigger is hidden the instant the panel takes its exact box (same size/radius, showing a
-   * clone of the trigger's content = `.jelly-seed`), then that box swells, stretches into the menu while the
-   * content is still a blur, and sharpens with a light overshoot. Closing runs the same path backwards and
-   * only then hands the box back to the trigger. */
+  /* Apple (iOS 26) menu, read frame by frame (60fps) from APPLE_MENU.mp4:
+   *  OPEN  0–330ms  the pressed button swells a little (we start at the release)
+   *        350–400  the button itself detaches and TRAVELS as a drop toward the centre of where the menu will be,
+   *                 stretched along the direction of travel, its icon blurring away
+   *        400–470  it lands as a big round blob at the menu's centre; the items are already inside, blurred
+   *        470–620  the blob relaxes into the rounded rect (light overshoot) and the content sharpens
+   *  CLOSE the panel blurs, contracts to a round blob at its own centre, travels back as a drop and lands in the
+   *        button, which pops back with its icon.
+   * One element does all of it: the trigger is hidden while the panel wears its box. */
   const seed = toEl.querySelector('.jelly-seed')
+  const c0 = { x: startBox.left + startBox.width / 2, y: startBox.top + startBox.height / 2 }
+  const c1 = { x: endBox.left + endBox.width / 2, y: endBox.top + endBox.height / 2 }
+  const r0 = Math.max(startBox.width, startBox.height)
+  const blob = Math.min(endBox.width, endBox.height) * 0.9 + 24
+  const ang = Math.atan2(c1.y - c0.y, c1.x - c0.x) * 180 / Math.PI
+  const px = { x: c0.x, y: c0.y, w: startBox.width, h: startBox.height, r: startBox.borderRadius, stretch: 1 }
+  const apply = () => gsap.set(toEl, { left: px.x - px.w / 2, top: px.y - px.h / 2, width: px.w, height: px.h, borderRadius: px.r, rotation: px.stretch > 1.001 ? ang : 0, scaleX: px.stretch, scaleY: 1 / Math.sqrt(px.stretch), transformOrigin: '50% 50%' })
   if (!reverse) {
-    const swell = 0.1
-    tl.set(toEl, { autoAlpha: 1, ...startBox, filter: 'blur(0px)', opacity: 1, transformOrigin: '50% 50%' }, 0)
+    tl.set(toEl, { autoAlpha: 1, ...startBox, filter: 'blur(0px)', opacity: 1 }, 0)
     tl.set(fromEl, { visibility: 'hidden' }, 0)
-    if (seed) tl.set(seed, { opacity: 1, filter: 'blur(0px)', scale: 1 }, 0).to(seed, { opacity: 0, filter: 'blur(5px)', scale: 0.7, duration: 0.18, ease: 'power2.in' }, swell * 0.6)
-    const endOrigin = (Math.abs((endBox.left + endBox.width) - (startBox.left + startBox.width)) < Math.abs(endBox.left - startBox.left) ? '100%' : '0%') + ' 0%'
-    tl.set(toEl, { transformOrigin: endOrigin }, 0)
-    // jelly: the circle swells, then bulges unevenly (scaleX / scaleY out of phase) while it grows into the rounded square
-    tl.to(toEl, { scale: 1.12, duration: swell, ease: 'power2.out' }, 0)
-      .to(toEl, { scaleX: 1.06, scaleY: 0.94, duration: 0.14, ease: 'power2.inOut' }, swell)
-      .to(toEl, { scaleX: 1, scaleY: 1, duration: 0.62, ease: 'elastic.out(1, 0.52)', clearProps: 'transform' }, swell + 0.14)
-    tl.to(toEl, { top: endBox.top, left: endBox.left, duration, ease: 'power3.out' }, swell * 0.6)
-    tl.to(toEl, { width: endBox.width, height: endBox.height, borderRadius: endBox.borderRadius, duration: duration + 0.12, ease: 'elastic.out(1, 0.82)', clearProps }, swell * 0.6)
-    tl.fromTo(toEl, { filter: 'blur(0px)' }, { filter: 'blur(9px)', duration: duration * 0.28, ease: 'power1.in' }, swell * 0.6)
-      .to(toEl, { filter: 'blur(0px)', duration: duration * 0.5, ease: 'power2.out', clearProps: 'filter' }, swell * 0.6 + duration * 0.3)
+    if (seed) tl.set(seed, { opacity: 1, filter: 'blur(0px)', scale: 1 }, 0)
     if (goo) tl.set(goo, { autoAlpha: 0 }, 0)
-    if (nodes.length) tl.fromTo(nodes, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.32, stagger: 0.028, ease: 'power3.out', clearProps: 'transform,filter' }, swell * 0.6 + duration * 0.3)
+    const T = 0.3   // travel
+    // swell on release, then the drop leaves
+    tl.to(px, { w: r0 * 1.12, h: r0 * 1.12, duration: 0.09, ease: 'power2.out', onUpdate: apply }, 0)
+    tl.to(px, { x: c1.x, y: c1.y, duration: T, ease: 'power2.inOut', onUpdate: apply }, 0.08)
+    tl.to(px, { stretch: 1.28, duration: T * 0.45, ease: 'power2.out', onUpdate: apply }, 0.08)
+      .to(px, { stretch: 1, duration: T * 0.6, ease: 'power2.inOut', onUpdate: apply }, 0.08 + T * 0.45)
+    tl.to(px, { w: blob, h: blob, r: blob / 2, duration: T, ease: 'power2.in', onUpdate: apply }, 0.1)
+    if (seed) tl.to(seed, { opacity: 0, filter: 'blur(6px)', scale: 0.6, duration: 0.16, ease: 'power2.in' }, 0.12)
+    tl.fromTo(toEl, { filter: 'blur(0px)' }, { filter: 'blur(7px)', duration: 0.18, ease: 'power1.in' }, 0.1)
+    // landed: relax into the rounded rect with a light overshoot, sharpen
+    const L = 0.08 + T
+    tl.to(px, { w: endBox.width, h: endBox.height, r: endBox.borderRadius, duration: 0.42, ease: 'elastic.out(1, 0.78)', onUpdate: apply }, L)
+    tl.to(toEl, { filter: 'blur(0px)', duration: 0.3, ease: 'power2.out' }, L + 0.04)
+    tl.add(() => { if (!reverse) gsap.set(toEl, { clearProps: 'transform,filter' }); if (clearProps) gsap.set(toEl, { clearProps }) }, L + 0.46)
+    if (nodes.length) tl.fromTo(nodes, { opacity: 0, filter: 'blur(8px)', y: 4 }, { opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.3, stagger: 0.025, ease: 'power2.out', clearProps: 'transform,filter' }, L - 0.06)
   } else {
-    const d = closeDuration + 0.1
-    if (nodes.length) tl.to(nodes, { opacity: 0, filter: 'blur(5px)', duration: 0.12, stagger: { each: 0.01, from: 'end' }, ease: 'power1.in' }, 0)
-    tl.to(toEl, { filter: 'blur(8px)', duration: d * 0.6, ease: 'power2.in' }, 0.02)
-      .to(toEl, { filter: 'blur(0px)', duration: d * 0.35, ease: 'power2.out' }, 0.02 + d * 0.65)
-    tl.to(toEl, { ...startBox, duration: d, ease: 'back.in(1.1)' }, 0.04)
-    if (seed) tl.fromTo(seed, { opacity: 0, scale: 0.7, filter: 'blur(5px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, 0.04 + d * 0.7)
-    tl.fromTo(toEl, { scale: 1 }, { scale: 1.08, duration: 0.08, ease: 'power2.out' }, 0.04 + d - 0.06)
-    tl.set(fromEl, { clearProps: 'visibility' }, 0.04 + d + 0.02)
-    tl.set(toEl, { autoAlpha: 0 }, 0.04 + d + 0.02)
-    tl.fromTo(fromEl, { scale: 1.08 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' }, 0.04 + d + 0.02)
+    Object.assign(px, { x: c1.x, y: c1.y, w: endBox.width, h: endBox.height, r: endBox.borderRadius, stretch: 1 })
     if (goo) tl.set(goo, { autoAlpha: 0 }, 0)
+    if (nodes.length) tl.to(nodes, { opacity: 0, filter: 'blur(6px)', duration: 0.12, stagger: { each: 0.008, from: 'end' }, ease: 'power1.in' }, 0)
+    tl.to(toEl, { filter: 'blur(7px)', duration: 0.2, ease: 'power2.in' }, 0.02)
+    // contract to a blob, then travel home as a drop
+    tl.to(px, { w: blob, h: blob, r: blob / 2, duration: 0.22, ease: 'power2.in', onUpdate: apply }, 0.04)
+    const T = 0.26, S = 0.22
+    tl.to(px, { x: c0.x, y: c0.y, duration: T, ease: 'power2.inOut', onUpdate: apply }, S)
+    tl.to(px, { stretch: 1.3, duration: T * 0.4, ease: 'power2.out', onUpdate: apply }, S)
+      .to(px, { stretch: 1, duration: T * 0.6, ease: 'power2.in', onUpdate: apply }, S + T * 0.4)
+    tl.to(px, { w: startBox.width, h: startBox.height, r: startBox.borderRadius, duration: T, ease: 'power2.in', onUpdate: apply }, S + 0.02)
+    tl.to(toEl, { filter: 'blur(0px)', duration: 0.16, ease: 'power2.out' }, S + T - 0.12)
+    if (seed) tl.fromTo(seed, { opacity: 0, scale: 0.6, filter: 'blur(5px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, S + T - 0.1)
+    const E = S + T + 0.02
+    tl.set(fromEl, { clearProps: 'visibility' }, E)
+    tl.set(toEl, { autoAlpha: 0 }, E)
+    tl.fromTo(fromEl, { scale: 1.14 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' }, E)
   }
   return tl.play()
 }
