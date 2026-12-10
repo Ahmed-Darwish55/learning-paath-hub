@@ -1,7 +1,7 @@
 // Illustration kit — flat-front 2.5D SVG primitives (DESIGN.md §4). All coordinates are SVG units inside a <Scene>.
 // Colors come from CSS vars (--illu-*) so every primitive works in both themes.
 // Build-in hooks: data-draw (strokes draw), data-fill (faces fade), data-pop (tags/LEDs pop). sceneBuild() in lib/motion.js animates them.
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { packetTravel, ledBlink, halo as haloAnim, spin } from '../lib/motion.js'
 
 export const C = {
@@ -43,17 +43,68 @@ function Led({ cx, cy, state = 'on', r = 3 }) {
   return <g data-pop=""><circle cx={cx} cy={cy} r={r + 3} fill={state === 'off' ? 'none' : 'url(#illu-glow)'} /><circle cx={cx} cy={cy} r={r} fill={fill} className={state === 'busy' ? 'led-busy' : ''} /></g>
 }
 
-/** Label chip. anchor: 'middle' (default), 'start', 'end'. */
-export function Tag({ x, y, text, tone: t = 'neutral', mono = false, anchor = 'middle', size = 12, pop = true }) {
+export const isAr = str => /[؀-ۿ]/.test(String(str ?? ''))
+const PAD = 9
+
+/** Measure an SVG <text> once fonts are ready; returns its length in user units. */
+export function useTextLen(ref, deps, full) {
+  const [len, setLen] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return
+    const m = () => { try { if (full != null && el.lastChild?.nodeValue !== full) return; const l = el.getComputedTextLength(); if (l && Math.abs(l - len) > 0.5) setLen(l) } catch {} }
+    m(); const t = setTimeout(m, 60)
+    document.fonts?.ready?.then(m)
+    return () => clearTimeout(t)
+  }, deps)
+  return len
+}
+
+/** Fit text into `max` user units: shrinks the font a little, then truncates with an ellipsis. */
+export function FitText({ x, y, max, children, fontSize = 10, minSize = 8, ...rest }) {
+  const str = String(children ?? '')
+  const ref = useRef()
+  const [state, setState] = useState({ txt: str, fs: fontSize })
+  useLayoutEffect(() => { setState({ txt: str, fs: fontSize }) }, [str, fontSize])
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el || !max) return
+    const run = () => {
+      let { txt, fs } = state; let l
+      try { l = el.getComputedTextLength() } catch { return }
+      if (l <= max) return
+      if (fs > minSize) { const nfs = Math.max(minSize, fs * max / l); setState({ txt, fs: nfs }); return }
+      // truncate
+      const keep = Math.max(1, Math.floor(txt.length * max / l) - 1)
+      setState({ txt: txt.slice(0, keep).trimEnd() + '…', fs })
+    }
+    run(); document.fonts?.ready?.then(run)
+  }, [state, max])
+  const ar = isAr(str)
+  return <text ref={ref} x={x} y={y} fontSize={state.fs} {...rest} fontFamily={ar ? 'var(--font)' : rest.fontFamily} style={{ direction: ar ? 'rtl' : 'ltr', ...(rest.style || {}) }}><title>{str}</title>{state.txt}</text>
+}
+
+/** Label chip. anchor: 'middle' (default), 'start', 'end'. Width is measured from the rendered text and the chip is kept inside the viewBox. */
+export function Tag({ x, y, text, tone: t = 'neutral', mono = false, anchor = 'middle', size = 12, pop = true, max }) {
   const str = String(text ?? '')
-  const ar = /[؀-ۿ]/.test(str)
-  const w = Math.max(28, str.length * (mono ? 7.2 : ar ? 6.8 : 6.6) + 18)
-  const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
+  const ar = isAr(str)
+  const tref = useRef()
+  const len = useTextLen(tref, [str, size, mono], str)
+  const est = Math.max(28, str.length * (mono ? 7.2 : ar ? 6.8 : 6.6) + 18)
+  let w = len ? len + PAD * 2 : est
+  let shown = str
+  if (max && len && len + PAD * 2 > max) { const keep = Math.max(2, Math.floor(str.length * (max - PAD * 2) / len) - 1); shown = str.slice(0, keep).trimEnd() + '…'; w = max }
+  else if (max && w > max) w = max
+  let x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
+  // keep inside the scene (viewBox width/height known once mounted)
+  const svg = tref.current?.ownerSVGElement
+  const vw = svg?.viewBox?.baseVal?.width || 640, vh = svg?.viewBox?.baseVal?.height || 320
+  if (x0 + w > vw - 2) x0 = vw - 2 - w
+  if (x0 < 2) x0 = 2
+  let y0 = y - 11; if (y0 + 22 > vh - 1) y0 = vh - 23; if (y0 < 1) y0 = 1
   const fills = { neutral: ['var(--glass-solid-2)', C.text, 'var(--line)'], gold: ['var(--gold-soft)', 'var(--gold-ink)', 'var(--gold-line)'], green: ['var(--accent-soft)', 'var(--accent)', 'var(--accent-line)'], blue: ['var(--info-soft)', 'var(--info)', 'var(--info-line)'], red: ['var(--bad-soft)', 'var(--bad)', 'var(--bad-line)'], dark: [C.slot, '#e9efec', C.slot] }
   const [bg, ink, br] = fills[t] || fills.neutral
   return <g {...(pop ? { 'data-pop': '' } : {})}>
-    <rect x={x0} y={y - 11} width={w} height={22} rx={7} fill={bg} stroke={br} strokeWidth="1" />
-    <text x={x0 + w / 2} y={y + 4} textAnchor="middle" fontSize={size} fontWeight="600" fill={ink} fontFamily={mono ? 'var(--mono)' : 'var(--font)'} style={{ direction: ar ? 'rtl' : 'ltr' }}>{str}</text>
+    <rect x={x0} y={y0} width={w} height={22} rx={7} fill={bg} stroke={br} strokeWidth="1" />
+    <text ref={tref} x={x0 + w / 2} y={y0 + 15} textAnchor="middle" fontSize={size} fontWeight="600" fill={ink} fontFamily={ar ? 'var(--font)' : mono ? 'var(--mono)' : 'var(--font)'} style={{ direction: ar ? 'rtl' : 'ltr' }} ><title>{str}</title>{shown}</text>
   </g>
 }
 
@@ -178,13 +229,15 @@ export function Cloud({ x, y, w = 110, label, tone: t = 'blue' }) {
 
 /** Terminal window drawn in SVG. lines: [{t, kind:'cmd'|'out'|'err'|'ok'}] */
 export function TermWin({ x, y, w = 260, h = 120, lines = [], title = 'ahmed@testserv', cursor = true, fontSize = 10 }) {
+  const cid = 'tw' + Math.round(x) + '-' + Math.round(y) + '-' + Math.round(w)
   return <g>
+    <defs><clipPath id={cid}><rect x={x} y={y} width={w} height={h} rx={8} /></clipPath></defs>
     <rect x={x} y={y} width={w} height={h} rx={8} fill={C.slot} stroke={C.edge} strokeWidth={S} data-draw="" />
     <rect x={x} y={y} width={w} height={18} rx={8} fill="#2a3a34" data-fill="" /><rect x={x} y={y + 10} width={w} height={8} fill="#2a3a34" />
     <circle cx={x + 12} cy={y + 9} r={3} fill="#A8483D" /><circle cx={x + 22} cy={y + 9} r={3} fill="#B99C16" /><circle cx={x + 32} cy={y + 9} r={3} fill="#4D7F71" />
-    <text x={x + w / 2} y={y + 12.5} textAnchor="middle" fontSize="8" fontFamily="var(--mono)" fill="#cdd6d1" style={{ direction: 'ltr' }}>{title}</text>
-    <g fontFamily="var(--mono)" fontSize={fontSize} style={{ direction: 'ltr' }}>
-      {lines.map((l, i) => { const ln = typeof l === 'string' ? { t: l, kind: 'out' } : l; const fill = { cmd: '#e9efec', out: '#8fbcae', err: '#e39a90', ok: '#e3c64a' }[ln.kind || 'out']; return <text key={i} x={x + 10} y={y + 32 + i * (fontSize + 4)} fill={fill} data-fill="">{ln.kind === 'cmd' ? '$ ' : ''}{ln.t}</text> })}
+    <FitText x={x + 40 + (w - 48) / 2} y={y + 12.5} max={w - 52} textAnchor="middle" fontSize={8} minSize={7} fontFamily="var(--mono)" fill="#cdd6d1">{title}</FitText>
+    <g fontFamily="var(--mono)" fontSize={fontSize} style={{ direction: 'ltr' }} clipPath={`url(#${cid})`}>
+      {lines.map((l, i) => { const ln = typeof l === 'string' ? { t: l, kind: 'out' } : l; const fill = { cmd: '#e9efec', out: '#8fbcae', err: '#e39a90', ok: '#e3c64a' }[ln.kind || 'out']; return <FitText key={i} x={x + 10} y={y + 32 + i * (fontSize + 4)} max={w - 20} fontSize={fontSize} minSize={Math.max(7, fontSize - 2)} fontFamily="var(--mono)" fill={fill} data-fill="">{(ln.kind === 'cmd' ? '$ ' : '') + ln.t}</FitText> })}
       {cursor && <rect x={x + 10 + (lines.length ? 0 : 0)} y={y + 24 + lines.length * (fontSize + 4)} width={6} height={fontSize + 1} fill={C.gold} className="blink" />}
     </g>
   </g>
@@ -204,7 +257,7 @@ export function FileDoc({ x, y, w = 44, name, perm, tone: t = 'neutral', open, l
 export function FolderBox({ x, y, w = 60, name, open, tone: t = 'neutral', accent, count }) {
   const h = w * 0.72
   return <g>
-    <path d={`M${x},${y + 8} v${h - 8} a4,4 0 0 0 4,4 h${w - 8} a4,4 0 0 0 4,-4 v${h - 20} a4,4 0 0 0 -4,-4 h${-w * 0.45} l-6,-7 h${-w * 0.45} a4,4 0 0 0 -4,4z`} fill={open ? C.body2 : C.body} stroke={accent ? C.gold : C.edge} strokeWidth={S} strokeLinejoin="round" data-draw="" />
+    <path d={`M${x},${y + 8} v${h - 8} a4,4 0 0 0 4,4 h${w - 8} a4,4 0 0 0 4,-4 v${-(h - 20)} a4,4 0 0 0 -4,-4 h${-w * 0.45} l-6,-7 h${-w * 0.45} a4,4 0 0 0 -4,4z`} fill={open ? C.body2 : C.body} stroke={accent ? C.gold : C.edge} strokeWidth={S} strokeLinejoin="round" data-draw="" />
     {open && <path d={`M${x + 4},${y + h + 4} l6,${-h * 0.5} h${w - 4} l-6,${h * 0.5} z`} fill={C.body} stroke={C.edge} strokeWidth={S} strokeLinejoin="round" data-fill="" />}
     {count != null && <g data-pop=""><circle cx={x + w} cy={y + 8} r={10} fill="url(#illu-gold)" stroke={C.edge} /><text x={x + w} y={y + 12} textAnchor="middle" fontSize="10" fontWeight="700" fill="#1a1a12">{count}</text></g>}
     {name && <Tag x={x + w / 2} y={y + h + 20} text={name} mono tone={t} />}
@@ -340,8 +393,8 @@ export function Slab({ x, y, w = 200, h = 34, label, sub, tone: t = 'neutral', a
   const fill = selected ? 'var(--gold-soft)' : t === 'dark' ? C.slot : t === 'green' ? 'var(--accent-soft)' : t === 'blue' ? 'var(--info-soft)' : C.body
   return <g {...inter}>
     <Box3 x={x} y={y} w={w} h={h} d={8} r={6} fill={fill} stroke={selected || accent ? C.gold : C.edge}>
-      <text x={x + w / 2} y={y + h / 2 + (sub ? 0 : 5)} textAnchor="middle" fontSize="13" fontWeight="700" fill={t === 'dark' ? '#e9efec' : C.text} fontFamily="var(--font)" data-fill="">{label}</text>
-      {sub && <text x={x + w / 2} y={y + h / 2 + 13} textAnchor="middle" fontSize="10" fill={t === 'dark' ? '#8fbcae' : C.muted} fontFamily="var(--mono)" data-fill="" style={{ direction: 'ltr' }}>{sub}</text>}
+      <FitText x={x + w / 2} y={y + h / 2 + (sub ? 0 : 5)} max={w - 16} textAnchor="middle" fontSize={13} minSize={10} fontWeight="700" fill={t === 'dark' ? '#e9efec' : C.text} fontFamily="var(--font)" data-fill="">{label}</FitText>
+      {sub && <FitText x={x + w / 2} y={y + h / 2 + 13} max={w - 16} textAnchor="middle" fontSize={10} minSize={8} fill={t === 'dark' ? '#8fbcae' : C.muted} fontFamily="var(--mono)" data-fill="">{sub}</FitText>}
     </Box3>
   </g>
 }

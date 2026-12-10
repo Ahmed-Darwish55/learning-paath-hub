@@ -30,7 +30,7 @@ export function Seg({ value, onChange, items, ariaLabel }) {
 export function Stepper({ step, total, onStep, labels }) {
   return <div className="stepper" role="group">
     <button type="button" className="btn ghost sm" onClick={() => onStep(Math.max(0, step - 1))} disabled={step === 0} aria-label="previous">‹</button>
-    <span className="num">{step + 1} / {total}</span>
+    <span className="num" dir="ltr">{step + 1} / {total}</span>
     <button type="button" className="btn sm" onClick={() => onStep(Math.min(total - 1, step + 1))} disabled={step === total - 1} aria-label="next">{labels?.next || '›'}</button>
   </div>
 }

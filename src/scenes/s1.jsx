@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { Scene, Seg, Stepper, Note } from '../illustrations/Scene.jsx'
-import { Server, Rack, Laptop, Disk, Link, Cloud, TermWin, FolderBox, ShieldMark, Person, GlobeMark, Router, Halo, Slab, Usb, Tag, Shadow, Box3, C } from '../illustrations/primitives.jsx'
+import { Server, Rack, Laptop, Disk, Link, Cloud, TermWin, FolderBox, ShieldMark, Person, GlobeMark, Router, Halo, Slab, Usb, Tag, Shadow, Box3, C, FitText } from '../illustrations/primitives.jsx'
 import { reduce, shake, countUp } from '../lib/motion.js'
 import { useT } from '../lib/i18n.jsx'
 
 const L = (ar, en) => ({ ar, en })
+/** Segmented-control label: Arabic must not render in the mono font. */
+const lbl = s => /[\u0600-\u06FF]/.test(String(s)) ? <span style={{ fontFamily: 'var(--font)' }}>{s}</span> : s
 
 /** Pop / rise an SVG group when `deps` change (respects reduced motion). */
 function usePop(ref, deps, from = { y: -12, opacity: 0 }) {
@@ -41,7 +43,7 @@ function SceneCourseIntro() {
   const s = SECTIONS[sel]
   const total = SECTIONS.reduce((a, b) => a + b.min, 0)
   return <Scene title={p(L('خريطة الكورس: 4 محطات', 'Course roadmap: 4 stops'))} desc={p(L('من فلاشة التسطيب لحد سيرفر شغال عليه Apache وSamba وRAID وSSH. دوس على محطة.', 'From the install USB to a server running Apache, Samba, RAID and SSH. Pick a stop.'))}
-    controls={<Seg value={sel} onChange={setSel} ariaLabel="section" items={SECTIONS.map((x, i) => ({ v: i, label: `${i + 1} · ${p(x.name)}` }))} />}
+    controls={<Seg value={sel} onChange={setSel} ariaLabel="section" items={SECTIONS.map((x, i) => ({ v: i, label: lbl(`${i + 1} · ${p(x.name)}`) }))} />}
     legend={<Note tone={sel === 0 ? 'gold' : 'info'}><b>{p(s.name)}</b> — {p(s.what)} {sel === 0 && p(L('متعدّيش فيديوهات النظري: عليها أسئلة في الـ Review.', 'Don’t skip the theory videos: the review quiz asks about them.'))}</Note>}>
     <Tag x={320} y={22} text={p(L(`32 درس · ${Math.round(total / 60 * 10) / 10} ساعة · للمبتدئين تمامًا`, `32 lessons · ${Math.round(total / 60 * 10) / 10} h · total beginners`))} />
     {/* island platforms */}
@@ -54,7 +56,7 @@ function SceneCourseIntro() {
     {sel != null && <Halo x={SECTIONS[sel].cx} y={217} r={30} />}
     {/* 1 · laptop with the ISO */}
     <g ref={refs[0]} {...clickable(() => setSel(0))}>
-      <Laptop x={35} y={146} w={90} screen="browser" lines={['ubuntu.com/server']} accent={sel === 0} />
+      <Laptop x={35} y={146} w={90} screen="browser" lines={['ubuntu.com']} accent={sel === 0} />
     </g>
     {/* 2 · server being installed */}
     <g ref={refs[1]} {...clickable(() => setSel(1))}>
@@ -64,11 +66,12 @@ function SceneCourseIntro() {
     </g>
     {/* 3 · the shell */}
     <g ref={refs[2]} {...clickable(() => setSel(2))}>
-      <TermWin x={340} y={128} w={120} h={80} lines={[{ t: 'ls -l', kind: 'cmd' }, { t: 'cd /etc', kind: 'cmd' }, { t: 'sudo apt', kind: 'cmd' }]} fontSize={10} />
+      <TermWin x={328} y={128} w={112} h={80} lines={[{ t: 'ls -l', kind: 'cmd' }, { t: 'cd /etc', kind: 'cmd' }, { t: 'sudo apt', kind: 'cmd' }]} fontSize={10} />
     </g>
     {/* 4 · rack of services */}
     <g ref={refs[3]} {...clickable(() => setSel(3))}>
-      <Rack x={510} y={58} w={100} units={4} lit={[0, 1, 2, 3]} busy={[0, 3]} labels={['Apache', 'Samba', 'RAID 1', 'SSH']} />
+      <Rack x={510} y={58} w={100} units={4} lit={[0, 1, 2, 3]} busy={[0, 3]} />
+      {['Apache', 'Samba', 'RAID 1', 'SSH'].map((n, i) => <Tag key={n} x={502} y={88 + i * 30} text={n} mono size={10} anchor="end" tone={sel === 3 ? 'gold' : 'neutral'} />)}
     </g>
     {SECTIONS.map((x, i) => <g key={x.id} {...clickable(() => setSel(i))}><Tag x={x.cx} y={248} text={p(x.name)} tone={i === sel ? 'gold' : 'neutral'} /></g>)}
     <Tag x={s.cx} y={280} text={p(L(`${s.lessons} دروس · ${s.min} دقيقة`, `${s.lessons} lessons · ${s.min} min`))} tone="gold" />
@@ -102,7 +105,7 @@ function SceneClientServer() {
       ? <Note tone="bad"><b>{p(L('لأ.', 'No.'))}</b> {p(L('اللابتوب بيسخن والمعالج بيتهدّى (throttling) علشان البطارية والحرارة، كارت شبكة واحد، ومفيش redundancy. السيرفر متصمّم للحِمل ده 24/7، ومن غير GUI: كله أوامر.', 'A laptop overheats and throttles its CPU for battery and heat, has one NIC and no redundancy. A server is built for this load 24/7, and has no GUI: everything is commands.'))}</Note>
       : <Note tone="info"><b>{p(k.label)}</b> — {p(k.note)}</Note>}>
     {/* clients */}
-    {CLIENTS.map((y, i) => <Laptop key={i} x={40} y={y} w={84} screen={kind === 'web' ? 'browser' : 'prompt'} lines={kind === 'web' ? ['google.com'] : [kind === 'file' ? '$ open report.xlsx' : '$ mail ahmed@…']} label={`PC-${i + 1}`} />)}
+    {CLIENTS.map((y, i) => <Laptop key={i} x={40} y={y} w={84} screen={kind === 'web' ? 'browser' : 'prompt'} lines={kind === 'web' ? ['google.com'] : kind === 'file' ? ['$ open', 'report.xlsx'] : ['$ mail', 'ahmed@…']} label={`PC-${i + 1}`} />)}
     {/* links: requests blue →, responses gold ← */}
     {CLIENTS.map((y, i) => <Link key={i} from={[124, y + 26]} to={[port[0], port[1] + (i - 1) * 10]} kind="lan" color={laptopSrv ? 'red' : 'blue'} packets={2} dir="both" dur={laptopSrv ? 3.2 : 1.8} label={i === 1 ? k.req : undefined} labelTone={laptopSrv ? 'red' : 'blue'} />)}
     <Tag x={300} y={176} text={p(k.res)} tone="gold" />
@@ -156,7 +159,7 @@ function SceneOsStack() {
   const X = 130, W = 280, H = 44
   return <Scene title={p(L('أمرك بيعدّي على إيه؟', 'Where does your command go?'))} desc={p(L('أربع طبقات من تحت لفوق. نفس الفكرة في أي نظام تشغيل؛ اللي بيتغيّر هو النواة.', 'Four layers, bottom to top. Same idea in every OS; what changes is the kernel.'))}
     controls={<>
-      <Seg value={sel} onChange={setSel} ariaLabel="layer" items={LAYERS.map(l => ({ v: l.k, label: p(l.label) }))} />
+      <Seg value={sel} onChange={setSel} ariaLabel="layer" items={LAYERS.map(l => ({ v: l.k, label: lbl(p(l.label)) }))} />
       <Seg value={os} onChange={setOs} ariaLabel="operating system" items={[{ v: 'windows', label: 'Windows' }, { v: 'macos', label: 'macOS' }, { v: 'linux', label: 'Linux' }]} />
     </>}
     legend={<Note tone={sel === 'kernel' ? 'gold' : 'info'}><b>{p(cur.label)}</b> — {p(cur.one)} {os !== 'linux' && sel === 'kernel' && p(L('نفس الفكرة، نواة مختلفة.', 'Same idea, different kernel.'))}</Note>}>
@@ -185,10 +188,10 @@ function SceneOsStack() {
       <Disk x={520} y={246} w={48} />
     </g>
     {/* history strip */}
-    <Tag x={70} y={306} text="1991" mono />
-    <Tag x={185} y={306} text="Linus Torvalds" />
-    <Tag x={318} y={306} text="Unix-like" />
-    <Tag x={455} y={306} text={p(L('open source: اقرا · عدّل · وزّع', 'open source: read · modify · share'))} tone="green" />
+    <Tag x={60} y={306} text="1991" mono anchor="start" />
+    <Tag x={118} y={306} text="Linus Torvalds" anchor="start" />
+    <Tag x={236} y={306} text="Unix-like" anchor="start" />
+    <Tag x={322} y={306} text={p(L('open source: اقرا · عدّل · وزّع', 'open source: read · modify · share'))} tone="green" anchor="start" max={300} />
   </Scene>
 }
 
@@ -271,8 +274,8 @@ function SceneIsoUsb() {
   const ok = iso <= cpu
   useEffect(() => {
     if (!bar.current) return
-    if (reduce()) { gsap.set(bar.current, { attr: { width: 90 } }); return }
-    const tw = gsap.fromTo(bar.current, { attr: { width: 0 } }, { attr: { width: 90 }, duration: 2.4, ease: 'power1.inOut' })
+    if (reduce()) { gsap.set(bar.current, { attr: { width: 68 } }); return }
+    const tw = gsap.fromTo(bar.current, { attr: { width: 0 } }, { attr: { width: 68 }, duration: 2.4, ease: 'power1.inOut' })
     const c = countUp(pct.current, 100, { suffix: '%', dur: 2.4 })
     return () => { tw.kill(); c?.kill?.() }
   }, [iso])
@@ -295,11 +298,11 @@ function SceneIsoUsb() {
     <Link from={[160, 108]} to={[240, 140]} kind="wan" packets={3} dur={1.6} />
     <Tag x={190} y={48} text={`ubuntu-server-${iso}bit.iso`} mono tone="blue" size={11} />
     <Laptop x={240} y={100} w={130} screen="blank" label={TOOLS[tool].label}>
-      <text x={262} y={126} fontSize="10" fontFamily="var(--mono)" fill="#e9efec" style={{ direction: 'ltr' }}>Downloading ISO…</text>
-      <rect x={262} y={136} width={90} height={8} rx={4} fill="#2a3a34" />
-      <rect ref={bar} x={262} y={136} width={0} height={8} rx={4} fill={C.gold} />
-      <text ref={pct} x={359} y={144} fontSize="10" fontFamily="var(--mono)" fill={C.gold} style={{ direction: 'ltr' }}>0%</text>
-      <text x={262} y={162} fontSize="10" fontFamily="var(--mono)" fill="#8fbcae" style={{ direction: 'ltr' }}>{tool === 'dd' ? 'dd if=…iso of=/dev/sdb' : `${TOOLS[tool].label} → E:`}</text>
+      <FitText x={256} y={124} max={98} fontSize={9} minSize={8} fontFamily="var(--mono)" fill="#e9efec">Downloading ISO…</FitText>
+      <rect x={256} y={134} width={68} height={8} rx={4} fill="#2a3a34" />
+      <rect ref={bar} x={256} y={134} width={0} height={8} rx={4} fill={C.gold} />
+      <text ref={pct} x={330} y={141} fontSize="9" fontFamily="var(--mono)" fill={C.gold} style={{ direction: 'ltr' }}>0%</text>
+      <FitText x={256} y={160} max={98} fontSize={9} minSize={8} fontFamily="var(--mono)" fill="#8fbcae">{tool === 'dd' ? 'dd → /dev/sdb' : tool === 'uui' ? 'UUI → E:' : 'Rufus → E:'}</FitText>
     </Laptop>
     {/* laptop → USB (write) */}
     <Link from={[376, 150]} to={[468, 161]} kind="usb" packets={1} dur={1.8} />
@@ -313,10 +316,11 @@ function SceneIsoUsb() {
     </g>
     <Tag x={544} y={118} text={`${cpu}-bit CPU`} mono tone={ok ? 'green' : 'red'} />
     <Link from={[505, 150]} to={[544, 130]} kind="plain" curve="straight" width={1.5} dashed />
-    <g ref={shield}><ShieldMark x={590} y={240} state={ok ? 'ok' : 'bad'} size={44} /></g>
-    <Tag x={590} y={290} text={ok ? p(L('هيشتغل', 'runs')) : p(L('شاشة سودا', 'black screen'))} tone={ok ? 'green' : 'red'} />
+    <g ref={shield}><ShieldMark x={592} y={236} state={ok ? 'ok' : 'bad'} size={44} /></g>
+    <Tag x={592} y={290} text={ok ? p(L('هيشتغل', 'runs')) : p(L('شاشة سودا', 'black screen'))} tone={ok ? 'green' : 'red'} max={90} />
     {/* the disk you must NOT pick */}
-    <Disk x={410} y={228} w={56} tone="red" label={p(L('sda · بياناتك! متختاروش', 'sda · your data! don’t pick it'))} />
+    <Disk x={400} y={230} w={56} tone="red" />
+    <Tag x={428} y={290} text={p(L('sda: ده هارد بياناتك، اوعى تختاره', 'sda: your data disk, don’t pick it'))} tone="red" max={210} />
   </Scene>
 }
 
@@ -366,7 +370,7 @@ function SceneInstall() {
   const done = k === 'grub'
   const togglePk = i => setPk(a => a.map((v, j) => j === i ? !v : v))
   const extra = {
-    net: <Seg value={nic} onChange={setNic} ariaLabel="network interface" items={[{ v: 'eth0', label: 'eth0 · ' + p(L('كابل', 'cable')) }, { v: 'wlan0', label: 'wlan0 · Wi-Fi' }]} />,
+    net: <Seg value={nic} onChange={setNic} ariaLabel="network interface" items={[{ v: 'eth0', label: lbl('eth0 · ' + p(L('كابل', 'cable'))) }, { v: 'wlan0', label: 'wlan0 · Wi-Fi' }]} />,
     host: <input type="text" className="ltr" value={host} maxLength={16} onChange={e => setHost(e.target.value.replace(/[^a-z0-9-]/gi, '').toLowerCase())} aria-label="hostname" style={{ maxWidth: 200 }} />,
     pass: <input type="password" className="ltr" value={pw} onChange={e => setPw(e.target.value)} placeholder="J3r!cH04b$#" autoComplete="new-password" aria-label="password" style={{ maxWidth: 220 }} />,
     part: <Seg value={part} onChange={setPart} ariaLabel="partitioning" items={[{ v: 'guided', label: 'Guided – entire disk' }, { v: 'lvm', label: 'LVM' }]} />,
@@ -401,9 +405,9 @@ function SceneInstall() {
         <Tag x={320} y={240} text={pw ? (n < 3 ? p(L('ضعيف', 'weak')) : n < 5 ? p(L('مقبول', 'okay')) : p(L('قوي', 'strong'))) : p(L('اكتب باسورد تجريبي فوق', 'type a test password above'))} tone={!pw ? 'neutral' : n < 3 ? 'red' : n < 5 ? 'gold' : 'green'} />
       </g>}
       {k === 'part' && <g>
-        <Disk x={250} y={206} w={80} accent={part === 'guided'} dashed={part === 'lvm'} partitions={part === 'guided' ? [{ label: '/ ext4', pct: 0.86, tone: 'green' }, { label: 'swap', pct: 0.14, tone: 'gold' }] : [{ label: 'LVM ?', pct: 1, tone: 'red' }]} />
-        <Tag x={420} y={226} text={part === 'guided' ? 'Guided – use entire disk' : 'LVM: out of scope'} tone={part === 'guided' ? 'gold' : 'red'} mono size={11} />
-        <Tag x={420} y={254} text={p(L('بيمسح /dev/sda كله', 'wipes all of /dev/sda'))} tone="red" />
+        <Disk x={196} y={204} w={80} accent={part === 'guided'} dashed={part === 'lvm'} partitions={part === 'guided' ? [{ label: '/ ext4', pct: 0.86, tone: 'green' }, { label: 'swap', pct: 0.14, tone: 'gold' }] : [{ label: 'LVM ?', pct: 1, tone: 'red' }]} />
+        <Tag x={378} y={222} text={part === 'guided' ? 'Guided – use entire disk' : 'LVM: out of scope'} tone={part === 'guided' ? 'gold' : 'red'} mono size={11} max={165} />
+        <Tag x={378} y={252} text={p(L('بيمسح /dev/sda كله', 'wipes all of /dev/sda'))} tone="red" max={165} />
       </g>}
       {k === 'soft' && <Tag x={320} y={220} text={p(L('Space يختار · Enter يأكّد', 'Space selects · Enter confirms'))} tone="gold" />}
       {k === 'grub' && <Tag x={320} y={220} text="GRUB → master boot record" mono tone="green" />}

@@ -4,7 +4,7 @@ import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { reduce, shake, countUp } from '../lib/motion.js'
 import { Scene, Seg, Stepper, Note } from '../illustrations/Scene.jsx'
-import { Server, Disk, Link, Cloud, TermWin, FileDoc, FolderBox, KeyIcon, ShieldMark, Person, ClockFace, Router, PackageBox, Halo, Box3, Tag, Shadow, Slab, C } from '../illustrations/primitives.jsx'
+import { Server, Disk, Link, Cloud, TermWin, FileDoc, FolderBox, KeyIcon, ShieldMark, Person, ClockFace, Router, PackageBox, Halo, Box3, Tag, Shadow, Slab, C, FitText } from '../illustrations/primitives.jsx'
 
 const L = (ar, en) => ({ ar, en })
 const pad = n => String(n).padStart(2, '0')
@@ -130,8 +130,8 @@ function SceneDate() {
         <rect x={400} y={72} width={150} height={32} rx={8} fill={sel === 0 ? 'url(#illu-gold)' : 'var(--bad)'} /><rect x={400} y={92} width={150} height={12} fill={sel === 0 ? '#c9ad2c' : 'var(--bad)'} />
         <text x={475} y={93} textAnchor="middle" fontSize="14" fontWeight="800" fill={sel === 0 ? '#1a1a12' : '#fff'} fontFamily="var(--font)" data-fill="">{p(MONTHS[+MM - 1])}</text>
       </g>
-      <g ref={dayRef}><text x={475} y={160} textAnchor="middle" fontSize="44" fontWeight="800" fontFamily="var(--mono)" fill={sel === 1 ? 'var(--gold-ink)' : C.text} data-fill="">{DD}</text></g>
-      <g ref={yearRef}><text x={475} y={184} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--mono)" fill={sel === 4 ? 'var(--gold-ink)' : C.muted} data-fill="">{YYYY}</text></g>
+      <g ref={dayRef}><text x={475} y={156} textAnchor="middle" fontSize="42" fontWeight="800" fontFamily="var(--mono)" fill={sel === 1 ? 'var(--gold-ink)' : C.text} data-fill="">{DD}</text></g>
+      <g ref={yearRef}><text x={475} y={186} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--mono)" fill={sel === 4 ? 'var(--gold-ink)' : C.muted} data-fill="">{YYYY}</text></g>
     </Box3>
     <ShieldMark x={598} y={130} state={valid ? 'ok' : 'bad'} size={36} />
     <g ref={stripRef}><Strip x={90} y={252} fields={fields} sel={sel} onSel={setSel} size={13} /></g>
@@ -244,7 +244,7 @@ function SceneApt() {
   const [htop, setHtop] = useState('none')
   const [deps, setDeps] = useState('none')
   const [tick, setTick] = useState(0)
-  const [term, setTerm] = useState([{ t: 'apt-get --help', kind: 'cmd' }, { t: p(L('# اختار أمر فوق', '# pick a command above')), kind: 'out' }])
+  const [term, setTerm] = useState([{ t: 'apt-get --help', kind: 'cmd' }, { t: '# pick a command above', kind: 'out' }])
   const htopRef = useRef(), depRefs = [useRef(), useRef(), useRef()], idxRef = useRef(), srcRef = useRef()
   const fly = (el, cx, cy, delay) => { if (!el) return; if (reduce()) { gsap.set(el, { x: 0, y: 0, opacity: 1, scale: 1 }); return } gsap.fromTo(el, { x: 100 - cx, y: 60 - cy, opacity: 0, scale: 0.4, transformOrigin: '50% 50%' }, { x: 0, y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out', delay }) }
   useEffect(() => {
@@ -276,8 +276,8 @@ function SceneApt() {
   return <Scene title={p(L('apt: من المخزن للسيرفر', 'apt: from the repository to the server'))} desc={p(L('الصناديق = packages. الفهرس ملف منفصل عن البرامج نفسها.', 'Boxes = packages. The index is a file separate from the programs themselves.'))}
     controls={<Row>{[['update', 'sudo apt-get update'], ['upgrade', 'sudo apt-get upgrade'], ['search', 'apt-cache search ftp'], ['install', 'sudo apt-get install htop'], ['remove', 'sudo apt-get remove htop'], ['sources', 'sources.list']].map(([a, c]) => <Chip key={a} on={act === a} onClick={() => run(a)}>{c}</Chip>)}</Row>}
     legend={<Note tone={act === 'upgrade' || act === 'update' ? 'warn' : act === 'remove' ? 'gold' : 'info'}>{p(notes[act])}</Note>}>
-    <Cloud x={30} y={22} w={140} label="archive.ubuntu.com" />
-    <Link from={[172, 62]} to={[523, 62]} kind="wan" packets={busy ? 3 : 0} dir={1} dur={1.4} />
+    <Cloud x={22} y={14} w={176} label="archive.ubuntu.com" />
+    <Link from={[200, 62]} to={[523, 62]} kind="wan" packets={busy ? 3 : 0} dir={1} dur={1.4} />
     <Server x={525} y={20} w={90} h={110} state={busy ? 'busy' : 'on'} label="testserv" />
     <g ref={srcRef}><FileDoc x={48} y={128} w={38} name="sources.list" accent={act === 'sources'} tone={act === 'sources' ? 'gold' : 'neutral'} /></g>
     <g ref={idxRef}><FileDoc x={170} y={128} w={38} name="Packages" accent={act === 'update'} tone={act === 'update' ? 'gold' : 'neutral'} /></g>
@@ -316,19 +316,20 @@ function SceneNetwork() {
       <Row><Seg value={mode} onChange={pick} ariaLabel="ip mode" items={[{ v: 'dhcp', label: 'inet dhcp' }, { v: 'static', label: 'inet static' }]} />
         <Chip danger={up} on={!up} onClick={toggleUp}>{up ? 'sudo ifdown eth0' : 'sudo ifup eth0'}</Chip>
         <Chip on={ping} onClick={() => { setPing(!ping); setNote(ping ? { tone: 'info', t: L('Ctrl+C بيوقف ping.', 'Ctrl+C stops ping.') } : { tone: 'ok', t: L('ping google.com: ردود بالـ ms = متصل بالإنترنت.', 'ping google.com: replies in ms = you are online.') }) }}>ping google.com</Chip></Row>
-      <Row><label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>/etc/hostname <input value={host} onChange={e => setHost(e.target.value.replace(/[^a-z0-9-]/gi, '').slice(0, 12) || 'testserv')} style={{ ...inputStyle, width: 110 }} aria-label="hostname" /></label>
-        {mode === 'static' && <><label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>address <input value={addr} onChange={e => setAddr(e.target.value.replace(/[^\d.]/g, '').slice(0, 15))} style={{ ...inputStyle, width: 120 }} aria-label="address" /></label>
-          <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>gateway <input value={gw} onChange={e => setGw(e.target.value.replace(/[^\d.]/g, '').slice(0, 15))} style={{ ...inputStyle, width: 120 }} aria-label="gateway" /></label></>}</Row>
+      <Row><label style={{ display: 'flex', gap: 6, alignItems: 'center', direction: 'ltr' }}>/etc/hostname <input value={host} onChange={e => setHost(e.target.value.replace(/[^a-z0-9-]/gi, '').slice(0, 12) || 'testserv')} style={{ ...inputStyle, width: 110 }} aria-label="hostname" /></label>
+        {mode === 'static' && <><label style={{ display: 'flex', gap: 6, alignItems: 'center', direction: 'ltr' }}>address <input value={addr} onChange={e => setAddr(e.target.value.replace(/[^\d.]/g, '').slice(0, 15))} style={{ ...inputStyle, width: 120 }} aria-label="address" /></label>
+          <label style={{ display: 'flex', gap: 6, alignItems: 'center', direction: 'ltr' }}>gateway <input value={gw} onChange={e => setGw(e.target.value.replace(/[^\d.]/g, '').slice(0, 15))} style={{ ...inputStyle, width: 120 }} aria-label="gateway" /></label></>}</Row>
     </>}
     legend={<Note tone={note ? note.tone : 'info'}>{note ? p(note.t) : p(L('ifconfig بيعرض الكروت دي مع inet addr (الـ IP) والـ MAC. lo هو loopback (الجهاز بيكلم نفسه) — سيبه.', 'ifconfig lists these cards with inet addr (the IP) and the MAC. lo is loopback (the machine talking to itself) — ignore it.'))}</Note>}>
     <Server x={40} y={60} w={110} h={150} label={host} state={up ? 'on' : 'danger'} />
     {[85, 140, 195].map((py, i) => <rect key={i} x={150} y={py - 5} width={14} height={10} rx={2} fill={C.slot} stroke={i === 0 && !up ? C.bad : i === 0 ? C.green : C.edge} strokeWidth="1.5" ref={i === 0 ? portRef : null} />)}
-    <Tag x={172} y={105} text="eth0" mono anchor="start" tone={up ? 'green' : 'red'} size={11} />
+    <Tag x={172} y={66} text="eth0" mono anchor="start" tone={up ? 'green' : 'red'} size={11} />
     <g stroke={C.blue} strokeWidth="2" fill="none" data-draw=""><path d="M172,140 a10,10 0 0 1 10,-10" /><path d="M172,145 a17,17 0 0 1 17,-17" /><path d="M172,150 a24,24 0 0 1 24,-24" /></g>
     <Tag x={172} y={160} text="wlan0" mono anchor="start" tone="blue" size={11} />
     <path d="M164,195 c40,-28 40,28 0,0" fill="none" stroke={C.edge} strokeWidth="2" strokeDasharray="3 3" data-draw="" />
     <Tag x={172} y={215} text="lo 127.0.0.1" mono anchor="start" size={11} />
-    <Link from={[164, 85]} to={[300, 152]} kind="lan" packets={live ? 2 : 0} dir="both" off={!up} label={mode === 'dhcp' ? `dhcp ${ip}` : ip} labelTone={mode === 'dhcp' ? 'blue' : 'green'} />
+    <Link from={[164, 85]} to={[300, 152]} kind="lan" packets={live ? 2 : 0} dir="both" off={!up} />
+    <Tag x={242} y={97} text={mode === 'dhcp' ? `dhcp ${ip}` : ip} mono tone={mode === 'dhcp' ? 'blue' : 'green'} size={11} />
     <Router x={300} y={140} label={mode === 'dhcp' ? 'router · DHCP' : `gw ${gw}`} />
     <Link from={[395, 150]} to={[482, 88]} kind="wan" packets={live ? 2 : 0} dir="both" off={!up} />
     <Cloud x={470} y={30} w={140} label="google.com" />
@@ -423,7 +424,7 @@ function SceneChmod() {
     <Tag x={350} y={232} text={'-' + sym} mono tone="dark" size={13} />
     <Tag x={350} y={262} text={cmd} mono tone="gold" size={11} />
     {[490, 535, 580].map((wx, i) => <Wheel key={i} id={`s3-wheel-${i}`} x={wx} y={70} d={+oct[i]} />)}
-    {[490, 535, 580].map((wx, i) => <text key={i} x={wx + 19} y={146} textAnchor="middle" fontSize="10" fontFamily="var(--mono)" fill={C.muted}>{p(WHO[i])}</text>)}
+    {[490, 535, 580].map((wx, i) => <FitText key={i} x={wx + 19} y={148} max={42} textAnchor="middle" fontSize={10} minSize={8} fontFamily="var(--font)" fill={C.muted}>{p(WHO[i])}</FitText>)}
     <g ref={shieldRef}><ShieldMark x={545} y={215} state={risk} size={40} /></g>
     <Tag x={545} y={255} text={risk === 'bad' ? p(L('أي حد يكتب', 'anyone can write')) : p(L('آمن', 'safe'))} tone={risk === 'bad' ? 'red' : 'green'} size={11} />
   </Scene>
@@ -499,7 +500,7 @@ function SceneDiskPipeline() {
     <g ref={pressRef}><rect x={293} y={22} width={14} height={24} fill={C.body2} stroke={C.edge} strokeWidth="1.5" /><Box3 x={262} y={46} w={76} h={34} d={6} r={5} fill={C.slot}><text x={300} y={68} textAnchor="middle" fontSize="14" fontWeight="800" fontFamily="var(--mono)" fill="#e3c64a">ext4</text></Box3></g>
     <FolderBox x={395} y={48} w={50} name="/mnt/sdb" accent={step >= 3} open={step >= 3} />
     <Box3 x={505} y={46} w={70} h={64} d={6} r={6}>
-      <text x={540} y={64} textAnchor="middle" fontSize="10" fontFamily="var(--mono)" fill={C.muted}>df -h · 20G</text>
+      <FitText x={540} y={64} max={58} textAnchor="middle" fontSize={10} minSize={8} fontFamily="var(--mono)" fill={C.muted}>df -h · 20G</FitText>
       <rect x={515} y={72} width={50} height={10} rx={4} fill={C.slot} /><rect ref={barRef} x={515} y={72} width={0} height={10} rx={4} fill={C.ok} />
       <text ref={pctRef} x={540} y={100} textAnchor="middle" fontSize="14" fontWeight="800" fontFamily="var(--mono)" fill={C.text}>—</text>
     </Box3>
@@ -533,13 +534,13 @@ function SceneFstab() {
   const uuid = bad ? 'UUID=dead…beef' : 'UUID=3f1c…e9'
   const fields = [{ s: uuid, w: 122, fill: bad ? 'var(--bad-soft)' : blk ? 'var(--gold-soft)' : undefined, stroke: bad ? C.red : undefined }, { s: '/mnt/sdb', w: 80 }, { s: 'ext4', w: 50 }, { s: 'defaults', w: 76 }, { s: '0', w: 30 }, { s: '2', w: 30 }]
   const shield = boot === 'fail' ? 'bad' : boot === 'ok' ? 'ok' : 'warn'
-  return <Scene title={p(L('mount و umount و /etc/fstab', 'mount, umount and /etc/fstab'))} desc={p(L('الخط بين الهارد والفولدر هو الـ mount. سطر fstab بيعيد توصيله مع كل boot.', 'The link between disk and folder is the mount. The fstab line re-connects it at every boot.'))}
+  return <Scene title={p(L('mount و umount وملف \u200E/etc/fstab\u200E', 'mount, umount and /etc/fstab'))} desc={p(L('الخط بين الهارد والفولدر هو الـ mount. سطر fstab بيعيد توصيله مع كل boot.', 'The link between disk and folder is the mount. The fstab line re-connects it at every boot.'))}
     controls={<>
       <Row><Chip on={mounted} onClick={doMount}>sudo mount -t ext3 /dev/sdb1 /mnt/sdb</Chip><Chip danger onClick={doUmount}>sudo umount /dev/sdb1</Chip><Chip on={inside} onClick={() => setInside(!inside)}>{inside ? 'cd ..' : 'cd /mnt/sdb'}</Chip><Chip onClick={write}>echo hi &gt; /mnt/sdb/a.txt</Chip></Row>
       <Row><Chip on={blk} onClick={() => { setBlk(true); setSel(0); setNote({ tone: 'gold', t: L('sudo blkid: /dev/sdb1: UUID="3f1c…e9" TYPE="ext4" — انسخه في أول خانة.', 'sudo blkid: /dev/sdb1: UUID="3f1c…e9" TYPE="ext4" — copy it into the first field.') }) }}>sudo blkid</Chip><Chip on={bad} danger onClick={() => setBad(!bad)}>{p(L('UUID غلط', 'wrong UUID'))}</Chip><Chip onClick={reboot}>sudo reboot</Chip><FieldChips fields={fields} sel={sel} onSel={setSel} label="fstab fields" /></Row>
     </>}
     legend={<Note tone={sel >= 0 ? 'gold' : note.tone}>{sel >= 0 ? <><b className="mono" style={{ direction: 'ltr' }}>{fields[sel].s}</b> — {p(FSTAB_NOTES[sel])}</> : p(note.t)}</Note>}>
-    <Tag x={95} y={46} text={blk ? 'UUID=3f1c…e9' : '/dev/sdb1'} mono tone={blk ? 'gold' : 'neutral'} size={11} />
+    {blk && <Tag x={95} y={46} text="UUID=3f1c…e9" mono tone="gold" size={11} />}
     <Disk x={50} y={70} w={90} label="/dev/sdb1" partitions={[{ label: `sdb1 · ${files} files`, pct: 1, tone: 'green' }]} mounted={mounted} accent={mounted} />
     <Link from={[146, 105]} to={[428, 112]} kind="sata" color={mounted ? 'green' : 'muted'} off={!mounted} packets={mounted ? 2 : 0} dir={1} label={mounted ? 'mount' : 'umount'} labelTone={mounted ? 'green' : 'red'} />
     <g ref={folderRef}><FolderBox x={430} y={80} w={70} name="/mnt/sdb" open={mounted} accent={mounted} count={mounted ? files : stray ? 1 : undefined} /></g>

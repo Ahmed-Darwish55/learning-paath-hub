@@ -39,7 +39,7 @@ export function SceneRaid() {
   const lost = failed && lvl === 0
   const lostBlocks = lost ? onDisk(deadIdx) : []
   const xs = n === 2 ? [110, 270] : [58, 150, 242, 334]
-  const dw = 70, dh = dw * 0.72, dy = 168
+  const dw = 70, dh = dw * 0.72, dy = 176
   useEffect(() => {
     if (!g.current || reduce()) return
     const ctx = gsap.context(() => { gsap.from('.tile', { y: -18, opacity: 0, stagger: 0.05, duration: 0.35, ease: 'power2.out', clearProps: 'all' }) }, g.current)
@@ -63,20 +63,20 @@ export function SceneRaid() {
     </>}
     legend={<Note tone={lost ? 'bad' : failed ? 'ok' : 'info'}><b>{p(verdict)}</b> · {p(L(`المساحة: ${usable} TB من ${raw} TB`, `usable ${usable} TB of ${raw} TB raw`))}</Note>}>
     <g ref={g}>
-      <Tag x={240} y={22} text={p(title)} tone="gold" />
+      <Tag x={240} y={20} text={p(title)} tone="gold" />
       {/* tray */}
       <Box3 x={36} y={dy + dh + 8} w={410} h={26} d={8} r={5} fill={C.body2}><rect x={46} y={dy + dh + 16} width={390} height={10} rx={3} fill={C.slot} data-fill="" /></Box3>
-      {lvl === 10 && [0, 2].map(i => <g key={i} data-pop=""><path d={`M${xs[i] + 4},${dy - 50} v-8 h${xs[i + 1] - xs[i] + dw - 8} v8`} fill="none" stroke={C.gold} strokeWidth="2" strokeLinecap="round" /><Tag x={(xs[i] + xs[i + 1] + dw) / 2} y={dy - 72} text="mirror" tone="gold" size={10} /></g>)}
+      {lvl === 10 && [0, 2].map(i => <g key={i} data-pop=""><path d={`M${xs[i] + 4},${dy - 82} v-8 h${xs[i + 1] - xs[i] + dw - 8} v8`} fill="none" stroke={C.gold} strokeWidth="2" strokeLinecap="round" /><Tag x={(xs[i] + xs[i + 1] + dw) / 2} y={dy - 104} text="mirror" tone="gold" size={10} /></g>)}
       {names.map((nm, i) => {
         const dead = failed && i === deadIdx
         const list = onDisk(i)
         return <g key={nm}>
-          {list.map((b, k) => <Tile key={b} x={xs[i] + dw / 2 - 28} y={dy - 20 - (list.length - 1 - k) * 19} label={b} tone={lvl === 0 ? 'gold' : lvl === 1 ? 'green' : k % 2 ? 'green' : 'gold'} ghost={dead && !lost} lost={dead && lost} />)}
+          {list.map((b, k) => <Tile key={b} x={xs[i] + dw / 2 - 28} y={dy - 34 - (list.length - 1 - k) * 19} label={b} tone={lvl === 0 ? 'gold' : lvl === 1 ? 'green' : k % 2 ? 'green' : 'gold'} ghost={dead && !lost} lost={dead && lost} />)}
           <Disk x={xs[i]} y={dy} w={dw} dead={dead} />
           <Tag x={xs[i] + dw / 2} y={dy + dh + 58} text={`/dev/${nm}1`} mono size={10} tone={dead ? 'red' : 'neutral'} />
         </g>
       })}
-      {lostBlocks.length > 0 && <Tag x={240} y={dy + dh + 86} text={p(L(`ضاعت ${lostBlocks.join(' ')}`, `lost ${lostBlocks.join(' ')}`))} tone="red" />}
+      {lostBlocks.length > 0 && <Tag x={240} y={dy + dh + 84} text={p(L(`ضاعت ${lostBlocks.join(' ')}`, `lost ${lostBlocks.join(' ')}`))} tone="red" />}
       {/* capacity gauge */}
       <rect x={520} y={90} width={56} height={150} rx={8} fill={C.slot} stroke={C.edge} strokeWidth="1.5" data-draw="" />
       <rect x={520} y={240 - 150 * (raw / 16)} width={56} height={150 * (raw / 16)} rx={8} fill="none" stroke={C.muted} strokeDasharray="4 3" />
@@ -106,9 +106,9 @@ export function SceneMdadmBuild() {
   const created = step >= 1, synced = seen.current || step >= 2
   useEffect(() => {
     if (step < 1 || !bar.current) return
-    if (step > 1 || seen.current || reduce()) { gsap.set(bar.current, { attr: { width: 100 } }); if (pct.current) pct.current.textContent = '100%'; return }
+    if (step > 1 || seen.current || reduce()) { gsap.set(bar.current, { attr: { width: 60 } }); if (pct.current) pct.current.textContent = '100%'; return }
     const o = { v: 0 }
-    const tw = gsap.to(o, { v: 100, duration: 2.2, ease: 'power1.inOut', onUpdate: () => { bar.current?.setAttribute('width', o.v); if (pct.current) pct.current.textContent = Math.round(o.v) + '%' }, onComplete: () => { seen.current = true } })
+    const tw = gsap.to(o, { v: 100, duration: 2.2, ease: 'power1.inOut', onUpdate: () => { bar.current?.setAttribute('width', o.v * 0.6); if (pct.current) pct.current.textContent = Math.round(o.v) + '%' }, onComplete: () => { seen.current = true } })
     return () => tw.kill()
   }, [step])
   const degraded = pulled && created
@@ -125,14 +125,14 @@ export function SceneMdadmBuild() {
     {/* virtual md0 */}
     <Disk x={mx} y={my} w={dw} dashed={!created} accent={created} />
     <Tag x={mx + dw / 2} y={my - 16} text="/dev/md0" mono tone={created ? 'gold' : 'neutral'} />
-    {step >= 2 && <g data-pop=""><Tag x={mx + dw + 26} y={my + 10} text="ext4" tone="green" mono size={11} /></g>}
+    {step >= 2 && <g data-pop=""><Tag x={mx + dw + 34} y={my + 14} text="ext4" tone="green" mono size={11} /></g>}
     {step >= 3 && <Tag x={mx + dw / 2} y={my + dh + 20} text={degraded ? '[U_]' : '[UU]'} mono tone={degraded ? 'red' : 'green'} size={11} />}
     {/* sync bar */}
     {created && <g>
-      <rect x={mx - 10} y={my + dh + 34} width={100} height={8} rx={4} fill={C.slot} />
-      <rect ref={bar} x={mx - 10} y={my + dh + 34} width={0} height={8} rx={4} fill={C.green} />
-      <text ref={pct} x={mx + dw + 4} y={my + dh + 42} fontSize="10" fontFamily={MONO} fill={C.text} style={{ direction: 'ltr' }}>0%</text>
-      <text x={mx - 10} y={my + dh + 56} fontSize="10" fontFamily={MONO} fill={C.muted} style={{ direction: 'ltr' }}>resync</text>
+      <rect x={mx + dw + 14} y={my + dh - 10} width={60} height={8} rx={4} fill={C.slot} />
+      <rect ref={bar} x={mx + dw + 14} y={my + dh - 10} width={0} height={8} rx={4} fill={C.green} />
+      <text ref={pct} x={mx + dw + 80} y={my + dh - 2} fontSize="10" fontFamily={MONO} fill={C.text} style={{ direction: 'ltr' }}>0%</text>
+      <text x={mx + dw + 14} y={my + dh + 10} fontSize="10" fontFamily={MONO} fill={C.muted} style={{ direction: 'ltr' }}>resync</text>
     </g>}
     {/* members */}
     {['sdb1', 'sdc1'].map((nm, i) => <g key={nm}>
@@ -186,19 +186,20 @@ export function SceneMdadmRemove() {
       </g>
       {/* folder link */}
       <Link from={[mx + dw + 6, my + dh / 2]} to={[300, my + 30]} kind="plain" curve="straight" off={done >= 1} dashed={done >= 1} width={2} packets={done ? 0 : 1} dir={1} />
-      <FolderBox x={300} y={my + 6} w={48} name="/mnt/raid" open={done < 1} tone={done < 1 ? 'green' : 'neutral'} />
+      <FolderBox x={300} y={my + 6} w={48} open={done < 1} tone={done < 1 ? 'green' : 'neutral'} />
+      <Tag x={324} y={my + 6 + 48 * 0.72 + 30} text="/mnt/raid" mono tone={done < 1 ? 'green' : 'neutral'} />
       {/* members with superblock tags */}
       {['sdb1', 'sdc1'].map((nm, i) => <g key={nm}>
         <Link from={[dx[i] + dw / 2, dy - 2]} to={[mx + (i ? dw - 16 : 16), my + dh + 4]} kind="sata" curve="straight" off={done >= 2} width={2} />
         <Disk x={dx[i]} y={dy} w={dw} label={`/dev/${nm}`} />
-        <g style={{ transition: 'opacity .5s', opacity: done >= 4 ? 0 : 1 }}><Tag x={dx[i] + dw - 4} y={dy - 2} text="md sb" mono tone="dark" size={10} /></g>
-        {done >= 4 && <g data-pop=""><Tag x={dx[i] + dw - 4} y={dy - 2} text={p(L('فاضي', 'clean'))} tone="green" size={10} /></g>}
+        <g style={{ transition: 'opacity .5s', opacity: done >= 4 ? 0 : 1 }}><Tag x={dx[i] + dw + 8} y={dy - 16} text="md sb" mono tone="dark" size={10} /></g>
+        {done >= 4 && <g data-pop=""><Tag x={dx[i] + dw + 8} y={dy - 16} text={p(L('نضيف', 'clean'))} tone="green" size={10} /></g>}
       </g>)}
       <TermWin x={380} y={28} w={246} h={86} fontSize={9} lines={termLines} title="ahmed@testserv" />
       <FileDoc x={420} y={170} w={42} name="mdadm.conf" lines={done >= 5 ? 1 : 3} tone={done >= 5 ? 'green' : 'neutral'} accent={done === 4} />
       <FileDoc x={540} y={170} w={42} name="fstab" lines={done >= 5 ? 1 : 3} tone={done >= 5 ? 'green' : 'neutral'} accent={done === 4} />
       {done < 5 && <g><rect x={428} y={204} width={26} height={3} rx={1.5} fill={C.gold} /><rect x={548} y={204} width={26} height={3} rx={1.5} fill={C.gold} /></g>}
-      <ShieldMark x={600} y={56} state={done === REMOVE.length ? 'ok' : err ? 'bad' : 'warn'} size={30} />
+      <ShieldMark x={604} y={126} state={done === REMOVE.length ? 'ok' : err ? 'bad' : 'warn'} size={30} />
     </g>
   </Scene>
 }
@@ -211,7 +212,7 @@ export function SceneSamba() {
   const init = { browseable: true, guest: false, writeable: true, hide: true }
   const [o, setO] = useState(init), [applied, setApplied] = useState(init), [bob, setBob] = useState(false), [bobApplied, setBobApplied] = useState(false)
   const dirty = JSON.stringify(o) !== JSON.stringify(applied) || bob !== bobApplied
-  const lx = 440, ly = 150, lw = 170, sx = lx + 8, sy = ly + 6, sw = lw - 16
+  const lx = 446, ly = 146, lw = 170, sx = lx + 8, sy = ly + 6, sw = lw - 16
   const A = applied
   return <Scene title={p(L('Samba: الفولدر بيظهر على ويندوز إزاي', 'Samba: how a folder shows up on Windows'))} desc={p(L('غيّر إعدادات الـ share وبعدين اعمل restart علشان ويندوز يشوف التغيير.', 'Change the share options, then restart so Windows sees them.'))}
     controls={<>
@@ -224,17 +225,18 @@ export function SceneSamba() {
     {/* server + share */}
     <Server x={44} y={70} w={96} h={126} label="testserv" state="on" bays={2} />
     <Tag x={92} y={48} text="smbd · nmbd" tone="green" mono size={10} />
-    <FolderBox x={170} y={128} w={50} name="/mnt/sdb" open accent />
-    <Tag x={195} y={108} text="[hello]" tone="gold" mono size={11} />
+    <FolderBox x={170} y={176} w={50} open accent />
+    <Tag x={195} y={176 + 36 + 30} text="/mnt/sdb" mono />
+    <Tag x={195} y={150} text="[hello]" tone="gold" mono size={11} />
     {/* LAN */}
-    <Link from={[226, 168]} to={[lx - 4, ly + 60]} kind="lan" packets={2} dir="both" label="SMB · 445" />
+    <Link from={[228, 206]} to={[lx - 4, ly + 60]} kind="lan" packets={2} dir="both" label="SMB · 445" />
     {/* smb.conf */}
     <TermWin x={246} y={16} w={186} h={118} fontSize={9} cursor={false} title="/etc/samba/smb.conf" lines={confLines(o, bob).map((t, i) => ({ t, kind: i === 0 ? 'ok' : 'cmd' }))} />
     {/* users */}
-    <Person x={300} y={262} size={36} name="bob" active={bob} />
-    {bob && <KeyIcon x={330} y={234} size={24} />}
-    <Person x={370} y={262} size={36} name="liam" />
-    <KeyIcon x={400} y={234} size={24} />
+    <Person x={300} y={266} size={34} name="bob" active={bob} />
+    {bob && <KeyIcon x={326} y={236} size={22} />}
+    <Person x={376} y={266} size={34} name="liam" />
+    <KeyIcon x={402} y={236} size={22} />
     {/* Windows laptop */}
     <Laptop x={lx} y={ly} w={lw} screen="blank" label="Windows" tone="blue">
       <g data-fill="">
@@ -310,7 +312,7 @@ export function SceneCron() {
     return `${time}${lang === 'ar' ? '، ' : ', '}${day}${month}`
   }
   const names = [L('دقيقة', 'min'), L('ساعة', 'hour'), L('يوم/شهر', 'dom'), L('شهر', 'mon'), L('يوم/أسبوع', 'dow')]
-  const gx = 48, gy = 100, cw = 18, ch = 17
+  const gx = 62, gy = 96, cw = 17, ch = 17
   const script = mode === 'crontab' ? 'backup.sh' : 'backup'
   return <Scene title={p(L('cron: مين بيشغّل السكريبت وإمتى', 'cron: who runs the script, and when'))} desc={p(L('5 خانات = مواعيد. الخلايا الدهبي هي الساعات اللي المهمة هتشتغل فيها.', 'Five fields = a schedule. Gold cells are the hours the job fires.'))}
     controls={<>
@@ -331,28 +333,29 @@ export function SceneCron() {
         <text x={78 + i * 84} y={55} textAnchor="middle" fontSize="10" fill={C.muted} fontFamily="var(--font)">{p(n)}</text>
       </g> })}
       {/* week × hour grid */}
-      {Array.from({ length: 7 }).map((_, d) => <text key={d} x={gx - 6} y={gy + d * ch + 12} textAnchor="end" fontSize="10" fontFamily="var(--font)" fill={C.text}>{DOW[lang === 'ar' ? 'ar' : 'en'][d]}</text>)}
+      {Array.from({ length: 7 }).map((_, d) => <text key={d} x={gx - 8} y={gy + d * ch + 12} textAnchor="end" fontSize="10" fontFamily="var(--font)" fill={C.text} style={{ direction: 'ltr' }}>{DOW[lang === 'ar' ? 'ar' : 'en'][d]}</text>)}
       {Array.from({ length: 7 * 24 }).map((_, i) => { const d = Math.floor(i / 24), h = i % 24, hit = cells.includes(i); return <rect key={i} className={hit ? 'hit' : ''} x={gx + h * cw} y={gy + d * ch} width={cw - 2} height={ch - 2} rx={2.5} fill={hit ? 'url(#illu-gold)' : C.slot} stroke={hit ? C.edge : 'none'} strokeWidth=".8" opacity={hit ? 1 : 0.55} /> })}
       {[0, 6, 12, 18, 23].map(h => <text key={h} x={gx + h * cw + (cw - 2) / 2} y={gy + 7 * ch + 10} textAnchor="middle" fontSize="10" fontFamily={MONO} fill={C.muted}>{h}</text>)}
       {/* daemon → script */}
       <Person x={530} y={44} size={34} name={root ? 'root' : 'ahmed'} role={root ? 'root' : 'user'} />
       <ClockFace x={600} y={44} r={18} h={+f[1] || 17} m={+f[0] || 55} running={valid} />
       <Gear x={560} y={140} r={15} spinning={valid} tone={valid ? 'gold' : 'neutral'} />
-      <Tag x={560} y={172} text="cron" mono size={10} tone={valid ? 'gold' : 'neutral'} />
-      <Link from={[560, 182]} to={[560, 206]} kind="plain" curve="straight" packets={valid && cells.length ? 1 : 0} dur={1.2} width={2} off={!valid} />
+      <Tag x={560} y={176} text="cron" mono size={10} tone={valid ? 'gold' : 'neutral'} />
+      <Link from={[560, 188]} to={[560, 206]} kind="plain" curve="straight" packets={valid && cells.length ? 1 : 0} dur={1.2} width={2} off={!valid} />
       <FileDoc x={540} y={208} w={40} name={script} tone="green" />
-      <Tag x={240} y={gy + 7 * ch + 34} text={valid ? `${cells.length} ${p(L('ساعة في الأسبوع', 'hour slots / week'))}` : p(L('5 خانات لازم', '5 fields required'))} tone={valid ? 'gold' : 'red'} size={11} />
+      <Tag x={gx + 12 * cw} y={gy + 7 * ch + 34} text={valid ? `${cells.length} ${p(L('ساعة في الأسبوع', 'hour slots / week'))}` : p(L('5 خانات لازم', '5 fields required'))} tone={valid ? 'gold' : 'red'} size={11} />
     </g> : <g ref={grid}>
       {['hourly', 'daily', 'weekly', 'monthly'].map((k, i) => <g key={k}>
-        <FolderBox x={60 + i * 120} y={100} w={64} name={`cron.${k}`} open={k === 'daily'} accent={k === 'daily'} tone={k === 'daily' ? 'gold' : 'neutral'} />
-        {k === 'daily' && <g className="hit"><FileDoc x={60 + i * 120 + 16} y={74} w={30} accent /></g>}
+        <FolderBox x={60 + i * 120} y={104} w={64} accent={k === 'daily'} tone={k === 'daily' ? 'gold' : 'neutral'} />
+        <Tag x={92 + i * 120} y={104 + 46 + 30} text={`cron.${k}`} mono tone={k === 'daily' ? 'gold' : 'neutral'} />
+        {k === 'daily' && <g className="hit"><FileDoc x={60 + i * 120 + 17} y={52} w={30} accent /></g>}
       </g>)}
-      <Tag x={320} y={60} text="/etc/" mono tone="neutral" />
+      <Tag x={330} y={40} text="/etc/" mono tone="neutral" />
       <Person x={560} y={110} size={38} name="root" role="root" />
       <Tag x={560} y={170} text={p(L('بيشتغل كـ root', 'runs as root'))} tone="gold" size={10} />
       <ClockFace x={120} y={240} r={22} h={6} m={25} running />
-      <Tag x={330} y={240} text={p(L('كل يوم 06:25 · من غير crontab', 'every day 06:25 · no crontab needed'))} tone="green" />
-      <Link from={[146, 240]} to={[250, 240]} kind="plain" curve="straight" packets={1} width={2} />
+      <Tag x={262} y={240} anchor="start" text={p(L('كل يوم 06:25 · من غير crontab', 'every day 06:25 · no crontab needed'))} tone="green" />
+      <Link from={[146, 240]} to={[252, 240]} kind="plain" curve="straight" packets={1} width={2} />
     </g>}
   </Scene>
 }
@@ -364,8 +367,8 @@ export function SceneSsh() {
   const ssh = proto === 'ssh'
   const glass = useRef()
   useEffect(() => { if (!glass.current || reduce()) return; const tw = gsap.to(glass.current, { y: -3, duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' }); return () => tw.kill() }, [])
-  const lines = first && ssh ? ['The authenticity of host', "'10.0.0.15' can't be established.", 'ECDSA key SHA256:Kf3q...9aZ', 'Continue (yes/no)? '] : ssh ? [copied ? '$ ssh ahmed@10.0.0.15' : '$ ssh ahmed@10.0.0.15', copied ? '(key accepted, no password)' : "ahmed@10.0.0.15's password:", 'Welcome to Ubuntu 22.04'] : ['$ telnet 10.0.0.15 23', 'login: ahmed', 'Password: pass123']
-  const tx1 = 196, tx2 = 452, ty = 150
+  const lines = first && ssh ? ['Host authenticity', "can't be established.", 'ECDSA SHA256:Kf3q..9aZ', 'Continue (yes/no)?'] : ssh ? ['$ ssh ahmed@10.0.0.15', copied ? 'key accepted, no pass' : 'password: ********', 'Welcome to Ubuntu 22.04'] : ['$ telnet 10.0.0.15 23', 'login: ahmed', 'Password: pass123']
+  const tx1 = 196, tx2 = 452, ty = 136
   return <Scene title={p(L('SSH: نفق مقفول ولا كلام مكشوف؟', 'SSH: a locked tunnel or words in the open?'))} desc={p(L('بدّل بين SSH و telnet وشوف اللي واقف في النص بيقرأ إيه.', 'Switch SSH ↔ telnet and see what the man in the middle can read.'))}
     controls={<>
       <Seg ariaLabel="protocol" value={proto} onChange={setProto} items={[{ v: 'ssh', label: 'SSH · 22' }, { v: 'telnet', label: 'telnet · 23' }]} />
@@ -377,8 +380,8 @@ export function SceneSsh() {
       : first ? p(L('أول مرة SSH بيعرض بصمة السيرفر ويحفظها في known_hosts. لو اتغيّرت بعدين: Cancel وبلّغ.', 'On first contact SSH shows the server fingerprint and saves it in known_hosts. If it ever changes later: cancel and report.'))
         : copied ? p(L('المفتاح العام اتحط في authorized_keys على السيرفر: دخول من غير باسورد.', 'Your public key sits in authorized_keys on the server: login without a password.'))
           : p(L('كل اللي في النفق مشفّر. اللي بيتنصّت بيشوف حروف ملهاش معنى.', 'Everything inside the tunnel is encrypted. The eavesdropper sees gibberish.'))}</Note>}>
-    <Laptop x={40} y={96} w={140} label={p(L('انت · PuTTY', 'you · PuTTY'))} lines={lines} />
-    {keygen && <g data-pop=""><KeyIcon x={150} y={84} size={26} /><Tag x={110} y={70} text="id_rsa" mono size={10} tone="gold" /></g>}
+    <Laptop x={40} y={82} w={140} label={p(L('انت · PuTTY', 'you · PuTTY'))} lines={lines} />
+    {keygen && <g data-pop=""><KeyIcon x={152} y={62} size={24} /><Tag x={100} y={58} text="id_rsa" mono size={10} tone="gold" /></g>}
     {/* tunnel */}
     {ssh ? <g>
       <rect x={tx1} y={ty - 18} width={tx2 - tx1} height={36} rx={18} fill="var(--illu-glass)" stroke={C.green} strokeWidth="1.5" data-draw="" />
@@ -392,17 +395,17 @@ export function SceneSsh() {
     </g>}
     {/* eavesdropper */}
     <g opacity=".92">
-      <Person x={324} y={262} size={40} role="ghost" name={p(L('متنصّت', 'eavesdropper'))} />
-      <circle cx={324} cy={212} r={16} fill="var(--illu-glass)" stroke={C.edge} strokeWidth="2" data-draw="" />
-      <line x1={312} y1={224} x2={302} y2={240} stroke={C.edge} strokeWidth="3.5" strokeLinecap="round" />
-      <text x={324} y={216} textAnchor="middle" fontSize="10" fontWeight="800" fontFamily={MONO} fill={ssh ? C.green : C.red} style={{ direction: 'ltr' }}>{ssh ? 'x#9Qz' : 'pass1'}</text>
+      <Person x={324} y={258} size={36} role="ghost" name={p(L('متنصّت', 'eavesdropper'))} />
+      <circle cx={364} cy={200} r={16} fill="var(--illu-glass)" stroke={C.edge} strokeWidth="2" data-draw="" />
+      <line x1={352} y1={212} x2={342} y2={228} stroke={C.edge} strokeWidth="3.5" strokeLinecap="round" />
+      <text x={364} y={204} textAnchor="middle" fontSize="9" fontWeight="800" fontFamily={MONO} fill={ssh ? C.green : C.red} style={{ direction: 'ltr' }}>{ssh ? 'x#9Qz' : 'pass1'}</text>
     </g>
-    {!ssh && <g data-pop=""><Tag x={404} y={212} text="ahmed / pass123" mono tone="red" size={10} /></g>}
+    {!ssh && <g data-pop=""><Tag x={430} y={236} text="ahmed / pass123" mono tone="red" size={10} /></g>}
     {/* server */}
     <Server x={470} y={50} w={100} h={132} label="testserv" state="on" bays={2} />
-    <Tag x={470} y={34} text={ssh ? 'port 22 · sshd' : 'port 23'} tone={ssh ? 'blue' : 'red'} mono size={10} />
-    {copied && <g data-pop=""><Padlock x={560} y={62} size={24} locked /><Tag x={588} y={108} text="authorized_keys" mono size={10} tone="gold" /></g>}
-    {first && ssh && <g data-pop=""><Tag x={520} y={242} text="SHA256:Kf3q…9aZ" mono size={10} tone="gold" /></g>}
+    <Tag x={520} y={26} text={ssh ? 'port 22 · sshd' : 'port 23'} tone={ssh ? 'blue' : 'red'} mono size={10} />
+    {copied && <g data-pop=""><Padlock x={578} y={70} size={22} locked /><Tag x={560} y={236} text="authorized_keys" mono size={10} tone="gold" /></g>}
+    {first && ssh && <g data-pop=""><Tag x={520} y={266} text="SHA256:Kf3q…9aZ" mono size={10} tone="gold" /></g>}
   </Scene>
 }
 
@@ -413,7 +416,7 @@ export function SceneApache() {
   const dirty = html !== applied
   const file = useRef()
   useEffect(() => { if (!file.current || !running || reduce()) return; const tw = gsap.to(file.current, { y: -6, duration: 0.9, yoyo: true, repeat: -1, ease: 'sine.inOut' }); return () => { tw.kill(); gsap.set(file.current, { y: 0 }) } }, [running])
-  const lx = 40, ly = 92, lw = 160, sx = lx + 8, sy = ly + 6, sw = lw - 16
+  const lx = 40, ly = 70, lw = 160, sx = lx + 8, sy = ly + 6, sw = lw - 16
   const term = curl ? (running ? [{ t: 'curl -I http://10.0.0.15', kind: 'cmd' }, { t: 'HTTP/1.1 200 OK', kind: 'ok' }, { t: 'Server: Apache/2.4.52 (Ubuntu)', kind: 'out' }, { t: 'Content-Type: text/html', kind: 'out' }] : [{ t: 'curl -I http://10.0.0.15', kind: 'cmd' }, { t: 'curl: (7) Failed to connect to 10.0.0.15 port 80', kind: 'err' }])
     : [{ t: 'sudo service apache2 status', kind: 'cmd' }, { t: running ? '● apache2.service - active (running)' : '○ apache2.service - inactive (dead)', kind: running ? 'ok' : 'err' }, ...(dirty ? [{ t: 'index.html edited - not reloaded yet', kind: 'out' }] : [])]
   return <Scene title={p(L('Apache: الطلب بيوصل للصفحة إزاي', 'Apache: how a request reaches the page'))} desc={p(L('المتصفح بيطلب، Apache بيقرأ index.html ويرجّعها على port 80.', 'The browser asks, Apache reads index.html and serves it on port 80.'))}
@@ -433,13 +436,14 @@ export function SceneApache() {
           : <text x={sx + sw / 2} y={sy + 48} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font)" fill="#A8483D" style={{ direction: 'ltr' }}>Unable to connect</text>}
       </g>
     </Laptop>
-    <Link from={[lx + lw + 6, ly + 56]} to={[424, ly + 56]} kind="lan" color="blue" packets={running ? 2 : 0} dir="both" off={!running} label="HTTP · :80" dur={1.8} />
+    <Link from={[lx + lw + 6, ly + 60]} to={[424, ly + 60]} kind="lan" color="blue" packets={running ? 2 : 0} dir="both" off={!running} label="HTTP · :80" dur={1.8} />
     <Server x={430} y={48} w={100} h={132} label="apache2" state={running ? 'busy' : 'off'} bays={2} accent={running} />
-    <GlobeMark x={536} y={50} r={15} />
-    <Tag x={480} y={28} text={running ? 'active (running)' : 'inactive (dead)'} tone={running ? 'green' : 'red'} mono size={10} />
-    <g ref={file}><FileDoc x={562} y={116} w={40} name="index.html" accent={running} tone={dirty ? 'gold' : 'neutral'} /></g>
-    <FolderBox x={548} y={212} w={48} name="/var/www/html" />
-    <TermWin x={40} y={234} w={330} h={80} fontSize={10} lines={term} title="ahmed@testserv" cursor={false} />
+    <GlobeMark x={540} y={58} r={14} />
+    <Tag x={480} y={22} text={running ? 'active (running)' : 'inactive (dead)'} tone={running ? 'green' : 'red'} mono size={10} />
+    <g ref={file}><FileDoc x={570} y={100} w={40} name="index.html" accent={running} tone={dirty ? 'gold' : 'neutral'} /></g>
+    <FolderBox x={556} y={214} w={48} />
+    <Tag x={580} y={214 + 34.5 + 30} text="/var/www/html" mono />
+    <TermWin x={40} y={240} w={330} h={76} fontSize={10} lines={term} title="ahmed@testserv" cursor={false} />
   </Scene>
 }
 
@@ -589,7 +593,7 @@ export function JourneyMap({ steps = [], states = {}, current, progress = 0, onP
         {st === 'locked' && <Padlock x={x + 36} y={y - 14} size={16} locked />}
         {st === 'current' && <g><Halo x={x} y={y} r={30} /><g ref={marker}><Person x={x + 36} y={y - 30} size={30} active /></g></g>}
         <g data-pop=""><circle cx={x - 44} cy={y - 10} r={11} fill={st === 'current' ? 'url(#illu-gold)' : st === 'done' ? C.green : C.body} stroke={C.edge} strokeWidth="1" /><text x={x - 44} y={y - 6} textAnchor="middle" fontSize="11" fontWeight="800" fontFamily={MONO} fill={st === 'done' ? '#fff' : '#1a1a12'}>{s.n ?? i + 1}</text></g>
-        {wide && <Tag x={x} y={y + 36} text={p(s.title).slice(0, 26)} tone={st === 'current' ? 'gold' : st === 'done' ? 'green' : 'neutral'} size={11} pop={false} />}
+        {wide && <Tag x={x} y={y + 36} text={p(s.title)} max={124} tone={st === 'current' ? 'gold' : st === 'done' ? 'green' : 'neutral'} size={11} pop={false} />}
       </g>
     })}
   </svg>

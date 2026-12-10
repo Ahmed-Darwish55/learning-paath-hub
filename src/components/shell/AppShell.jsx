@@ -72,7 +72,7 @@ export default function AppShell({ data, store, route, children }) {
     <div ref={shellRef} className={'shell ' + mode}>
       {!mobile && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={() => store.set('sidebar', mode === 'rail' ? 'full' : 'rail')} />}
       <div className="main-col">
-        <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={() => setDrawer(true)} />
+        <Topbar route={route} mobile={mobile} onMenu={() => setDrawer(true)} />
         <main ref={contentRef} className="content" id="main">{children}</main>
         <footer className="foot muted">{t('dataNote')}</footer>
       </div>

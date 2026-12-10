@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
 import { useT } from '../../lib/i18n.jsx'
 import { Icon } from '../../icons/index.jsx'
 import { Ring } from '../ui.jsx'
 import { overall, currentStep, stepDone, courseStats, isDone } from '../../lib/progress.js'
 import { streak, today } from '../../lib/store.js'
-import { ThemeToggle, LangToggle } from './ThemeToggle.jsx'
+import { applyTheme } from './ThemeToggle.jsx'
+import { reduce } from '../../lib/motion.js'
 
 const COURSE_ICON = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group' }
+const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber' }
 export const STEP_ICON = ['server', 'database', 'map', 'globe', 'dashboard', 'tablet', 'trophy']
 
 /** Step state: done | current | todo | locked (start date in the future, or final step before its date). */
@@ -24,6 +27,18 @@ export function StepNode({ state, n, size = 28 }) {
   </span>
 }
 
+/** Stagger children in: blur → sharp, like the reference panel. */
+function useStagger(ref, deps) {
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el || reduce()) return
+    const kids = [...el.children].slice(0, 24)
+    const tw = gsap.fromTo(kids, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.42, stagger: 0.035, ease: 'power3.out', clearProps: 'filter,transform,opacity' })
+    return () => tw.kill()
+  }, deps)
+}
+
+function Switch({ on }) { return <span className={'sw' + (on ? ' on' : '')} aria-hidden><i /></span> }
+
 /** Sidebar body — shared by the desktop sidebar and the mobile drawer. */
 export function SideContent({ data, store, route, mode = 'full', onToggle, onNav }) {
   const { t, p, lang } = useT()
@@ -31,79 +46,152 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const all = overall(data, st)
   const cur = currentStep(hub.path, st, courses)
   const [open, setOpen] = useState(() => ({ [cur.id]: true }))
+  const [q, setQ] = useState('')
   const rail = mode === 'rail'
   const theme = document.documentElement.dataset.theme || 'light'
   const curRef = useRef()
   const inCourse = route.course && courses[route.course]
+  // stack: 'course' level when inside a course (lessons list), else 'journey'
+  const [level, setLevel] = useState(inCourse ? 'course' : 'journey')
+  const [panelCourse, setPanelCourse] = useState(inCourse?.id)
+  useEffect(() => { if (inCourse) { setPanelCourse(inCourse.id); setLevel('course') } else if (!['course', 'lesson', 'quiz'].includes(route.view)) setLevel('journey') }, [route.course, route.view])
+  useEffect(() => {
+    const el = curRef.current, sb = el?.closest('.sidebar, .drawer'); if (!el || !sb) return
+    const r = el.getBoundingClientRect(), b = sb.getBoundingClientRect()
+    if (r.top < b.top + 80 || r.bottom > b.bottom - 80) sb.scrollTo({ top: sb.scrollTop + (r.top - b.top) - b.height / 2 + r.height / 2, behavior: 'smooth' })
+  }, [route.lesson, route.course, level])
   const stepOfCourse = inCourse ? hub.path.steps.find(s => s.courses?.includes(route.course)) : null
   useEffect(() => { if (stepOfCourse && !open[stepOfCourse.id]) setOpen(o => ({ ...o, [stepOfCourse.id]: true })) }, [route.course])
-  useEffect(() => { curRef.current?.scrollIntoView?.({ block: 'nearest' }) }, [route.lesson, route.course])
+
+  // panel slide between levels
+  const panelRef = useRef(), prevLevel = useRef(level)
+  useLayoutEffect(() => {
+    const el = panelRef.current; if (!el) return
+    const dir = prevLevel.current === 'journey' && level === 'course' ? 1 : -1
+    prevLevel.current = level
+    if (reduce()) return
+    const rtl = document.dir === 'rtl'
+    gsap.fromTo(el, { x: (rtl ? -1 : 1) * dir * 28, opacity: 0, filter: 'blur(8px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out', clearProps: 'all' })
+  }, [level, q !== ''])
+
   const isActive = v => (route.view === v) || (v === 'courses' && ['course', 'lesson', 'quiz'].includes(route.view))
-  const NavRow = ({ href, icon, label, on, badge }) => <a href={href} className={'srow nav' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined} onClick={onNav} title={rail ? label : undefined}>
-    <span className="sico"><Icon name={icon} /></span>{!rail && <span className="slabel">{label}</span>}{!rail && badge}
-  </a>
+  const Row = ({ href, onClick, icon, label, sub, on, end, cls = '', tip, refEl, chev }) => {
+    const inner = <>
+      <span className="sico">{icon}</span>
+      {!rail && <span className="slabel"><span className="st">{label}</span>{sub && <span className="sd">{sub}</span>}</span>}
+      {!rail && end}
+      {!rail && chev}
+    </>
+    const cn = 'srow ' + cls + (on ? ' on' : '')
+    return href ? <a ref={refEl} href={href} className={cn} aria-current={on ? 'page' : undefined} onClick={onNav} data-tip={rail ? (tip || label) : undefined}>{inner}</a>
+      : <button ref={refEl} type="button" className={cn} onClick={onClick} data-tip={rail ? (tip || label) : undefined}>{inner}</button>
+  }
+
+  // ---- search ----
+  const hits = useMemo(() => {
+    const s = q.trim().toLowerCase(); if (!s) return null
+    const out = []
+    for (const c of Object.values(courses)) for (const sec of c.sections || []) for (const l of sec.lessons) {
+      if ((l.ar || '').toLowerCase().includes(s) || (l.title || '').toLowerCase().includes(s)) out.push({ c, l })
+      if (out.length >= 30) return out
+    }
+    return out
+  }, [q, courses])
+
+  const pc = panelCourse && courses[panelCourse]
+  const pcStats = pc ? courseStats(pc, st) : null
+  const nextLesson = pc ? (pc.sections || []).flatMap(sec => sec.lessons.map(l => ({ sec, l }))).find(({ l }) => !isDone(st, pc.id, l.id)) : null
+
+  const journeyRef = useRef(), courseRef = useRef(), hitsRef = useRef()
+  useStagger(journeyRef, [level, open, q === ''])
+  useStagger(courseRef, [level, panelCourse])
+  useStagger(hitsRef, [q])
 
   return <>
-    <div className="sb-brand">
-      <a href="#home" className="brand" onClick={onNav}><span className="brand-mark"><Icon name="server" size={20} accent="gold" /></span>{!rail && <b>{t('appName')}</b>}</a>
-      {onToggle && <button type="button" className="ibtn sb-collapse" onClick={onToggle} aria-label={rail ? 'expand' : 'collapse'} aria-expanded={!rail}><Icon name="collapse" /></button>}
+    <div className="sb-head">
+      <a href="#home" className="brand" onClick={onNav} data-tip={rail ? t('appName') : undefined}>
+        <span className="brand-mark"><Icon name="server" size={18} accent="none" /></span>
+        {!rail && <span className="brand-txt"><b>{t('appName')}</b><span>{t('sb.subtitle')}</span></span>}
+      </a>
+      {onToggle && <button type="button" className="sb-collapse" onClick={onToggle} aria-label={rail ? t('sb.expand') : t('sb.collapse')} aria-expanded={!rail} data-tip={rail ? t('sb.expand') : undefined}><Icon name="chevron" size={14} className={rail ? 'flip' : ''} /></button>}
     </div>
 
-    <a href="#home" className={'sb-ring well' + (rail ? ' rail' : '')} onClick={onNav} title={t('overall')}>
-      <Ring value={all.ratio} size={rail ? 44 : 84} stroke={rail ? 5 : 8} />
-      {!rail && <span className="sb-ring-txt"><b className="num">{all.done}/{all.total}</b><span>{t('lessonsDone')}</span><span className="chip gold sm"><Icon name="streak" size={14} />{streak(st.done)} {t('streak')}</span></span>}
+    {!rail && <label className="sb-search">
+      <Icon name="search" size={16} />
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('sb.search')} aria-label={t('sb.search')} />
+      {q ? <button type="button" className="sb-search-x" onClick={() => setQ('')} aria-label="clear"><Icon name="close" size={12} /></button> : <kbd>/</kbd>}
+    </label>}
+    {rail && <button type="button" className="srow nav" onClick={onToggle} data-tip={t('sb.search')}><span className="sico"><Icon name="search" size={18} /></span></button>}
+
+    <a href="#home" className={'sb-ring' + (rail ? ' rail' : '')} onClick={onNav} data-tip={rail ? t('overall') : undefined}>
+      <Ring value={all.ratio} size={rail ? 40 : 52} stroke={rail ? 4 : 5} />
+      {!rail && <span className="sb-ring-txt"><b className="num">{all.done}<small>/{all.total}</small></b><span>{t('lessonsDone')} · <Icon name="streak" size={12} /> {streak(st.done)} {t('streak')}</span></span>}
     </a>
 
-    <nav className="sb-steps" aria-label={t('steps')}>
-      {hub.path.steps.map((s, i) => {
-        const state = stepState(s, cur, st, courses)
-        const isOpen = !rail && !!open[s.id]
-        return <div key={s.id} className={'sstep ' + state + (isOpen ? ' open' : '')}>
-          {i < hub.path.steps.length - 1 && <i className={'srail ' + (state === 'done' ? 'done' : '')} />}
-          <button type="button" className="srow step" onClick={() => rail ? (location.hash = '#path') : setOpen(o => ({ ...o, [s.id]: !o[s.id] }))} aria-expanded={rail ? undefined : isOpen} title={rail ? p(s.title) : undefined}>
-            <StepNode state={state} n={s.n} />
-            {!rail && <span className="slabel"><span className="st">{p(s.title)}</span><span className="sd num ltr">{s.start.slice(5)} → {s.end.slice(5)}</span></span>}
-            {!rail && <Icon name="chevron" size={16} className={'schev' + (isOpen ? ' open' : '')} />}
-          </button>
-          {isOpen && <div className="scourses">
-            {(s.courses || []).map(id => courses[id]).filter(Boolean).map(c => {
-              const cs = courseStats(c, st), on = route.course === c.id
-              return <div key={c.id}>
-                <a href={'#course-' + c.id} className={'srow course' + (on ? ' on' : '')} onClick={onNav} aria-current={on ? 'page' : undefined}>
-                  <span className="sico"><Icon name={COURSE_ICON[c.id] || 'courses'} size={20} accent={on ? 'gold' : 'green'} /></span>
-                  <span className="slabel"><span className="st">{p(c.title)}</span>{c.status === 'ready' ? <span className="mini-bar"><i style={{ width: cs.ratio * 100 + '%' }} /></span> : <span className="sd">{c.status === 'session' ? t('session') : t('soon')}</span>}</span>
-                  {c.status === 'ready' && <span className="sd num">{cs.done}/{cs.total}</span>}
-                </a>
-                {on && c.sections && <div className="slessons">
-                  {c.sections.map(sec => <div key={sec.id} className="ssec">
-                    <span className="ssec-h">{p(sec.title)}</span>
-                    {sec.lessons.map(l => { const d = isDone(st, c.id, l.id), lc = route.lesson === l.id; return <a key={l.id} ref={lc ? curRef : undefined} href={`#lesson-${c.id}-${l.id}`} className={'srow lesson' + (lc ? ' on' : '') + (d ? ' done' : '')} onClick={onNav} aria-current={lc ? 'page' : undefined}><span className={'lchk' + (d ? ' done' : '')}>{d && <Icon name="check" size={11} />}</span><span className="st">{p({ ar: l.ar, en: l.title })}</span></a> })}
-                    {sec.quiz?.length > 0 && <a href={`#quiz-${c.id}-${sec.id}`} className={'srow lesson quiz' + (route.view === 'quiz' && route.section === sec.id ? ' on' : '')} onClick={onNav}><span className="lchk q"><Icon name="quiz" size={12} accent="none" /></span><span className="st">{t('quiz')} · {sec.quiz.length}</span></a>}
-                  </div>)}
-                </div>}
-              </div>
-            })}
-            {s.task && <a href={'#task-' + s.task} className={'srow course' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><span className="sico"><Icon name="task" size={20} accent={route.view === 'task' ? 'gold' : 'green'} /></span><span className="slabel"><span className="st">{t('nav.task')}</span></span></a>}
-          </div>}
+    <div ref={panelRef} className="sb-panel">
+      {hits && !rail ? <>
+        <span className="sb-sec">{hits.length} · {t('sb.search')}</span>
+        <div ref={hitsRef} className="sb-list">
+          {hits.length === 0 && <span className="sb-empty">{t('sb.noResults')}</span>}
+          {hits.map(({ c, l }) => <Row key={c.id + l.id} href={`#lesson-${c.id}-${l.id}`} cls="lesson" icon={<i className={'ldot ' + (isDone(st, c.id, l.id) ? 'done' : COURSE_DOT[c.id] || 'lime')} />} label={p({ ar: l.ar, en: l.title })} sub={p(c.title)} on={route.lesson === l.id} />)}
         </div>
-      })}
-    </nav>
+      </> : level === 'course' && pc && !rail ? <>
+        <button type="button" className="sb-back" onClick={() => setLevel('journey')}><span className="sb-back-ic"><Icon name="chevron" size={14} className="back" /></span><span className="slabel"><span className="st">{p(pc.title)}</span><span className="sd">{pcStats.done}/{pcStats.total} {t('lessonsDone')}</span></span></button>
+        <div ref={courseRef} className="sb-list">
+          {(pc.sections || []).map(sec => <div key={sec.id} className="ssec">
+            <span className="sb-sec">{p(sec.title)}</span>
+            {sec.lessons.map(l => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={p({ ar: l.ar, en: l.title })} on={lc} end={<span className="sd num">{l.min ? l.min + "'" : ''}</span>} /> })}
+            {sec.quiz?.length > 0 && <Row href={`#quiz-${pc.id}-${sec.id}`} cls="lesson quiz" icon={<i className="ldot q"><Icon name="quiz" size={10} accent="none" /></i>} label={t('quiz') + ' · ' + sec.quiz.length} on={route.view === 'quiz' && route.section === sec.id} />}
+          </div>)}
+        </div>
+        {nextLesson ? <a href={`#lesson-${pc.id}-${nextLesson.l.id}`} className="sb-cta" onClick={onNav}><Icon name="play" size={16} accent="none" /><span>{t('sb.continue')}</span></a>
+          : <span className="sb-cta done"><Icon name="check" size={16} accent="none" /><span>{t('sb.allDone')}</span></span>}
+      </> : <>
+        {!rail && <span className="sb-sec">{t('sb.journey')}</span>}
+        <nav ref={journeyRef} className="sb-steps" aria-label={t('steps')}>
+          {hub.path.steps.map((s, i) => {
+            const state = stepState(s, cur, st, courses)
+            const isOpen = !rail && !!open[s.id]
+            const cs = (s.courses || []).map(id => courses[id]).filter(Boolean)
+            return <div key={s.id} className={'sstep ' + state + (isOpen ? ' open' : '')}>
+              <button type="button" className={'srow step' + (state === 'current' ? ' cur' : '')} onClick={() => rail ? (location.hash = '#path') : setOpen(o => ({ ...o, [s.id]: !o[s.id] }))} aria-expanded={rail ? undefined : isOpen} data-tip={rail ? p(s.title) : undefined}>
+                <StepNode state={state} n={s.n} size={rail ? 30 : 26} />
+                {!rail && <span className="slabel"><span className="st">{p(s.title)}</span><span className="sd num ltr">{s.start.slice(5)} → {s.end.slice(5)}</span></span>}
+                {!rail && (state === 'current' ? <i className="pip lime" /> : cs.length > 1 ? <span className="sbadge">{cs.length}</span> : null)}
+                {!rail && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
+              </button>
+              {isOpen && <div className="stree">
+                {cs.map(c => {
+                  const cst = courseStats(c, st), on = route.course === c.id
+                  return <a key={c.id} href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined}>
+                    <i className={'ldot ' + (cst.ratio >= 1 ? 'done' : COURSE_DOT[c.id] || 'lime')} />
+                    <span className="slabel"><span className="st">{p(c.title)}</span>{c.status !== 'ready' && <span className="sd">{c.status === 'session' ? t('session') : t('soon')}</span>}</span>
+                    {c.status === 'ready' && <span className="sd num">{cst.done}/{cst.total}</span>}
+                  </a>
+                })}
+                {s.task && <a href={'#task-' + s.task} className={'srow leaf' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><i className="ldot amber" /><span className="slabel"><span className="st">{t('nav.task')}</span></span></a>}
+              </div>}
+            </div>
+          })}
+        </nav>
+      </>}
+    </div>
 
     <div className="sb-spacer" />
     {!store.storageOk && !rail && <div className="sb-warn"><Icon name="warning" size={16} />{t('storageOff')}</div>}
+    {!rail && <span className="sb-sec">{t('sb.tools')}</span>}
     <nav className="sb-bottom" aria-label="more">
-      <NavRow href="#path" icon="path" label={t('nav.path')} on={isActive('path')} />
-      <NavRow href="#glossary" icon="glossary" label={t('nav.glossary')} on={isActive('glossary')} />
-      <NavRow href="#report" icon="report" label={t('nav.report')} on={isActive('report')} />
-      <NavRow href="#settings" icon="settings" label={t('nav.settings')} on={isActive('settings')} />
-      <div className={'sb-toggles' + (rail ? ' rail' : '')}>
-        <LangToggle lang={lang} store={store} className="ibtn pill" />
-        <ThemeToggle theme={theme} store={store} className="ibtn pill" />
-      </div>
+      <Row href="#path" icon={<Icon name="path" size={18} />} label={t('nav.path')} on={isActive('path')} cls="nav" />
+      <Row href="#glossary" icon={<Icon name="glossary" size={18} />} label={t('nav.glossary')} on={isActive('glossary')} cls="nav" />
+      <Row href="#report" icon={<Icon name="report" size={18} />} label={t('nav.report')} on={isActive('report')} cls="nav" />
+      <Row href="#settings" icon={<Icon name="settings" size={18} />} label={t('nav.settings')} on={isActive('settings')} cls="nav" />
+      <i className="sb-div" />
+      <Row onClick={e => applyTheme(theme === 'dark' ? 'light' : 'dark', e.currentTarget, store)} icon={<Icon name={theme === 'dark' ? 'moon' : 'sun'} size={18} />} label={t('sb.night')} cls="nav" tip={t('theme')} end={<Switch on={theme === 'dark'} />} />
+      <Row onClick={() => { const apply = () => store.set('lang', lang === 'ar' ? 'en' : 'ar'); document.startViewTransition && !reduce() ? document.startViewTransition(apply) : apply() }} icon={<Icon name="lang" size={18} />} label={t('sb.lang')} cls="nav" tip={t('language')} end={<span className="lang-code">{lang === 'ar' ? 'EN' : 'ع'}</span>} />
     </nav>
   </>
 }
 
 export default function Sidebar(props) {
-  return <aside className={'sidebar glass-2 ' + props.mode} aria-label="journey"><SideContent {...props} /></aside>
+  return <aside className={'sidebar ' + props.mode} aria-label="journey"><SideContent {...props} /></aside>
 }

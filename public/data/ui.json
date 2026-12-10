@@ -1,5 +1,20 @@
 {
   "appName": { "ar": "Learning Hub", "en": "Learning Hub" },
+  "sb": {
+    "subtitle": { "ar": "مسار Solution Engineer", "en": "Solution Engineer path" },
+    "search": { "ar": "ابحث في الدروس", "en": "Search lessons" },
+    "noResults": { "ar": "مفيش درس بالاسم ده", "en": "No lesson matches" },
+    "journey": { "ar": "الرحلة", "en": "JOURNEY" },
+    "tools": { "ar": "أدوات", "en": "TOOLS" },
+    "back": { "ar": "رجوع للرحلة", "en": "Back to journey" },
+    "continue": { "ar": "كمّل الدرس الجاي", "en": "Continue next lesson" },
+    "allDone": { "ar": "خلّصت الكورس كله", "en": "Course complete" },
+    "night": { "ar": "الوضع الليلي", "en": "Night mode" },
+    "lang": { "ar": "English", "en": "العربية" },
+    "expand": { "ar": "وسّع", "en": "Expand" },
+    "collapse": { "ar": "صغّر", "en": "Collapse" },
+    "courses": { "ar": "كورس", "en": "courses" }
+  },
   "nav": { "home": { "ar": "الرئيسية", "en": "Home" }, "path": { "ar": "المسار", "en": "Path" }, "courses": { "ar": "الكورسات", "en": "Courses" }, "task": { "ar": "المهمة", "en": "Task" }, "glossary": { "ar": "القاموس", "en": "Glossary" }, "report": { "ar": "التقرير", "en": "Report" }, "settings": { "ar": "الإعدادات", "en": "Settings" } },
   "daysLeft": { "ar": "يوم فاضل", "en": "days left" },
   "deadline": { "ar": "آخر ميعاد", "en": "Deadline" },

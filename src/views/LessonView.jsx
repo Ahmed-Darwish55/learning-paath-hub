@@ -58,7 +58,7 @@ export default function LessonView({ data, store, route }) {
         {l.steps?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="task" />{p({ ar: 'الخطوات واحدة واحدة', en: 'Step by step' })}</h2><span className="chip">{l.steps.length} {p({ ar: 'خطوة', en: 'steps' })}</span></div><Steps steps={l.steps} p={p} /></section>}
         {l.points && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="bulb" />{t('keyPoints')}</h2></div><ul className="iconlist">{p(l.points).map((x, i) => <li key={i}><Icon name={conceptIcon(x)} size={18} /><span><Rich text={x} /></span></li>)}</ul></section>}
         {l.cmds && <section className="stack"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('commands')}</h2></div><Terminal cmds={l.cmds} /></section>}
-        {l.code && <div style={{ position: 'relative' }}><pre className="code">{l.code}</pre><div style={{ position: 'absolute', top: 8, insetInlineEnd: 8 }}><CopyBtn text={l.code} /></div></div>}
+        {l.code && <div className="codewrap"><pre className="code">{l.code}</pre><div className="codewrap-btn"><CopyBtn text={l.code} /></div></div>}
         {(l.story || l.work) && <div className="grid2">
           {l.story && <Callout kind="info" title={t('story')}><Rich text={p(l.story)} /></Callout>}
           {l.work && <Callout kind="warn" title={t('work')} icon="briefcase"><Rich text={p(l.work)} /></Callout>}

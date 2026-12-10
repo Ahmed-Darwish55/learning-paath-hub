@@ -4,10 +4,22 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { Scene, Seg, Stepper, Note } from '../illustrations/Scene.jsx'
-import { Server, Link, TermWin, FileDoc, FolderBox, Padlock, ShieldMark, Person, ClockFace, Arrow, Halo, Slab, Tag, Shadow, Box3, C } from '../illustrations/primitives.jsx'
+import { Server, Link, TermWin, FileDoc,  Padlock, ShieldMark, Person, ClockFace, Arrow, Halo, Slab, Tag, Shadow, Box3, C } from '../illustrations/primitives.jsx'
 import { shake, reduce } from '../lib/motion.js'
 
 const L = (ar, en) => ({ ar, en })
+
+/** Folder (local, correct geometry; the shared FolderBox back edge goes the wrong way for wide folders). */
+function Folder({ x, y, w = 60, name, open, tone: t = 'neutral', accent, count, nameInside }) {
+  const h = Math.round(w * 0.72), tab = Math.round(w * 0.4)
+  return <g>
+    <path d={`M${x},${y + 8} a4,4 0 0 1 4,-4 h${tab} l6,7 h${w - tab - 14} a4,4 0 0 1 4,4 v${h - 15} a4,4 0 0 1 -4,4 h${-w} a4,4 0 0 1 -4,-4 z`} fill={open ? C.body2 : C.body} stroke={accent ? C.gold : C.edge} strokeWidth="1.5" strokeLinejoin="round" data-draw="" />
+    {open && <path d={`M${x + 3},${y + h + 4} l7,${-h * 0.5} h${w - 4} l-7,${h * 0.5} z`} fill={C.body} stroke={C.edge} strokeWidth="1.5" strokeLinejoin="round" data-fill="" />}
+    {count != null && <g data-pop=""><circle cx={x + w} cy={y + 8} r={10} fill="url(#illu-gold)" stroke={C.edge} /><text x={x + w} y={y + 12} textAnchor="middle" fontSize="10" fontWeight="700" fill="#1a1a12">{count}</text></g>}
+    {name && <Tag x={x + w / 2} y={nameInside ? y + h - 12 : y + h + 20} text={name} mono tone={t} max={nameInside ? w - 12 : undefined} />}
+  </g>
+}
+
 const mono = { fontFamily: 'var(--mono)', direction: 'ltr' }
 
 /** Small control button used under every scene. */
@@ -41,7 +53,7 @@ function KeyCap({ x, y, label, press = 0, w = 54, h = 34, accent }) {
   return <g ref={ref}>
     <Shadow x={x} y={y + h + 4} w={w} />
     <Box3 x={x} y={y} w={w} h={h} d={6} r={6} stroke={accent ? C.gold : C.edge} fill={accent ? 'var(--gold-soft)' : C.body}>
-      <text x={x + w / 2} y={y + h / 2 + 5} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--mono)" fill={C.text} data-fill="">{label}</text>
+      <text x={x + w / 2} y={y + h / 2 + 5} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--mono)" fill={C.text} data-fill="" style={{ direction: 'ltr', unicodeBidi: 'isolate' }}>{label}</text>
     </Box3>
   </g>
 }
@@ -155,8 +167,8 @@ function SceneFsTree() {
     {/* connectors */}
     {Object.entries(FS).filter(([, n]) => n.parent).map(([k, n]) => { const pa = FS[n.parent]; const x1 = pa.x + FW / 2, y1 = pa.y + FH + 2, x2 = n.x + FW / 2, y2 = n.y + 8; const my = (y1 + y2) / 2; return <path key={k} d={`M${x1},${y1} V${my} H${x2} V${y2}`} fill="none" stroke={C.edge} strokeWidth="1.5" opacity=".55" data-draw="" /> })}
     {hasNew && <path d={`M${FS['/home/ahmed'].x + FW},${FS['/home/ahmed'].y + 20} H${NEWDIR.x}`} fill="none" stroke={C.edge} strokeWidth="1.5" opacity=".55" />}
-    {Object.entries(FS).map(([k, n]) => <FolderBox key={k} x={n.x} y={n.y} w={FW} name={n.name} open={k === cwd} accent={k === cwd} tone={k === cwd ? 'gold' : 'neutral'} />)}
-    {hasNew && <g ref={newRef}><FolderBox x={NEWDIR.x} y={NEWDIR.y} w={FW} name="newdir" tone="green" /></g>}
+    {Object.entries(FS).map(([k, n]) => <Folder key={k} x={n.x} y={n.y} w={FW} name={n.name} open={k === cwd} accent={k === cwd} tone={k === cwd ? 'gold' : 'neutral'} />)}
+    {hasNew && <g ref={newRef}><Folder x={NEWDIR.x} y={NEWDIR.y} w={FW} name="newdir" tone="green" /></g>}
     <g ref={marker}>
       <Halo x={m.x} y={m.y} r={16} />
       <Person x={m.x} y={m.y} size={26} active />
@@ -226,7 +238,7 @@ function SceneShellTips() {
       <Tag x={515} y={250} text={f.step === 2 ? p(L('الاتنين خلصوا', 'both done')) : f.step === 1 ? p(L('الأول شغّال…', 'first runs…')) : p(L('سطر واحد، أمرين', 'one line, two commands'))} tone={f.step === 2 ? 'green' : 'neutral'} />
     </>}
     {d.k === 'quote' && <>
-      <g ref={folder}><FolderBox x={485} y={60} w={60} name="New·folder·(2)" tone={f.err ? 'red' : f.ok ? 'green' : 'neutral'} accent={f.ok} open={f.ok} /></g>
+      <g ref={folder}><Folder x={485} y={60} w={60} name="New·folder·(2)" tone={f.err ? 'red' : f.ok ? 'green' : 'neutral'} accent={f.ok} open={f.ok} /></g>
       <Tag x={515} y={170} text={p(L('· = مسافة', '· = space'))} tone="neutral" size={11} />
       {f.press ? <KeyCap x={488} y={200} label="TAB" press={f.press} accent /> : <ShieldMark x={515} y={222} state={f.err ? 'bad' : 'ok'} size={40} />}
     </>}
@@ -309,7 +321,7 @@ function ScenePipe() {
 const SRC_X = 56, DST_X = 416, ITEM_Y = 86, SHIFT = DST_X - SRC_X
 const ITEMS0 = [{ id: 'test1', kind: 'file', dx: 0 }, { id: 'old.txt', kind: 'file', dx: 66 }, { id: 'copyme', kind: 'dir', dx: 136 }]
 function Item({ it, x, y, tone: t, accent, hidden }) {
-  return <g opacity={hidden ? 0 : 1}>{it.kind === 'dir' ? <FolderBox x={x} y={y + 14} w={46} name={it.id} count={3} tone={t} accent={accent} /> : <FileDoc x={x} y={y} w={40} name={it.id} tone={t} accent={accent} />}</g>
+  return <g opacity={hidden ? 0 : 1}>{it.kind === 'dir' ? <Folder x={x} y={y + 14} w={46} name={it.id} count={3} tone={t} accent={accent} /> : <FileDoc x={x} y={y} w={40} name={it.id} tone={t} accent={accent} />}</g>
 }
 function SceneCpMv() {
   const { p } = useT()
@@ -336,7 +348,7 @@ function SceneCpMv() {
     const [cmd, a, b] = c.split(' ')
     if (c === 'reset') { setItems(ITEMS0); setDst([]); setLast(''); return }
     if (c === 'mv old.txt new.txt') { if (!find('old.txt')) return say('old.txt مش موجود (اتنقل أو اتغيّر اسمه)', 'old.txt is gone (moved or renamed)', 'bad'); setItems(s => s.map(i => i.id === 'old.txt' ? { ...i, id: 'new.txt' } : i)); return say('mv لنفس الفولدر = إعادة تسمية. الملف ما اتحركش، اسمه بس اتغيّر.', 'mv inside the same directory = rename. The file didn’t move; only its name changed.', 'ok') }
-    const name = cmd === 'cp' && a === '-R' ? b : a
+    const name = a && a.startsWith('-') ? b : a
     const it = find(name)
     if (!it) return say(`${cmd}: cannot stat '${name}': No such file or directory`, `${cmd}: cannot stat '${name}': No such file or directory`, 'bad')
     if (cmd === 'cp' && it.kind === 'dir' && a !== '-R') { shake(copyRef.current); return say("cp: -r not specified; omitting directory 'copyme' — الفولدرات محتاجة -R (زي rm بالظبط)", "cp: -r not specified; omitting directory 'copyme' — directories need -R (exactly like rm)", 'bad') }
@@ -349,8 +361,8 @@ function SceneCpMv() {
   return <Scene title={p(L('mv بينقل، cp بينسخ، rsync بيوريك التقدّم', 'mv moves, cp copies, rsync shows progress'))} desc={p(L('من ~/new إلى ~. راقب المصدر: هل الملف فضل فيه ولا راح؟', 'From ~/new to ~. Watch the source: does the file stay or leave?'))}
     controls={<>{CMDS.map(c => <Btn key={c} onClick={() => act(c)} pressed={last === c}>{c}</Btn>)}<Btn onClick={() => act('reset')} isMono={false} title="reset">↺</Btn></>}
     legend={<Note tone={msg?.tone || 'info'}>{msg ? p(msg.text) : p(L('mv source dest: بعدها الملف مش موجود في المصدر. cp بيسيب الأصل. rsync -avzP: archive، verbose، compress، progress.', 'mv source dest: afterwards the file no longer exists at the source. cp keeps the original. rsync -avzP: archive, verbose, compress, progress.'))}</Note>}>
-    <FolderBox x={50} y={172} w={160} name="~/new" open tone={anim ? 'gold' : 'neutral'} />
-    <FolderBox x={410} y={172} w={160} name="~" open tone={dst.length ? 'green' : 'neutral'} />
+    <Folder x={48} y={176} w={150} name="~/new" open nameInside tone={anim ? 'gold' : 'neutral'} />
+    <Folder x={414} y={176} w={150} name="~" open nameInside tone={dst.length ? 'green' : 'neutral'} />
     <Arrow from={[236, 150]} to={[398, 150]} tone={anim ? 'gold' : 'neutral'} label={last || 'source → destination'} dashed={!anim} />
     {items.map(it => <g key={it.id} ref={it.id === 'copyme' ? copyRef : undefined}><Item it={it} x={SRC_X + it.dx} y={ITEM_Y} hidden={anim?.op === 'mv' && anim.it.id === it.id} /></g>)}
     {dst.map(it => <Item key={it.id} it={it} x={DST_X + it.dx} y={ITEM_Y} tone="green" />)}
@@ -412,7 +424,7 @@ function SceneShutdown() {
   const need = phase === 'off'
   return <Scene title={p(L('shutdown: اطفي صح، وبلّغ الناس', 'shutdown: power off cleanly, and tell people'))} desc={p(L('الإطفاء محتاج sudo. اللمبات بتطفي واحدة واحدة، والرسالة بتظهر عند كل يوزر داخل.', 'Shutting down needs sudo. LEDs fade one by one and the broadcast appears on every logged-in terminal.'))}
     controls={<>
-      <Seg ariaLabel="shutdown command" value={cmd} onChange={run} items={[{ v: '-h', label: 'shutdown -h now' }, { v: '-r', label: 'shutdown -r now' }, { v: '+10', label: 'shutdown -h +10 "Maintenance"' }, { v: '-c', label: 'shutdown -c' }]} />
+      <Seg ariaLabel="shutdown command" value={cmd} onChange={run} items={[{ v: '-h', label: 'shutdown -h now' }, { v: '-r', label: 'shutdown -r now' }, { v: '+10', label: <span dir="ltr">shutdown -h +10 "Maintenance"</span> }, { v: '-c', label: 'shutdown -c' }]} />
       {need && <Btn onClick={() => run('power')} kind="ok" isMono={false}>{p(L('⏻ شغّل تاني', '⏻ power on'))}</Btn>}
     </>}
     legend={<Note tone={cmd === '-c' ? 'ok' : cmd === '+10' ? 'gold' : cmd ? 'warn' : 'info'}>{cmd ? p(FLAG[cmd]) : p(L('اختار أمر. كلها بتبدأ بـ sudo لأن الإطفاء صلاحية root.', 'Pick a command. All of them start with sudo because powering off is a root privilege.'))}</Note>}>
@@ -421,7 +433,7 @@ function SceneShutdown() {
 
     <ClockFace x={320} y={110} r={34} h={17} m={mins != null ? 60 - mins * 6 : 0} running={phase === 'scheduled'} />
     <Tag x={320} y={168} text={phase === 'scheduled' ? `${mins} min` : phase === 'cancelled' ? p(L('اتلغى', 'cancelled')) : cmd && cmd !== '+10' && cmd !== '-c' ? 'now' : '—'} tone={phase === 'scheduled' ? 'gold' : phase === 'cancelled' ? 'green' : 'neutral'} mono />
-    {cmd && cmd !== 'power' && <Tag x={320} y={230} text={`sudo shutdown ${cmd === '+10' ? '-h +10 "Maintenance"' : cmd === '-c' ? '-c' : cmd + ' now'}`} tone="dark" mono size={11} />}
+    {cmd && cmd !== 'power' && <Tag x={cmd === '+10' ? 345 : 320} y={cmd === '+10' ? 300 : 230} text={`sudo shutdown ${cmd === '+10' ? '-h +10 "Maintenance"' : cmd === '-c' ? '-c' : cmd + ' now'}`} tone="dark" mono size={11} />}
     {phase === 'scheduled' && <Arrow from={[362, 110]} to={[428, 110]} tone="gold" label="wall" />}
 
     {USERS.map((u, i) => <TermWin key={u} x={440} y={28 + i * 96} w={180} h={72} title={u} lines={termLines()} cursor={false} fontSize={10} />)}
@@ -493,7 +505,7 @@ function SceneSudoers() {
   const [visudo, setVisudo] = useState(false)
   const t1 = useRef(), lock = useRef()
   const RING = { x: 165, y: 150, r: 82 }
-  const T1 = member ? [195, 185] : [330, 160]
+  const T1 = member ? [195, 185] : [320, 90]
   const AH = member ? [135, 135] : [165, 150]
   const prevT1 = useRef(T1)
   useEffect(() => {
@@ -523,10 +535,10 @@ function SceneSudoers() {
     <Tag x={RING.x} y={54} text="group: sudo" tone="green" mono />
     <Person x={AH[0]} y={AH[1]} name="ahmed" active={active === 'ahmed'} />
     <g ref={t1}><Person x={T1[0]} y={T1[1]} name="test1" active={active === 'test1'} /></g>
-    {!member && <Tag x={330} y={116} text={p(L('برّه الجروب', 'outside the group'))} tone="neutral" size={11} />}
+    {!member && <Tag x={320} y={42} text={p(L('برّه الجروب', 'outside the group'))} tone="neutral" size={11} />}
 
     <Link key={`${active}${member}`} from={from} to={to} kind="plain" color={allowed ? 'gold' : 'red'} packets={allowed ? 1 : 0} dashed={!allowed} />
-    {!allowed && <><Packet key={active + from.join()} from={from} to={to} ok={false} stopAt={0.8} /><Tag x={330} y={228} text="not in the sudoers file" tone="red" mono /></>}
+    {!allowed && <><Packet key={active + from.join()} from={from} to={to} ok={false} stopAt={0.8} /><Tag x={330} y={200} text="not in the sudoers file" tone="red" mono /></>}
 
     <FileDoc x={440} y={28} w={56} lines={4} name="/etc/sudoers" accent />
     <Tag x={500} y={150} text="%sudo ALL=(ALL:ALL) ALL" tone="gold" mono />
@@ -592,7 +604,7 @@ function SceneMan() {
     <rect x={482} y={52} width={110} height={90} rx={5} fill={C.body2} stroke={C.edge} strokeWidth="1.5" data-draw="" />
     <rect x={476} y={46} width={110} height={90} rx={5} fill={page === 'help' ? C.body : 'var(--gold-soft)'} stroke={page === 'help' ? C.edge : C.gold} strokeWidth="1.5" data-draw="" />
     <rect x={476} y={46} width={14} height={90} rx={3} fill={page === 'help' ? C.body2 : 'url(#illu-gold)'} stroke={C.edge} strokeWidth="1" data-fill="" />
-    <text x={538} y={86} textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="var(--font)" fill={C.text} data-fill="">{page === 'help' ? '--help' : 'MANUAL'}</text>
+    <text x={538} y={86} textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="var(--font)" fill={C.text} data-fill="" style={{ direction: 'ltr', unicodeBidi: 'isolate' }}>{page === 'help' ? '--help' : 'MANUAL'}</text>
     <text x={538} y={104} textAnchor="middle" fontSize="10" fontFamily="var(--mono)" fill={C.muted} data-fill="" style={{ direction: 'ltr' }}>{page === 'help' ? 'quick summary' : `section 1 · ${page}`}</text>
     <Tag x={534} y={168} text={page === 'help' ? p(L('من البرنامج نفسه', 'from the program itself')) : p(L('man = manual', 'man = manual'))} tone={page === 'help' ? 'blue' : 'gold'} />
     <KeyCap x={507} y={206} label="q" press={press} accent={closed} />

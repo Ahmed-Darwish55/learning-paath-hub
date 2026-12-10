@@ -121,6 +121,19 @@
   --accent-line:   rgba(77,127,113,.35);
   --accent-contrast: #ffffff;              /* text on accent-fill */
 
+  --lime:          #c6f24d;
+  --lime-ink:      #4f6a00;                 /* lime text on light (AA) */
+  --lime-soft:     rgba(198,242,77,.22);
+  --lime-line:     rgba(120,160,20,.45);
+  --sky:           #5db1ff; --violet: #8b7dff; --amber: #f1a33a; --rose: #ff4d6d;
+  --smoke:         #101215;                 /* smoked optical glass base */
+  --smoke-2:       #1a1d22;
+  --smoke-ink:     #f2f4f7;
+  --smoke-dim:     rgba(242,244,247,.55);
+  --smoke-rim:     rgba(255,255,255,.16);
+  --sb-bg:         rgba(255,255,255,.52);
+  --sb-row-on:     rgba(20,35,31,.07);
+  --sb-row-line:   rgba(20,35,31,.10);
   --gold-ink:      var(--gold-deep);       /* gold text on light */
   --gold-fill:     var(--gold);
   --gold-soft:     rgba(185,156,22,.14);
@@ -198,6 +211,12 @@
   --accent-line:   rgba(143,188,174,.35);
   --accent-contrast: #0b1512;
 
+  --lime-ink:      #d9ff6a;
+  --lime-soft:     rgba(198,242,77,.16);
+  --lime-line:     rgba(198,242,77,.4);
+  --sb-bg:         rgba(14,18,17,.46);
+  --sb-row-on:     rgba(255,255,255,.08);
+  --sb-row-line:   rgba(255,255,255,.12);
   --gold-ink:      var(--gold-hi);
   --gold-fill:     var(--gold);
   --gold-soft:     rgba(227,198,74,.14);
@@ -315,6 +334,8 @@ code, kbd, pre, .mono { font-family: var(--mono); font-feature-settings: "ss01",
 :root[data-theme=light] .stage .blob { mix-blend-mode: multiply; opacity: .75; }
 .stage .blob.a { background: radial-gradient(circle at 40% 40%, var(--stage-a), transparent 65%); top: -16vmax; inset-inline-end: -8vmax; }
 .stage .blob.b { background: radial-gradient(circle at 50% 50%, var(--stage-b), transparent 65%); bottom: -18vmax; inset-inline-start: 10vmax; width: 36vmax; height: 36vmax; }
+.stage .blob.d { background: radial-gradient(circle at 50% 50%, rgba(198,242,77,.55), transparent 62%); top: 18%; inset-inline-start: -6vmax; width: 30vmax; height: 30vmax; filter: blur(70px) saturate(1.3); opacity: .55; }
+:root[data-theme=light] .stage .blob.d { opacity: .5; }
 .stage .blob.c { background: radial-gradient(circle at 50% 50%, var(--stage-c), transparent 65%); top: 35%; inset-inline-start: -12vmax; width: 44vmax; height: 44vmax; }
 .stage .grain {
   position: absolute; inset: 0; opacity: var(--noise-opacity); mix-blend-mode: overlay;
