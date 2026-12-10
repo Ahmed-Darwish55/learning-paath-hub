@@ -8,7 +8,7 @@ export function Blocks({ items = [] }) {
     if (typeof x === 'string') return <p key={i}><Rich text={x} /></p>
     return <div key={i} className="defblock">
       {x.lead && <p className="deflead"><Rich text={x.lead} /></p>}
-      <ul className="deflist">{(x.items || []).map((it, j) => <li key={j}><b><Icon name={conceptIcon(it.t)} size={16} /><span>{it.t}</span></b><span><Rich text={it.d} /></span></li>)}</ul>
+      <ul className="deflist">{(x.items || []).map((it, j) => { const ar = /[\u0600-\u06FF]/.test(it.t); return <li key={j}><Icon name={conceptIcon(it.t)} size={18} /><b className={ar ? 'ar' : ''}>{it.t}</b><span><Rich text={it.d} /></span></li> })}</ul>
     </div>
   })
 }

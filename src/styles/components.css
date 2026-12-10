@@ -75,10 +75,13 @@ button.chip[aria-pressed=true]{background:var(--gold-soft);color:var(--gold-ink)
 
 /* definition list (split explanations) */
 .deflist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.deflist li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;padding:10px 14px;border-radius:var(--r-md);background:var(--glass-solid-2);border:1px solid var(--line-soft)}
+.deflist li{display:grid;grid-template-columns:20px auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:10px 14px;border-radius:var(--r-md);background:var(--glass-solid-2);border:1px solid var(--line-soft)}
+.deflist li>.ic{color:var(--accent);grid-row:1;align-self:center}
 .deflist li b{font-family:var(--mono);color:var(--accent);direction:ltr;unicode-bidi:isolate;font-size:var(--fs-sm)}
+.deflist li b.ar{font-family:var(--font);direction:rtl;font-weight:700}
+[dir=ltr] .deflist li b.ar{direction:rtl}
 .deflist li span{color:var(--text-2)}
-@media(max-width:599px){.deflist li{grid-template-columns:1fr}}
+@media(max-width:599px){.deflist li{grid-template-columns:20px minmax(0,1fr)}.deflist li>span{grid-column:2}}
 .iconlist{display:grid;gap:8px;margin:0;padding:0;list-style:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .iconlist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-md);background:var(--glass-solid-2);border:1px solid var(--line-soft);font-size:var(--fs-sm);color:var(--text-2)}
 .iconlist li .ic{color:var(--accent);margin-top:2px}
@@ -204,8 +207,6 @@ pre.code{margin:0;background:var(--term-bg);color:var(--term-ink);padding:14px 1
 .sec-h .h2{display:flex;align-items:center;gap:10px}.sec-h .h2 .ic{color:var(--accent)}
 .defblock{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
 .deflead{font-weight:700;color:var(--text);margin:0}
-.deflist li b{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:700}
-.deflist li b .ic{color:var(--accent);flex:none}
 .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
 .pstep{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:14px 16px;border-radius:var(--r-lg);align-items:start}
 .step-n{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:#fff;font-family:var(--font-display);font-weight:800;font-size:18px;box-shadow:var(--shadow-1)}
