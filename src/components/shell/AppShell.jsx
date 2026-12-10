@@ -34,15 +34,46 @@ export default function AppShell({ data, store, route, children }) {
     drawerRef.current.querySelector('a,button')?.focus()
     return () => { document.body.style.overflow = '' }
   }, [drawer])
+  const shellRef = useRef(), contentRef = useRef()
+  const prevMode = useRef(mode)
+  // jelly open/close: tween the grid column + a squash/stretch of the panel itself
+  useEffect(() => {
+    const el = shellRef.current; if (!el) return
+    const w = mode === 'full' ? 300 : mode === 'rail' ? 72 : 0
+    const from = prevMode.current === 'full' ? 300 : prevMode.current === 'rail' ? 72 : 0
+    prevMode.current = mode
+    if (reduce() || from === w || mobile) { el.style.setProperty('--sb', w + 'px'); return }
+    const sb = el.querySelector('.sidebar')
+    gsap.killTweensOf(el); gsap.fromTo(el, { '--sb': from + 'px' }, { '--sb': w + 'px', duration: 0.9, ease: 'elastic.out(1, 0.68)' })
+    if (sb) gsap.fromTo(sb, { scaleY: 0.94, scaleX: from > w ? 1.06 : 0.9 }, { scaleY: 1, scaleX: 1, duration: 0.9, ease: 'elastic.out(1, 0.6)', clearProps: 'transform' })
+  }, [mode, mobile])
+  // sliding gold indicator behind the active sidebar row (jelly move between items)
+  useEffect(() => {
+    const sb = shellRef.current?.querySelector('.sidebar'); if (!sb || mobile) return
+    let ind = sb.querySelector('.sb-ind'); if (!ind) { ind = document.createElement('i'); ind.className = 'sb-ind'; sb.appendChild(ind) }
+    const rows = [...sb.querySelectorAll('.srow.on')]; const row = rows[rows.length - 1]
+    if (!row) { gsap.to(ind, { opacity: 0, duration: 0.2 }); return }
+    const r = row.getBoundingClientRect(), b = sb.getBoundingClientRect()
+    const top = r.top - b.top + sb.scrollTop, h = r.height
+    const vis = +getComputedStyle(ind).opacity > 0
+    if (reduce() || !vis) gsap.set(ind, { top, height: h, opacity: 1 })
+    else gsap.to(ind, { top, height: h, opacity: 1, duration: 0.7, ease: 'elastic.out(1, 0.7)' })
+  })
+  // page enter: jelly pop of the new view
+  useEffect(() => {
+    const el = contentRef.current?.firstElementChild; if (!el || reduce()) return
+    const tw = gsap.fromTo(el, { opacity: 0, scale: 0.97, y: 16, transformOrigin: '50% 0%' }, { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: 'elastic.out(1, 0.8)', clearProps: 'transform,opacity' })
+    return () => tw.kill()
+  }, [route.view, route.course, route.lesson, route.section, route.task])
   const prog = overall(data, store.state)
   const isActive = v => (route.view === v) || (v === 'courses' && ['course', 'lesson', 'quiz'].includes(route.view))
   return <>
     <Stage />
-    <div className={'shell ' + mode}>
+    <div ref={shellRef} className={'shell ' + mode}>
       {!mobile && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={() => store.set('sidebar', mode === 'rail' ? 'full' : 'rail')} />}
       <div className="main-col">
         <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={() => setDrawer(true)} />
-        <main className="content" id="main">{children}</main>
+        <main ref={contentRef} className="content" id="main">{children}</main>
         <footer className="foot muted">{t('dataNote')}</footer>
       </div>
     </div>
