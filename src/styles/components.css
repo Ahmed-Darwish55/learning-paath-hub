@@ -247,3 +247,6 @@ pre.code{margin:0;background:var(--term-bg);color:var(--term-ink);padding:14px 1
 .term-cursor{display:inline-block;width:8px;height:1em;background:var(--term-ink);vertical-align:text-bottom;margin-left:2px;animation:blink 1s steps(2) infinite}
 .term-head .cpy{display:inline-flex;gap:6px;align-items:center}
 @media(max-width:599px){.lesson-head{padding:var(--sp-5)}.hero-glass{padding:var(--sp-5)}.step{grid-template-columns:36px 1fr;gap:10px}.step-n{width:32px;height:32px;font-size:15px;border-radius:10px}.links .btn{width:100%}}
+.step-img a{display:block;line-height:0}
+.step-img img{aspect-ratio:1568/773;object-fit:cover;background:#111}
+.step-img figcaption{line-height:1.6;font-size:var(--fs-sm);color:var(--text-2);border-top:1px solid var(--line-soft)}

@@ -1,5 +1,6 @@
 import { Rich } from './ui.jsx'
 import { Icon, conceptIcon } from '../icons/index.jsx'
+const BASE = import.meta.env.BASE_URL || './'
 
 /** Renders a summary array: items are strings (short paragraphs) or {lead, items:[{t,d}]} definition lists. */
 export function Blocks({ items = [] }) {
@@ -22,7 +23,7 @@ export function Steps({ steps = [], p }) {
         <div className="step-body">
           <p><Rich text={txt} /></p>
           {s.cmd && <code className="c block">{s.cmd}</code>}
-          {s.img && <figure className="step-img"><img src={s.img} alt={s.cap ? p(s.cap) : ''} loading="lazy" />{s.cap && <figcaption>{p(s.cap)}</figcaption>}</figure>}
+          {s.img && <figure className="step-img"><a href={BASE + s.img} target="_blank" rel="noreferrer" title="open"><img src={BASE + s.img} alt={s.cap ? p(s.cap) : ''} loading="lazy" /></a>{s.cap && <figcaption>{p(s.cap)}</figcaption>}</figure>}
         </div>
       </li>
     })}

@@ -512,20 +512,41 @@
      "steps": [
       {
        "text": {
-        "ar": "افتح موقع ubuntu.com من زرار التحميل فوق.",
-        "en": "Open ubuntu.com using the download button above."
+        "ar": "افتح ubuntu.com من زرار التحميل فوق، واختار Server.",
+        "en": "Open ubuntu.com from the download button above and pick Server."
+       },
+       "img": "img/linux/download/01-ubuntu-download-page.webp",
+       "cap": {
+        "ar": "صفحة Download Ubuntu Server. الزرار البرتقاني Download هو اللي بتضغطه.",
+        "en": "The Download Ubuntu Server page. The orange Download button is the one to click."
        }
       },
       {
        "text": {
-        "ar": "اختار Ubuntu Server، مش Desktop.",
-        "en": "Pick Ubuntu Server, not Desktop."
+        "ar": "اختار نسخة LTS. دي النسخة اللي ليها دعم طويل.",
+        "en": "Choose the LTS version. It has long-term support."
        }
       },
       {
        "text": {
-        "ar": "اضغط Download. هينزل ملف اسمه ينتهي بـ .iso.",
-        "en": "Click Download. You get a file ending in .iso."
+        "ar": "اضغط Download. ملف الـ ISO هينزل، وحجمه حوالي 1 إلى 3 GB.",
+        "en": "Click Download. The ISO file starts downloading, about 1 to 3 GB."
+       },
+       "img": "img/linux/download/02-iso-downloading.webp",
+       "cap": {
+        "ar": "الملف اسمه ينتهي بـ .iso وبيظهر في قايمة التحميلات.",
+        "en": "The file name ends in .iso and shows in the downloads list."
+       }
+      },
+      {
+       "text": {
+        "ar": "لو النت بطيء، في طريقة تانية: Alternative downloads فيها BitTorrent ونسخ 32-bit.",
+        "en": "If your internet is slow, use Alternative downloads: BitTorrent and 32-bit builds."
+       },
+       "img": "img/linux/download/03-alternative-downloads.webp",
+       "cap": {
+        "ar": "المدرّس اختار نسخة 32-bit من هنا لأن لابتوبه قديم.",
+        "en": "The instructor picked a 32-bit build here because his laptop was old."
        }
       },
       {
@@ -536,38 +557,91 @@
       },
       {
        "text": {
+        "ar": "خلّي الـ ISO في فولدر واضح علشان تلاقيه بعدين.",
+        "en": "Keep the ISO in a clear folder so you can find it later."
+       },
+       "img": "img/linux/download/04-iso-folder.webp",
+       "cap": {
+        "ar": "المدرّس عامل فولدر لكل نسخة: Server 32-bit و Server 64-bit.",
+        "en": "The instructor keeps a folder per build: Server 32-bit and Server 64-bit."
+       }
+      },
+      {
+       "text": {
+        "ar": "طريقة أ: CD أو DVD. نزّل InfraRecorder من الزرار فوق.",
+        "en": "Option A: CD or DVD. Download InfraRecorder from the button above."
+       },
+       "img": "img/linux/download/05-infrarecorder-site.webp",
+       "cap": {
+        "ar": "اضغط Download version 0.53 for Windows.",
+        "en": "Click Download version 0.53 for Windows."
+       }
+      },
+      {
+       "text": {
+        "ar": "في InfraRecorder: اختار Write Image، وبعدين اختار ملف الـ ISO.",
+        "en": "In InfraRecorder choose Write Image, then pick the ISO file."
+       },
+       "img": "img/linux/download/07-infrarecorder-open-iso.webp",
+       "cap": {
+        "ar": "نافذة Open: نوع الملف Disc Images. دوّر على الـ ISO.",
+        "en": "The Open dialog: file type Disc Images. Browse to the ISO."
+       }
+      },
+      {
+       "text": {
+        "ar": "سيب الإعدادات زي ما هي واضغط OK. الحرق بياخد دقايق.",
+        "en": "Keep the defaults and click OK. Burning takes a few minutes."
+       },
+       "img": "img/linux/download/08-infrarecorder-burn-dialog.webp",
+       "cap": {
+        "ar": "نافذة Burn: Write speed على Maximum وEject بعد الكتابة.",
+        "en": "The Burn dialog: Write speed Maximum and Eject after writing."
+       }
+      },
+      {
+       "text": {
+        "ar": "طريقة ب: فلاشة. نزّل Universal USB Installer من pendrivelinux (أو Rufus).",
+        "en": "Option B: USB stick. Download Universal USB Installer from pendrivelinux (or Rufus)."
+       },
+       "img": "img/linux/download/06-pendrivelinux-site.webp",
+       "cap": {
+        "ar": "صفحة Universal USB Installer - Easy as 1 2 3.",
+        "en": "The Universal USB Installer - Easy as 1 2 3 page."
+       }
+      },
+      {
+       "text": {
         "ar": "حط فلاشة 4 GB أو أكبر. كل اللي عليها هيتمسح.",
-        "en": "Plug a USB stick of 4 GB or more. Everything on it will be erased."
+        "en": "Plug in a USB stick of 4 GB or more. Everything on it will be erased."
        }
       },
       {
        "text": {
-        "ar": "افتح Rufus أو Universal USB Installer.",
-        "en": "Open Rufus or Universal USB Installer."
+        "ar": "في الأداة: Step 1 اختار Ubuntu Server Installer. Step 2 اختار ملف الـ ISO. Step 3 اختار حرف الفلاشة.",
+        "en": "In the tool: Step 1 pick Ubuntu Server Installer. Step 2 pick the ISO. Step 3 pick the USB drive letter."
+       },
+       "img": "img/linux/download/09-uui-select-drive.webp",
+       "cap": {
+        "ar": "خلّي بالك جدًا في Step 3: اختار الفلاشة (F: UUI) مش الهارد. لو اخترت غلط هتمسح هارد تاني.",
+        "en": "Be very careful in Step 3: pick the USB stick (F: UUI), not a hard disk. A wrong pick wipes another drive."
        }
       },
       {
        "text": {
-        "ar": "اختار الفلاشة الصح من القايمة. اتأكد مرتين من الحرف بتاعها.",
-        "en": "Select the right USB stick from the list. Double-check its drive letter."
+        "ar": "اضغط Create واستنى لحد ما يكتب Installation Done.",
+        "en": "Click Create and wait until it says Installation Done."
+       },
+       "img": "img/linux/download/10-uui-complete.webp",
+       "cap": {
+        "ar": "Installation Complete: الفلاشة بقت جاهزة.",
+        "en": "Installation Complete: the stick is ready."
        }
       },
       {
        "text": {
-        "ar": "اختار ملف الـ ISO اللي نزّلته.",
-        "en": "Select the ISO file you downloaded."
-       }
-      },
-      {
-       "text": {
-        "ar": "اضغط Start واستنى لحد ما يخلص.",
-        "en": "Click Start and wait until it finishes."
-       }
-      },
-      {
-       "text": {
-        "ar": "الفلاشة بقت جاهزة. ركّبها في السيرفر وشغّله منها.",
-        "en": "The stick is ready. Plug it into the server and boot from it."
+        "ar": "ركّب الفلاشة أو الـ CD في السيرفر وشغّله منها. الدرس الجاي بيكمّل.",
+        "en": "Plug the stick or CD into the server and boot from it. The next lesson continues."
        }
       }
      ]
@@ -773,32 +847,60 @@
      "steps": [
       {
        "text": {
-        "ar": "شغّل السيرفر والفلاشة متركّبة. من الـ boot menu اختار الفلاشة.",
-        "en": "Power on with the stick plugged in. In the boot menu choose the USB stick."
+        "ar": "شغّل السيرفر والفلاشة أو الـ CD متركّبة. اضغط زرار الـ Boot Menu بتاع جهازك (غالبًا F12 أو Esc).",
+        "en": "Power on with the stick or CD in. Press your machine’s Boot Menu key (usually F12 or Esc)."
+       },
+       "img": "img/linux/install/01-boot-menu.webp",
+       "cap": {
+        "ar": "Boot Menu: اختار CD/DVD Drive أو USB، مش الهارد.",
+        "en": "Boot Menu: pick CD/DVD Drive or USB, not the hard disk."
        }
+      },
+      {
+       "text": {
+        "ar": "من قايمة Ubuntu اختار Install Ubuntu Server واضغط Enter.",
+        "en": "In the Ubuntu menu choose Install Ubuntu Server and press Enter."
+       },
+       "img": "img/linux/install/02-install-menu.webp"
       },
       {
        "text": {
         "ar": "اختار اللغة: English.",
         "en": "Choose the language: English."
+       },
+       "img": "img/linux/install/03-language.webp",
+       "cap": {
+        "ar": "بتتحرك بالأسهم وبتختار بـ Enter. مفيش ماوس.",
+        "en": "Move with the arrow keys, confirm with Enter. There is no mouse."
        }
       },
       {
        "text": {
-        "ar": "اختار Install Ubuntu Server.",
-        "en": "Choose Install Ubuntu Server."
+        "ar": "اختار الدولة. دي بتحدد الـ time zone.",
+        "en": "Choose the country. It sets the time zone."
+       },
+       "img": "img/linux/install/04-location.webp",
+       "cap": {
+        "ar": "لو مصر مش في القايمة اختار other.",
+        "en": "If your country is not listed choose other."
        }
       },
       {
        "text": {
-        "ar": "اختار الـ keyboard layout. سيبه English US لو مش متأكد.",
-        "en": "Choose the keyboard layout. Keep English US if unsure."
-       }
+        "ar": "Detect keyboard layout؟ اختار No وبعدين English US.",
+        "en": "Detect keyboard layout? Choose No, then English US."
+       },
+       "img": "img/linux/install/05-keyboard.webp"
       },
       {
        "text": {
-        "ar": "الشبكة: السيرفر هياخد IP من DHCP لوحده. لو عندك كابل سيبه eth0.",
-        "en": "Network: the server gets an IP from DHCP by itself. With a cable keep eth0."
+        "ar": "الشبكة: لو عندك كابل اختار eth0. السيرفر هياخد IP من DHCP لوحده.",
+        "en": "Network: with a cable choose eth0. The server gets an IP from DHCP automatically."
+       },
+       "img": "img/linux/install/06-network.webp",
+       "cap": {
+        "ar": "eth0 = كابل. wlan0 = واي فاي. الكابل أسهل وأثبت.",
+        "en": "eth0 = cable. wlan0 = Wi-Fi. Cable is easier and more stable."
        }
       },
       {
@@ -806,30 +908,90 @@
         "ar": "اكتب الـ hostname. ده اسم السيرفر على الشبكة.",
         "en": "Type the hostname. This is the server name on the network."
        },
+       "img": "img/linux/install/07-hostname.webp",
        "cmd": "hostname: testserv"
       },
       {
        "text": {
-        "ar": "اعمل user جديد باسمك. ده اللي هتدخل بيه.",
-        "en": "Create a new user with your name. You will log in with it."
+        "ar": "اكتب اسمك الكامل، وبعدين اسم الـ user اللي هتدخل بيه.",
+        "en": "Type your full name, then the username you will log in with."
+       },
+       "img": "img/linux/install/08-fullname.webp",
+       "cap": {
+        "ar": "الـ user ده هيستخدم sudo بدل ما تدخل root على طول.",
+        "en": "This user will use sudo instead of logging in as root."
        }
       },
       {
        "text": {
-        "ar": "اكتب password قوي: 8 حروف أو أكتر، فيه حروف وأرقام.",
-        "en": "Type a strong password: 8+ characters with letters and numbers."
+        "ar": "اكتب password قوي: 8 حروف أو أكتر، فيه حروف وأرقام. هيطلبه مرتين.",
+        "en": "Type a strong password: 8+ characters with letters and numbers. It asks twice."
+       },
+       "img": "img/linux/install/09-password.webp"
+      },
+      {
+       "text": {
+        "ar": "Encrypt your home directory؟ اختار No.",
+        "en": "Encrypt your home directory? Choose No."
+       },
+       "img": "img/linux/install/10-encrypt-home.webp"
+      },
+      {
+       "text": {
+        "ar": "التقسيم: اختار Guided - use entire disk. الهارد كله هيتمسح.",
+        "en": "Partitioning: choose Guided - use entire disk. The whole disk is erased."
+       },
+       "img": "img/linux/install/11-partition-method.webp",
+       "cap": {
+        "ar": "المدرّس اختار LVM. بالنسبة لنا Guided العادي كفاية.",
+        "en": "The instructor picked LVM. Plain Guided is enough for us."
        }
       },
       {
        "text": {
-        "ar": "التقسيم: اختار Guided، use entire disk. الهارد كله هيتمسح.",
-        "en": "Partitioning: choose Guided, use entire disk. The whole disk is erased."
+        "ar": "اختار الهارد اللي هيتسطّب عليه.",
+        "en": "Choose the disk to install on."
+       },
+       "img": "img/linux/install/12-select-disk.webp",
+       "cap": {
+        "ar": "هنا هارد واحد sda بحجم 120 GB.",
+        "en": "Here there is one disk, sda, 120 GB."
        }
       },
       {
        "text": {
-        "ar": "الـ software: علّم OpenSSH server بزرار Space. ده مهم علشان تدخل من بعيد.",
-        "en": "Software: tick OpenSSH server with Space. You need it to connect remotely."
+        "ar": "Write the changes to disks؟ اختار Yes. من هنا مفيش رجوع.",
+        "en": "Write the changes to disks? Choose Yes. No going back after this."
+       },
+       "img": "img/linux/install/13-write-changes.webp",
+       "cap": {
+        "ar": "بيعمل partition ext4 للنظام وpartition swap.",
+        "en": "It makes an ext4 partition for the system and a swap partition."
+       }
+      },
+      {
+       "text": {
+        "ar": "HTTP proxy: سيبه فاضي واضغط Continue.",
+        "en": "HTTP proxy: leave it blank and press Continue."
+       },
+       "img": "img/linux/install/14-proxy.webp"
+      },
+      {
+       "text": {
+        "ar": "التحديثات: اختار Install security updates automatically.",
+        "en": "Updates: choose Install security updates automatically."
+       },
+       "img": "img/linux/install/15-updates.webp"
+      },
+      {
+       "text": {
+        "ar": "Software selection: علّم OpenSSH server بزرار Space، وبعدين Continue.",
+        "en": "Software selection: tick OpenSSH server with Space, then Continue."
+       },
+       "img": "img/linux/install/16-software.webp",
+       "cap": {
+        "ar": "OpenSSH مهم علشان تدخل على السيرفر من بعيد.",
+        "en": "OpenSSH lets you connect to the server remotely."
        }
       },
       {
@@ -840,8 +1002,27 @@
       },
       {
        "text": {
-        "ar": "شيل الفلاشة واضغط Continue. السيرفر هيعمل reboot ويطلب login.",
-        "en": "Remove the stick and press Continue. The server reboots and asks for login."
+        "ar": "استنى Finishing the installation لحد ما يخلص.",
+        "en": "Wait for Finishing the installation to complete."
+       },
+       "img": "img/linux/install/17-finishing.webp"
+      },
+      {
+       "text": {
+        "ar": "Installation complete: شيل الفلاشة أو الـ CD واضغط Continue.",
+        "en": "Installation complete: remove the stick or CD and press Continue."
+       },
+       "img": "img/linux/install/18-complete.webp"
+      },
+      {
+       "text": {
+        "ar": "السيرفر هيعمل reboot ويعرض سطور كتير وبعدين login. ادخل بالـ user والـ password.",
+        "en": "The server reboots, prints many lines, then asks for login. Sign in with your user and password."
+       },
+       "img": "img/linux/install/19-first-boot.webp",
+       "cap": {
+        "ar": "السطور دي طبيعية. دي رسايل الـ kernel وهو بيتعرّف على الهاردوير.",
+        "en": "These lines are normal. They are kernel messages while it detects hardware."
        }
       }
      ]
