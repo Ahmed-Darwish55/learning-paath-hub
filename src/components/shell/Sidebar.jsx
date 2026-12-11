@@ -10,6 +10,7 @@ import { reduce } from '../../lib/motion.js'
 import { LiquidButton } from '../liquid/Liquid.jsx'
 import { useAccount } from '../../lib/cloud.js'
 import { Avatar } from '../../views/Account.jsx'
+import { JellyMenu, JellyItem } from '../JellyMenu.jsx'
 
 const COURSE_ICON = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group' }
 const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold' }
@@ -55,6 +56,20 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const theme = document.documentElement.dataset.theme || 'light'
   const curRef = useRef()
   const inCourse = route.course && courses[route.course]
+  const toolsOpen = st.sbTools !== false
+  // tools grouped study → practice → track; account / theme / language / settings live in the small "me" bar
+  const tools = [
+    { v: 'plan', ic: 'calendar', label: t('nav.plan'), short: p({ ar: 'الجدول', en: 'Plan' }) },
+    { v: 'notes', ic: 'edit', label: t('nav.notes'), short: p({ ar: 'ملاحظاتي', en: 'Notes' }) },
+    { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقايق', en: '5-min review' }), short: p({ ar: 'مراجعة', en: 'Review' }) },
+    { v: 'glossary', ic: 'glossary', label: t('nav.glossary'), short: p({ ar: 'القاموس', en: 'Glossary' }) },
+    { v: 'lab', ic: 'terminal', label: 'Linux Lab', short: 'Lab' },
+    { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), short: p({ ar: 'المولّد', en: 'Studio' }) },
+    { v: 'path', ic: 'path', label: t('nav.path'), short: p({ ar: 'المسار', en: 'Path' }) },
+    { v: 'report', ic: 'report', label: t('nav.report'), short: p({ ar: 'التقرير', en: 'Report' }) },
+    { v: 'team', ic: 'group', label: acct.profile?.role === 'manager' ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), short: acct.profile?.role === 'manager' ? p({ ar: 'الفريق', en: 'Team' }) : p({ ar: 'الدفعة', en: 'Cohort' }) },
+    { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), short: p({ ar: 'الشهادة', en: 'Certificate' }) }
+  ]
   // stack: 'course' level when inside a course (lessons list), else 'journey'
   const [level, setLevel] = useState(inCourse ? 'course' : 'journey')
   const [panelCourse, setPanelCourse] = useState(inCourse?.id)
@@ -185,24 +200,28 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
 
     <div className="sb-spacer" />
     {!store.storageOk && !rail && <div className="sb-warn"><Icon name="warning" size={16} />{t('storageOff')}</div>}
-    {!rail && <span className="sb-sec">{t('sb.tools')}</span>}
-    <nav className="sb-bottom" aria-label="more">
-      <Row href="#path" icon={<Icon name="path" size={18} />} label={t('nav.path')} on={isActive('path')} cls="nav" />
-      <Row href="#plan" icon={<Icon name="calendar" size={18} />} label={t('nav.plan')} on={isActive('plan')} cls="nav" />
-      <Row href="#notes" icon={<Icon name="edit" size={18} />} label={t('nav.notes')} on={isActive('notes')} cls="nav" />
-      <Row href="#lab" icon={<Icon name="terminal" size={18} />} label={p({ ar: 'Linux Lab', en: 'Linux Lab' })} on={isActive('lab')} cls="nav" />
-      <Row href="#review" icon={<Icon name="bulb" size={18} />} label={p({ ar: 'مراجعة 5 دقايق', en: '5-min review' })} on={isActive('review')} cls="nav" />
-      <Row href="#studio" icon={<Icon name="sparkle" size={18} />} label={p({ ar: 'مولّد الكورسات', en: 'Course Studio' })} on={isActive('studio')} cls="nav" />
-      <Row href="#team" icon={<Icon name="group" size={18} />} label={acct.profile?.role === 'manager' ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' })} on={isActive('team')} cls="nav" />
-      <Row href="#cert" icon={<Icon name="trophy" size={18} />} label={p({ ar: 'الشهادة', en: 'Certificate' })} on={isActive('cert')} cls="nav" />
-      <Row href="#glossary" icon={<Icon name="glossary" size={18} />} label={t('nav.glossary')} on={isActive('glossary')} cls="nav" />
-      <Row href="#report" icon={<Icon name="report" size={18} />} label={t('nav.report')} on={isActive('report')} cls="nav" />
-      <Row href="#settings" icon={<Icon name="settings" size={18} />} label={t('nav.settings')} on={isActive('settings')} cls="nav" />
-      <i className="sb-div" />
-      <Row href="#account" icon={acct.profile ? <Avatar name={acct.profile.name} size={22} /> : <Icon name="user" size={18} />} label={acct.profile ? acct.profile.name : p({ ar: 'دخول / حساب', en: 'Sign in' })} sub={acct.profile ? (acct.profile.role === 'manager' ? p({ ar: 'مدير', en: 'Manager' }) : p({ ar: 'متزامن على كل أجهزتك', en: 'Synced on all devices' })) : null} on={isActive('account')} cls="nav" />
-      <Row onClick={e => applyTheme(theme === 'dark' ? 'light' : 'dark', e.currentTarget, store)} icon={<Icon name={theme === 'dark' ? 'moon' : 'sun'} size={18} />} label={t('sb.night')} cls="nav" tip={t('theme')} end={<Switch on={theme === 'dark'} />} />
-      <Row onClick={() => { const apply = () => store.set('lang', lang === 'ar' ? 'en' : 'ar'); document.startViewTransition && !reduce() ? document.startViewTransition(apply) : apply() }} icon={<Icon name="lang" size={18} />} label={t('sb.lang')} cls="nav" tip={t('language')} end={<span className="lang-code">{lang === 'ar' ? 'EN' : 'ع'}</span>} />
-    </nav>
+    {!rail && <button type="button" className="sb-sec sb-sec-btn" onClick={() => store.set('sbTools', !toolsOpen)} aria-expanded={toolsOpen}><span>{t('sb.tools')}</span><Icon name="chevron" size={12} className={'schev' + (toolsOpen ? ' open' : '')} /></button>}
+    {rail
+      ? <nav className="sb-bottom" aria-label="tools">
+          <JellyMenu align="start" side="top" width={260} label={t('sb.tools')} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="srow nav sb-apps" data-tip={t('sb.tools')} {...props} onClick={toggle}><span className="sic"><Icon name="dashboard" size={18} /></span></button>}>
+            {tools.map(x => <JellyItem key={x.v} icon={x.ic} as="a" href={'#' + x.v} checked={isActive(x.v) || undefined}>{x.label}</JellyItem>)}
+          </JellyMenu>
+        </nav>
+      : toolsOpen && <nav className="sb-tools" aria-label="tools">
+          {tools.map(x => <a key={x.v} href={'#' + x.v} onClick={onNav} className={'sb-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined} title={x.label}>
+            <span className="sb-tile-ic"><Icon name={x.ic} size={18} /></span><span className="sb-tile-t">{x.short}</span></a>)}
+        </nav>}
+    <div className={'sb-me' + (rail ? ' rail' : '')}>
+      <a href="#account" onClick={onNav} className={'sb-me-who' + (isActive('account') ? ' on' : '')} data-tip={rail ? (acct.profile ? acct.profile.name : p({ ar: 'دخول / حساب', en: 'Sign in' })) : undefined}>
+        {acct.profile ? <Avatar name={acct.profile.name} size={30} /> : <span className="sb-me-av"><Icon name="user" size={16} /></span>}
+        {!rail && <span className="sb-me-t"><b>{acct.profile ? acct.profile.name : p({ ar: 'دخول / حساب', en: 'Sign in' })}</b><small>{acct.profile ? (acct.profile.role === 'manager' ? p({ ar: 'مدير', en: 'Manager' }) : p({ ar: 'متدرّب', en: 'Learner' })) : p({ ar: 'احفظ تقدّمك', en: 'Save your progress' })}</small></span>}
+      </a>
+      <span className="sb-me-acts">
+        <button type="button" className="sb-mini" onClick={e => applyTheme(theme === 'dark' ? 'light' : 'dark', e.currentTarget, store)} aria-label={t('theme')} title={t('theme')}><Icon name={theme === 'dark' ? 'moon' : 'sun'} size={16} /></button>
+        <button type="button" className="sb-mini" onClick={() => { const apply = () => store.set('lang', lang === 'ar' ? 'en' : 'ar'); document.startViewTransition && !reduce() ? document.startViewTransition(apply) : apply() }} aria-label={t('language')} title={t('language')}><b className="sb-mini-t">{lang === 'ar' ? 'EN' : 'ع'}</b></button>
+        <a href="#settings" onClick={onNav} className={'sb-mini' + (isActive('settings') ? ' on' : '')} aria-label={t('nav.settings')} title={t('nav.settings')}><Icon name="settings" size={16} /></a>
+      </span>
+    </div>
   </div>
   </>
 }

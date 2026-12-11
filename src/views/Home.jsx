@@ -80,16 +80,8 @@ export default function Home({ data, store }) {
       </div>
     </section>
 
+    <div className="sec-label"><i className="dot" />{p({ ar: 'النهارده', en: 'Today' })}</div>
     <NextSession data={data} store={store} />
-
-    <div className="grid12 kpis">
-      <div className="kpi glass col-3"><Icon name="calendar" /><span className="v"><Count to={left} /></span><span className="l">{t('daysLeft')} · {t('deadline')} {hub.path.deadline}</span><Bar value={1 - left / total} /></div>
-      <div className="kpi glass col-3"><Icon name="check-circle" /><span className="v"><Count to={all.done} /><small className="muted"> / {all.total}</small></span><span className="l">{t('lessonsDone')}</span><Bar value={all.ratio} /></div>
-      {avg == null
-        ? <a className="kpi glass col-3 kpi-empty" href={fq?.href || '#courses'}><Icon name="quiz" /><span className="kpi-empty-t"><b>{p({ ar: 'لسه مفيش اختبارات', en: 'No quizzes yet' })}</b><small>{p({ ar: 'حل أول اختبار وهتشوف متوسطك هنا.', en: 'Take your first quiz to see your average here.' })}</small></span><span className="l">{t('quizAvg')}</span><span className="kpi-cta">{p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })}<Icon name="chevron" size={14} className="ic-flip" /></span></a>
-        : <div className="kpi glass col-3"><Icon name="quiz" /><span className="v"><Count to={avg} suffix="%" /></span><span className="l">{t('quizAvg')}</span><Bar value={avg / 100} /></div>}
-      <div className="kpi glass col-3"><Icon name="streak" accent="gold" /><span className="v"><Count to={sk} /></span><span className="l">{t('streak')}</span><div className="dots-week">{[...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const on = Object.values(st.done).includes(k); return <i key={i} className={on ? 'on' : ''} title={k} /> })}</div></div>
-    </div>
 
     <div className="grid12">
       <section className="card col-7">
@@ -109,6 +101,16 @@ export default function Home({ data, store }) {
           <Icon name="chevron" size={18} className="ic-flip" /></a> })}
         <Notice id="noexam" kind="ok" title={t('noExam')}>{p(hub.path.about)}</Notice>
       </section>
+    </div>
+
+    <div className="sec-label"><i className="dot" />{p({ ar: 'تقدّمك', en: 'Your progress' })}</div>
+    <div className="grid12 kpis">
+      <div className="kpi glass col-3"><Icon name="calendar" /><span className="v"><Count to={left} /></span><span className="l">{t('daysLeft')} · {t('deadline')} {hub.path.deadline}</span><Bar value={1 - left / total} /></div>
+      <div className="kpi glass col-3"><Icon name="check-circle" /><span className="v"><Count to={all.done} /><small className="muted"> / {all.total}</small></span><span className="l">{t('lessonsDone')}</span><Bar value={all.ratio} /></div>
+      {avg == null
+        ? <a className="kpi glass col-3 kpi-empty" href={fq?.href || '#courses'}><Icon name="quiz" /><span className="kpi-empty-t"><b>{p({ ar: 'لسه مفيش اختبارات', en: 'No quizzes yet' })}</b><small>{p({ ar: 'حل أول اختبار وهتشوف متوسطك هنا.', en: 'Take your first quiz to see your average here.' })}</small></span><span className="l">{t('quizAvg')}</span><span className="kpi-cta">{p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })}<Icon name="chevron" size={14} className="ic-flip" /></span></a>
+        : <div className="kpi glass col-3"><Icon name="quiz" /><span className="v"><Count to={avg} suffix="%" /></span><span className="l">{t('quizAvg')}</span><Bar value={avg / 100} /></div>}
+      <div className="kpi glass col-3"><Icon name="streak" accent="gold" /><span className="v"><Count to={sk} /></span><span className="l">{t('streak')}</span><div className="dots-week">{[...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const on = Object.values(st.done).includes(k); return <i key={i} className={on ? 'on' : ''} title={k} /> })}</div></div>
     </div>
 
     <div className="grid12">

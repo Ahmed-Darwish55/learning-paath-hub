@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Liquid glass — one surface language for the whole hub, taken from the sidebar
+   (Ahmed likes the sidebar: frosted translucent panel, white top sheen, bright rim, deep soft shadow).
+   Cards, heroes, KPIs and panels all use it; anything nested inside uses the sidebar's row style.
+   Loaded after every other sheet.
+   ========================================================================== */
+:root {
+  --lg-fill: var(--sb-bg);
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 30%, transparent 60%);
+  --lg-rim: linear-gradient(140deg, rgba(255,255,255,.55), rgba(255,255,255,.10) 28%, rgba(255,255,255,.03) 55%, rgba(255,255,255,.16) 100%);
+  --lg-blur: blur(34px) saturate(1.5);
+  --lg-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -14px 26px -22px rgba(255,255,255,.22), 0 30px 70px -34px rgba(0,0,0,.6), 0 2px 10px -4px rgba(0,0,0,.28);
+  --lg-shadow-hover: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -14px 26px -20px rgba(255,255,255,.26), 0 36px 80px -32px rgba(0,0,0,.66), 0 3px 12px -4px rgba(0,0,0,.3);
+  --lg-row: var(--sb-row-on);
+  --lg-row-line: var(--sb-row-line);
+}
+:root[data-theme=light] {
+  --lg-sheen: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.2) 30%, transparent 60%);
+  --lg-rim: linear-gradient(140deg, #fff, rgba(255,255,255,.65) 30%, rgba(255,255,255,.35) 60%, rgba(255,255,255,.85) 100%);
+  --lg-shadow: inset 0 1px 0 #fff, inset 0 -14px 26px -22px rgba(255,255,255,.9), 0 30px 70px -34px color-mix(in srgb, var(--night) 30%, transparent), 0 2px 10px -4px color-mix(in srgb, var(--night) 12%, transparent);
+  --lg-shadow-hover: inset 0 1px 0 #fff, inset 0 -14px 26px -20px #fff, 0 36px 80px -30px color-mix(in srgb, var(--night) 36%, transparent), 0 3px 12px -4px color-mix(in srgb, var(--night) 14%, transparent);
+}
+
+/* ---- level 1 surfaces ---- */
+.card:not(.glass):not(.glass-2):not(.glass-strong),
+.glass, .glass-2, .glass-strong {
+  background: var(--lg-sheen) padding-box, var(--lg-fill) padding-box, var(--lg-rim) border-box;
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-shadow);
+  border-radius: 24px;
+}
+.glass::before, .glass-2::before, .glass-strong::before { opacity: .55; }
+.card.link, a.card, .kpi-empty { transition: transform .5s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease; }
+.card.link:hover, a.card:hover { transform: translateY(-3px); box-shadow: var(--lg-shadow-hover); }
+.card.link:active, a.card:active { transform: scale(.985); transition-duration: .12s; }
+.hero-glass, .lesson-head { border-radius: 30px; }
+/* popovers / drawers stay a touch more opaque so text never sits on busy blur */
+.glass-3 { border-radius: 24px; }
+
+/* ---- nested: the sidebar's row style (frosted chip on the panel) ---- */
+.lrow, .course-mini, .card .well, .home-next .pl-way-ic ~ .t .chip {
+  background: var(--lg-row); border: 1px solid var(--lg-row-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+:root[data-theme=light] .lrow, :root[data-theme=light] .course-mini, :root[data-theme=light] .card .well { background: rgba(255,255,255,.55); border-color: rgba(255,255,255,.9); box-shadow: inset 0 1px 0 #fff, 0 1px 2px color-mix(in srgb, var(--night) 6%, transparent); }
+.lrow { border-radius: 16px; }
+.lrow:hover { border-color: var(--lime-line); }
+.chip, .pill { background: var(--lg-row); border-color: var(--lg-row-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+:root[data-theme=light] .chip, :root[data-theme=light] .pill { background: rgba(255,255,255,.6); border-color: rgba(255,255,255,.95); box-shadow: inset 0 1px 0 #fff, 0 1px 2px color-mix(in srgb, var(--night) 8%, transparent); }
+
+/* ---- page organisation: tiny section labels like the sidebar's ("الرحلة") ---- */
+.sec-label { display: flex; align-items: center; gap: 10px; margin: 6px 4px -4px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sec-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+[dir=rtl] .sec-label::after { background: linear-gradient(270deg, var(--line), transparent); }
+.sec-label .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px var(--lime-soft); }
+[dir=rtl] .sec-label { letter-spacing: 0; }
+
+/* ---- top island: ONE liquid shape. The bar itself is drawn by the goo layer (silhouette + bump melt together),
+   so the hover bulge grows out of the bar with no seam; the shadow follows the merged outline. ---- */
+.island-dock .island { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.island-goo { filter: drop-shadow(0 16px 26px rgba(0,0,0,.34)) drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+:root[data-theme=light] .island-goo { filter: drop-shadow(0 16px 26px color-mix(in srgb, var(--night) 18%, transparent)) drop-shadow(0 1px 3px color-mix(in srgb, var(--night) 12%, transparent)); }
+:root { --island-sil: rgba(24,31,29,.95); }
+:root[data-theme=light] { --island-sil: rgba(252,252,250,.96); }
+
+/* ---- sidebar tools: a compact tile grid (was 11 stacked rows) + one small "me" bar ---- */
+.sb-sec-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: none; cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+.sb-sec-btn .schev { transform: rotate(90deg); transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+.sb-sec-btn .schev.open { transform: rotate(-90deg); }
+.sb-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 2px 0 4px; }
+.sb-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 6px 2px; border-radius: 14px; text-decoration: none; color: var(--text-2);
+  background: var(--sb-row-on); border: 1px solid transparent; transition: transform .45s cubic-bezier(.34,1.56,.64,1), border-color .2s, background .2s, color .2s; }
+.sb-tile:hover { color: var(--text); border-color: var(--sb-row-line); transform: translateY(-2px); }
+.sb-tile:active { transform: scale(.92, .88); transition-duration: .1s; }
+.sb-tile.on { color: var(--text); background: var(--lime-soft); border-color: var(--lime-line); }
+.sb-tile-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--glass-bg-3); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 6px -3px rgba(0,0,0,.4); }
+.sb-tile.on .sb-tile-ic { background: var(--lime); color: var(--on-lime); }
+.sb-tile.on .sb-tile-ic .ic { --icon-accent: var(--on-lime); }
+.sb-tile-t { font-size: 10.5px; font-weight: 650; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-me { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; padding: 6px; border-radius: 18px; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.sb-me.rail { flex-direction: column; margin: 2px 0 0; padding: 6px 4px; }
+.sb-me-who { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; text-decoration: none; color: var(--text); border-radius: 12px; padding: 2px; }
+.sb-me-av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--glass-bg-3); color: var(--text-2); flex: none; }
+.sb-me-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.sb-me-t b { font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-me-t small { font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-me-acts { display: flex; gap: 4px; flex: none; }
+.sb-me.rail .sb-me-acts { flex-direction: column; }
+.sb-mini { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 1px solid transparent; background: var(--glass-bg-3); color: var(--text-2); cursor: pointer; text-decoration: none; padding: 0; font: inherit;
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1), color .2s, border-color .2s; }
+.sb-mini:hover { color: var(--text); border-color: var(--sb-row-line); transform: translateY(-1px); }
+.sb-mini:active { transform: scale(.88); transition-duration: .1s; }
+.sb-mini.on { background: var(--lime); color: var(--on-lime); }
+.sb-mini-t { font-size: 11px; font-weight: 800; }
+.sb-apps { justify-content: center; }
