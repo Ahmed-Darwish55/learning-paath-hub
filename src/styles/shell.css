@@ -244,3 +244,17 @@
 .srow.step:focus:not(:focus-visible){background:none;border-color:transparent}
 .ldot.gold{background:var(--gold)}
 .ldot.rose{background:var(--rose)}
+
+/* ---- island on narrow screens: crumbs shrink, never collide with the slot ---- */
+@media(max-width:899px){
+  .island{max-width:calc(100% - 28px);width:100%}
+  .island .crumbs{flex:1 1 auto;min-width:0}
+  .island .crumb.last{flex:1 1 auto;min-width:0}
+  .island .crumb.last .cur{width:100%;min-width:0}
+  .island .crumb.last .ct{max-width:none;flex:1 1 auto}
+  .island .tb-slot{gap:8px}
+}
+@media(max-width:520px){
+  .island .tb-slot .chip.num{display:none}
+  .island .crumb a,.island .crumb .cur{padding:0 10px}
+}
