@@ -84,6 +84,8 @@ const P = {
   usb: '<rect class="ic-fill" x="8" y="10" width="8" height="11" rx="1.5"/><rect x="8" y="10" width="8" height="11" rx="1.5"/><path d="M10 10V5h4v5M11 7h.01M13 7h.01"/>',
   edit: '<path class="ic-fill" d="m14.5 6.5 3 3L8 19H5v-3z"/><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/>',
   bell: '<path class="ic-fill" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0M12 3v2"/>',
+  mic: '<rect class="ic-fill" x="9" y="3" width="6" height="11" rx="3"/><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
+  reply: '<path class="ic-fill" d="M4 5h16v11H9l-5 4z"/><path d="M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5"/>',
   undo: '<path d="M8 7H4V3M4.5 7A8 8 0 1 1 4 13"/>',
   'arrow-right': '<path d="M4 12h16M13 5l7 7-7 7"/>'
 }
