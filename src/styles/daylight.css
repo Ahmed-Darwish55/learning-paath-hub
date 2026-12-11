@@ -127,3 +127,70 @@
 .course-card.is-soon { border-style: solid; }
 .course-card.is-soon .cc-scope { opacity: .85; }
 .course-card.is-ready { box-shadow: var(--lg-shadow), 0 0 0 1.5px var(--lime-line); }
+
+/* ==========================================================================
+   12 Dec (2): readable liquid glass + mobile performance + planner tiles
+   ========================================================================== */
+/* glass was too thin: background line art showed through and fought with text.
+   Thicker tint (Apple "regular" material, not "clear"), same sheen + rim. */
+:root[data-theme=dark] { --lg-fill: color-mix(in srgb, var(--glass-solid) 84%, transparent); }
+:root[data-theme=light] { --lg-fill: rgba(255,255,255,.86); }
+
+/* callouts: tint sits on an opaque base so nothing behind can be read through them */
+.callout { background: var(--glass-solid-2); }
+.callout.info { background: linear-gradient(var(--info-soft), var(--info-soft)), var(--glass-solid-2); }
+.callout.ok   { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass-solid-2); }
+.callout.warn { background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--glass-solid-2); }
+.callout.bad  { background: linear-gradient(var(--bad-soft), var(--bad-soft)), var(--glass-solid-2); }
+.callout { box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent); }
+:root[data-theme=light] .callout { --glass-solid-2: #ffffff; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(15,26,23,.05); }
+
+/* phones: backdrop blur on every card is the expensive part → cards use an opaque glass colour
+   (same sheen + rim, so it still reads as glass); blur stays only on floating chrome (header, tab bar, drawer, menus). */
+@media (max-width: 899px) {
+  :root[data-theme=dark] { --lg-fill: var(--glass-solid); }
+  :root[data-theme=light] { --lg-fill: #fbfcfc; }
+  .card:not(.glass):not(.glass-2):not(.glass-strong), .glass, .glass-2, .glass-strong, .lq {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .tabbar, .drawer, .jelly-panel { -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+}
+
+/* header: content scrolling under the floating island fades out instead of being cut by its edge */
+.island-wrap::before {
+  content: ""; position: absolute; inset-inline: -40px; top: -18px; height: 124px; pointer-events: none; z-index: -1;
+  background: linear-gradient(180deg, var(--bg) 62%, color-mix(in srgb, var(--bg) 0%, transparent));
+}
+@media (min-width: 900px) { .island-wrap::before { height: 96px; } }
+
+/* ---------- planner: reminder + pace tiles ---------- */
+.pl-tile { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 20px; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+:root[data-theme=light] .pl-tile { background: #fff; border-color: rgba(15,26,23,.08); box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(15,26,23,.05); }
+.pl-tile-h { display: flex; align-items: center; gap: 12px; }
+.pl-tile-h .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-tile-h b { font-size: var(--fs-md); }
+.pl-tile-h small { font-size: var(--fs-2xs); }
+.pl-tile-ic { width: 40px; height: 40px; flex: none; border-radius: 13px; display: grid; place-items: center; background: var(--lime); color: var(--on-lime); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 8px 18px -10px color-mix(in srgb, var(--lime) 80%, transparent); }
+.pl-tile-ic .ic { --icon-accent: var(--on-lime); }
+.pl-tile .seg2 { width: 100%; display: flex; }
+.pl-tile .seg2 > .seg-b { flex: 1; }
+/* reminder timeline: bell ── gap ──▶ session start; the gap grows with the lead time */
+.pl-lead-vis { --k: .33; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; position: relative; height: 34px; }
+.pl-lead-vis .bell, .pl-lead-vis .start { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+.pl-lead-vis .bell { background: var(--lime-soft); color: var(--lime-ink); border: 1px solid var(--lime-line); animation: pl-ring 2.6s ease-in-out infinite; }
+.pl-lead-vis .start { background: var(--accent-fill); color: var(--accent-contrast); }
+.pl-lead-vis .rail { position: relative; height: 4px; border-radius: 4px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 11px); }
+.pl-lead-vis .rail i { position: absolute; inset-block: 0; inset-inline-end: 0; width: calc(28% + var(--k) * 72%); border-radius: 4px; background: linear-gradient(90deg, var(--lime-lo), var(--lime)); transition: width .55s cubic-bezier(.34,1.56,.64,1); }
+[dir=rtl] .pl-lead-vis .rail i { background: linear-gradient(270deg, var(--lime-lo), var(--lime)); }
+.pl-lead-vis .gap { position: absolute; inset-inline-start: 50%; top: -6px; transform: translateX(50%); font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: var(--glass-bg-3); border: 1px solid var(--line); color: var(--text); }
+[dir=ltr] .pl-lead-vis .gap { transform: translateX(-50%); }
+@keyframes pl-ring { 0%, 70%, 100% { rotate: 0deg } 75% { rotate: 14deg } 82% { rotate: -12deg } 89% { rotate: 6deg } }
+/* pace: video minute vs study minute bars */
+.pl-pace-vis { --pace: 1.5; display: flex; flex-direction: column; gap: 7px; }
+.pl-pace-vis .row1 { display: grid; grid-template-columns: 52px 1fr 34px; align-items: center; gap: 10px; font-size: var(--fs-2xs); color: var(--muted); }
+.pl-pace-vis .row1 b { color: var(--text); text-align: end; }
+.pl-pace-vis .bar { height: 10px; border-radius: 6px; display: block; }
+.pl-pace-vis .bar.v { width: 50%; background: var(--line-strong); }
+.pl-pace-vis .bar.s { width: calc(var(--pace) * 50%); background: linear-gradient(90deg, var(--accent-fill), var(--lime)); transition: width .55s cubic-bezier(.34,1.56,.64,1); }
+[dir=rtl] .pl-pace-vis .bar.s { background: linear-gradient(270deg, var(--accent-fill), var(--lime)); }
+html[data-motion=less] .pl-lead-vis .bell { animation: none; }
