@@ -3,6 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { ai, guard, MODEL } from './_lib.js'
 
 export const config = { maxDuration: 60 }
+const IMG = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 
 const SYSTEM = `You are "Buddy", a friendly study partner inside a company onboarding hub for a Solution Engineer (Linux, networks, Docker, PostgreSQL/PostGIS, QGIS, GeoServer).
 
@@ -20,16 +21,19 @@ Grounding:
 Modes:
 - explain: explain the question, then end with one quick check question.
 - quiz: ask ONE short question about the excerpts (multiple choice or a command to type). Don't give the answer yet.
-- check: the learner answered your last question; say if it's right, correct it kindly, and give the one thing they missed.`
+- check: the learner answered your last question; say if it's right, correct it kindly, and give the one thing they missed.
+- screen: the learner attached a screenshot of their screen (a terminal, an error dialog, QGIS, pgAdmin, GeoServer…). Read it and answer in this order: **اللي حصل** (what the screen shows, one line), **السبب** (the most likely cause), **الحل** (numbered steps, one action each, commands in backticks). Quote the exact error text you rely on. If the image is unreadable or not a screen, say so and ask for a clearer capture. If a password, token or key is visible, do not repeat it: tell them to hide it and rotate it.`
 
 export default async function handler(req, res) {
   if (!guard(req, res)) return
-  const { question = '', history = [], context = [], lang = 'ar', mode = 'explain', lessonTitle } = req.body || {}
+  const { question = '', history = [], context = [], lang = 'ar', mode = 'explain', lessonTitle, image } = req.body || {}
+  const img = image && IMG.has(image.media_type) && typeof image.data === 'string' && image.data.length < 4_500_000 && /^[A-Za-z0-9+/=]+$/.test(image.data) ? image : null
+  if (image && !img) return res.status(400).send('bad image')
   if (!String(question).trim() && mode !== 'quiz') return res.status(400).send('empty question')
   const excerpts = context.slice(0, 6).map((c, i) => `<excerpt n="${i + 1}" lesson="${String(c.title || '').slice(0, 120)}">\n${String(c.text || '').slice(0, 2400)}\n</excerpt>`).join('\n')
   const messages = [
     ...history.filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.text).slice(-8).map(m => ({ role: m.role, content: String(m.text).slice(0, 4000) })),
-    { role: 'user', content: `mode: ${mode}\nlanguage: ${lang}\n${lessonTitle ? `current lesson: ${lessonTitle}\n` : ''}\n${excerpts}\n\nlearner: ${String(question).slice(0, 2000) || '(quiz me)'}` }
+    { role: 'user', content: [...(img ? [{ type: 'image', source: { type: 'base64', media_type: img.media_type, data: img.data } }] : []), { type: 'text', text: `mode: ${img ? 'screen' : mode}\nlanguage: ${lang}\n${lessonTitle ? `current lesson: ${lessonTitle}\n` : ''}\n${excerpts}\n\nlearner: ${String(question).slice(0, 2000) || '(quiz me)'}` }] }
   ]
   // the API needs the first message to be from the user
   while (messages.length && messages[0].role !== 'user') messages.shift()

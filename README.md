@@ -77,3 +77,10 @@ The serverless functions live in `/api` (`health`, `chat`, `generate`). Without 
 ### Notes
 - The Linux lab (`#lab`, tasks in `public/data/labs.json`) is a simulated shell in the browser, not a real VM.
 - Course Studio's Udemy bookmarklet reads the course curriculum and captions from your own logged-in Udemy tab; you can always paste a transcript or drop a `.vtt/.srt/.txt` file instead.
+
+### Round 2 features
+- **GIS Lab** (`#gis`): a small in-browser spatial SQL engine (`src/lib/gis.js`) over a fictional town, tasks in `public/data/gislabs.json`. Each task has a reference `answer` query; a task passes when the learner's result contains the same rows. It is a teaching subset of PostGIS, not a real database.
+- **Skills map** (`#skills`, `src/lib/skills.js`): one skill per course section (lessons 35%, quiz 40%, lab 25%) plus PostGIS from the GIS labs. Also shown per member in the manager dashboard.
+- **Ask the screen**: attach or paste a screenshot in the buddy. Needs `ANTHROPIC_API_KEY`; the image is shrunk in the browser and sent to `/api/chat`.
+- **Voice**: dictation and read-aloud use the browser's Web Speech APIs (best in Chrome); nothing is sent to a server for it.
+- **Weekly manager report**: preview, copy, mail or download it from the dashboard. Automatic email every Sunday 06:00 UTC via `vercel.json` cron → `/api/weekly-report`. Set in Vercel: `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` (resend.com), `REPORT_FROM` (a verified sender, e.g. `Hub <hub@yourdomain.com>`), `CRON_SECRET` (any long random string). Without them the function sends nothing.

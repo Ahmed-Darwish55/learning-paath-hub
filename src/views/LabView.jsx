@@ -146,7 +146,8 @@ function LabRoom({ lab, store, data, labs }) {
   </div>
 }
 
-function LabWin({ lab, p, nextLab, onClose }) {
+export function LabWin({ lab, p, nextLab, onClose, gis }) {
+  const base = gis ? '#gis' : '#lab'
   const ref = useRef()
   useLayoutEffect(() => {
     const el = ref.current; if (!el || reduce()) return
@@ -162,8 +163,8 @@ function LabWin({ lab, p, nextLab, onClose }) {
       <h2 className="h2">{p({ ar: 'خلّصت الـ Lab!', en: 'Lab complete!' })}</h2>
       <p className="muted">{p(lab.title)}</p>
       <div className="row" style={{ justifyContent: 'center' }}>
-        {nextLab ? <LiquidButton color="lime" icon="play" label={p({ ar: 'الـ Lab اللي بعده', en: 'Next lab' })} href={'#lab-' + nextLab.id} /> : <LiquidButton color="lime" icon="check" label={p({ ar: 'رجوع للـ Labs', en: 'Back to labs' })} href="#lab" />}
-        <button type="button" className="btn ghost" onClick={onClose}>{p({ ar: 'كمّل في الـ terminal', en: 'Keep exploring' })}</button>
+        {nextLab ? <LiquidButton color="lime" icon="play" label={p({ ar: 'الـ Lab اللي بعده', en: 'Next lab' })} href={base + '-' + nextLab.id} /> : <LiquidButton color="lime" icon="check" label={p({ ar: 'رجوع للـ Labs', en: 'Back to labs' })} href={base} />}
+        <button type="button" className="btn ghost" onClick={onClose}>{p({ ar: 'كمّل تجربة', en: 'Keep exploring' })}</button>
       </div>
     </div>
   </div>

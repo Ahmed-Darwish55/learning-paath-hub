@@ -165,10 +165,12 @@ export function ghostMorph(fromEl, toEl, { reverse = false, fromRect, toRect, on
 function place(tr, pw, ph, { align, side, gap = GAP }) {
   const vw = window.innerWidth, vh = window.innerHeight
   const rtl0 = isRTL()
-  if (side === 'start') { // beside the trigger, on its inline-start side, bottoms aligned (falls back to 'top' when there is no room)
-    const room = rtl0 ? vw - tr.right - MARGIN : tr.left - MARGIN
-    if (pw + gap <= room) {
-      const left = rtl0 ? tr.right + gap : tr.left - gap - pw
+  if (side === 'start') { // beside the trigger, bottoms aligned: on its inline-start side, else the other side, else above it
+    const roomL = tr.left - MARGIN, roomR = vw - tr.right - MARGIN
+    const first = rtl0 ? 'R' : 'L', order = first === 'L' ? ['L', 'R'] : ['R', 'L']
+    const hit = order.find(d => pw + gap <= (d === 'L' ? roomL : roomR))
+    if (hit) {
+      const left = hit === 'R' ? tr.right + gap : tr.left - gap - pw
       const top = Math.max(MARGIN, Math.min(tr.bottom - ph, vh - MARGIN - ph))
       return { top, left, side: 'start' }
     }

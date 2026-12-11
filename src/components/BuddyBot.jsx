@@ -8,7 +8,7 @@ import { reduce } from '../lib/motion.js'
  * - pointer: eyes follow the cursor and the whole bot leans a little (light 3D)
  * - open: eyes squint happily, the lens glows (the panel itself grows out of `.bd-src`, see Buddy.jsx)
  */
-export default function BuddyBot({ open }) {
+export default function BuddyBot({ open, talking, listening }) {
   const root = useRef(), eyes = useRef(), tilt = useRef()
   useEffect(() => {
     if (reduce() || matchMedia('(pointer: coarse)').matches) return
@@ -26,7 +26,7 @@ export default function BuddyBot({ open }) {
     return () => removeEventListener('pointermove', move)
   }, [])
 
-  return <span ref={root} className={'bd-bot' + (open ? ' on' : '')} aria-hidden="true">
+  return <span ref={root} className={'bd-bot' + (open ? ' on' : '') + (talking ? ' talk' : '') + (listening ? ' hear' : '')} aria-hidden="true">
     <span className="bd-float">
       <span ref={tilt} className="bd-tilt">
         <svg viewBox="0 0 100 120" width="100%" height="100%">

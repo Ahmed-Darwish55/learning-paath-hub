@@ -21,6 +21,8 @@ import PlannerView from './views/PlannerView.jsx'
 import LivePill from './components/LivePill.jsx'
 import Buddy from './components/Buddy.jsx'
 import LabView from './views/LabView.jsx'
+import GisView from './views/GisView.jsx'
+import SkillsView from './views/SkillsView.jsx'
 import Account from './views/Account.jsx'
 import TeamView from './views/TeamView.jsx'
 import StudioView from './views/StudioView.jsx'
@@ -28,7 +30,7 @@ import ReviewView from './views/ReviewView.jsx'
 import CertView from './views/CertView.jsx'
 import { initAccount, useAccount, pull, teamCourses } from './lib/cloud.js'
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView }
 
 export default function App() {
   const [data, setData] = useState(null)
