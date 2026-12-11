@@ -73,3 +73,38 @@ html[data-motion=less] .lk-ch, html[data-motion=less] .is-broken .lk-box { trans
 .lk-role { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .lk-tabs { align-self: flex-start; }
 @media (max-width: 420px) { .lk-pair { grid-template-columns: 1fr; } }
+
+/* ---- material from the reference reel: a real object, not glass.
+   Matte dark green-grey body with a thin lighter edge, aged brass shackle sitting ON the body with collars.
+   The lock stays dark in both themes (it's an object), so its inner tokens are scoped here. ---- */
+.lk-shackle { width: 46%; margin-bottom: -2px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); }
+.lk-body, :root[data-theme=light] .lk-body {
+  --text: #e3e8e5; --text-2: #b9c1bd; --muted: #8f9995; --line: #3a4541; --line-strong: #4a5651;
+  --sb-row-on: #2c3531; --sb-row-line: #3b4642; --glass-bg-3: #343e3a; --lq-rim: #3b4642; --lime-ink: #c9e07a;
+  color: var(--text);
+  background: #262f2b;
+  border: 1.5px solid #3a4541;
+  border-radius: 30px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 60px -30px rgba(0,0,0,.65), 0 2px 6px -2px rgba(0,0,0,.4);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.lk-h b { color: #c9cfcb; font-weight: 700; }
+.lk-h small { color: #8f9995; }
+.lk-body input:not(.lk-input) { background: #2c3531; border: 1.5px solid #3b4642; color: #e3e8e5; border-radius: 12px; box-shadow: none; }
+.lk-body input:not(.lk-input):focus { border-color: #8d8048; outline: none; }
+.lk-box, :root[data-theme=light] .lk-box { background: #2c3531; border: 1.5px solid #3b4642; border-radius: 12px; }
+.lk-box:focus-within { border-color: #8d8048; }
+.lk-caret { background: #b2a56a; }
+.lk-body .seg2 { background: #2c3531; border-color: #3b4642; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lk-body .seg-ind { background: #3d4843; border-color: #4c5853; box-shadow: none; }
+.lk-body .seg-b { color: #9aa39f; }
+.lk-body .seg-b.on, .lk-body .seg-b:hover { color: #eef1ef; }
+.lk-mute, :root[data-theme=light] .lk-mute { background: #2c3531; border-color: #3b4642; color: #9aa39f; }
+.lk-mute[aria-pressed=true] { color: #b2a56a; }
+/* brass button, flat like the reference */
+.lk-go { color: #17140a; border: 1px solid #5e5327; background: linear-gradient(180deg, #a69a5e, #8d8048); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 18px -10px rgba(0,0,0,.6); }
+.lk-go .ic { --icon-accent: #17140a; color: #17140a; }
+.lk-spin { border-color: rgba(23,20,10,.3); border-top-color: #17140a; }
+.lk-field.s3 .lk-hint { color: #9fd9a8; }
+.lk-hint.bad, .lk-field.s1 .lk-hint, :root[data-theme=light] .lk-field.s1 .lk-hint, :root[data-theme=light] .lk-hint.bad { color: #ef8c7a; }
+.lk-body .callout { --glass-solid-2: #2c3531; }

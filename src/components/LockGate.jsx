@@ -138,11 +138,15 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
     <form ref={lock} className="lk" onSubmit={submit} noValidate>
       <svg ref={shackle} className="lk-shackle" viewBox="0 0 140 120" onPointerDown={rattle} aria-hidden="true">
         <defs>
-          <linearGradient id="lkBrass" x1="0" x2="1"><stop offset="0" stopColor="#6d5410" /><stop offset=".22" stopColor="#e9cf74" /><stop offset=".42" stopColor="#b8942c" /><stop offset=".7" stopColor="#f3dc8a" /><stop offset="1" stopColor="#6a510e" /></linearGradient>
-          <linearGradient id="lkShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /></linearGradient>
+          {/* aged brass tube, as in the reference: dark edges, soft centre highlight */}
+          <linearGradient id="lkBrass" x1="0" x2="1"><stop offset="0" stopColor="#3f371a" /><stop offset=".18" stopColor="#6f6331" /><stop offset=".42" stopColor="#b2a56a" /><stop offset=".55" stopColor="#8d8048" /><stop offset=".82" stopColor="#5e5327" /><stop offset="1" stopColor="#3a3217" /></linearGradient>
+          <linearGradient id="lkCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9a8d52" /><stop offset=".5" stopColor="#6c6030" /><stop offset="1" stopColor="#3f3719" /></linearGradient>
         </defs>
-        <path d="M30 120 V58 a40 40 0 0 1 80 0 V120" fill="none" stroke="url(#lkBrass)" strokeWidth="20" strokeLinecap="butt" />
-        <path d="M30 120 V58 a40 40 0 0 1 80 0 V120" fill="none" stroke="url(#lkShine)" strokeWidth="6" transform="translate(-3 -2)" opacity=".7" />
+        <path d="M34 114 V60 a36 36 0 0 1 72 0 V114" fill="none" stroke="#2a2410" strokeWidth="22" strokeOpacity=".45" transform="translate(0 2)" />
+        <path d="M34 114 V60 a36 36 0 0 1 72 0 V114" fill="none" stroke="url(#lkBrass)" strokeWidth="20" />
+        <path d="M30 58 a40 40 0 0 1 22 -34" fill="none" stroke="#e8dca3" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
+        <rect x="19" y="112" width="30" height="8" rx="4" fill="url(#lkCollar)" />
+        <rect x="91" y="112" width="30" height="8" rx="4" fill="url(#lkCollar)" />
       </svg>
 
       <div className="lk-body">
