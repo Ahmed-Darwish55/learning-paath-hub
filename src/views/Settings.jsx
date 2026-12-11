@@ -10,9 +10,16 @@ function MotionPreview({ less }) {
   return <span className={'mo-prev' + (less ? ' still' : '')} aria-hidden="true"><i /><b /></span>
 }
 
+const PALETTES = [
+  { id: 'forest', name: { ar: 'الغابة', en: 'Forest' }, hint: { ar: 'أخضر غامق + ليموني', en: 'Deep green + lime' } },
+  { id: 'brand', name: { ar: 'ألوان الشركة', en: 'Company' }, hint: { ar: 'أخضر الشركة + ذهبي', en: 'Brand green + gold' } },
+  { id: 'ocean', name: { ar: 'المحيط', en: 'Ocean' }, hint: { ar: 'كحلي + أكوا', en: 'Navy + aqua' } }
+]
+
 export default function Settings({ store }) {
   const { t, p, lang } = useT()
   const less = store.state.motion === 'less'
+  const pal = store.state.palette || 'forest'
   const sysReduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const [imp, setImp] = useState('')
   const theme = document.documentElement.dataset.theme
@@ -23,6 +30,16 @@ export default function Settings({ store }) {
     <section className="card settings-card">
       <div className="set-item"><b>{t('language')}</b><Seg value={lang} onChange={v => store.set('lang', v)} ariaLabel="language" items={[{ id: 'ar', label: 'عربي' }, { id: 'en', label: 'English' }]} /></div>
       <div className="set-item"><b>{t('theme')}</b><LiquidToggle on={theme === 'dark'} labelOff={t('solar')} labelOn={t('lunar')} onChange={(next, btn) => applyTheme(next ? 'dark' : 'light', btn, store)} /></div>
+      <div className="set-item set-palette">
+        <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'ألوان المنصة', en: 'Colours' })}</b>
+          <small className="muted">{p({ ar: 'اختار الطقم اللي يريّح عينك.', en: 'Pick the set that suits you.' })}</small></span>
+        <div className="pal-pick" role="radiogroup" aria-label={p({ ar: 'ألوان المنصة', en: 'Colours' })}>
+          {PALETTES.map(x => <button key={x.id} type="button" role="radio" aria-checked={pal === x.id} className={'pal-opt' + (pal === x.id ? ' on' : '')} data-pal={x.id} onClick={() => store.set('palette', x.id)}>
+            <span className="pal-sw" aria-hidden="true"><i className="a" /><i className="b" /><i className="c" /></span>
+            <span className="pal-t"><b>{p(x.name)}</b><small>{p(x.hint)}</small></span>
+          </button>)}
+        </div>
+      </div>
       <div className="set-item set-motion">
         <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'حركة أقل', en: 'Reduce motion' })}</b>
           <small className="muted">{p({ ar: 'بيوقف الأنيميشن الكبيرة.', en: 'Turns off the big animations.' })}</small>

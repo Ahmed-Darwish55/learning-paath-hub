@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Colour palettes — chosen in Settings (html[data-palette]); "forest" is the default in tokens.css.
+   Each palette swaps the brand primitives (green / pop / gold / night) and the surfaces,
+   so every component that uses tokens follows. Text on the pop colour is always dark (--on-lime).
+   ========================================================================== */
+
+/* ---------- Company: the brand green + gold from the owner's presentation ---------- */
+:root[data-palette=brand] {
+  --green: #3d7466; --green-deep: #29564a; --green-soft: #9fcbbd; --night: #142420;
+  --lime: #e8c547; --lime-hi: #f6dc78; --lime-lo: #c9a224; --on-lime: #2a2000; --mint: #4d9e86;
+  --gold: #b99c16; --gold-hi: #e3c64a; --gold-deep: #7a6508;
+}
+:root[data-palette=brand]:not([data-theme=dark]) {
+  --bg: #f3f5f4; --bg-2: #e3ebe7; --lime-ink: #765c00; --text: #17241f; --text-2: #34443e; --muted: #5b6a64;
+  --stage-ink: color-mix(in srgb, var(--green) 10%, transparent);
+}
+:root[data-palette=brand][data-theme=dark] {
+  --bg: #0c1513; --bg-2: #07100e; --lime-ink: #f3d462;
+  --glass-bg: rgba(29,44,40,.72); --glass-bg-2: rgba(32,48,43,.8); --glass-bg-3: rgba(37,54,49,.88);
+  --glass-solid: #18251f; --glass-solid-2: #1e2d28;
+}
+
+/* ---------- Ocean: deep navy and aqua, calm for long reading ---------- */
+:root[data-palette=ocean] {
+  --green: #1f6f8b; --green-deep: #155269; --green-soft: #8cc8dc; --night: #0c1824;
+  --lime: #5eead4; --lime-hi: #99f6e4; --lime-lo: #2dd4bf; --on-lime: #042f2e; --mint: #38bdf8;
+  --gold: #d9822b; --gold-hi: #ffaa5c; --gold-deep: #9a4f0c;
+}
+:root[data-palette=ocean]:not([data-theme=dark]) {
+  --bg: #f2f5f9; --bg-2: #e1e8f0; --lime-ink: #0f6b5f; --text: #0f1c26; --text-2: #2f3f4c; --muted: #586776;
+  --stage-ink: color-mix(in srgb, var(--green) 9%, transparent);
+  --selection: rgba(94,234,212,.35);
+}
+:root[data-palette=ocean][data-theme=dark] {
+  --bg: #080e16; --bg-2: #04080d; --lime-ink: #7ff5e1; --text-2: #c9d5df; --muted: #8b9aa8;
+  --glass-bg: rgba(22,34,48,.72); --glass-bg-2: rgba(26,39,54,.8); --glass-bg-3: rgba(31,45,62,.88);
+  --glass-solid: #131d29; --glass-solid-2: #182433;
+  --stage-ink: rgba(180,220,240,.06); --term-bg: #050a10;
+  --selection: rgba(94,234,212,.3);
+}
+
+/* ---------- Settings: palette picker (each card previews its own colours) ---------- */
+.set-palette { grid-template-columns: minmax(0, 1fr); padding-block: 14px; gap: 12px; }
+.set-palette > *:last-child { justify-self: stretch; }
+.pal-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pal-opt { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; border-radius: 18px; border: 1px solid var(--glass-border-out); background: var(--glass-bg-3); color: var(--text); font: inherit; text-align: start; cursor: pointer; box-shadow: inset 0 1px 0 var(--glass-hi);
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1), border-color .2s, box-shadow .2s; }
+.pal-opt:hover { transform: translateY(-2px); }
+.pal-opt:active { transform: scale(.96, .93); transition-duration: .1s; }
+.pal-opt.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 0 var(--glass-hi); }
+.pal-opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pal-sw { position: relative; flex: none; width: 46px; height: 46px; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.pal-sw i { position: absolute; }
+.pal-sw .a { inset: 0; }
+.pal-sw .b { inset: auto 0 0 0; height: 45%; }
+.pal-sw .c { width: 18px; height: 18px; border-radius: 50%; top: 7px; inset-inline-end: 7px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.pal-opt[data-pal=forest] .a { background: #f4f3ee; } .pal-opt[data-pal=forest] .b { background: #2f6f5e; } .pal-opt[data-pal=forest] .c { background: #c6f24d; }
+.pal-opt[data-pal=brand] .a { background: #f3f5f4; } .pal-opt[data-pal=brand] .b { background: #3d7466; } .pal-opt[data-pal=brand] .c { background: #e8c547; }
+.pal-opt[data-pal=ocean] .a { background: #f2f5f9; } .pal-opt[data-pal=ocean] .b { background: #1f6f8b; } .pal-opt[data-pal=ocean] .c { background: #5eead4; }
+.pal-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pal-t b { font-size: var(--fs-sm); }
+.pal-t small { font-size: var(--fs-2xs); color: var(--muted); }
+@media (max-width: 599px) { .pal-pick { grid-template-columns: minmax(0, 1fr); } }
