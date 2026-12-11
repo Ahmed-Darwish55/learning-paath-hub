@@ -131,7 +131,7 @@
 .live-pill .btn { min-height: 36px; }
 
 /* home: next-session card */
-.home-next { display: flex; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
+.home-next { display: flex; flex-direction: row !important; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
 .home-next .cd { display: flex; gap: 6px; direction: ltr; }
 .home-next .cd span { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 8px 6px; border-radius: 14px; background: var(--glass-bg-3); border: 1px solid var(--glass-border-out); box-shadow: inset 0 1px 0 var(--glass-hi); }
 .home-next .cd b { font: 800 24px/1 var(--font-display); color: var(--text); }

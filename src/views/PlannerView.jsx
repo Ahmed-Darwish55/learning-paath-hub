@@ -120,7 +120,7 @@ function WeekBoard({ assigned, lang }) {
             const first = s.items[0]
             return <div key={s.id} className="wb-block" style={{ top: top + '%', height: h + '%' }} title={s.items.map(w => itemTitle(w, lang)).join('\n')}>
               <span className="num" dir="ltr">{s.slot.start}</span>
-              {first && <small>{first.kind === 'lesson' ? `${first.l.si + 1}.${first.l.li + 1}` : pick(first.c.title, lang).split(' ')[0]}{s.items.length > 1 ? ` +${s.items.length - 1}` : ''}</small>}
+              {first && <small dir="ltr">{first.kind === 'lesson' ? `${first.l.si + 1}.${first.l.li + 1}` : pick(first.c.title, lang).split(' ')[0]}{s.items.length > 1 ? ` +${s.items.length - 1}` : ''}</small>}
             </div> })}
           {!x.list.length && <span className="wb-rest"><Icon name="moon" size={16} /></span>}
         </div>
