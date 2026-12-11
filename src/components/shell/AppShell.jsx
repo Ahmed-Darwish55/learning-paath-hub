@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Stage from './Stage.jsx'
 import Sidebar, { SideContent } from './Sidebar.jsx'
@@ -8,6 +8,7 @@ import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
 import { reduce } from '../../lib/motion.js'
+import { jellyMorph } from '../JellyMenu.jsx'
 
 function useMedia(q) {
   const [m, setM] = useState(() => matchMedia(q).matches)
@@ -22,18 +23,41 @@ export default function AppShell({ data, store, route, children }) {
   const stored = store.state.sidebar
   const mode = mobile ? 'none' : stored || (wide ? 'full' : 'rail')
   const [drawer, setDrawer] = useState(false)
-  const drawerRef = useRef()
-  useEffect(() => { setDrawer(false) }, [route.view, route.course, route.lesson])
+  const drawerRef = useRef(), drawerFrom = useRef(null), drawerTl = useRef(null), closing = useRef(false)
+  // the drawer opens exactly like the Apple menu: the pressed button travels as a drop to the drawer's centre,
+  // lands as a blob and relaxes into the panel; closing runs it back into the button.
+  const openDrawer = e => { drawerFrom.current = e?.currentTarget || null; closing.current = false; setDrawer(true) }
+  const closeDrawer = () => {
+    const el = drawerRef.current, from = drawerFrom.current
+    if (!drawer || closing.current) return
+    if (!el || !from || !document.contains(from) || reduce()) { setDrawer(false); return }
+    closing.current = true
+    drawerTl.current?.kill()
+    el.style.overflow = 'hidden'
+    const scrim = el.parentElement?.querySelector('.scrim'); if (scrim) gsap.to(scrim, { opacity: 0, duration: 0.3 })
+    drawerTl.current = jellyMorph(from, el, { reverse: true, items: el.querySelectorAll('.sb-scroll > *'), onComplete: () => { closing.current = false; setDrawer(false) } })
+  }
+  useEffect(() => { if (drawer) closeDrawer() }, [route.view, route.course, route.lesson])
   useEffect(() => {
-    const k = e => { if (e.target.closest('input,textarea,[contenteditable]')) return; if (e.key === '[' || e.key === ']') store.set('sidebar', mode === 'rail' ? 'full' : 'rail'); if (e.key === 'Escape') setDrawer(false) }
+    const k = e => { if (e.target.closest('input,textarea,[contenteditable]')) return; if (e.key === '[' || e.key === ']') store.set('sidebar', mode === 'rail' ? 'full' : 'rail'); if (e.key === 'Escape') closeDrawer() }
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
-  }, [mode])
-  useEffect(() => {
-    if (!drawer || !drawerRef.current) return
+  }, [mode, drawer])
+  useLayoutEffect(() => {
+    const el = drawerRef.current; if (!drawer || !el) return
     document.body.style.overflow = 'hidden'
-    if (!reduce()) gsap.fromTo(drawerRef.current, { xPercent: document.dir === 'rtl' ? 100 : -100 }, { xPercent: 0, duration: 0.32, ease: 'power3.out' })
-    drawerRef.current.querySelector('a,button')?.focus()
-    return () => { document.body.style.overflow = '' }
+    const from = drawerFrom.current
+    const scrim = el.parentElement?.querySelector('.scrim'); if (scrim) gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.35 })
+    if (reduce() || !from) { gsap.fromTo(el, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.25, clearProps: 'all' }) }
+    else {
+      const seed = el.querySelector('.jelly-seed'), tr = from.getBoundingClientRect()
+      if (seed) { seed.innerHTML = from.innerHTML; Object.assign(seed.style, { width: tr.width + 'px', height: tr.height + 'px', top: '0px', left: '0px' }) }
+      el.style.overflow = 'hidden'
+      const r = el.getBoundingClientRect()
+      drawerTl.current?.kill()
+      drawerTl.current = jellyMorph(from, el, { items: el.querySelectorAll('.sb-scroll > *'), toRect: r, clearProps: 'height,width,top,left', onComplete: () => { el.style.overflow = '' } })
+    }
+    el.querySelector('.sb-scroll a,.sb-scroll button')?.focus({ preventScroll: true })
+    return () => { document.body.style.overflow = ''; drawerTl.current?.kill(); if (from) gsap.set(from, { clearProps: 'visibility,transform' }) }
   }, [drawer])
   const shellRef = useRef(), contentRef = useRef()
   const prevMode = useRef(mode)
@@ -89,17 +113,18 @@ export default function AppShell({ data, store, route, children }) {
     <div ref={shellRef} className={'shell ' + mode}>
       {!mobile && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={() => store.set('sidebar', mode === 'rail' ? 'full' : 'rail')} />}
       <div className="main-col">
-        <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={() => setDrawer(true)} />
+        <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={openDrawer} />
         <main ref={contentRef} className="content" id="main">{children}</main>
         <footer className="foot muted">{t('dataNote')}</footer>
       </div>
     </div>
-    {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={() => setDrawer(true)} />}
+    {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} />}
     {mobile && drawer && <>
-      <div className="scrim" onClick={() => setDrawer(false)} />
+      <div className="scrim" onClick={closeDrawer} />
       <aside ref={drawerRef} className="drawer glass-3" role="dialog" aria-modal="true" aria-label={t('nav.path')}>
-        <button type="button" className="ibtn drawer-close" onClick={() => setDrawer(false)} aria-label="close"><Icon name="close" /></button>
-        <SideContent data={data} store={store} route={route} mode="full" onNav={() => setDrawer(false)} />
+        <div className="jelly-seed" aria-hidden="true" />
+        <button type="button" className="ibtn round drawer-close" onClick={closeDrawer} aria-label="close"><Icon name="close" /></button>
+        <SideContent data={data} store={store} route={route} mode="full" onNav={closeDrawer} />
       </aside>
     </>}
   </>

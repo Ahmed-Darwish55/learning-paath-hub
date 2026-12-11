@@ -208,9 +208,12 @@
 .tab-ring{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent-fill) calc(var(--v) * 360deg),var(--line-soft) 0);font-size:9px;color:var(--text)}
 .tab-ring b{width:19px;height:19px;border-radius:50%;background:var(--glass-solid);display:grid;place-items:center}
 .scrim{position:fixed;inset:0;z-index:var(--z-scrim);background:rgba(20,35,31,.45);backdrop-filter:blur(4px)}
-.drawer{position:fixed;top:10px;bottom:10px;inset-inline-start:10px;width:min(320px,86vw);border-radius:26px!important;z-index:var(--z-drawer);overflow:auto;padding:var(--sp-4) var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-3);border-radius:0 var(--r-xl) var(--r-xl) 0;border-inline-start:0}
+.drawer{position:fixed;top:14px;bottom:14px;inset-inline-start:14px;width:min(320px,86vw);border-radius:26px!important;z-index:var(--z-drawer);overflow:auto;padding:0;display:flex;flex-direction:column;box-sizing:border-box;will-change:top,left,width,height}
+.drawer .sb-scroll{padding:14px 12px 12px}
+.drawer>.jelly-seed{position:absolute;display:grid;place-items:center;pointer-events:none;opacity:0;z-index:3;color:var(--text-2)}
+.drawer>.jelly-seed>*{pointer-events:none}
 [dir=rtl] .drawer{border-radius:var(--r-xl) 0 0 var(--r-xl)}
-.drawer-close{position:absolute;top:12px;inset-inline-end:12px}
+.drawer-close{position:absolute;top:12px;inset-inline-end:12px;z-index:2}
 
 /* icon button */
 .ibtn{width:var(--target);height:var(--target);border-radius:12px;border:1px solid var(--glass-border-out);background:var(--glass-bg-3);box-shadow:inset 0 1px 0 var(--glass-hi);display:inline-grid;place-items:center;color:var(--text-2);cursor:pointer;flex:none;padding:0;font:inherit;transition:border-color var(--dur-fast),transform var(--dur-fast)}

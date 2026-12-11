@@ -37,6 +37,6 @@ export default function Tabbar({ isActive, ratio, onPath }) {
       <span style={{ position: 'absolute', inset: 0, filter: 'url(#tab-goo-f)' }}><i ref={dropA} className="tab-drop" /><i ref={dropB} className="tab-drop" /></span>
     </div>
     {ITEMS.map(([v, ic]) => <a key={v} href={'#' + v} data-tab={v} className={isActive(v) ? 'on' : ''} aria-current={isActive(v) ? 'page' : undefined} aria-label={t('nav.' + v)}><span className="tab-ic"><Icon name={ic} size={22} /></span></a>)}
-    <button type="button" data-tab="path" className={cur === 'path' ? 'on' : ''} onClick={onPath} aria-label={t('nav.path')}><span className="tab-ic tab-ring" style={{ '--v': ratio }}><b className="num">{Math.round(ratio * 100)}</b></span></button>
+    <button type="button" data-tab="path" className={cur === 'path' ? 'on' : ''} onClick={e => onPath(e)} aria-label={t('nav.path')}><span className="tab-ic tab-ring" style={{ '--v': ratio }}><b className="num">{Math.round(ratio * 100)}</b></span></button>
   </nav>
 }
