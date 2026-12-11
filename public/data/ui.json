@@ -85,6 +85,14 @@
     "settings": {
       "ar": "الإعدادات",
       "en": "Settings"
+    },
+    "plan": {
+      "ar": "جدول المذاكرة",
+      "en": "Study planner"
+    },
+    "notes": {
+      "ar": "دفتر الملاحظات",
+      "en": "Notebook"
     }
   },
   "daysLeft": {

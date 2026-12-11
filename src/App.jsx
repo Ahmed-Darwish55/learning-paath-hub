@@ -16,8 +16,11 @@ import TaskView from './views/TaskView.jsx'
 import Glossary from './views/Glossary.jsx'
 import Report from './views/Report.jsx'
 import Settings from './views/Settings.jsx'
+import NotebookView from './views/NotebookView.jsx'
+import PlannerView from './views/PlannerView.jsx'
+import LivePill from './components/LivePill.jsx'
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView }
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -57,6 +60,7 @@ export default function App() {
       <AppShell data={data} store={store} route={route}>
         <View key={location.hash} data={data} store={store} route={route} />
       </AppShell>
+      <LivePill data={data} store={store} route={route} />
     </LangCtx.Provider>
   )
 }

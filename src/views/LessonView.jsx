@@ -10,6 +10,7 @@ import { lessonsOf, lessonUrl } from '../lib/data.js'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
 import { LiquidButton, LiquidStepper } from '../components/liquid/Liquid.jsx'
+import Agenda from '../components/Agenda.jsx'
 
 export default function LessonView({ data, store, route }) {
   const { t, p } = useT()
@@ -17,9 +18,6 @@ export default function LessonView({ data, store, route }) {
   const all = c ? lessonsOf(c) : []
   const idx = all.findIndex(l => l.id === route.lesson)
   const l = all[idx]
-  const [note, setNote] = useState(() => store.state.notes[doneKey(route.course, route.lesson)] || '')
-  useEffect(() => { setNote(store.state.notes[doneKey(route.course, route.lesson)] || '') }, [route.lesson])
-  useEffect(() => { const h = setTimeout(() => store.setNote(doneKey(route.course, route.lesson), note), 400); return () => clearTimeout(h) }, [note])
   useEffect(() => { if (c && l) store.set('last', `#lesson-${c.id}-${l.id}`) }, [route.lesson])
   if (!l) return <p>404</p>
   const done = isDone(store.state, c.id, l.id)
@@ -48,6 +46,8 @@ export default function LessonView({ data, store, route }) {
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{t('openUdemy')}</JellyItem>
             <JellyItem icon="quiz" as="a" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} · {p(sec.title)}</JellyItem>
+            <JellyItem icon="edit" as="a" href={'#notes-' + c.id}>{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</JellyItem>
+            <JellyItem icon="calendar" as="a" href="#plan">{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</JellyItem>
             <JellyDivider />
             <JellyItem icon="check-circle" checked={done} onSelect={toggle}>{t('markDone')}</JellyItem>
           </JellyMenu>
@@ -68,7 +68,8 @@ export default function LessonView({ data, store, route }) {
           {l.work && <Callout kind="warn" title={t('work')} icon="briefcase"><Rich text={p(l.work)} /></Callout>}
         </div>}
         {l.tryIt && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('tryIt')}</h2></div><Steps steps={p(l.tryIt).map(x => ({ ar: x, en: x }))} p={p} /></section>}
-        <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="edit" />{t('notes')}</h2></div><p className="muted">{t('notesHint')}</p><textarea rows={4} value={note} onChange={e => setNote(e.target.value)} /></section>
+        <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
+          onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />
       </Reveal>
       <div className="navpair">
         {prev ? <a className="btn ghost" href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={18} className="ic-flip" style={{ transform: 'scaleX(-1)' }} />{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</a> : <span />}
