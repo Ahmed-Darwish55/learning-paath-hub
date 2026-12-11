@@ -86,11 +86,17 @@ export function toMarkdown(course, state, p, lang) {
   return out.join('\n')
 }
 
-export function download(name, text, type = 'text/plain') {
+// Inside a Claude artifact page plain downloads are blocked; its `downloads` capability saves files instead.
+let dlCap = null
+if (typeof window !== 'undefined' && window.claude?.use) dlCap = window.claude.use('downloads').catch(() => null)
+export async function download(name, text, type = 'text/plain') {
+  const cap = dlCap && await Promise.race([dlCap, new Promise(r => setTimeout(() => r(null), 300))])
+  if (cap) { try { await cap.save({ filename: name, data: text }); return true } catch { return false } }
   const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }))
   const a = Object.assign(document.createElement('a'), { href: url, download: name })
   document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
+  return true
 }
 
 export const timeOf = iso => { try { return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) } catch { return '' } }
