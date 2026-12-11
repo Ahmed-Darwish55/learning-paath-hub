@@ -1,5 +1,7 @@
-import { Suspense, useMemo } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import Loader from '../components/Loader.jsx'
+import { nextSession, fmtTime, fmtDate, fmtDur, slotsOf } from '../lib/schedule.js'
+import { flatAll, dueList } from '../lib/notebook.js'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Count, Ring, Bar, Callout, Notice } from '../components/ui.jsx'
@@ -11,6 +13,25 @@ import { streak, today, daysBetween } from '../lib/store.js'
 import { stepState } from '../components/shell/Sidebar.jsx'
 import { JourneyMap } from '../scenes/index.js'
 import { go } from '../lib/router.js'
+
+function NextSession({ data, store }) {
+  const { p, lang } = useT()
+  const plan = store.state.plan
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
+  const nx = plan && slotsOf(plan).length ? nextSession(plan, data.hub.path.deadline) : null
+  const due = dueList(flatAll(data, store.state)).length
+  if (!nx) return <a className="card link home-next" href="#plan"><span className="pl-way-ic"><Icon name="calendar" size={26} /></span><span className="t"><b>{p({ ar: 'اعمل جدول مذاكرتك', en: 'Set up your study plan' })}</b><small className="muted">{p({ ar: 'اختار ساعاتك والأيام، وخلّي الموبايل يفكّرك.', en: 'Pick your hours and days, and let your phone remind you.' })}</small></span><Icon name="chevron" size={18} className="ic-flip" /></a>
+  const ms = Math.max(0, nx.start.getTime() - now), running = nx.start.getTime() <= now
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60
+  return <section className="card home-next">
+    <span className="pl-way-ic"><Icon name="bell" size={26} /></span>
+    <span className="t"><b>{running ? p({ ar: 'جلسة المذاكرة شغالة دلوقتي', en: 'Your study session is on now' }) : p({ ar: 'جلسة المذاكرة الجاية', en: 'Next study session' })}</b>
+      <small className="muted">{fmtDate(nx.start, lang)} · <span className="num" dir="ltr">{fmtTime(nx.start, lang)}</span> · {fmtDur(nx.min, lang)}</small>
+      <span className="row" style={{ gap: 6 }}><a className="chip" href="#plan"><Icon name="calendar" size={14} />{p({ ar: 'الجدول', en: 'Plan' })}</a>{due > 0 && <a className="chip bad" href="#notes"><Icon name="edit" size={14} />{due} {p({ ar: 'للمراجعة', en: 'to review' })}</a>}</span></span>
+    {!running && <span className="cd" aria-label="countdown">{d > 0 && <span><b className="num">{d}</b><small>{p({ ar: 'يوم', en: 'd' })}</small></span>}<span><b className="num">{String(h).padStart(2, '0')}</b><small>{p({ ar: 'ساعة', en: 'h' })}</small></span><span><b className="num">{String(m).padStart(2, '0')}</b><small>{p({ ar: 'دقيقة', en: 'm' })}</small></span><span><b className="num">{String(sec).padStart(2, '0')}</b><small>{p({ ar: 'ثانية', en: 's' })}</small></span></span>}
+  </section>
+}
 
 export default function Home({ data, store }) {
   const { t, p, lang } = useT()
@@ -45,6 +66,8 @@ export default function Home({ data, store }) {
         </Suspense>
       </div>
     </section>
+
+    <NextSession data={data} store={store} />
 
     <div className="grid12 kpis">
       <div className="kpi glass col-3"><Icon name="calendar" /><span className="v"><Count to={left} /></span><span className="l">{t('daysLeft')} · {t('deadline')} {hub.path.deadline}</span><Bar value={1 - left / total} /></div>

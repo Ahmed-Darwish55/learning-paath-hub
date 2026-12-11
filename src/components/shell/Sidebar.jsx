@@ -185,6 +185,8 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
     {!rail && <span className="sb-sec">{t('sb.tools')}</span>}
     <nav className="sb-bottom" aria-label="more">
       <Row href="#path" icon={<Icon name="path" size={18} />} label={t('nav.path')} on={isActive('path')} cls="nav" />
+      <Row href="#plan" icon={<Icon name="calendar" size={18} />} label={t('nav.plan')} on={isActive('plan')} cls="nav" />
+      <Row href="#notes" icon={<Icon name="edit" size={18} />} label={t('nav.notes')} on={isActive('notes')} cls="nav" />
       <Row href="#glossary" icon={<Icon name="glossary" size={18} />} label={t('nav.glossary')} on={isActive('glossary')} cls="nav" />
       <Row href="#report" icon={<Icon name="report" size={18} />} label={t('nav.report')} on={isActive('report')} cls="nav" />
       <Row href="#settings" icon={<Icon name="settings" size={18} />} label={t('nav.settings')} on={isActive('settings')} cls="nav" />

@@ -1,0 +1,165 @@
+/* Agenda — a planner-style notebook page for one lesson.
+ * Visual: spiral binding, ruled paper with a margin line, desk-calendar date block, physical index tabs per kind.
+ * Motion: the page drops from the binder (3D hinge + bounce), new entries are "inked" in (3D flip + marker sweep),
+ * deleted entries tear away (fold + collapse), tabs and kind chips jelly-bounce. All menus use JellyMenu (Apple morph). */
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { Icon } from '../icons/index.jsx'
+import { useT } from '../lib/i18n.jsx'
+import { reduce } from '../lib/motion.js'
+import { Rich, toast } from './ui.jsx'
+import { LiquidButton, droplets } from './liquid/Liquid.jsx'
+import { JellyMenu, JellyItem, JellyDivider } from './JellyMenu.jsx'
+import { KINDS, kindOf, startReview, timeOf, dayOf } from '../lib/notebook.js'
+
+const KCOL = { note: '#4da3ff', key: '#e3c64a', question: '#8b7dff', todo: '#22c37a' }
+
+export function KindDot({ k, size = 30, done }) {
+  const kd = kindOf(k)
+  return <span className={'ag-dot k-' + k + (done ? ' done' : '')} style={{ width: size, height: size }} aria-hidden><Icon name={done ? 'check' : kd.icon} size={Math.round(size * 0.55)} accent="none" /></span>
+}
+
+/** One entry row (used by the lesson agenda and the course notebook). */
+export function Entry({ e, onUpdate, onDelete, compact, extra }) {
+  const { p, lang } = useT()
+  const li = useRef()
+  const [edit, setEdit] = useState(false)
+  const [txt, setTxt] = useState(e.text)
+  const kd = kindOf(e.k)
+  const checkable = e.k === 'todo' || e.k === 'question'
+  const toggleDone = ev => {
+    const btn = ev.currentTarget
+    if (!reduce()) gsap.fromTo(btn, { scale: 0.7 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' })
+    if (!e.done) droplets(btn, KCOL[e.k], 3)
+    onUpdate({ done: !e.done })
+  }
+  const remove = () => {
+    const el = li.current
+    if (!el || reduce()) { onDelete(); return }
+    gsap.timeline({ onComplete: onDelete })
+      .to(el, { rotateX: -75, y: -6, opacity: 0, transformOrigin: '50% 0%', duration: 0.38, ease: 'power2.in' })
+      .to(el, { height: 0, marginBlock: 0, paddingBlock: 0, duration: 0.28, ease: 'power2.inOut' }, '-=0.08')
+  }
+  const save = () => { const v = txt.trim(); if (!v) return; onUpdate({ text: v }); setEdit(false) }
+  return <li ref={li} className={'ag-e k-' + e.k + (e.done ? ' is-done' : '') + (e.pin ? ' is-pin' : '') + (compact ? ' compact' : '')} data-id={e.id} style={{ '--kc': KCOL[e.k] }}>
+    <span className="ag-time num" dir="ltr">{timeOf(e.at)}<small>{dayOf(e.at, lang)}</small></span>
+    {checkable
+      ? <button type="button" className="ag-check" aria-pressed={!!e.done} aria-label={p({ ar: e.done ? 'رجّعها مفتوحة' : 'علّم إنها خلصت', en: e.done ? 'Reopen' : 'Mark done' })} onClick={toggleDone}><KindDot k={e.k} done={e.done} /></button>
+      : <KindDot k={e.k} />}
+    <div className="ag-body">
+      <div className="ag-meta"><b className="ag-kind">{p({ ar: kd.ar, en: kd.en })}</b>
+        {e.pin && <span className="ag-tag pin"><Icon name="flag" size={12} accent="none" />{p({ ar: 'مثبّتة', en: 'Pinned' })}</span>}
+        {e.rv && <span className="ag-tag rv"><Icon name="calendar" size={12} accent="none" />{p({ ar: 'مراجعة', en: 'Review' })} <span className="num" dir="ltr">{e.rv.due.slice(5)}</span></span>}
+        {extra}
+      </div>
+      {edit
+        ? <div className="ag-edit"><textarea value={txt} rows={3} autoFocus onChange={ev => setTxt(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) save(); if (ev.key === 'Escape') setEdit(false) }} />
+            <div className="row"><button type="button" className="btn sm" onClick={save}><Icon name="check" size={16} />{p({ ar: 'احفظ', en: 'Save' })}</button><button type="button" className="btn sm ghost" onClick={() => { setTxt(e.text); setEdit(false) }}>{p({ ar: 'إلغاء', en: 'Cancel' })}</button></div></div>
+        : <p className="ag-txt"><Rich text={e.text} /></p>}
+    </div>
+    <JellyMenu align="end" width={230} label={p({ ar: 'خيارات الملاحظة', en: 'Entry options' })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="ibtn round ag-more" aria-label="more" {...props} onClick={toggle}><Icon name="more" size={18} /></button>}>
+      <JellyItem icon="edit" onSelect={() => { setTxt(e.text); setEdit(true) }}>{p({ ar: 'عدّل', en: 'Edit' })}</JellyItem>
+      <JellyItem icon="flag" checked={!!e.pin} onSelect={() => onUpdate({ pin: !e.pin })}>{p({ ar: e.pin ? 'شيل التثبيت' : 'ثبّتها فوق', en: e.pin ? 'Unpin' : 'Pin to top' })}</JellyItem>
+      <JellyItem icon="calendar" checked={!!e.rv} onSelect={() => { onUpdate({ rv: e.rv ? null : startReview() }); toast(p(e.rv ? { ar: 'اتشالت من المراجعة', en: 'Removed from review' } : { ar: 'هتظهرلك للمراجعة بكرة', en: 'You will review it tomorrow' })) }}>{p({ ar: e.rv ? 'شيلها من المراجعة' : 'ضيفها للمراجعة', en: e.rv ? 'Remove from review' : 'Add to review' })}</JellyItem>
+      {checkable && <JellyItem icon="check-circle" checked={!!e.done} onSelect={() => onUpdate({ done: !e.done })}>{p({ ar: 'خلصت', en: 'Done' })}</JellyItem>}
+      <JellyDivider />
+      <JellyItem icon="warning" tone="danger" onSelect={remove}>{p({ ar: 'امسح', en: 'Delete' })}</JellyItem>
+    </JellyMenu>
+  </li>
+}
+
+/** Animate freshly inserted entries (ink-in) — call with the list element and the new id. */
+function inkIn(listEl, id) {
+  const el = listEl?.querySelector(`[data-id="${id}"]`); if (!el || reduce()) return
+  gsap.timeline()
+    .fromTo(el, { rotateX: 70, y: -18, opacity: 0, transformOrigin: '50% 0%' }, { rotateX: 0, y: 0, opacity: 1, duration: 0.7, ease: 'elastic.out(1, 0.6)', clearProps: 'transform,opacity' })
+    .fromTo(el, { '--ink': 0 }, { '--ink': 1, duration: 0.6, ease: 'power2.out' }, 0.1)
+    .to(el, { '--ink': 0, duration: 0.8, ease: 'power1.in' }, 1.3)
+}
+
+export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title, subtitle, courseHref }) {
+  const { p, lang } = useT()
+  const [kind, setKind] = useState('note')
+  const [filter, setFilter] = useState('all')
+  const [txt, setTxt] = useState('')
+  const page = useRef(), list = useRef(), chips = useRef(), lastNew = useRef(null), tabs = useRef()
+  const now = new Date()
+  const counts = useMemo(() => Object.fromEntries(KINDS.map(k => [k.id, entries.filter(e => e.k === k.id).length])), [entries])
+  const shown = useMemo(() => [...entries].filter(e => filter === 'all' || e.k === filter).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.at).localeCompare(String(a.at))), [entries, filter])
+  const kd = kindOf(kind)
+
+  // page drops from the binder (3D hinge)
+  useLayoutEffect(() => {
+    const el = page.current; if (!el || reduce()) return
+    const tw = gsap.fromTo(el, { rotateX: -24, y: -10, opacity: 0.4, transformOrigin: '50% 0%' }, { rotateX: 0, y: 0, opacity: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)', clearProps: 'transform,opacity' })
+    return () => tw.kill()
+  }, [])
+  useLayoutEffect(() => { if (lastNew.current) { inkIn(list.current, lastNew.current); lastNew.current = null } }, [entries])
+
+  const pickKind = (id, ev) => {
+    setKind(id)
+    const b = ev.currentTarget
+    if (!reduce()) gsap.fromTo(b, { scaleX: 1.18, scaleY: 0.86 }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' })
+  }
+  const pickTab = (id, ev) => {
+    setFilter(id)
+    if (!reduce()) gsap.fromTo(ev.currentTarget, { x: 0 }, { keyframes: [{ x: lang === 'ar' ? -6 : 6, duration: 0.12, ease: 'power2.out' }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.4)' }] })
+    if (list.current && !reduce()) gsap.fromTo(list.current.children, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.03, ease: 'power2.out', clearProps: 'all' })
+  }
+  const add = () => {
+    const v = txt.trim(); if (!v) return
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+    lastNew.current = id
+    onAdd({ id, k: kind, text: v })
+    setTxt('')
+    if (filter !== 'all' && filter !== kind) setFilter('all')
+  }
+
+  return <section className="agenda" aria-label={p({ ar: 'أجندة الدرس', en: 'Lesson agenda' })}>
+    <div className="ag-binder" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>
+    <div className="ag-tabs" ref={tabs} role="tablist" aria-label={p({ ar: 'فلتر', en: 'Filter' })}>
+      <button type="button" role="tab" aria-selected={filter === 'all'} className={'ag-tab all' + (filter === 'all' ? ' on' : '')} onClick={e => pickTab('all', e)}><Icon name="lesson" size={15} accent="none" /><span>{p({ ar: 'الكل', en: 'All' })}</span><b className="num">{entries.length}</b></button>
+      {KINDS.map(k => <button key={k.id} type="button" role="tab" aria-selected={filter === k.id} className={'ag-tab k-' + k.id + (filter === k.id ? ' on' : '')} style={{ '--kc': KCOL[k.id] }} onClick={e => pickTab(k.id, e)}><Icon name={k.icon} size={15} accent="none" /><span>{p({ ar: k.ar, en: k.en })}</span><b className="num">{counts[k.id]}</b></button>)}
+    </div>
+    <div className="ag-page" ref={page}>
+      <header className="ag-head">
+        <div className="ag-date" aria-hidden>
+          <span className="ag-date-top">{now.toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long' })}</span>
+          <b className="num">{now.getDate()}</b>
+          <span className="ag-date-bot">{now.toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long' })}</span>
+        </div>
+        <div className="ag-title">
+          <span className="eyebrow"><Icon name="edit" size={15} />{p({ ar: 'أجندة الدرس', en: 'Lesson agenda' })}</span>
+          <h2 className="h2">{title}</h2>
+          {subtitle && <p className="muted">{subtitle}</p>}
+        </div>
+        {courseHref && <a className="btn sm ghost ag-book-link" href={courseHref}><Icon name="lesson" size={16} />{p({ ar: 'دفتر الكورس كله', en: 'Whole course notebook' })}</a>}
+      </header>
+
+      <div className="ag-compose" style={{ '--kc': KCOL[kind] }}>
+        <div className="ag-kinds" ref={chips} role="radiogroup" aria-label={p({ ar: 'نوع الملاحظة', en: 'Entry type' })}>
+          {KINDS.map(k => <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} className={'ag-kind-chip k-' + k.id + (kind === k.id ? ' on' : '')} style={{ '--kc': KCOL[k.id] }} onClick={e => pickKind(k.id, e)}><Icon name={k.icon} size={16} accent="none" /><span>{p({ ar: k.ar, en: k.en })}</span></button>)}
+        </div>
+        <div className="ag-input">
+          <textarea rows={2} value={txt} placeholder={p({ ar: kd.hintAr, en: kd.hintEn }) + ' …'} aria-label={p({ ar: 'اكتب الملاحظة', en: 'Write the entry' })}
+            onChange={e => setTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) add() }} />
+          <LiquidButton size="sm" color={{ note: 'info', key: 'gold', question: 'violet', todo: 'ok' }[kind]} icon="plus" label={p({ ar: 'ضيف', en: 'Add' })} doneLabel={p({ ar: 'اتضافت', en: 'Added' })} revert={700} disabled={!txt.trim()} onAction={add} />
+        </div>
+        <small className="muted ag-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {p({ ar: 'للإضافة بسرعة', en: 'to add quickly' })}</small>
+      </div>
+
+      {shown.length
+        ? <ol className="ag-list" ref={list}>{shown.map(e => <Entry key={e.id} e={e} onUpdate={patch => onUpdate(e.id, patch)} onDelete={() => onDelete(e.id)} />)}</ol>
+        : <div className="ag-empty">
+            <svg viewBox="0 0 160 110" width="160" height="110" aria-hidden className="ag-empty-art">
+              <rect x="22" y="14" width="96" height="80" rx="8" className="pa" />
+              <path d="M34 34h70M34 48h70M34 62h52M34 76h40" className="ln" />
+              <path d="M116 22l22-10 6 12-22 10z" className="pen" /><path d="M116 22l-6 14 12-2" className="pen" />
+              <circle cx="130" cy="84" r="12" className="dot" /><path d="M125 84l4 4 7-8" className="ck" />
+            </svg>
+            <b>{filter === 'all' ? p({ ar: 'الصفحة لسه فاضية', en: 'This page is still empty' }) : p({ ar: 'مفيش حاجة من النوع ده', en: 'Nothing of this type yet' })}</b>
+            <span className="muted">{p({ ar: 'اختار النوع واكتب أول سطر. كل حاجة بتتحفظ على جهازك.', en: 'Pick a type and write the first line. Everything is saved on this device.' })}</span>
+          </div>}
+    </div>
+  </section>
+}

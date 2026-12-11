@@ -23,6 +23,12 @@ export default function CourseView({ data, store, route }) {
       </div>
     </div>
     {c.status !== 'ready' && <Notice id={'status-'+c.id} kind={c.status === 'session' ? 'info' : 'warn'} title={c.status === 'session' ? t('session') : t('soon')}>{p(c.scope)}</Notice>}
+    {c.sections.length > 0 && <a className="card link nb-cta" href={'#notes-' + c.id}>
+      <span className="nb-cta-ic"><Icon name="lesson" size={26} /></span>
+      <span className="stack" style={{ gap: 2, flex: 1 }}><b>{p({ ar: 'دفتر ملاحظات الكورس + مراجعة النهاية', en: 'Course notebook + end-of-course review' })}</b><small className="muted">{p({ ar: 'كل ملاحظاتك وأسئلتك ومهامك متجمعة، مع checklist قبل المهمة العملية.', en: 'All your notes, questions and to-dos, with a checklist before the hands-on task.' })}</small></span>
+      <span className="chip num">{Object.entries(st.book || {}).filter(([k]) => k.endsWith('@' + c.id)).reduce((a, [, v]) => a + v.length, 0)}</span>
+      <Icon name="chevron" size={18} className="ic-flip" />
+    </a>}
     {c.sections.map((sec, si) => { const done = sec.lessons.filter(l => isDone(st, c.id, l.id)).length
       const Hero = heroFor(sec.id)
       return <Reveal key={sec.id} className="stack section-block" k={sec.id}>

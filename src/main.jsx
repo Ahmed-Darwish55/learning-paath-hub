@@ -11,4 +11,9 @@ import './styles/jelly.css'
 import './styles/liquid.css'
 import './styles/seg.css'
 import './styles/scroll.css'
+import './styles/agenda.css'
+import './styles/planner.css'
+import { registerSW } from './lib/reminders.js'
 createRoot(document.getElementById('root')).render(<App />)
+// installable app + offline + reminder taps (skipped in dev and inside iframes)
+if (import.meta.env.PROD) addEventListener('load', () => registerSW())

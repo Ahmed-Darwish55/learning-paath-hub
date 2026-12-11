@@ -31,7 +31,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
     }
     if (route.view === 'quiz') { const sec = c.sections.find(s => s.id === route.section); if (sec) crumbs.push({ label: t('quiz') + ' · ' + p(sec.title) }); const q = store.state.quiz[c.id + '-' + route.section]; if (q) slot = <span className="chip gold num">{t('best')} {q.best}/{q.total}</span> }
   }
-  if (['path', 'glossary', 'report', 'settings', 'task'].includes(route.view)) crumbs.push({ label: t('nav.' + route.view) })
+  if (['path', 'glossary', 'report', 'settings', 'task', 'notes', 'plan'].includes(route.view)) crumbs.push({ label: t('nav.' + route.view) })
   if (route.view === 'home') { const n = Object.keys(store.state.done || {}).length; slot = <span className="chip num">{n} {t('lessonsDone')}</span> }
   const dock = useRef(), bump = useRef(), tip = useRef(), hot = useRef(null)
   const ITEM = '.crumb a, .crumb .cur, .island-act, .island-btn, .tb-slot > *'

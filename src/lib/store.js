@@ -1,15 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const KEY = 'learningHub.v1'
-const blank = { version: 1, done: {}, quiz: {}, notes: {}, tasks: {}, card: {}, last: null, lang: null, theme: null }
+const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, last: null, lang: null, theme: null }
 
 let storageOk = true
 function read() {
-  try { return { ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') } } catch { storageOk = false; return { ...blank } }
+  try { return migrate({ ...blank, ...JSON.parse(localStorage.getItem(KEY) || '{}') }) } catch { storageOk = false; return { ...blank } }
+}
+/** v1 kept one free-text note per lesson in `notes`; the agenda keeps a list of typed entries in `book`. */
+function migrate(s) {
+  const book = { ...(s.book || {}) }
+  let moved = false
+  for (const [k, txt] of Object.entries(s.notes || {})) {
+    if (!txt || !String(txt).trim() || book[k]?.length) continue
+    book[k] = [{ id: 'm' + Math.random().toString(36).slice(2, 8), k: 'note', text: String(txt).trim(), at: new Date().toISOString() }]
+    moved = true
+  }
+  return moved ? { ...s, book, notes: {} } : s
 }
 function write(s) {
   try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { storageOk = false }
 }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
 /** Single source of truth for user progress. Debounced writes; falls back to memory if storage is blocked. */
@@ -27,8 +39,12 @@ export function useStore() {
     setQuiz: (id, score, total) => update(s => { const o = s.quiz[id] || { best: 0, attempts: 0 }; return { quiz: { ...s.quiz, [id]: { best: Math.max(o.best, score), last: score, total, attempts: o.attempts + 1, date: today() } } } }),
     toggleTask: id => update(s => ({ tasks: { ...s.tasks, [id]: !s.tasks[id] } })),
     setCard: (id, v) => update(s => ({ card: { ...s.card, [id]: v } })),
-    replace: next => setState({ ...blank, ...next }),
-    reset: () => setState({ ...blank, lang: state.lang, theme: state.theme })
+    addEntry: (key, e) => update(s => ({ book: { ...s.book, [key]: [{ id: uid(), at: new Date().toISOString(), ...e }, ...(s.book[key] || [])] } })),
+    updEntry: (key, id, patch) => update(s => ({ book: { ...s.book, [key]: (s.book[key] || []).map(x => x.id === id ? { ...x, ...patch, upd: new Date().toISOString() } : x) } })),
+    delEntry: (key, id) => update(s => { const l = (s.book[key] || []).filter(x => x.id !== id); const b = { ...s.book }; l.length ? (b[key] = l) : delete b[key]; return { book: b } }),
+    setPlan: plan => update(() => ({ plan })),
+    replace: next => setState(migrate({ ...blank, ...next })),
+    reset: () => setState({ ...blank, lang: state.lang, theme: state.theme, plan: state.plan })
   }
   return api
 }

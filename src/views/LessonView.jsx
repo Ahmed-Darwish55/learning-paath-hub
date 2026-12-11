@@ -10,6 +10,8 @@ import { lessonsOf, lessonUrl } from '../lib/data.js'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
 import { LiquidButton, LiquidStepper } from '../components/liquid/Liquid.jsx'
+import Agenda from '../components/Agenda.jsx'
+import { openSide, follow, focusSide, closeSide, useStudyMode, isMobile } from '../lib/studyMode.js'
 
 export default function LessonView({ data, store, route }) {
   const { t, p } = useT()
@@ -17,10 +19,9 @@ export default function LessonView({ data, store, route }) {
   const all = c ? lessonsOf(c) : []
   const idx = all.findIndex(l => l.id === route.lesson)
   const l = all[idx]
-  const [note, setNote] = useState(() => store.state.notes[doneKey(route.course, route.lesson)] || '')
-  useEffect(() => { setNote(store.state.notes[doneKey(route.course, route.lesson)] || '') }, [route.lesson])
-  useEffect(() => { const h = setTimeout(() => store.setNote(doneKey(route.course, route.lesson), note), 400); return () => clearTimeout(h) }, [note])
   useEffect(() => { if (c && l) store.set('last', `#lesson-${c.id}-${l.id}`) }, [route.lesson])
+  const study = useStudyMode()
+  useEffect(() => { if (c && l) follow(lessonUrl(c, l)) }, [route.lesson])
   if (!l) return <p>404</p>
   const done = isDone(store.state, c.id, l.id)
   const prev = all[idx - 1], next = all[idx + 1]
@@ -43,16 +44,27 @@ export default function LessonView({ data, store, route }) {
         <p className="sub-en ltr">{l.title}</p>
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
-          <LiquidButton color="info" icon="play" label={t('openUdemy')} href={lessonUrl(c, l)} target="_blank" revert={900} />
+          <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={isMobile() ? t('openUdemy') : p({ ar: 'ذاكر جنب Udemy', en: 'Study beside Udemy' })} revert={900} /></span>
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{t('openUdemy')}</JellyItem>
             <JellyItem icon="quiz" as="a" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} · {p(sec.title)}</JellyItem>
+            <JellyItem icon="edit" as="a" href={'#notes-' + c.id}>{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</JellyItem>
+            <JellyItem icon="calendar" as="a" href="#plan">{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</JellyItem>
             <JellyDivider />
             <JellyItem icon="check-circle" checked={done} onSelect={toggle}>{t('markDone')}</JellyItem>
           </JellyMenu>
         </div>
       </header>
+
+      {study && <div className="study-bar glass" role="status">
+        <span className="study-split" aria-hidden><i /><i /></span>
+        <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p({ ar: 'وضع المذاكرة شغال', en: 'Study mode is on' })}</b>
+          <small className="muted">{p({ ar: 'المحاضرة مفتوحة في الشباك اللي جنبك، وبتتغير لوحدها لما تروح للدرس الجاي.', en: 'The lecture is in the window beside you and follows you to the next lesson.' })}</small>
+          <small className="muted">{p({ ar: 'على Windows دوس', en: 'On Windows press' })} <kbd dir="ltr">Win + {document.dir === 'rtl' ? '→' : '←'}</kbd> {p({ ar: 'هنا، عشان الـ Hub ياخد النص التاني.', en: 'here so the hub takes the other half.' })}</small></span>
+        <button type="button" className="btn sm ghost" onClick={focusSide}><Icon name="play" size={15} />{p({ ar: 'روح للفيديو', en: 'Go to video' })}</button>
+        <button type="button" className="ibtn round" aria-label={p({ ar: 'اقفل', en: 'Close' })} onClick={closeSide}><Icon name="close" size={16} /></button>
+      </div>}
 
       {Scene && <Suspense fallback={<Loader height={260} />}><Scene key={l.id} /></Suspense>}
 
@@ -68,7 +80,8 @@ export default function LessonView({ data, store, route }) {
           {l.work && <Callout kind="warn" title={t('work')} icon="briefcase"><Rich text={p(l.work)} /></Callout>}
         </div>}
         {l.tryIt && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('tryIt')}</h2></div><Steps steps={p(l.tryIt).map(x => ({ ar: x, en: x }))} p={p} /></section>}
-        <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="edit" />{t('notes')}</h2></div><p className="muted">{t('notesHint')}</p><textarea rows={4} value={note} onChange={e => setNote(e.target.value)} /></section>
+        <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
+          onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />
       </Reveal>
       <div className="navpair">
         {prev ? <a className="btn ghost" href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={18} className="ic-flip" style={{ transform: 'scaleX(-1)' }} />{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</a> : <span />}
