@@ -126,3 +126,4 @@ html[data-motion=less] .lk-ch, html[data-motion=less] .is-broken .lk-box { trans
 /* everything the field throws stays inside the lock: falling dots disappear at the body edge */
 .lk-body { overflow: hidden; }
 .lk-shackle { overflow: visible; }
+.lk-shackle { width: 58%; }
