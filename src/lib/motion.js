@@ -1,7 +1,8 @@
 // GSAP presets (DESIGN.md §6). Every preset respects prefers-reduced-motion by setting final values instantly.
 import gsap from 'gsap'
 
-export const reduce = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+// "less motion": the OS setting OR the learner's own choice in Settings (html[data-motion="less"])
+export const reduce = () => (typeof document !== 'undefined' && document.documentElement.dataset.motion === 'less') || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)
 
 /** Page / section enter: children fade+lift in sequence. Returns a cleanup. */
 export function pageEnter(el, { stagger = 0.06, y = 16 } = {}) {

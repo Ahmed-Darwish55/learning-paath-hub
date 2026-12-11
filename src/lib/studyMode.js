@@ -35,3 +35,22 @@ export function useStudyMode() {
   useEffect(() => { subs.add(setOpen); return () => subs.delete(setOpen) }, [])
   return open
 }
+
+// ---- phones: no floating windows, so the hub keeps an in-page "now watching" dock instead ----
+// The lecture opens in the Udemy app / a tab (where the phone's own Picture-in-Picture can float it),
+// and the hub remembers the session so the dock can show elapsed time, jump back and mark the lesson done.
+const MKEY = 'lh.watch'
+const msubs = new Set()
+export const mobileSession = () => { try { return JSON.parse(sessionStorage.getItem(MKEY) || 'null') } catch { return null } }
+const memit = () => { const s = mobileSession(); msubs.forEach(f => f(s)) }
+export function startMobile(url, key) {
+  try { sessionStorage.setItem(MKEY, JSON.stringify({ url, key, at: Date.now() })) } catch {}
+  memit()
+  window.open(url, '_blank', 'noopener')
+}
+export function endMobile() { try { sessionStorage.removeItem(MKEY) } catch {} memit() }
+export function useMobileSession() {
+  const [s, setS] = useState(mobileSession)
+  useEffect(() => { msubs.add(setS); return () => msubs.delete(setS) }, [])
+  return s
+}

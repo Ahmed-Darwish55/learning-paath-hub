@@ -8,7 +8,8 @@ import { Reveal, Count, Ring, Bar, Callout, Notice } from '../components/ui.jsx'
 import { Icon } from '../icons/index.jsx'
 import Chart, { useChartTheme } from '../components/Chart.jsx'
 import { minutesPerDay, daysGauge } from '../lib/charts.js'
-import { overall, nextLessons, daysLeft, currentStep, courseStats, quizAvg } from '../lib/progress.js'
+import { overall, nextLessons, daysLeft, currentStep, courseStats, quizAvg, resumeLesson, firstQuiz } from '../lib/progress.js'
+import { reduce } from '../lib/motion.js'
 import { streak, today, daysBetween } from '../lib/store.js'
 import { stepState } from '../components/shell/Sidebar.jsx'
 import { JourneyMap } from '../scenes/index.js'
@@ -49,16 +50,28 @@ export default function Home({ data, store }) {
   const states = Object.fromEntries(hub.path.steps.map(s => [s.id, stepState(s, step, st, courses)]))
   const first = p(hub.owner.name).split(' ')[0]
   const sk = streak(st.done)
+  const res = resumeLesson(data, st)
+  const fq = firstQuiz(data, st)
+  // light 3D: the resume button leans toward the pointer
+  const tilt = e => { if (reduce() || e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; e.currentTarget.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); e.currentTarget.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg') }
+  const untilt = e => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg') }
   return <Reveal className="view">
     <section className="hero-glass glass">
       <div className="hero-txt">
         <span className="eyebrow"><Icon name="path" size={16} />{p(hub.path.title)}</span>
         <h1 className="h1 display">{p({ ar: `أهلًا ${first}`, en: `Hi ${first}` })}</h1>
         <p className="lead">{p({ ar: `انت في الخطوة ${step.n} من ${hub.path.steps.length}: `, en: `You are on step ${step.n} of ${hub.path.steps.length}: ` })}<b>{p(step.title)}</b></p>
-        <div className="row">
-          {next[0] && <LiquidButton color="gold" icon="play" label={`${st.last ? t('resume') : t('open')}: ${p({ ar: next[0].l.ar, en: next[0].l.title })}`} href={`#lesson-${next[0].c.id}-${next[0].l.id}`} />}
-          <a className="btn ghost" href={'#task-' + step.task}><Icon name="task" size={18} />{t('nav.task')}</a>
-        </div>
+        {res && <a className="resume" href={`#lesson-${res.c.id}-${res.l.id}`} onPointerMove={tilt} onPointerLeave={untilt}>
+          <span className="resume-orb" style={{ '--r': res.i / Math.max(1, res.n) }} aria-hidden="true"><Icon name="play" size={24} /></span>
+          <span className="resume-t">
+            <small className="resume-eyebrow">{res.fresh ? p({ ar: 'ابدأ رحلتك', en: 'Start your journey' }) : p({ ar: 'كمّل من حيث وقفت', en: 'Continue where you left off' })}</small>
+            <b>{p({ ar: res.l.ar, en: res.l.title })}</b>
+            <small className="resume-meta"><bdi>{p(res.c.title)}</bdi><i aria-hidden="true">·</i><bdi>{p({ ar: `درس ${res.i + 1} من ${res.n}`, en: `Lesson ${res.i + 1} of ${res.n}` })}</bdi><i aria-hidden="true">·</i><bdi>{res.l.min} {t('minutes')}</bdi></small>
+          </span>
+          <span className="resume-go" aria-hidden="true"><Icon name="chevron" size={20} className="ic-flip" /></span>
+          <i className="resume-shine" aria-hidden="true" />
+        </a>}
+        <a className="hero-link" href={'#task-' + step.task}><Icon name="task" size={16} />{p({ ar: 'مهمة الخطوة دي', en: "This step's task" })}</a>
       </div>
       <div className="hero-map">
         <Suspense fallback={<Loader height={220} />}>
@@ -72,7 +85,9 @@ export default function Home({ data, store }) {
     <div className="grid12 kpis">
       <div className="kpi glass col-3"><Icon name="calendar" /><span className="v"><Count to={left} /></span><span className="l">{t('daysLeft')} · {t('deadline')} {hub.path.deadline}</span><Bar value={1 - left / total} /></div>
       <div className="kpi glass col-3"><Icon name="check-circle" /><span className="v"><Count to={all.done} /><small className="muted"> / {all.total}</small></span><span className="l">{t('lessonsDone')}</span><Bar value={all.ratio} /></div>
-      <div className="kpi glass col-3"><Icon name="quiz" /><span className="v">{avg == null ? '—' : <Count to={avg} suffix="%" />}</span><span className="l">{t('quizAvg')}</span><Bar value={(avg || 0) / 100} /></div>
+      {avg == null
+        ? <a className="kpi glass col-3 kpi-empty" href={fq?.href || '#courses'}><Icon name="quiz" /><span className="kpi-empty-t"><b>{p({ ar: 'لسه مفيش اختبارات', en: 'No quizzes yet' })}</b><small>{p({ ar: 'حل أول اختبار وهتشوف متوسطك هنا.', en: 'Take your first quiz to see your average here.' })}</small></span><span className="l">{t('quizAvg')}</span><span className="kpi-cta">{p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })}<Icon name="chevron" size={14} className="ic-flip" /></span></a>
+        : <div className="kpi glass col-3"><Icon name="quiz" /><span className="v"><Count to={avg} suffix="%" /></span><span className="l">{t('quizAvg')}</span><Bar value={avg / 100} /></div>}
       <div className="kpi glass col-3"><Icon name="streak" accent="gold" /><span className="v"><Count to={sk} /></span><span className="l">{t('streak')}</span><div className="dots-week">{[...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const on = Object.values(st.done).includes(k); return <i key={i} className={on ? 'on' : ''} title={k} /> })}</div></div>
     </div>
 
@@ -81,7 +96,7 @@ export default function Home({ data, store }) {
         <div className="sec-h"><h2 className="h2"><Icon name="clock" />{t('today')}</h2><span className="chip gold num">{mins} {t('minutes')}</span></div>
         <p className="muted">{t('todayHint')}</p>
         <div className="stack" style={{ gap: 8 }}>
-          {next.map(({ c, l }, i) => <a key={c.id + l.id} className="lrow" href={`#lesson-${c.id}-${l.id}`}><span className="chk num">{i + 1}</span><span className="t"><b>{p({ ar: l.ar, en: l.title })}</b><small>{p(c.title)} · {l.min} {t('minutes')}</small></span><Icon name="chevron" size={18} className="ic-flip" /></a>)}
+          {next.map(({ c, l }, i) => <a key={c.id + l.id} className="lrow" href={`#lesson-${c.id}-${l.id}`}><span className="chk num">{i + 1}</span><span className="t"><b>{p({ ar: l.ar, en: l.title })}</b><small><bdi>{p(c.title)}</bdi> · <bdi>{l.min} {t('minutes')}</bdi></small></span><Icon name="chevron" size={18} className="ic-flip" /></a>)}
           {next.length === 0 && <Callout kind="ok" title={t('done')}>{p({ ar: 'خلصت كل الدروس المتاحة.', en: 'All available lessons are done.' })}</Callout>}
         </div>
       </section>

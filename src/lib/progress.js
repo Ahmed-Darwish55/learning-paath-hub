@@ -40,3 +40,30 @@ export function quizAvg(state) {
   const v = Object.values(state.quiz).filter(q => q.total)
   return v.length ? Math.round((v.reduce((a, q) => a + q.best / q.total, 0) / v.length) * 100) : null
 }
+
+/** Where "Continue where you left off" should land: the last opened lesson if it is not done yet,
+ *  otherwise the lesson right after it, otherwise the first open lesson on the path. */
+export function resumeLesson(data, state) {
+  const h = state.last || ''
+  for (const c of Object.values(data.courses)) {
+    if (!h.startsWith(`#lesson-${c.id}-`)) continue
+    const all = lessonsOf(c), i = all.findIndex(l => h === `#lesson-${c.id}-${l.id}`)
+    if (i < 0) break
+    if (!isDone(state, c.id, all[i].id)) return { c, l: all[i], i, n: all.length, fresh: false }
+    const nx = all.slice(i + 1).find(l => !isDone(state, c.id, l.id))
+    if (nx) return { c, l: nx, i: all.indexOf(nx), n: all.length, fresh: false }
+  }
+  const f = nextLessons(data, state, 1)[0]
+  if (!f) return null
+  const all = lessonsOf(f.c)
+  return { ...f, i: all.findIndex(l => l.id === f.l.id), n: all.length, fresh: !h }
+}
+
+/** First section quiz the learner has not taken yet (for empty states that point to the next action). */
+export function firstQuiz(data, state) {
+  for (const step of data.hub.path.steps) for (const cid of step.courses) {
+    const c = data.courses[cid]; if (!c) continue
+    for (const s of c.sections || []) if (s.quiz?.length && !state.quiz[c.id + '-' + s.id]) return { href: `#quiz-${c.id}-${s.id}`, c, s }
+  }
+  return null
+}

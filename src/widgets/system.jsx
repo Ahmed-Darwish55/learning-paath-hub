@@ -6,7 +6,7 @@ import { Fig } from './basics.jsx'
 
 const L = (ar, en) => ({ ar, en })
 const box = { border: '1px solid var(--line)', borderRadius: 10, padding: '10px 12px', background: 'var(--surface-2)' }
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+import { reduce as still } from '../lib/motion.js'
 
 /** Clickable segments of a one-line sample; each segment explains itself. */
 function Decoder({ title, cap, parts }) {

@@ -11,10 +11,11 @@ import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
 import { LiquidButton, LiquidStepper } from '../components/liquid/Liquid.jsx'
 import Agenda from '../components/Agenda.jsx'
+import { MobileStudyButton, StudyDock } from '../components/StudyDock.jsx'
 import { openSide, follow, focusSide, closeSide, useStudyMode, isMobile } from '../lib/studyMode.js'
 
 export default function LessonView({ data, store, route }) {
-  const { t, p } = useT()
+  const { t, p, lang } = useT()
   const c = data.courses[route.course]
   const all = c ? lessonsOf(c) : []
   const idx = all.findIndex(l => l.id === route.lesson)
@@ -33,18 +34,18 @@ export default function LessonView({ data, store, route }) {
     <article className="stack" style={{ gap: 'var(--sp-6)' }}>
       <header className="lesson-head glass">
         <div className="row chips-row">
-          <span className="chip"><Icon name="lesson" size={14} />{t('section')} {l.si + 1} · {t('lesson')} {l.li + 1}</span>
-          <span className="chip"><Icon name="clock" size={14} />{l.min} {t('minutes')}</span>
+          <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
-          {done && <span className="chip ok"><Icon name="check-circle" size={14} />{t('done')}</span>}
           <span className="spacer" />
           <LiquidStepper value={l.li + 1} min={1} max={sec.lessons.length} label={p(sec.title)} format={v => `${v} / ${sec.lessons.length}`} onChange={v => { const tgt = sec.lessons[v - 1]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
         </div>
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
-        <p className="sub-en ltr">{l.title}</p>
+        {lang !== 'en' && <p className="sub-en ltr">{l.title}</p>}
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
-          <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={isMobile() ? t('openUdemy') : p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>
+          {isMobile()
+            ? <MobileStudyButton url={lessonUrl(c, l)} lessonKey={doneKey(c.id, l.id)} label={p({ ar: 'شغّل الفيديو', en: 'Play video' })} />
+            : <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>}
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{t('openUdemy')}</JellyItem>
@@ -84,9 +85,10 @@ export default function LessonView({ data, store, route }) {
           onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />
       </Reveal>
       <div className="navpair">
-        {prev ? <a className="btn ghost" href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={18} className="ic-flip" style={{ transform: 'scaleX(-1)' }} />{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</a> : <span />}
+        {prev ? <a className="btn ghost nav-prev" title={p({ ar: prev.ar, en: prev.title })} href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={18} className="ic-flip" style={{ transform: 'scaleX(-1)' }} /><span className="nav-prev-t">{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</span></a> : <span />}
         {next ? <LiquidButton color="lime" icon="chevron" label={t('markDone') + ' · ' + t('next')} href={`#lesson-${c.id}-${next.id}`} onAction={() => { if (!done) toggle() }} /> : <LiquidButton color="gold" icon="quiz" label={t('quiz')} href={`#quiz-${c.id}-${sec.id}`} />}
       </div>
+      <StudyDock lessonKey={doneKey(c.id, l.id)} title={p({ ar: l.ar, en: l.title })} minutes={l.min} done={done} onDone={() => { if (!done) toggle() }} />
     </article>
     <aside className="lesson-rail noprint">
       <div className="card" style={{ gap: 10 }}>
