@@ -8,9 +8,99 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script>try{var s=JSON.parse(localStorage.getItem('learningHub.v1')||'{}');var t=s.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(s.lang==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
+<style>#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:var(--sp-bg);color:var(--sp-text);font-family:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;--sp-bg:#f3f6f4;--sp-text:#14231f;--sp-ink:#2f4a41;--sp-line:#9db3a9;--sp-panel:#ffffff;--sp-term:#14231f;--sp-lime:#7aa800;--sp-sky:#2f7fd1;--sp-amber:#c98a12;--sp-muted:#5f7369;--sp-track:rgba(20,35,31,.1)}
+[data-theme=dark] #splash{--sp-bg:#0b1412;--sp-text:#eef4f1;--sp-ink:#9fc3b4;--sp-line:#3b544b;--sp-panel:#17221f;--sp-term:#050b0a;--sp-lime:#c6f24d;--sp-sky:#6fb3ff;--sp-amber:#f0b84a;--sp-muted:#8ea39a;--sp-track:rgba(255,255,255,.1)}
+#splash .sp-box{display:grid;justify-items:center;gap:14px;width:min(440px,88vw);text-align:center}
+#splash .sp-art{width:100%;height:auto;overflow:visible}
+#splash .sp-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}
+#splash .sp-mark{width:34px;height:34px;border-radius:50%;background:var(--sp-lime);display:grid;place-items:center;box-shadow:0 8px 24px -8px var(--sp-lime);animation:sp-pop .9s cubic-bezier(.34,1.56,.64,1) both}
+#splash .sp-mark svg{width:18px;height:18px;stroke:#14231f;stroke-width:2;fill:none}
+#splash .sp-sub{color:var(--sp-muted);font-size:13px;min-height:1.4em;animation:sp-in .6s .2s both}
+#splash .sp-bar{width:220px;height:4px;border-radius:999px;background:var(--sp-track);overflow:hidden}
+#splash .sp-bar i{display:block;height:100%;width:calc(var(--boot,.25) * 100%);border-radius:inherit;background:linear-gradient(90deg,var(--sp-lime),var(--sp-sky));transition:width .5s cubic-bezier(.22,.61,.36,1);position:relative}
+#splash .sp-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:sp-shine 1.4s linear infinite}
+#splash .sp-led circle{fill:var(--sp-lime);animation:sp-led 1.2s infinite}
+#splash .sp-led circle:nth-child(2){animation-delay:.3s;fill:var(--sp-sky)}#splash .sp-led circle:nth-child(3){animation-delay:.6s}#splash .sp-led circle:nth-child(4){animation-delay:.9s;fill:var(--sp-amber)}
+#splash .sp-draw use{animation:sp-draw 1.6s cubic-bezier(.22,.61,.36,1) infinite}
+#splash .sp-draw use:nth-child(2){animation-delay:.5s}#splash .sp-draw use:nth-child(3){animation-delay:1s}
+#splash .sp-ring circle{stroke-dasharray:6 10;animation:sp-spin 6s linear infinite;transform-origin:0 0}
+#splash .sp-globe{animation:sp-float 3.2s ease-in-out infinite}
+#splash .sp-pin{animation:sp-bounce 1.6s cubic-bezier(.34,1.56,.64,1) infinite}
+#splash .sp-cur{animation:sp-blink 1s steps(2) infinite}
+#splash .sp-code line{stroke-dasharray:60;stroke-dashoffset:60;animation:sp-type 2.4s ease-out infinite}
+#splash .sp-code line:nth-child(2){animation-delay:.4s}#splash .sp-code line:nth-child(3){animation-delay:.8s}
+#splash .sp-rack{transform:translate(40px,86px)}#splash .sp-lap{transform:translate(302px,100px)}
+#splash .sp-globe{transform:translate(210px,62px)}
+@keyframes sp-led{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes sp-draw{0%{stroke-dashoffset:140}60%{stroke-dashoffset:0}100%{stroke-dashoffset:-140}}
+@keyframes sp-spin{to{transform:rotate(360deg)}}
+@keyframes sp-float{0%,100%{transform:translate(210px,62px)}50%{transform:translate(210px,56px)}}
+@keyframes sp-bounce{0%,100%{transform:translate(10px,-16px)}40%{transform:translate(10px,-24px)}}
+@keyframes sp-blink{to{opacity:0}}
+@keyframes sp-type{0%{stroke-dashoffset:60}50%,100%{stroke-dashoffset:0}}
+@keyframes sp-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+@keyframes sp-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes sp-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sp-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+#splash [data-en]{display:none}[lang=en] #splash [data-en]{display:inline}[lang=en] #splash [data-ar]{display:none}
+</style>
 </head>
 <body>
-<div id="root"><p style="padding:40px;font-family:sans-serif">جاري التحميل… Loading…</p></div>
+<div id="splash" aria-live="polite" aria-busy="true"><div class="sp-box">
+  <div class="sp-brand"><span class="sp-mark"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7" cy="7" r=".6"/><circle cx="7" cy="17" r=".6"/></svg></span><span>Learning Hub</span></div>
+  <svg class="sp-art" viewBox="0 0 420 220" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="spg" x1="0" x2="1"><stop offset="0" stop-color="var(--sp-lime)" stop-opacity="0"/><stop offset=".5" stop-color="var(--sp-lime)"/><stop offset="1" stop-color="var(--sp-lime)" stop-opacity="0"/></linearGradient>
+    <filter id="spglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <path id="spL1" d="M118 128 C 160 128, 170 80, 210 80"/>
+    <path id="spL2" d="M210 80 C 250 80, 262 128, 302 128"/>
+    <path id="spL3" d="M118 150 C 170 150, 250 150, 302 150"/>
+  </defs>
+  <!-- ground shadow -->
+  <ellipse cx="210" cy="190" rx="150" ry="10" fill="var(--sp-ink)" opacity=".06"/>
+  <!-- links -->
+  <g class="sp-links" stroke="var(--sp-line)" stroke-width="1.5" stroke-dasharray="4 6">
+    <use href="#spL1"/><use href="#spL2"/><use href="#spL3"/>
+  </g>
+  <g class="sp-draw" stroke="var(--sp-lime)" stroke-width="2" stroke-dasharray="140" stroke-dashoffset="140">
+    <use href="#spL1"/><use href="#spL2"/><use href="#spL3"/>
+  </g>
+  <!-- packets -->
+  <g class="sp-pk">
+    <circle r="4" fill="var(--sp-lime)" filter="url(#spglow)"><animateMotion dur="1.6s" repeatCount="indefinite" begin="0s"><mpath href="#spL1"/></animateMotion></circle>
+    <circle r="3" fill="var(--sp-lime)"><animateMotion dur="1.6s" repeatCount="indefinite" begin="0s"><mpath href="#spL1"/></animateMotion></circle>
+    <circle r="4" fill="var(--sp-sky)" filter="url(#spglow)"><animateMotion dur="1.9s" repeatCount="indefinite" begin="0s"><mpath href="#spL2"/></animateMotion></circle>
+    <circle r="3" fill="var(--sp-sky)"><animateMotion dur="1.9s" repeatCount="indefinite" begin="0s"><mpath href="#spL2"/></animateMotion></circle>
+    <circle r="3" fill="var(--sp-amber)"><animateMotion dur="2.2s" repeatCount="indefinite" begin="0s" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#spL3"/></animateMotion></circle>
+  </g>
+  <!-- server rack (left) -->
+  <g class="sp-rack" transform="translate(40 86)">
+    <rect x="0" y="0" width="78" height="90" rx="10" fill="var(--sp-panel)" stroke="var(--sp-ink)" stroke-width="1.5"/>
+    <g stroke="var(--sp-ink)" stroke-width="1.2" opacity=".55"><line x1="10" y1="24" x2="68" y2="24"/><line x1="10" y1="46" x2="68" y2="46"/><line x1="10" y1="68" x2="68" y2="68"/></g>
+    <g fill="var(--sp-ink)" opacity=".35"><rect x="12" y="8" width="34" height="5" rx="2.5"/><rect x="12" y="30" width="34" height="5" rx="2.5"/><rect x="12" y="52" width="34" height="5" rx="2.5"/><rect x="12" y="74" width="34" height="5" rx="2.5"/></g>
+    <g class="sp-led"><circle cx="60" cy="10.5" r="2.6"/><circle cx="60" cy="32.5" r="2.6"/><circle cx="60" cy="54.5" r="2.6"/><circle cx="60" cy="76.5" r="2.6"/></g>
+    <rect x="22" y="90" width="34" height="5" rx="2" fill="var(--sp-ink)" opacity=".25"/>
+  </g>
+  <!-- globe / map (top centre) -->
+  <g class="sp-globe" transform="translate(210 62)">
+    <circle r="30" fill="var(--sp-panel)" stroke="var(--sp-ink)" stroke-width="1.5"/>
+    <g stroke="var(--sp-ink)" stroke-width="1.1" opacity=".55"><ellipse rx="13" ry="30"/><ellipse rx="30" ry="12"/><line x1="-30" y1="0" x2="30" y2="0"/><line x1="0" y1="-30" x2="0" y2="30"/></g>
+    <g class="sp-pin" transform="translate(10 -16)"><path d="M0 0 C -7 -8 -7 -18 0 -18 C 7 -18 7 -8 0 0 Z" fill="var(--sp-lime)"/><circle cy="-11" r="3" fill="var(--sp-bg)"/></g>
+    <g class="sp-ring" stroke="var(--sp-lime)" stroke-width="1.5" fill="none"><circle r="38"/></g>
+  </g>
+  <!-- laptop / terminal (right) -->
+  <g class="sp-lap" transform="translate(302 100)">
+    <rect x="0" y="0" width="86" height="56" rx="8" fill="var(--sp-term)" stroke="var(--sp-ink)" stroke-width="1.5"/>
+    <g class="sp-code" stroke-width="3" stroke="var(--sp-lime)"><line x1="10" y1="14" x2="40" y2="14"/><line x1="10" y1="26" x2="58" y2="26" stroke="var(--sp-sky)"/><line x1="10" y1="38" x2="30" y2="38" stroke="var(--sp-amber)"/></g>
+    <rect class="sp-cur" x="36" y="35" width="7" height="7" fill="var(--sp-lime)"/>
+    <rect x="-8" y="56" width="102" height="8" rx="4" fill="var(--sp-panel)" stroke="var(--sp-ink)" stroke-width="1.5"/>
+  </g>
+</svg>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-sub"><span data-ar>بنحضّر المسار بتاعك…</span><span data-en>Preparing your path…</span></div>
+</div></div>
+<div id="root"></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

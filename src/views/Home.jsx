@@ -1,4 +1,5 @@
 import { Suspense, useMemo } from 'react'
+import Loader from '../components/Loader.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Count, Ring, Bar, Callout, Notice } from '../components/ui.jsx'
@@ -39,7 +40,7 @@ export default function Home({ data, store }) {
         </div>
       </div>
       <div className="hero-map">
-        <Suspense fallback={<div style={{ minHeight: 220 }} />}>
+        <Suspense fallback={<Loader height={220} />}>
           <JourneyMap steps={hub.path.steps} states={states} current={step.id} progress={all.ratio} onPick={() => go('path')} />
         </Suspense>
       </div>

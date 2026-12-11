@@ -1,0 +1,9 @@
+.loader{display:grid;place-items:center;align-content:center;gap:8px;width:100%;border-radius:var(--r-lg);background:var(--sb-row-on);border:1px solid var(--sb-row-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.loader svg{width:220px;height:70px;overflow:visible}
+.loader .ld-txt{font-size:var(--fs-xs);font-weight:650;color:var(--text-2);background:linear-gradient(90deg,var(--text-2),var(--lime-ink),var(--text-2));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ld-shine 1.8s linear infinite}
+.loader .ld-led circle{fill:var(--lime);animation:ld-led 1.2s infinite}.loader .ld-led circle:nth-child(2){animation-delay:.3s;fill:var(--sky)}.loader .ld-led circle:nth-child(3){animation-delay:.6s;fill:var(--amber)}
+.loader .ld-draw{animation:ld-draw 1.4s cubic-bezier(.22,.61,.36,1) infinite}
+.loader .ld-cur{animation:ld-blink 1s steps(2) infinite}
+.loader .ld-code line{stroke-dasharray:40;stroke-dashoffset:40;animation:ld-type 2s ease-out infinite}.loader .ld-code line:nth-child(2){animation-delay:.3s}.loader .ld-code line:nth-child(3){animation-delay:.6s}
+@keyframes ld-led{0%,100%{opacity:.25}50%{opacity:1}}@keyframes ld-draw{0%{stroke-dashoffset:110}60%{stroke-dashoffset:0}100%{stroke-dashoffset:-110}}@keyframes ld-blink{to{opacity:0}}@keyframes ld-type{0%{stroke-dashoffset:40}50%,100%{stroke-dashoffset:0}}@keyframes ld-shine{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.loader *{animation:none!important}}

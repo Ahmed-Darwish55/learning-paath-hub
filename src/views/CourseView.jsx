@@ -1,5 +1,6 @@
 import { useT } from '../lib/i18n.jsx'
 import { Suspense } from 'react'
+import Loader from '../components/Loader.jsx'
 import { Reveal, Ring, Callout, Notice } from '../components/ui.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { Icon } from '../icons/index.jsx'
@@ -25,7 +26,7 @@ export default function CourseView({ data, store, route }) {
     {c.sections.map((sec, si) => { const done = sec.lessons.filter(l => isDone(st, c.id, l.id)).length
       const Hero = heroFor(sec.id)
       return <Reveal key={sec.id} className="stack section-block" k={sec.id}>
-        {Hero && <Suspense fallback={null}><Hero /></Suspense>}
+        {Hero && <Suspense fallback={<Loader height={200} />}><Hero /></Suspense>}
         <div className="sec-h"><div><span className="muted">{t('section')} {si + 1}</span><h2 className="h2">{p(sec.title)}</h2><p className="muted">{p(sec.summary)}</p></div>
           <div className="row"><span className="pill ok">{done}/{sec.lessons.length}</span>{sec.quiz?.length > 0 && <a className="btn sm ghost" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} ({sec.quiz.length}){st.quiz[c.id + '-' + sec.id] ? ` · ${st.quiz[c.id + '-' + sec.id].best}/${sec.quiz.length}` : ''}</a>}</div></div>
         {sec.lessons.map((l, li) => <a key={l.id} className={'lrow' + (isDone(st, c.id, l.id) ? ' done' : '')} href={`#lesson-${c.id}-${l.id}`}>

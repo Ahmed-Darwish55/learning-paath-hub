@@ -1,3 +1,4 @@
+import Loader from './Loader.jsx'
 import { useEffect, useRef, useState } from 'react'
 
 /* ---------------------------------------------------------------------------
@@ -127,12 +128,15 @@ export default function Chart({ option, height = 260, ariaLabel, onEvents, class
   }, [])
 
   return (
-    <div
-      ref={hostRef}
-      className={className}
-      role="img"
-      aria-label={ariaLabel}
-      style={{ width: '100%', height, minHeight: height, direction: 'ltr', ...style }}
-    />
+    <div className="chart-wrap" style={{ position: 'relative', width: '100%' }}>
+      <div
+        ref={hostRef}
+        className={className}
+        role="img"
+        aria-label={ariaLabel}
+        style={{ width: '100%', height, minHeight: height, direction: 'ltr', opacity: ready ? 1 : 0, transition: 'opacity .4s', ...style }}
+      />
+      {!ready && <div style={{ position: 'absolute', inset: 0 }}><Loader height={height} /></div>}
+    </div>
   )
 }

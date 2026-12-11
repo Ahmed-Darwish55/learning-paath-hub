@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from 'react'
+import Loader from '../components/Loader.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Callout, CopyBtn, Rich, toast, copyText } from '../components/ui.jsx'
 import { Blocks, Steps, Links } from '../components/Blocks.jsx'
@@ -53,7 +54,7 @@ export default function LessonView({ data, store, route }) {
         </div>
       </header>
 
-      {Scene && <Suspense fallback={<div className="scene glass" style={{ minHeight: 260 }} />}><Scene key={l.id} /></Suspense>}
+      {Scene && <Suspense fallback={<Loader height={260} />}><Scene key={l.id} /></Suspense>}
 
       <Reveal k={l.id} className="stack" style={{ gap: 'var(--sp-6)' }}>
         <section className="card prose"><div className="sec-h"><h2 className="h2"><Icon name="lesson" />{t('summary')}</h2></div><Blocks items={p(l.summary)} /></section>

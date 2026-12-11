@@ -1,108 +1,450 @@
 {
-  "appName": { "ar": "Learning Hub", "en": "Learning Hub" },
-  "sb": {
-    "subtitle": { "ar": "مسار Solution Engineer", "en": "Solution Engineer path" },
-    "search": { "ar": "ابحث في الدروس", "en": "Search lessons" },
-    "noResults": { "ar": "مفيش درس بالاسم ده", "en": "No lesson matches" },
-    "journey": { "ar": "الرحلة", "en": "JOURNEY" },
-    "tools": { "ar": "أدوات", "en": "TOOLS" },
-    "back": { "ar": "رجوع للرحلة", "en": "Back to journey" },
-    "continue": { "ar": "كمّل الدرس الجاي", "en": "Continue next lesson" },
-    "allDone": { "ar": "خلّصت الكورس كله", "en": "Course complete" },
-    "night": { "ar": "الوضع الليلي", "en": "Night mode" },
-    "lang": { "ar": "English", "en": "العربية" },
-    "expand": { "ar": "وسّع", "en": "Expand" },
-    "collapse": { "ar": "صغّر", "en": "Collapse" },
-    "courses": { "ar": "كورس", "en": "courses" }
+  "appName": {
+    "ar": "Learning Hub",
+    "en": "Learning Hub"
   },
-  "nav": { "home": { "ar": "الرئيسية", "en": "Home" }, "path": { "ar": "المسار", "en": "Path" }, "courses": { "ar": "الكورسات", "en": "Courses" }, "task": { "ar": "المهمة", "en": "Task" }, "glossary": { "ar": "القاموس", "en": "Glossary" }, "report": { "ar": "التقرير", "en": "Report" }, "settings": { "ar": "الإعدادات", "en": "Settings" } },
-  "daysLeft": { "ar": "يوم فاضل", "en": "days left" },
-  "deadline": { "ar": "آخر ميعاد", "en": "Deadline" },
-  "overall": { "ar": "التقدّم الكلي", "en": "Overall progress" },
-  "today": { "ar": "خطة النهاردة", "en": "Today’s plan" },
-  "todayHint": { "ar": "الدروس الجاية بالترتيب. خلّص دول النهاردة.", "en": "Your next lessons in order. Finish these today." },
-  "resume": { "ar": "كمّل من آخر درس", "en": "Resume last lesson" },
-  "streak": { "ar": "أيام متتالية", "en": "day streak" },
-  "lessonsDone": { "ar": "درس خلصان", "en": "lessons done" },
-  "quizAvg": { "ar": "متوسط الأسئلة", "en": "Quiz average" },
-  "minutes": { "ar": "دقيقة", "en": "min" },
-  "hours": { "ar": "ساعة", "en": "h" },
-  "open": { "ar": "افتح", "en": "Open" },
-  "openUdemy": { "ar": "افتح الدرس على Udemy", "en": "Open lecture on Udemy" },
-  "openCourse": { "ar": "افتح الكورس على Udemy", "en": "Open course on Udemy" },
-  "soon": { "ar": "الملخص قريبًا", "en": "Summary coming soon" },
-  "session": { "ar": "جلسة", "en": "Session" },
-  "ready": { "ar": "جاهز", "en": "Ready" },
-  "markDone": { "ar": "خلصت الدرس", "en": "Mark as done" },
-  "done": { "ar": "خلصان", "en": "Done" },
-  "summary": { "ar": "الشرح", "en": "Summary" },
-  "keyPoints": { "ar": "أهم النقاط", "en": "Key points" },
-  "commands": { "ar": "الأوامر", "en": "Commands" },
-  "story": { "ar": "من تجربة المدرّس", "en": "From the instructor’s experience" },
-  "work": { "ar": "في الشغل النهاردة", "en": "Today at work" },
-  "tryIt": { "ar": "جرّب بنفسك", "en": "Try it yourself" },
-  "visual": { "ar": "بالرسم", "en": "Visual" },
-  "notes": { "ar": "ملاحظاتي", "en": "My notes" },
-  "notesHint": { "ar": "اكتب أي حاجة عايز تفتكرها. بتتحفظ لوحدها على جهازك.", "en": "Anything to remember. Saved automatically on this device." },
-  "prev": { "ar": "السابق", "en": "Previous" },
-  "next": { "ar": "التالي", "en": "Next" },
-  "quiz": { "ar": "اختبر نفسك", "en": "Quiz" },
-  "quizIntro": { "ar": "أسئلة الـ Review اللي في الكورس نفسه، مترجمة ومشروحة.", "en": "The course’s own review questions, explained." },
-  "score": { "ar": "النتيجة", "en": "Score" },
-  "retry": { "ar": "أعد المحاولة", "en": "Retry" },
-  "best": { "ar": "أحسن نتيجة", "en": "Best" },
-  "section": { "ar": "القسم", "en": "Section" },
-  "bonus": { "ar": "إضافي", "en": "Bonus" },
-  "copy": { "ar": "انسخ", "en": "Copy" },
-  "copied": { "ar": "اتنسخ", "en": "Copied" },
-  "clipboardReady": { "ar": "اتنسخ في الـ clipboard", "en": "Clipboard ready" },
-  "matches": { "ar": "نتيجة", "en": "matches" },
-  "slideToHandIn": { "ar": "اسحب لتأكيد التسليم", "en": "Slide to confirm hand-in" },
-  "releaseToConfirm": { "ar": "سيب عشان تأكد", "en": "Release to confirm" },
-  "handedIn": { "ar": "اتأكد التسليم", "en": "Hand-in confirmed" },
-  "holdToReset": { "ar": "دوس مطوّل عشان تمسح", "en": "Hold to reset" },
-  "resetDone": { "ar": "اتمسح", "en": "Reset" },
-  "lessonDone": { "ar": "خلصان", "en": "Done" },
-  "share": { "ar": "شارك", "en": "Share" },
-  "close": { "ar": "اقفل", "en": "Close" },
-  "copyLink": { "ar": "انسخ لينك الدرس", "en": "Copy lesson link" },
-  "linkCopied": { "ar": "اللينك اتنسخ", "en": "Link copied" },
-  "solar": { "ar": "نهاري", "en": "Solar" },
-  "lunar": { "ar": "ليلي", "en": "Lunar" },
-  "danger": { "ar": "خطر: فكّر قبل ما تنفذه", "en": "Dangerous: think before running" },
-  "search": { "ar": "ابحث بالعربي أو بالإنجليزي", "en": "Search in Arabic or English" },
-  "terms": { "ar": "المصطلحات", "en": "Terms" },
-  "cmdSheet": { "ar": "ورقة الأوامر", "en": "Command sheet" },
-  "noResults": { "ar": "مفيش نتايج", "en": "No results" },
-  "envCard": { "ar": "Environment card", "en": "Environment card" },
-  "envCardHint": { "ar": "املاها من السيرفر الحقيقي. الأمر اللي تحت كل خانة بيجيبلك المعلومة.", "en": "Fill from the real server. The command under each field fetches it." },
-  "secretWarn": { "ar": "شكلها فيها باسورد أو token أو key. شيلها قبل التسليم.", "en": "Looks like a password, token or key. Remove it before submitting." },
-  "preview": { "ar": "المعاينة", "en": "Preview" },
-  "report": { "ar": "تقرير التقدّم", "en": "Progress report" },
-  "reportHint": { "ar": "تقرير جاهز تنسخه وتبعته أو ترفعه. بيتعمل من تقدّمك وملاحظاتك.", "en": "A ready report built from your progress and notes. Copy and share it." },
-  "theme": { "ar": "المظهر", "en": "Theme" },
-  "light": { "ar": "فاتح", "en": "Light" },
-  "dark": { "ar": "داكن", "en": "Dark" },
-  "language": { "ar": "اللغة", "en": "Language" },
-  "export": { "ar": "تصدير التقدّم", "en": "Export progress" },
-  "exportHint": { "ar": "انسخ النص ده واحفظه. تقدر ترجّعه على أي جهاز.", "en": "Copy and keep this text. Restore it on any device." },
-  "import": { "ar": "استرجاع التقدّم", "en": "Import progress" },
-  "importBtn": { "ar": "استرجع", "en": "Import" },
-  "imported": { "ar": "اترجع التقدّم", "en": "Progress restored" },
-  "badJson": { "ar": "النص ده مش ملف تقدّم صحيح", "en": "That is not valid progress data" },
-  "reset": { "ar": "امسح كل التقدّم", "en": "Reset all progress" },
-  "resetSure": { "ar": "متأكد؟ مش هينفع ترجّعه إلا لو عامل تصدير.", "en": "Sure? Can’t be undone unless you exported." },
-  "yes": { "ar": "أيوه امسح", "en": "Yes, reset" },
-  "cancel": { "ar": "لا", "en": "Cancel" },
-  "storageOff": { "ar": "المتصفح هنا مش بيحفظ. استخدم «تصدير التقدّم» علشان متضيعش شغلك.", "en": "This browser isn’t saving. Use Export so you don’t lose progress." },
-  "steps": { "ar": "الخطوات", "en": "Steps" },
-  "now": { "ar": "دلوقتي", "en": "Now" },
-  "locked": { "ar": "بتتفتح بعد الخطوات اللي قبلها", "en": "Unlocks after previous steps" },
-  "buffer": { "ar": "وقت احتياطي", "en": "Buffer" },
-  "mentor": { "ar": "الـ buddy", "en": "Buddy" },
-  "reviewer": { "ar": "المراجع", "en": "Reviewer" },
-  "noExam": { "ar": "مفيش امتحان مكتوب: كل خطوة بتخلص بمهمة عملية.", "en": "No written exam: every step ends with a hands-on task." },
-  "lessons": { "ar": "درس", "en": "lessons" },
-  "sections": { "ar": "أقسام", "en": "sections" },
-  "dataNote": { "ar": "كل المحتوى في ملفات JSON جوه data/. ضيف كورس = ضيف ملف JSON وسطر في hub.json.", "en": "All content lives in JSON under data/. New course = one JSON file + one line in hub.json." }
+  "sb": {
+    "subtitle": {
+      "ar": "مسار Solution Engineer",
+      "en": "Solution Engineer path"
+    },
+    "search": {
+      "ar": "ابحث في الدروس",
+      "en": "Search lessons"
+    },
+    "noResults": {
+      "ar": "مفيش درس بالاسم ده",
+      "en": "No lesson matches"
+    },
+    "journey": {
+      "ar": "الرحلة",
+      "en": "JOURNEY"
+    },
+    "tools": {
+      "ar": "أدوات",
+      "en": "TOOLS"
+    },
+    "back": {
+      "ar": "رجوع للرحلة",
+      "en": "Back to journey"
+    },
+    "continue": {
+      "ar": "كمّل الدرس الجاي",
+      "en": "Continue next lesson"
+    },
+    "allDone": {
+      "ar": "خلّصت الكورس كله",
+      "en": "Course complete"
+    },
+    "night": {
+      "ar": "الوضع الليلي",
+      "en": "Night mode"
+    },
+    "lang": {
+      "ar": "English",
+      "en": "العربية"
+    },
+    "expand": {
+      "ar": "وسّع",
+      "en": "Expand"
+    },
+    "collapse": {
+      "ar": "صغّر",
+      "en": "Collapse"
+    },
+    "courses": {
+      "ar": "كورس",
+      "en": "courses"
+    }
+  },
+  "nav": {
+    "home": {
+      "ar": "الرئيسية",
+      "en": "Home"
+    },
+    "path": {
+      "ar": "المسار",
+      "en": "Path"
+    },
+    "courses": {
+      "ar": "الكورسات",
+      "en": "Courses"
+    },
+    "task": {
+      "ar": "المهمة",
+      "en": "Task"
+    },
+    "glossary": {
+      "ar": "القاموس",
+      "en": "Glossary"
+    },
+    "report": {
+      "ar": "التقرير",
+      "en": "Report"
+    },
+    "settings": {
+      "ar": "الإعدادات",
+      "en": "Settings"
+    }
+  },
+  "daysLeft": {
+    "ar": "يوم فاضل",
+    "en": "days left"
+  },
+  "deadline": {
+    "ar": "آخر ميعاد",
+    "en": "Deadline"
+  },
+  "overall": {
+    "ar": "التقدّم الكلي",
+    "en": "Overall progress"
+  },
+  "today": {
+    "ar": "خطة النهاردة",
+    "en": "Today’s plan"
+  },
+  "todayHint": {
+    "ar": "الدروس الجاية بالترتيب. خلّص دول النهاردة.",
+    "en": "Your next lessons in order. Finish these today."
+  },
+  "resume": {
+    "ar": "كمّل من آخر درس",
+    "en": "Resume last lesson"
+  },
+  "streak": {
+    "ar": "أيام متتالية",
+    "en": "day streak"
+  },
+  "lessonsDone": {
+    "ar": "درس خلصان",
+    "en": "lessons done"
+  },
+  "quizAvg": {
+    "ar": "متوسط الأسئلة",
+    "en": "Quiz average"
+  },
+  "minutes": {
+    "ar": "دقيقة",
+    "en": "min"
+  },
+  "hours": {
+    "ar": "ساعة",
+    "en": "h"
+  },
+  "open": {
+    "ar": "افتح",
+    "en": "Open"
+  },
+  "openUdemy": {
+    "ar": "افتح الدرس على Udemy",
+    "en": "Open lecture on Udemy"
+  },
+  "openCourse": {
+    "ar": "افتح الكورس على Udemy",
+    "en": "Open course on Udemy"
+  },
+  "soon": {
+    "ar": "الملخص قريبًا",
+    "en": "Summary coming soon"
+  },
+  "session": {
+    "ar": "جلسة",
+    "en": "Session"
+  },
+  "ready": {
+    "ar": "جاهز",
+    "en": "Ready"
+  },
+  "markDone": {
+    "ar": "خلصت الدرس",
+    "en": "Mark as done"
+  },
+  "done": {
+    "ar": "خلصان",
+    "en": "Done"
+  },
+  "summary": {
+    "ar": "الشرح",
+    "en": "Summary"
+  },
+  "keyPoints": {
+    "ar": "أهم النقاط",
+    "en": "Key points"
+  },
+  "commands": {
+    "ar": "الأوامر",
+    "en": "Commands"
+  },
+  "story": {
+    "ar": "من تجربة المدرّس",
+    "en": "From the instructor’s experience"
+  },
+  "work": {
+    "ar": "في الشغل النهاردة",
+    "en": "Today at work"
+  },
+  "tryIt": {
+    "ar": "جرّب بنفسك",
+    "en": "Try it yourself"
+  },
+  "visual": {
+    "ar": "بالرسم",
+    "en": "Visual"
+  },
+  "notes": {
+    "ar": "ملاحظاتي",
+    "en": "My notes"
+  },
+  "notesHint": {
+    "ar": "اكتب أي حاجة عايز تفتكرها. بتتحفظ لوحدها على جهازك.",
+    "en": "Anything to remember. Saved automatically on this device."
+  },
+  "prev": {
+    "ar": "السابق",
+    "en": "Previous"
+  },
+  "next": {
+    "ar": "التالي",
+    "en": "Next"
+  },
+  "quiz": {
+    "ar": "اختبر نفسك",
+    "en": "Quiz"
+  },
+  "quizIntro": {
+    "ar": "أسئلة الـ Review اللي في الكورس نفسه، مترجمة ومشروحة.",
+    "en": "The course’s own review questions, explained."
+  },
+  "score": {
+    "ar": "النتيجة",
+    "en": "Score"
+  },
+  "retry": {
+    "ar": "أعد المحاولة",
+    "en": "Retry"
+  },
+  "best": {
+    "ar": "أحسن نتيجة",
+    "en": "Best"
+  },
+  "section": {
+    "ar": "القسم",
+    "en": "Section"
+  },
+  "bonus": {
+    "ar": "إضافي",
+    "en": "Bonus"
+  },
+  "copy": {
+    "ar": "انسخ",
+    "en": "Copy"
+  },
+  "copied": {
+    "ar": "اتنسخ",
+    "en": "Copied"
+  },
+  "clipboardReady": {
+    "ar": "اتنسخ في الـ clipboard",
+    "en": "Clipboard ready"
+  },
+  "matches": {
+    "ar": "نتيجة",
+    "en": "matches"
+  },
+  "slideToHandIn": {
+    "ar": "اسحب لتأكيد التسليم",
+    "en": "Slide to confirm hand-in"
+  },
+  "releaseToConfirm": {
+    "ar": "سيب عشان تأكد",
+    "en": "Release to confirm"
+  },
+  "handedIn": {
+    "ar": "اتأكد التسليم",
+    "en": "Hand-in confirmed"
+  },
+  "holdToReset": {
+    "ar": "دوس مطوّل عشان تمسح",
+    "en": "Hold to reset"
+  },
+  "resetDone": {
+    "ar": "اتمسح",
+    "en": "Reset"
+  },
+  "lessonDone": {
+    "ar": "خلصان",
+    "en": "Done"
+  },
+  "share": {
+    "ar": "شارك",
+    "en": "Share"
+  },
+  "close": {
+    "ar": "اقفل",
+    "en": "Close"
+  },
+  "copyLink": {
+    "ar": "انسخ لينك الدرس",
+    "en": "Copy lesson link"
+  },
+  "linkCopied": {
+    "ar": "اللينك اتنسخ",
+    "en": "Link copied"
+  },
+  "solar": {
+    "ar": "نهاري",
+    "en": "Solar"
+  },
+  "lunar": {
+    "ar": "ليلي",
+    "en": "Lunar"
+  },
+  "danger": {
+    "ar": "خطر: فكّر قبل ما تنفذه",
+    "en": "Dangerous: think before running"
+  },
+  "search": {
+    "ar": "ابحث بالعربي أو بالإنجليزي",
+    "en": "Search in Arabic or English"
+  },
+  "terms": {
+    "ar": "المصطلحات",
+    "en": "Terms"
+  },
+  "cmdSheet": {
+    "ar": "ورقة الأوامر",
+    "en": "Command sheet"
+  },
+  "noResults": {
+    "ar": "مفيش نتايج",
+    "en": "No results"
+  },
+  "envCard": {
+    "ar": "Environment card",
+    "en": "Environment card"
+  },
+  "envCardHint": {
+    "ar": "املاها من السيرفر الحقيقي. الأمر اللي تحت كل خانة بيجيبلك المعلومة.",
+    "en": "Fill from the real server. The command under each field fetches it."
+  },
+  "secretWarn": {
+    "ar": "شكلها فيها باسورد أو token أو key. شيلها قبل التسليم.",
+    "en": "Looks like a password, token or key. Remove it before submitting."
+  },
+  "preview": {
+    "ar": "المعاينة",
+    "en": "Preview"
+  },
+  "report": {
+    "ar": "تقرير التقدّم",
+    "en": "Progress report"
+  },
+  "reportHint": {
+    "ar": "تقرير جاهز تنسخه وتبعته أو ترفعه. بيتعمل من تقدّمك وملاحظاتك.",
+    "en": "A ready report built from your progress and notes. Copy and share it."
+  },
+  "theme": {
+    "ar": "المظهر",
+    "en": "Theme"
+  },
+  "light": {
+    "ar": "فاتح",
+    "en": "Light"
+  },
+  "dark": {
+    "ar": "داكن",
+    "en": "Dark"
+  },
+  "language": {
+    "ar": "اللغة",
+    "en": "Language"
+  },
+  "export": {
+    "ar": "تصدير التقدّم",
+    "en": "Export progress"
+  },
+  "exportHint": {
+    "ar": "انسخ النص ده واحفظه. تقدر ترجّعه على أي جهاز.",
+    "en": "Copy and keep this text. Restore it on any device."
+  },
+  "import": {
+    "ar": "استرجاع التقدّم",
+    "en": "Import progress"
+  },
+  "importBtn": {
+    "ar": "استرجع",
+    "en": "Import"
+  },
+  "imported": {
+    "ar": "اترجع التقدّم",
+    "en": "Progress restored"
+  },
+  "badJson": {
+    "ar": "النص ده مش ملف تقدّم صحيح",
+    "en": "That is not valid progress data"
+  },
+  "reset": {
+    "ar": "امسح كل التقدّم",
+    "en": "Reset all progress"
+  },
+  "resetSure": {
+    "ar": "متأكد؟ مش هينفع ترجّعه إلا لو عامل تصدير.",
+    "en": "Sure? Can’t be undone unless you exported."
+  },
+  "yes": {
+    "ar": "أيوه امسح",
+    "en": "Yes, reset"
+  },
+  "cancel": {
+    "ar": "لا",
+    "en": "Cancel"
+  },
+  "storageOff": {
+    "ar": "المتصفح هنا مش بيحفظ. استخدم «تصدير التقدّم» علشان متضيعش شغلك.",
+    "en": "This browser isn’t saving. Use Export so you don’t lose progress."
+  },
+  "steps": {
+    "ar": "الخطوات",
+    "en": "Steps"
+  },
+  "now": {
+    "ar": "دلوقتي",
+    "en": "Now"
+  },
+  "locked": {
+    "ar": "بتتفتح بعد الخطوات اللي قبلها",
+    "en": "Unlocks after previous steps"
+  },
+  "buffer": {
+    "ar": "وقت احتياطي",
+    "en": "Buffer"
+  },
+  "mentor": {
+    "ar": "الـ buddy",
+    "en": "Buddy"
+  },
+  "reviewer": {
+    "ar": "المراجع",
+    "en": "Reviewer"
+  },
+  "noExam": {
+    "ar": "مفيش امتحان مكتوب: كل خطوة بتخلص بمهمة عملية.",
+    "en": "No written exam: every step ends with a hands-on task."
+  },
+  "lessons": {
+    "ar": "درس",
+    "en": "lessons"
+  },
+  "sections": {
+    "ar": "أقسام",
+    "en": "sections"
+  },
+  "dataNote": {
+    "ar": "كل المحتوى في ملفات JSON جوه data/. ضيف كورس = ضيف ملف JSON وسطر في hub.json.",
+    "en": "All content lives in JSON under data/. New course = one JSON file + one line in hub.json."
+  },
+  "loading": {
+    "ar": "بنحضّر المحتوى…",
+    "en": "Preparing content…"
+  }
 }

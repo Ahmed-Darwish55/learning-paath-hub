@@ -1,3 +1,5 @@
+import gsap from 'gsap'
+import { reduce } from './lib/motion.js'
 import { useEffect, useMemo, useState } from 'react'
 import { loadAll } from './lib/data.js'
 import { LangCtx, pick } from './lib/i18n.jsx'
@@ -32,10 +34,23 @@ export default function App() {
   }, [lang, theme])
   useEffect(() => { if (route.view === 'lesson') store.set('last', location.hash) }, [route.view, route.lesson])
   useEffect(() => { if (data) document.title = pick(data.ui.appName, lang) + ' · ' + pick(data.hub.path.title, lang) }, [data, lang])
+  // boot splash (lives in index.html so it animates before any JS): fill the bar, then lift it off like a sheet
+  useEffect(() => {
+    const sp = document.getElementById('splash'); if (!sp) return
+    if (!data) { document.documentElement.style.setProperty('--boot', '.62'); return }
+    document.documentElement.style.setProperty('--boot', '1')
+    sp.setAttribute('aria-busy', 'false')
+    const t = setTimeout(() => {
+      if (reduce()) { sp.remove(); return }
+      gsap.to(sp.querySelector('.sp-box'), { scale: 1.06, filter: 'blur(10px)', opacity: 0, duration: 0.45, ease: 'power2.in' })
+      gsap.to(sp, { opacity: 0, duration: 0.5, delay: 0.2, ease: 'power2.inOut', onComplete: () => sp.remove() })
+    }, 420)
+    return () => clearTimeout(t)
+  }, [data])
 
   const ctx = useMemo(() => ({ lang, ui: data?.ui || {} }), [lang, data])
   if (err) return <div className="wrap" style={{ padding: 40 }}><h2>Could not load data</h2><pre>{err}</pre></div>
-  if (!data) return <div className="wrap" style={{ padding: 40 }}>جاري التحميل… Loading…</div>
+  if (!data) return null
   const View = VIEWS[route.view] || Home
   return (
     <LangCtx.Provider value={ctx}>
