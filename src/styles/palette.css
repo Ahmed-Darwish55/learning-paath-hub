@@ -8,7 +8,7 @@
 :root[data-palette=brand] {
   --green: #3d7466; --green-deep: #29564a; --green-soft: #9fcbbd; --night: #142420;
   --lime: #e8c547; --lime-hi: #f6dc78; --lime-lo: #c9a224; --on-lime: #2a2000; --mint: #4d9e86;
-  --gold: var(--gold); --gold-hi: var(--gold-hi); --gold-deep: #7a6508;
+  --gold: #b99c16; --gold-hi: #e3c64a; --gold-deep: #7a6508;
 }
 :root[data-palette=brand]:not([data-theme=dark]) {
   --bg: #f3f5f4; --bg-2: #e3ebe7; --lime-ink: #765c00; --text: #17241f; --text-2: #34443e; --muted: #5b6a64;
@@ -54,7 +54,7 @@
 .pal-sw .a { inset: 0; }
 .pal-sw .b { inset: auto 0 0 0; height: 45%; }
 .pal-sw .c { width: 18px; height: 18px; border-radius: 50%; top: 7px; inset-inline-end: 7px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
-.pal-opt[data-pal=forest] .a { background: #f4f3ee; } .pal-opt[data-pal=forest] .b { background: #2f6f5e; } .pal-opt[data-pal=forest] .c { background: var(--lime); }
+.pal-opt[data-pal=forest] .a { background: #f4f3ee; } .pal-opt[data-pal=forest] .b { background: #2f6f5e; } .pal-opt[data-pal=forest] .c { background: #c6f24d; }
 .pal-opt[data-pal=brand] .a { background: #f3f5f4; } .pal-opt[data-pal=brand] .b { background: #3d7466; } .pal-opt[data-pal=brand] .c { background: #e8c547; }
 .pal-opt[data-pal=ocean] .a { background: #f2f5f9; } .pal-opt[data-pal=ocean] .b { background: #1f6f8b; } .pal-opt[data-pal=ocean] .c { background: #5eead4; }
 .pal-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
