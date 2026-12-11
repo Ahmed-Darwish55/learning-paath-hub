@@ -138,3 +138,14 @@
 .home-next .cd small { font-size: 10px; color: var(--muted); font-weight: 600; }
 .home-next .t { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
 @media (max-width: 520px) { .wb-block { padding: 3px 2px; inset-inline: 1px; align-items: center; } .wb-block span { font-size: 9px; letter-spacing: -.02em; } }
+
+/* study mode bar (lesson page, while the Udemy companion window is open) */
+.study-bar { position: sticky; top: 72px; z-index: 5; display: flex; align-items: center; gap: var(--sp-4); padding: 12px 14px; border-radius: var(--r-lg); border: 1px solid var(--lime-line) !important; animation: study-in .8s cubic-bezier(.34,1.5,.64,1) both; }
+@keyframes study-in { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+.study-split { width: 46px; height: 34px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: var(--glass-bg-3); border: 1px solid var(--glass-border-out); }
+.study-split i { border-radius: 5px; background: var(--lime); }
+.study-split i:last-child { background: linear-gradient(160deg, #7cc0ff, #4d7fff); animation: study-pulse 2s ease-in-out infinite; }
+:root[dir=rtl] .study-split i:first-child { order: 2; }
+@keyframes study-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .study-bar, .study-split i { animation: none; } }
+@media (max-width: 640px) { .study-bar { flex-wrap: wrap; } }

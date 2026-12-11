@@ -11,6 +11,7 @@ import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
 import { LiquidButton, LiquidStepper } from '../components/liquid/Liquid.jsx'
 import Agenda from '../components/Agenda.jsx'
+import { openSide, follow, focusSide, closeSide, useStudyMode, isMobile } from '../lib/studyMode.js'
 
 export default function LessonView({ data, store, route }) {
   const { t, p } = useT()
@@ -19,6 +20,8 @@ export default function LessonView({ data, store, route }) {
   const idx = all.findIndex(l => l.id === route.lesson)
   const l = all[idx]
   useEffect(() => { if (c && l) store.set('last', `#lesson-${c.id}-${l.id}`) }, [route.lesson])
+  const study = useStudyMode()
+  useEffect(() => { if (c && l) follow(lessonUrl(c, l)) }, [route.lesson])
   if (!l) return <p>404</p>
   const done = isDone(store.state, c.id, l.id)
   const prev = all[idx - 1], next = all[idx + 1]
@@ -41,7 +44,7 @@ export default function LessonView({ data, store, route }) {
         <p className="sub-en ltr">{l.title}</p>
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
-          <LiquidButton color="info" icon="play" label={t('openUdemy')} href={lessonUrl(c, l)} target="_blank" revert={900} />
+          <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={isMobile() ? t('openUdemy') : p({ ar: 'ذاكر جنب Udemy', en: 'Study beside Udemy' })} revert={900} /></span>
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{t('openUdemy')}</JellyItem>
@@ -53,6 +56,15 @@ export default function LessonView({ data, store, route }) {
           </JellyMenu>
         </div>
       </header>
+
+      {study && <div className="study-bar glass" role="status">
+        <span className="study-split" aria-hidden><i /><i /></span>
+        <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p({ ar: 'وضع المذاكرة شغال', en: 'Study mode is on' })}</b>
+          <small className="muted">{p({ ar: 'المحاضرة مفتوحة في الشباك اللي جنبك، وبتتغير لوحدها لما تروح للدرس الجاي.', en: 'The lecture is in the window beside you and follows you to the next lesson.' })}</small>
+          <small className="muted">{p({ ar: 'على Windows دوس', en: 'On Windows press' })} <kbd dir="ltr">Win + {document.dir === 'rtl' ? '→' : '←'}</kbd> {p({ ar: 'هنا، عشان الـ Hub ياخد النص التاني.', en: 'here so the hub takes the other half.' })}</small></span>
+        <button type="button" className="btn sm ghost" onClick={focusSide}><Icon name="play" size={15} />{p({ ar: 'روح للفيديو', en: 'Go to video' })}</button>
+        <button type="button" className="ibtn round" aria-label={p({ ar: 'اقفل', en: 'Close' })} onClick={closeSide}><Icon name="close" size={16} /></button>
+      </div>}
 
       {Scene && <Suspense fallback={<Loader height={260} />}><Scene key={l.id} /></Suspense>}
 
