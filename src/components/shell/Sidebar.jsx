@@ -191,6 +191,8 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
       <Row href="#plan" icon={<Icon name="calendar" size={18} />} label={t('nav.plan')} on={isActive('plan')} cls="nav" />
       <Row href="#notes" icon={<Icon name="edit" size={18} />} label={t('nav.notes')} on={isActive('notes')} cls="nav" />
       <Row href="#lab" icon={<Icon name="terminal" size={18} />} label={p({ ar: 'Linux Lab', en: 'Linux Lab' })} on={isActive('lab')} cls="nav" />
+      <Row href="#gis" icon={<Icon name="map" size={18} />} label="GIS Lab" on={isActive('gis')} cls="nav" />
+      <Row href="#skills" icon={<Icon name="dashboard" size={18} />} label={p({ ar: 'خريطة المهارات', en: 'Skills map' })} on={isActive('skills')} cls="nav" />
       <Row href="#review" icon={<Icon name="bulb" size={18} />} label={p({ ar: 'مراجعة 5 دقايق', en: '5-min review' })} on={isActive('review')} cls="nav" />
       <Row href="#studio" icon={<Icon name="sparkle" size={18} />} label={p({ ar: 'مولّد الكورسات', en: 'Course Studio' })} on={isActive('studio')} cls="nav" />
       <Row href="#team" icon={<Icon name="group" size={18} />} label={acct.profile?.role === 'manager' ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' })} on={isActive('team')} cls="nav" />

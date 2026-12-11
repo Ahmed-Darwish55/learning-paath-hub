@@ -5,7 +5,8 @@ import BuddyBot from './BuddyBot.jsx'
 import Seg from './Seg.jsx'
 import { Icon } from '../icons/index.jsx'
 import { useT } from '../lib/i18n.jsx'
-import { buildIndex, search, excerpt, aiStatus, ask } from '../lib/ai.js'
+import { buildIndex, search, excerpt, lookup, aiStatus, ask, prepareImage } from '../lib/ai.js'
+import { toast } from './ui.jsx'
 import { lessonsOf } from '../lib/data.js'
 import { reduce } from '../lib/motion.js'
 
@@ -32,7 +33,13 @@ export default function Buddy({ data, route }) {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [quiz, setQuiz] = useState(null) // offline quiz in progress {q, course, sec}
-  const list = useRef(), abort = useRef()
+  const list = useRef(), abort = useRef(), fileIn = useRef(), rec = useRef()
+  const [shot, setShot] = useState(null) // screenshot waiting to be sent {media_type,data,url}
+  const [listening, setListening] = useState(false)
+  const [speakOn, setSpeakOn] = useState(() => { try { return localStorage.getItem('learningHub.buddyVoice') === '1' } catch { return false } })
+  const [talking, setTalking] = useState(false)
+  const SR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
   useEffect(() => { aiStatus().then(s => setStatus({ ...s, checked: true })) }, [])
 
   const course = route.course && data.courses[route.course]
@@ -48,10 +55,17 @@ export default function Buddy({ data, route }) {
 
   /* ------------ offline helpers (no AI endpoint) ------------ */
   const offlineAnswer = question => {
-    const hits = search(index, question, 3, route.lesson)
-    if (!hits.length) return { text: p({ ar: '- **ملقيتش حاجة:** مفيش جزء في الملخصات بيتكلم عن ده.\n- **جرّب:** كلمة تانية، أو اسم الأمر نفسه.', en: '- **Nothing found** in the summaries.\n- **Try** another word or the command name.' }), refs: [] }
-    const body = hits.map(h => `**${p(h.title)}**\n${excerpt(data, h, lang)}`).join('\n\n')
-    return { text: p({ ar: 'دي أقرب أجزاء من ملخصاتك:\n\n', en: 'Closest parts of your summaries:\n\n' }) + body, refs: hits }
+    const { cmds, terms } = lookup(index, question)
+    const hits = search(index, question, 3, route.lesson).filter(h => h.kind === 'lesson').slice(0, cmds.length || terms.length ? 1 : 2)
+    if (!hits.length && !cmds.length && !terms.length) return { text: p({ ar: '- **ملقيتش حاجة:** مفيش جزء في الملخصات بيتكلم عن ده.\n- **جرّب:** اسم الأمر نفسه، زي `chmod` أو `ssh`.', en: '- **Nothing found** in the summaries.\n- **Try** the command name itself, like `chmod` or `ssh`.' }), refs: [] }
+    const out = []
+    const named = new Set()
+    for (const t of terms.slice(0, 3)) { named.add(t.term.toLowerCase().split(/[\s(]/)[0]); out.push(`- **${t.term}:** ${p({ ar: t.ar, en: t.en })}`) }
+    for (const c of cmds.slice(0, 4)) if (!named.has(c.name) || cmds.length > 1) out.push(`- \`${c.c}\` ${p({ ar: c.ar, en: c.en }) || ''}`)
+    const parts = []
+    if (out.length) parts.push(out.join('\n'))
+    for (const h of hits) parts.push(`**${p({ ar: 'من درس: ', en: 'From: ' })}${p(h.title)}**\n${excerpt(data, h, lang, question)}`)
+    return { text: parts.join('\n\n'), refs: hits }
   }
   const pickQuiz = () => {
     const pool = []
@@ -63,10 +77,12 @@ export default function Buddy({ data, route }) {
 
   const send = async (text, forceMode) => {
     const m = forceMode || mode
-    const question = (text ?? q).trim()
+    const image = forceMode ? null : shot
+    const question = (text ?? q).trim() || (image ? p({ ar: 'إيه الغلط في الشاشة دي وأصلّحه إزاي؟', en: 'What is wrong on this screen and how do I fix it?' }) : '')
     if (!question && m !== 'quiz') return
-    setQ('')
-    if (question) push({ role: 'user', text: question })
+    setQ(''); setShot(null)
+    if (question) push({ role: 'user', text: question, img: image?.url })
+    if (image && !status.ai) { push({ role: 'assistant', text: p({ ar: '- **محتاج AI:** قراية الـ screenshot بتشتغل لما مفتاح Claude يتحط على الموقع.\n- **دلوقتي:** اكتبلي نص الـ error وأنا أدوّر عليه في ملخصاتك.', en: '- **Needs AI:** reading a screenshot works once the Claude key is set on the site.\n- **For now:** type the error text and I will search your summaries.' }) }); return }
     // offline quiz answer
     if (quiz && !status.ai) {
       const n = Number(question) - 1, opt = quiz.x.o.findIndex(o => o.toLowerCase() === question.toLowerCase())
@@ -85,13 +101,88 @@ export default function Buddy({ data, route }) {
     abort.current = new AbortController()
     const history = msgs.filter(x => x.text && !x.pending).map(x => ({ role: x.role, text: x.text }))
     try {
-      await ask({ question, history, context: ctx, lang, mode: m, lessonTitle, signal: abort.current.signal, onToken: (_, all) => patchLast(all) })
+      const full = await ask({ question, history, context: ctx, lang, mode: image ? 'screen' : m, lessonTitle, image: image && { media_type: image.media_type, data: image.data }, signal: abort.current.signal, onToken: (_, all) => patchLast(all) })
+      if (speakOn) say(full)
     } catch (e) {
       const a = offlineAnswer(question || lessonTitle || '')
       patchLast(p({ ar: '- **الـ AI مش متاح دلوقتي.**\n\n', en: '- **AI is unavailable right now.**\n\n' }) + a.text)
     } finally { setBusy(false); setMsgs(ms => ms.map(x => ({ ...x, pending: false }))) }
     if (m === 'quiz') setMode('check')
   }
+
+  /* ------------ screenshot ("ask the screen") ------------ */
+  const attach = async file => {
+    try { setShot(await prepareImage(file)) } catch { toast(p({ ar: 'الملف لازم يكون صورة (PNG أو JPG)', en: 'The file must be an image (PNG or JPG)' })) }
+  }
+  const onPaste = e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); attach(f) } }
+
+  /* ------------ voice: dictation in, read-aloud out ------------ */
+  const say = text => {
+    if (!canSpeak) return
+    const clean = String(text).replace(/`([^`]+)`/g, '$1').replace(/\*\*/g, '').replace(/^[-•]\s*/gm, '').slice(0, 900)
+    speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(clean)
+    u.lang = lang === 'ar' ? 'ar-EG' : 'en-US'
+    const v = speechSynthesis.getVoices().find(x => x.lang === u.lang) || speechSynthesis.getVoices().find(x => x.lang.startsWith(lang))
+    if (v) u.voice = v
+    u.rate = 1; u.onstart = () => setTalking(true); u.onend = u.onerror = () => setTalking(false)
+    speechSynthesis.speak(u)
+  }
+  const hush = () => { if (canSpeak) speechSynthesis.cancel(); setTalking(false) }
+  const toggleSpeak = () => setSpeakOn(v => { const n = !v; try { localStorage.setItem('learningHub.buddyVoice', n ? '1' : '0') } catch { /* private mode */ } if (!n) hush(); return n })
+  const listen = () => {
+    if (listening) { rec.current?.stop(); return }
+    if (!SR) { toast(p({ ar: 'المتصفح ده مش بيدعم الإملاء بالصوت. جرّب Chrome.', en: 'This browser has no voice dictation. Try Chrome.' })); return }
+    hush()
+    const r = new SR(); rec.current = r
+    r.lang = lang === 'ar' ? 'ar-EG' : 'en-US'; r.interimResults = true; r.continuous = false
+    let final = ''
+    r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; final = t; setQ(t) }
+    r.onerror = e => { setListening(false); if (e.error === 'not-allowed') toast(p({ ar: 'اسمح للموقع يستخدم المايك', en: 'Allow microphone access for this site' })) }
+    r.onend = () => { setListening(false); if (final.trim()) send(final) }
+    setListening(true); r.start()
+  }
+  useEffect(() => () => { rec.current?.abort?.(); if (canSpeak) speechSynthesis.cancel() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ------------ where the robot lives: drag it anywhere along either edge; it rests small and tucks away while you scroll ------------ */
+  const [pos, setPos] = useState(() => { try { return JSON.parse(localStorage.getItem('learningHub.buddyPos')) || null } catch { return null } })
+  const [rest, setRest] = useState(false), [tuck, setTuck] = useState(false)
+  const drag = useRef(null), dragged = useRef(false)
+  const onDown = e => { if (e.button) return; const r = e.currentTarget.getBoundingClientRect(); drag.current = { x: e.clientX, y: e.clientY, r, moved: false }; dragged.current = false }
+  useEffect(() => {
+    const move = e => {
+      const d = drag.current; if (!d) return
+      const dx = e.clientX - d.x, dy = e.clientY - d.y
+      if (!d.moved && Math.hypot(dx, dy) < 8) return
+      d.moved = true; dragged.current = true
+      gsap.set(fab.current, { x: dx, y: dy, scale: 1.06 })
+    }
+    const up = e => {
+      const d = drag.current; drag.current = null; if (!d || !d.moved) return
+      const el = fab.current, cx = d.r.left + d.r.width / 2 + (e.clientX - d.x)
+      const rtl = document.documentElement.dir === 'rtl'
+      const onLeft = cx < innerWidth / 2
+      const side = onLeft === rtl ? 'end' : 'start'
+      const bottom = Math.round(Math.max(10, Math.min(innerHeight - d.r.height - 70, innerHeight - (d.r.bottom + (e.clientY - d.y)))))
+      const from = el.getBoundingClientRect()
+      gsap.set(el, { clearProps: 'transform' })
+      const next = { side, bottom }; setPos(next); try { localStorage.setItem('learningHub.buddyPos', JSON.stringify(next)) } catch { /* private mode */ }
+      requestAnimationFrame(() => { const to = el.getBoundingClientRect(); if (!reduce()) gsap.fromTo(el, { x: from.left - to.left, y: from.top - to.top }, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.6)', clearProps: 'transform' }) })
+    }
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+    return () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up) }
+  }, [])
+  useEffect(() => { // say hello for a few seconds on every page, then go and peek from the edge; tuck further while the page scrolls
+    setRest(false)
+    const t = setTimeout(() => setRest(true), 4500)
+    return () => clearTimeout(t)
+  }, [route.view, route.lesson, route.lab])
+  useEffect(() => {
+    let t2
+    const onScroll = e => { if (e.target?.closest?.('.bd-panel')) return; setTuck(true); setRest(true); clearTimeout(t2); t2 = setTimeout(() => setTuck(false), 700) }
+    addEventListener('scroll', onScroll, true)
+    return () => { clearTimeout(t2); removeEventListener('scroll', onScroll, true) }
+  }, [])
 
   const fab = useRef(), beam = useRef()
   const [open, setOpen] = useState(false)
@@ -147,14 +238,16 @@ export default function Buddy({ data, route }) {
   </svg>
   <JellyPopover width={400} label={p({ ar: 'المساعد', en: 'Study buddy' })} side="start" gap={44} align="end" className="bd-panel" morphFrom=".bd-src"
     onOpenChange={o => { setOpen(o); flash() }}
-    trigger={({ ref, toggle, props, open: o }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" className={'bd-fab' + (o ? ' open' : '')} onClick={toggle} aria-label={p({ ar: 'اسأل المساعد', en: 'Ask the buddy' })} {...props}>
-      <BuddyBot open={o} />
+    trigger={({ ref, toggle, props, open: o }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" className={'bd-fab' + (o ? ' open' : '') + (rest && !o && !listening && !talking ? ' rest' : '') + (tuck && !o ? ' tuck' : '')} data-side={pos?.side || 'end'} data-custom={pos ? '' : undefined} style={pos ? { '--bd-b': pos.bottom + 'px' } : undefined}
+      onPointerDown={onDown} onPointerEnter={() => setRest(false)} onPointerLeave={() => setRest(true)} onFocus={() => setRest(false)} onBlur={() => setRest(true)} onClick={e => { if (dragged.current) { dragged.current = false; e.preventDefault(); return } toggle(e) }} aria-label={p({ ar: 'اسأل المساعد', en: 'Ask the buddy' })} {...props}>
+      <BuddyBot open={o} talking={talking} listening={listening} />
     </button>}>
     <div className="bd-head">
       <span className="bd-ava"><Icon name="sparkle" size={20} accent="none" /></span>
       <span className="bd-ttl"><b>{p({ ar: 'Buddy بالمصري', en: 'Study Buddy' })}</b>
         <small>{!status.checked ? '…' : status.ai ? p({ ar: 'متوصل بالـ AI · بيرد من ملخصاتك', en: 'AI on · answers from your summaries' }) : p({ ar: 'بدون AI · بيدوّر في ملخصاتك', en: 'Offline · searches your summaries' })}</small></span>
       {msgs.length > 0 && <button type="button" className="ibtn round sm" onClick={() => { abort.current?.abort(); setMsgs([]); setQuiz(null) }} aria-label="clear"><Icon name="undo" size={16} /></button>}
+      {canSpeak && <button type="button" className={'ibtn round sm bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرا الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرا الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
       <CloseBtn />
     </div>
     <Seg value={mode === 'check' ? 'quiz' : mode} onChange={v => { setMode(v); if (v === 'quiz') send('', 'quiz') }} ariaLabel="mode" items={[{ id: 'explain', label: p({ ar: 'اشرحلي', en: 'Explain' }) }, { id: 'quiz', label: p({ ar: 'اختبرني', en: 'Quiz me' }) }]} />
@@ -164,14 +257,20 @@ export default function Buddy({ data, route }) {
         <div className="bd-sugs">{suggestions.map(s => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}</div>
       </div>}
       {msgs.map(m => <div key={m.id} className={'bd-msg ' + m.role + (m.tone ? ' ' + m.tone : '')}>
+        {m.img && <img className="bd-shot" src={m.img} alt="screenshot" />}
         {m.pending && !m.text ? <span className="bd-typing" aria-label="typing"><i /><i /><i /></span> : <MiniMd text={m.text} />}
+        {m.role === 'assistant' && !m.pending && canSpeak && m.text && <button type="button" className="bd-say" onClick={() => say(m.text)} aria-label={p({ ar: 'اسمع الرد', en: 'Listen' })}><SpeakerIcon on /></button>}
         {m.quiz && <div className="bd-opts">{m.quiz.map((o, i) => <button key={i} type="button" className="chip" onClick={() => send(String(i + 1))} dir="auto">{i + 1}) {o}</button>)}</div>}
         {m.refs?.length > 0 && !m.pending && <div className="bd-refs">{m.refs.filter(r => r.kind === 'lesson').map(r => <a key={r.course + r.lesson} className="chip sm" href={`#lesson-${r.course}-${r.lesson}`}><Icon name="lesson" size={12} />{p(r.title)}</a>)}</div>}
       </div>)}
     </div>
-    <form className="bd-form" onSubmit={e => { e.preventDefault(); send() }}>
-      <input value={q} onChange={e => setQ(e.target.value)} placeholder={mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك…', en: 'Ask a question…' })} aria-label="message" dir="auto" />
-      <button type="submit" className="bd-send" disabled={busy || !q.trim()} aria-label="send"><Icon name="play" size={18} accent="none" /></button>
+    {shot && <div className="bd-attach"><img src={shot.url} alt="" /><span><b>{p({ ar: 'Screenshot جاهزة', en: 'Screenshot ready' })}</b><small>{p({ ar: 'اكتب سؤالك أو ابعت على طول', en: 'Add a question or just send' })}</small></span><button type="button" className="ibtn round sm" onClick={() => setShot(null)} aria-label="remove"><Icon name="close" size={14} /></button></div>}
+    <form className={'bd-form' + (listening ? ' rec' : '')} onSubmit={e => { e.preventDefault(); send() }}>
+      <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) attach(f) }} />
+      <button type="button" className="bd-tool" onClick={() => fileIn.current?.click()} aria-label={p({ ar: 'اسأل الشاشة: ابعت screenshot', en: 'Ask the screen: send a screenshot' })} title={p({ ar: 'اسأل الشاشة: ابعت screenshot', en: 'Ask the screen: send a screenshot' })}><Icon name="laptop" size={18} /></button>
+      <input value={q} onChange={e => setQ(e.target.value)} onPaste={onPaste} placeholder={listening ? p({ ar: 'بسمعك…', en: 'Listening…' }) : mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك أو الصق صورة…', en: 'Ask, or paste a screenshot…' })} aria-label="message" dir="auto" />
+      <button type="button" className={'bd-tool bd-mic' + (listening ? ' on' : '')} onClick={listen} aria-pressed={listening} aria-label={p({ ar: 'اتكلم', en: 'Speak' })} title={p({ ar: 'اتكلم', en: 'Speak' })}><Icon name="mic" size={18} /></button>
+      <button type="submit" className="bd-send" disabled={busy || (!q.trim() && !shot)} aria-label="send"><Icon name="play" size={18} accent="none" /></button>
     </form>
   </JellyPopover>
   </>
@@ -180,4 +279,8 @@ export default function Buddy({ data, route }) {
 function CloseBtn() {
   const { close } = useJelly()
   return <button type="button" className="ibtn round sm" onClick={close} aria-label="close"><Icon name="close" size={16} /></button>
+}
+
+function SpeakerIcon({ on }) {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fillOpacity=".18" />{on ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}</svg>
 }

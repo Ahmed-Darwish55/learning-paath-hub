@@ -15,6 +15,9 @@ import { overall, currentStep, courseStats, quizAvg } from '../lib/progress.js'
 import { streak, today, daysBetween } from '../lib/store.js'
 import { download } from '../lib/notebook.js'
 import { reduce } from '../lib/motion.js'
+import { weeklyReport } from '../lib/weekly.js'
+import { skillsOf, weakest, strongest } from '../lib/skills.js'
+import { useSkillLabs, LEVEL } from './SkillsView.jsx'
 
 const HUES = ['sky', 'lime', 'violet', 'amber', 'rose']
 const labsDone = st => Object.values(st.lab || {}).reduce((a, l) => a + Object.keys(l.done || {}).length, 0)
@@ -71,6 +74,7 @@ function Manager({ data, stats, subs, reload }) {
   const exp = expectedRatio(data)
   const shown = stats.filter(s => filter === 'all' || (filter === 'behind' ? s.status === 'behind' : s.status !== 'behind'))
   const names = Object.fromEntries(stats.map(s => [s.id, s]))
+  const labs = useSkillLabs()
 
   const option = useMemo(() => ({
     grid: { left: 8, right: 16, top: 28, bottom: 8, containLabel: true },
@@ -94,6 +98,10 @@ function Manager({ data, stats, subs, reload }) {
     <FeatureHero art="team" icon="group" eyebrow={p({ ar: 'لوحة المدير', en: 'Manager dashboard' })} badge={MODE === 'demo' ? 'Demo' : null}
       title={p({ ar: 'الفريق كله في شاشة واحدة', en: 'Your whole team on one screen' })}
       lead={p({ ar: 'مين ماشي كويس، مين متأخر عن الـ deadline، وإيه اللي مستني مراجعتك.', en: 'Who is on track, who is behind the deadline, and what is waiting for your review.' })}>
+      <JellyPopover width={460} side="bottom" align="start" label={p({ ar: 'تقرير الأسبوع', en: 'Weekly report' })} className="wr-panel"
+        trigger={({ ref, toggle, props }) => <button ref={ref} type="button" className="btn" onClick={toggle} {...props}><Icon name="envelope" size={16} />{p({ ar: 'تقرير الأسبوع', en: 'Weekly report' })}</button>}>
+        <WeeklyPanel stats={stats} subs={subs} exp={exp} />
+      </JellyPopover>
       <button type="button" className="btn ghost" onClick={csv}><Icon name="download" size={16} />CSV</button>
     </FeatureHero>
     <div className="kpis">
@@ -110,7 +118,7 @@ function Manager({ data, stats, subs, reload }) {
       <div className="sec-h"><h2 className="h2">{p({ ar: 'الأعضاء', en: 'Members' })}</h2>
         <Seg value={filter} onChange={setFilter} items={[{ id: 'all', label: p({ ar: 'الكل', en: 'All' }) }, { id: 'behind', label: p({ ar: 'متأخرين', en: 'Behind' }) }, { id: 'ok', label: p({ ar: 'ماشيين', en: 'On track' }) }]} /></div>
       <div className="tm-list">
-        {shown.map(s => <MemberRow key={s.id} s={s} data={data} open={open === s.id} onToggle={() => setOpen(o => (o === s.id ? null : s.id))} />)}
+        {shown.map(s => <MemberRow key={s.id} s={s} data={data} labs={labs} open={open === s.id} onToggle={() => setOpen(o => (o === s.id ? null : s.id))} />)}
         {!shown.length && <EmptyState compact icon="group" title={p({ ar: 'مفيش حد في الفلتر ده', en: 'Nobody in this filter' })} lines={[p({ ar: 'جرّب "الكل".', en: 'Try “All”.' })]} />}
       </div>
     </section>
@@ -129,8 +137,10 @@ function Kpi({ icon, tone, label, value, suffix = '', sub, onClick }) {
   return <Tag type={onClick ? 'button' : undefined} onClick={onClick} className={'card kpi tone-' + tone + (onClick ? ' link' : '')}><span className={'kpi-ic tone-' + tone}><Icon name={icon} size={22} /></span><span className="kpi-v num"><Count to={value} suffix={suffix} /></span><span className="kpi-l">{label}</span>{sub && <small className="muted">{sub}</small>}</Tag>
 }
 
-function MemberRow({ s, data, open, onToggle }) {
+function MemberRow({ s, data, labs, open, onToggle }) {
   const { p } = useT()
+  const skills = useMemo(() => (open && labs ? skillsOf(data, s.state, labs.labs, labs.gis) : []), [open, labs, data, s.state])
+  const top = strongest(skills), weak = weakest(skills)
   const det = useRef()
   useEffect(() => { if (open && det.current && !reduce()) gsap.fromTo(det.current, { height: 0, opacity: 0, filter: 'blur(6px)' }, { height: 'auto', opacity: 1, filter: 'blur(0px)', duration: 0.55, ease: 'back.out(1.3)', clearProps: 'height,filter' }) }, [open])
   const chip = { behind: ['bad', p({ ar: `متأخر ${-s.gap} درس`, en: `${-s.gap} lessons behind` })], ahead: ['ok', p({ ar: `سابق بـ ${s.gap}`, en: `${s.gap} ahead` })], track: ['info', p({ ar: 'ماشي في معاده', en: 'On track' })] }[s.status]
@@ -149,6 +159,14 @@ function MemberRow({ s, data, open, onToggle }) {
         <span><Icon name="streak" size={16} />{p({ ar: 'أيام ورا بعض', en: 'Streak' })}<b className="num">{s.streak}</b></span>
         <span><Icon name="clock" size={16} />{p({ ar: 'آخر نشاط', en: 'Last active' })}<b className="num">{s.last || p({ ar: 'لسه', en: 'not yet' })}</b></span>
       </div>
+      {skills.length > 0 && <div className="tm-skills">
+        <b>{p({ ar: 'خريطة المهارات', en: 'Skills map' })}</b>
+        <div className="tm-sk">{skills.map(k => <span key={k.id} className={'tm-sk-i lvl-' + k.level} title={p(LEVEL[k.level])}><small>{p(k.title)}</small><span className="sk-meter sm"><i style={{ '--v': k.score / 100 }} /></span><b className="num">{k.score}%</b></span>)}</div>
+        <div className="tm-sk-sum">
+          {top && <span className="chip sm ok"><Icon name="trophy" size={13} />{p({ ar: 'قوي في: ', en: 'Strong: ' })}{p(top.title)}</span>}
+          {weak && weak !== top && <span className="chip sm bad"><Icon name="flag" size={13} />{p({ ar: 'محتاج شغل: ', en: 'Needs work: ' })}{p(weak.title)}</span>}
+        </div>
+      </div>}
       <div className="tm-courses">{cs.map(c => { const r = courseStats(c, { done: {}, ...s.state }); return <span key={c.id}><small>{p(c.title)}</small><Bar value={r.ratio} /></span> })}</div>
     </div>}
   </div>
@@ -226,4 +244,31 @@ function Cohort({ data, stats, me }) {
       </div>)}
     </div>
   </Reveal>
+}
+
+/* ======================================================================= weekly report */
+function WeeklyPanel({ stats, subs, exp }) {
+  const { p, lang } = useT()
+  const a = useAccount()
+  const rep = useMemo(() => weeklyReport({ rows: stats, subs, exp, lang, team: a.profile?.team || '', pick: p }), [stats, subs, exp, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  const f = rep.facts
+  const copy = async () => { try { await navigator.clipboard.writeText(rep.text); toast(p({ ar: 'التقرير اتنسخ', en: 'Report copied' })) } catch { toast(p({ ar: 'مقدرتش أنسخ', en: 'Could not copy' })) } }
+  const mail = `mailto:${encodeURIComponent(a.user?.email || '')}?subject=${encodeURIComponent(rep.subject)}&body=${encodeURIComponent(rep.text)}`
+  return <div className="wr">
+    <div className="wr-head"><span className="wr-ic"><Icon name="envelope" size={20} /></span><span className="stack" style={{ gap: 0 }}><b>{p({ ar: 'تقرير الأسبوع', en: 'Weekly report' })}</b><small className="muted">{p({ ar: 'آخر 7 أيام', en: 'Last 7 days' })}</small></span></div>
+    <div className="wr-kpis">
+      <span><b className="num">{f.lessons}</b><small>{p({ ar: 'درس خلص', en: 'lessons done' })}</small></span>
+      <span><b className="num">{f.avg}%</b><small>{p({ ar: 'متوسط التقدم', en: 'avg progress' })}</small></span>
+      <span className={f.behind ? 'bad' : ''}><b className="num">{f.behind}</b><small>{p({ ar: 'متأخرين', en: 'behind' })}</small></span>
+      <span className={f.pending ? 'warn' : ''}><b className="num">{f.pending}</b><small>{p({ ar: 'مستني مراجعة', en: 'to review' })}</small></span>
+    </div>
+    {f.star && <div className="wr-line ok"><Icon name="trophy" size={16} /><span><b>{p({ ar: 'نجم الأسبوع: ', en: 'Star of the week: ' })}</b>{f.star.name} · {f.star.n} {p({ ar: 'درس', en: 'lessons' })}</span></div>}
+    {f.quiet.length > 0 && <div className="wr-line bad"><Icon name="warning" size={16} /><span><b>{p({ ar: 'من غير نشاط: ', en: 'No activity: ' })}</b>{f.quiet.join(p({ ar: '، ', en: ', ' }))}</span></div>}
+    <div className="wr-actions">
+      <a className="btn" href={mail}><Icon name="envelope" size={16} />{p({ ar: 'افتحه في الإيميل', en: 'Open in email' })}</a>
+      <button type="button" className="btn ghost" onClick={copy}><Icon name="copy" size={16} />{p({ ar: 'انسخ', en: 'Copy' })}</button>
+      <button type="button" className="btn ghost" onClick={() => download('weekly-report.html', rep.html, 'text/html')}><Icon name="download" size={16} />HTML</button>
+    </div>
+    <p className="muted wr-note">{MODE === 'cloud' ? p({ ar: 'الإرسال التلقائي كل يوم أحد بيشتغل بعد ما مفاتيح الإيميل تتحط في Vercel.', en: 'Automatic sending every Sunday starts once the email keys are set in Vercel.' }) : p({ ar: 'ده وضع تجريبي. الإرسال التلقائي كل يوم أحد بيشتغل مع الحسابات الحقيقية.', en: 'Demo mode. Automatic sending every Sunday works with real accounts.' })}</p>
+  </div>
 }

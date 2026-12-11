@@ -1,0 +1,173 @@
+/* Features, round 2: GIS lab, skills map, weekly report, buddy voice + screenshots. Tokens only (no raw hex)
+   so every palette and both themes restyle it for free. */
+
+/* ------------------------------------------------------------------ GIS lab: the map */
+.gm{display:block;width:100%;height:auto;border-radius:18px;touch-action:pan-y;user-select:none}
+.gm text{font-family:var(--font);direction:ltr;unicode-bidi:plaintext;pointer-events:none}
+.gm-bg{fill:var(--glass-bg-3)}
+.gm-grid{stroke:var(--line);stroke-width:1;opacity:.55}
+.gm-d polygon{stroke:var(--glass-border-out);stroke-width:2.5;stroke-linejoin:round;fill-opacity:.16;transition:fill-opacity .35s ease,stroke .35s ease}
+.gm-d.d1 polygon{fill:var(--sky)}.gm-d.d2 polygon{fill:var(--violet)}.gm-d.d3 polygon{fill:var(--amber)}.gm-d.d4 polygon{fill:var(--lime)}
+.gm-d.gm-on polygon{fill-opacity:.42;stroke:var(--lime);stroke-width:4}
+.gm-dl{font-size:26px;font-weight:700;fill:var(--text);opacity:.5;text-anchor:middle;letter-spacing:.04em}
+.gm-d.gm-on .gm-dl{opacity:.95}
+.gm-r-case{fill:none;stroke:var(--text-2);stroke-opacity:.35;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.gm-r-line{fill:none;stroke:var(--surface,var(--bg));stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.gm-r.local .gm-r-case{stroke-width:9}.gm-r.local .gm-r-line{stroke-width:5}
+.gm-r.highway .gm-r-case{stroke-width:17}.gm-r.highway .gm-r-line{stroke-width:11;stroke-dasharray:0}
+.gm-r.gm-on .gm-r-case{stroke:var(--lime);stroke-opacity:1;filter:url(#gmGlow)}
+.gm-r.gm-on .gm-r-line{stroke:var(--text);stroke-dasharray:14 12;animation:gm-flow 1.2s linear infinite}
+@keyframes gm-flow{to{stroke-dashoffset:-26}}
+.gm-p .gm-dot{stroke:var(--surface,var(--bg));stroke-width:3;transition:transform .3s var(--ease-spring)}
+.gm-p.school .gm-dot{fill:var(--sky)}.gm-p.hospital .gm-dot{fill:var(--rose)}
+.gm-glyph{fill:none;stroke:var(--surface,var(--bg));stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gm-lbl{font-size:15px;font-weight:600;fill:var(--text);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5;stroke-linejoin:round}
+.gm-halo{fill:var(--lime);fill-opacity:.35;stroke:var(--lime);stroke-width:2.5;animation:gm-halo 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gm-halo{0%,100%{transform:scale(1);fill-opacity:.35}50%{transform:scale(1.25);fill-opacity:.12}}
+.gm-p.gm-on .gm-dot{transform:scale(1.2)}
+.gm-dim{opacity:.32;transition:opacity .35s ease}
+.gm-buffer{fill:var(--lime);fill-opacity:.2;stroke:var(--lime);stroke-width:3;stroke-dasharray:10 8;transform-box:fill-box}
+.gm-probe circle{fill:none;stroke:var(--lime);stroke-width:3}.gm-probe path{stroke:var(--lime);stroke-width:2}
+.gm-scale path{stroke:var(--text-2);stroke-width:2;fill:none}.gm-scale text{font-size:14px;fill:var(--text-2);text-anchor:middle}
+.gm.mini{border-radius:14px}.gm.mini .gm-d polygon{stroke-width:4}
+
+/* ------------------------------------------------------------------ GIS lab: layout */
+.gis-thumb{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:2px}
+.gis-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:18px;align-items:start}
+.gis-main,.gis-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.gis-map{padding:12px!important;gap:10px!important}
+.gis-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.gis-layers{display:flex;flex-wrap:wrap;gap:6px}
+.gis-layer{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:var(--r-full);border:1px solid var(--line);background:var(--glass-bg-3);color:var(--text);font:600 var(--fs-xs)/1 var(--font);cursor:pointer;transition:opacity .2s,transform .2s var(--ease-spring),border-color .2s}
+.gis-layer i{width:10px;height:10px;border-radius:50%;background:var(--tone,var(--lime))}
+.gis-layer.tone-violet{--tone:var(--violet)}.gis-layer.tone-amber{--tone:var(--amber)}.gis-layer.tone-sky{--tone:var(--sky)}.gis-layer.tone-rose{--tone:var(--rose)}
+.gis-layer:hover{border-color:var(--accent-line)}.gis-layer:active{transform:scale(.95)}
+.gis-layer.off{opacity:.5}.gis-layer.off i{background:transparent;box-shadow:inset 0 0 0 2px var(--muted)}
+.gis-xy{font:600 var(--fs-xs)/1 var(--font);font-variant-numeric:tabular-nums;color:var(--text-2);padding:8px 12px;border-radius:var(--r-full);background:var(--glass-bg-3);border:1px solid var(--line);white-space:nowrap}
+.gis-sql{gap:10px!important}
+.gis-sql-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gis-tip{font-size:var(--fs-2xs)}
+.gis-ta{width:100%;box-sizing:border-box;resize:vertical;min-height:112px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--code-bg);color:var(--code-ink);font:500 14px/1.7 var(--mono);text-align:left;outline:none;tab-size:2;transition:border-color .2s,box-shadow .2s}
+.gis-ta:focus{border-color:var(--lime)}
+.gis-snips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.gis-snips button{flex:none;min-height:30px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--glass-bg-3);color:var(--text-2);font:500 12px/1 var(--mono);cursor:pointer;white-space:nowrap;transition:transform .2s var(--ease-spring),border-color .2s,color .2s}
+.gis-snips button:hover{border-color:var(--lime-line);color:var(--text)}.gis-snips button:active{transform:scale(.94)}
+.gis-run{align-items:center;gap:10px;flex-wrap:wrap}
+.gis-out{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gis-err{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--bad-line);background:var(--bad-soft);color:var(--bad);font:500 13px/1.6 var(--mono);text-align:left}
+.gis-err svg{flex:none;margin-top:2px}
+.gis-none{margin:0}
+.gis-table-wrap{overflow:auto;max-height:300px;border-radius:14px;border:1px solid var(--line);background:var(--glass-bg-3)}
+.gis-table{width:100%;border-collapse:collapse;font:500 13px/1.5 var(--mono);text-align:left}
+.gis-table th{position:sticky;top:0;z-index:1;padding:9px 14px;background:var(--glass-bg-strong);color:var(--text-2);font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap}
+.gis-table td{padding:8px 14px;border-bottom:1px solid var(--line-soft,var(--line));white-space:nowrap;color:var(--text)}
+.gis-table td.n{font-variant-numeric:tabular-nums}.gis-table td.g{color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.gis-table tbody tr{animation:gis-row .4s var(--ease-spring) both}
+.gis-table tbody tr:last-child td{border-bottom:0}
+@keyframes gis-row{from{opacity:0;transform:translateY(6px)}}
+.gis-schema{gap:8px!important}
+.gis-tbl{display:flex;flex-direction:column;gap:6px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--glass-bg-3);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s var(--ease-spring)}
+.gis-tbl:hover{border-color:var(--lime-line);transform:translateY(-1px)}.gis-tbl:active{transform:scale(.98)}
+.gis-tn{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:700 14px/1.2 var(--mono)}
+.gis-tn small{font:500 11px/1 var(--font);color:var(--muted)}
+.gis-cols{display:flex;flex-wrap:wrap;gap:4px}
+.gis-cols code{padding:2px 7px;border-radius:6px;background:var(--code-bg);color:var(--code-ink);font-size:11.5px}
+.gis-cols code.g{background:var(--lime-soft);color:var(--lime-ink)}
+.gis-note{margin:0;font-size:var(--fs-2xs)}
+@media(max-width:1099px){.gis-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:599px){.gis-xy{display:none}.gis-ta{font-size:13px;padding:12px}}
+
+/* ------------------------------------------------------------------ skills map */
+.sk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.sk-radar{gap:10px!important}
+.sk-callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sk-call{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--glass-bg-3);min-width:0}
+.sk-call>span{display:flex;flex-direction:column;min-width:0;flex:1}
+.sk-call small{color:var(--muted);font-size:var(--fs-2xs)}
+.sk-call b{overflow-wrap:anywhere;line-height:1.35}
+.sk-call.ok{border-color:var(--ok-line);background:var(--ok-soft)}.sk-call.ok svg{color:var(--ok)}
+.sk-call.bad{border-color:var(--bad-line);background:var(--bad-soft)}.sk-call.bad svg{color:var(--bad)}
+.sk-list{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sk-row{gap:10px!important;padding:16px 18px!important;animation:sk-in .6s var(--ease-spring) both;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes sk-in{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.sk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sk-top b{display:block;overflow-wrap:anywhere}
+.sk-meter{position:relative;display:flex;align-items:center;gap:10px}
+.sk-meter::before{content:"";flex:1;height:10px;border-radius:99px;background:var(--line)}
+.sk-meter i{position:absolute;inset-inline-start:0;top:50%;height:10px;margin-top:-5px;border-radius:99px;width:calc((100% - 52px) * var(--v,0));min-width:0;background:var(--accent-fill,var(--lime));transition:width 1s var(--ease-spring)}
+.sk-meter b{width:42px;text-align:end;font-size:var(--fs-sm)}
+.lvl-strong .sk-meter i{background:var(--lime)}
+.lvl-weak .sk-meter i{background:var(--bad)}
+.lvl-none .sk-meter i{background:var(--muted)}
+.sk-meter.sm{flex:1;min-width:60px}.sk-meter.sm::before{height:6px}.sk-meter.sm i{height:6px;margin-top:-3px;width:calc(100% * var(--v,0))}
+.sk-parts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:var(--fs-xs);color:var(--text-2)}
+.sk-parts>span{display:inline-flex;align-items:center;gap:5px}
+.sk-parts b{color:var(--text)}
+.sk-next{margin-inline-start:auto;text-decoration:none}
+.sk-next:hover{border-color:var(--lime-line);background:var(--lime-soft)}
+.sk-coming{gap:10px!important}
+.sk-chips{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:999px){.sk-grid{grid-template-columns:minmax(0,1fr)}}
+.tm-skills{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--glass-bg-3)}
+.tm-sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px}
+.tm-sk-i{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) 40px;align-items:center;gap:10px;font-size:var(--fs-xs)}
+.tm-sk-i small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2)}
+.tm-sk-i b{text-align:end}
+.tm-sk-sum{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ------------------------------------------------------------------ weekly report */
+.wr-panel .jelly-content{padding:14px}
+.wr{display:flex;flex-direction:column;gap:12px}
+.wr-head{display:flex;align-items:center;gap:10px}
+.wr-ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--lime-soft);border:1px solid var(--lime-line);color:var(--lime-ink)}
+.wr-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wr-kpis span{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--glass-bg-3);min-width:0}
+.wr-kpis b{font-size:var(--fs-lg)}.wr-kpis small{color:var(--muted);font-size:var(--fs-2xs)}
+.wr-kpis .bad{border-color:var(--bad-line);background:var(--bad-soft)}.wr-kpis .warn{border-color:var(--warn-line);background:var(--warn-soft)}
+.wr-line{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;font-size:var(--fs-sm);border:1px solid var(--line)}
+.wr-line svg{flex:none;margin-top:3px}
+.wr-line.ok{border-color:var(--ok-line);background:var(--ok-soft)}.wr-line.bad{border-color:var(--bad-line);background:var(--bad-soft)}
+.wr-actions{display:flex;flex-wrap:wrap;gap:8px}
+.wr-actions .btn{text-decoration:none}
+.wr-note{margin:0;font-size:var(--fs-2xs)}
+@media(max-width:479px){.wr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ------------------------------------------------------------------ buddy: screenshot + voice */
+.bd-tool{flex:none;width:38px;height:38px;border-radius:12px;border:0;display:grid;place-items:center;background:transparent;color:var(--text-2);cursor:pointer;transition:background .2s,color .2s,transform .2s var(--ease-spring)}
+.bd-tool:hover{background:var(--glass-bg-strong);color:var(--text)}.bd-tool:active{transform:scale(.9)}
+.bd-mic.on{background:var(--bad-soft);color:var(--bad);animation:bd-rec 1.2s ease-in-out infinite}
+@keyframes bd-rec{0%,100%{box-shadow:0 0 0 0 var(--bad-line)}50%{box-shadow:0 0 0 7px transparent}}
+.bd-form.rec{border-color:var(--bad-line)}
+.bd-attach{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;border:1px dashed var(--lime-line);background:var(--lime-soft);animation:bd-in .35s var(--ease-spring)}
+.bd-attach img{width:56px;height:42px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.bd-attach span{display:flex;flex-direction:column;flex:1;min-width:0}
+.bd-attach small{color:var(--text-2);font-size:var(--fs-2xs)}
+.bd-shot{display:block;max-width:100%;max-height:150px;border-radius:12px;margin-bottom:6px;border:1px solid var(--glass-border-out)}
+.bd-msg{position:relative}
+.bd-say{display:inline-grid;place-items:center;width:28px;height:28px;margin-top:6px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text-2);cursor:pointer;transition:color .2s,border-color .2s,transform .2s var(--ease-spring)}
+.bd-say:hover{color:var(--text);border-color:var(--lime-line)}.bd-say:active{transform:scale(.9)}
+.bd-voice.on{background:var(--lime-soft);border-color:var(--lime-line);color:var(--lime-ink)}
+
+/* ------------------------------------------------------------------ buddy robot: position, rest, tuck, talking */
+.bd-fab{bottom:var(--bd-b,calc(14px + env(safe-area-inset-bottom)));touch-action:none;transition:scale .5s var(--ease-spring),translate .45s var(--ease-spring),opacity .3s;transform-origin:50% 100%}
+.bd-fab[data-side=start]{inset-inline-end:auto;inset-inline-start:20px}
+.bd-fab{--bd-out:1}
+[dir=rtl] .bd-fab{--bd-out:-1}
+.bd-fab[data-side=start]{--bd-out:-1}
+[dir=rtl] .bd-fab[data-side=start]{--bd-out:1}
+/* resting = peeking in from the edge: small, half outside the page, leaning in. It never sits on top of content. */
+.bd-fab.rest{scale:.72;translate:calc(var(--bd-out) * 54%) 0;rotate:calc(var(--bd-out) * -9deg)}
+.bd-fab.rest .bd-shadow{opacity:0}
+.bd-fab.tuck{translate:calc(var(--bd-out) * 70%) 0;opacity:.7}
+.bd-bot.talk .bd-eye{animation:bd-talk .32s ease-in-out infinite alternate}
+@keyframes bd-talk{from{transform:scaleY(1)}to{transform:scaleY(.55)}}
+.bd-bot.talk .bd-core,.bd-bot.hear .bd-core{animation:bd-pulse .5s ease-in-out infinite alternate}
+@keyframes bd-pulse{from{transform:scale(.8)}to{transform:scale(1.25)}}
+.bd-bot.hear .bd-ring{stroke-opacity:1}
+@media(max-width:899px){
+  .bd-fab{bottom:var(--bd-b,calc(84px + env(safe-area-inset-bottom)))}
+  .bd-fab[data-side=start]{inset-inline-start:12px}
+}
+@media(max-width:899px){body:has(.study-dock) .bd-fab:not([data-custom]),body:has(.live-pill) .bd-fab:not([data-custom]){bottom:calc(var(--tabbar-h,64px) + 90px + env(safe-area-inset-bottom))}}
+html[data-motion=less] .bd-fab.tuck{translate:calc(var(--bd-out) * 54%) 0;opacity:1}
+@media(max-width:699px){.gm-lbl{font-size:22px;stroke-width:6}.gm-dl{font-size:38px}.gm-scale text{font-size:20px}.gm-p .gm-dot{transform:scale(1.35)}.gm-p.gm-on .gm-dot{transform:scale(1.55)}.gm-glyph{transform:scale(1.35)}}
