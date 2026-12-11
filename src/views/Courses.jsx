@@ -12,7 +12,7 @@ export default function Courses({ data, store }) {
         return <a key={c.id} className="card link" href={'#course-' + c.id}>
           <div className="row" style={{ justifyContent: 'space-between' }}><span className="pill">{c.provider}</span><span className={'pill' + (c.status === 'ready' ? ' ok' : c.status === 'session' ? ' info' : ' gold')}>{c.status === 'ready' ? t('ready') : c.status === 'session' ? t('session') : t('soon')}</span></div>
           <h3>{p(c.title)}</h3>
-          <p className="muted">{p(c.scope)} · {c.hours} {t('hours')}{step && ` · ${t('steps')} ${step.n}`}</p>
+          <p className="muted">{p(c.scope)}{c.hours != null && ` · ${c.hours} ${t('hours')}`}{step && ` · ${t('steps')} ${step.n}`}</p>
           {c.status === 'ready' && <><Bar value={s.ratio} /><span className="muted">{s.done}/{s.total} {t('lessons')}</span></>}
         </a> })}
     </Reveal>

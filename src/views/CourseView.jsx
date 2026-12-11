@@ -16,7 +16,7 @@ export default function CourseView({ data, store, route }) {
       <Ring value={s.ratio} />
       <div className="stack" style={{ flex: 1, gap: 6 }}>
         <h1 className="h1">{p(c.title)}</h1>
-        <div className="row"><span className="pill">{c.provider}</span>{c.instructor && <span className="pill">{c.instructor}</span>}<span className="pill gold">{p(c.scope)}</span><span className="pill">{c.hours} {t('hours')}</span></div>
+        <div className="row"><span className="pill">{c.provider}</span>{c.instructor && <span className="pill">{c.instructor}</span>}<span className="pill gold">{p(c.scope)}</span>{c.hours != null && <span className="pill">{c.hours} {t('hours')}</span>}</div>
         {c.intro && <p className="lead">{p(c.intro)}</p>}
         {c.url && <div className="row"><LiquidButton size="sm" color="info" icon="external" label={t('openCourse')} href={c.url} target="_blank" revert={900} /></div>}
       </div>

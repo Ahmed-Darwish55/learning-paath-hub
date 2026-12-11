@@ -10,7 +10,7 @@ import { reduce } from '../../lib/motion.js'
 import { LiquidButton } from '../liquid/Liquid.jsx'
 
 const COURSE_ICON = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group' }
-const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber' }
+const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold' }
 export const STEP_ICON = ['server', 'database', 'map', 'globe', 'dashboard', 'tablet', 'trophy']
 
 /** Step state: done | current | todo | locked (start date in the future, or final step before its date). */
@@ -155,14 +155,15 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
             const state = stepState(s, cur, st, courses)
             const isOpen = !rail && !!open[s.id]
             const cs = (s.courses || []).map(id => courses[id]).filter(Boolean)
-            return <div key={s.id} className={'sstep ' + state + (isOpen ? ' open' : '')}>
-              <button type="button" className={'srow step' + (state === 'current' ? ' cur' : '')} onClick={() => rail ? (location.hash = '#path') : setOpen(o => ({ ...o, [s.id]: !o[s.id] }))} aria-expanded={rail ? undefined : isOpen} data-tip={rail ? p(s.title) : undefined}>
+            const hasKids = cs.length > 0 || !!s.task
+            return <div key={s.id} className={'sstep ' + state + (isOpen && hasKids ? ' open' : '')}>
+              <button type="button" className={'srow step' + (state === 'current' ? ' cur' : '')} onClick={e => { e.currentTarget.blur(); if (rail) location.hash = '#path'; else if (hasKids) setOpen(o => ({ ...o, [s.id]: !o[s.id] })) }} aria-expanded={rail || !hasKids ? undefined : isOpen} data-tip={rail ? p(s.title) : undefined}>
                 <StepNode state={state} n={s.n} size={rail ? 30 : 26} />
                 {!rail && <span className="slabel"><span className="st">{p(s.title)}</span></span>}
                 {!rail && (state === 'current' ? <i className="pip lime" /> : cs.length > 1 ? <span className="sbadge">{cs.length}</span> : null)}
-                {!rail && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
+                {!rail && hasKids && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
               </button>
-              {isOpen && <div className="stree">
+              {isOpen && hasKids && <div className="stree">
                 {cs.map(c => {
                   const cst = courseStats(c, st), on = route.course === c.id
                   return <a key={c.id} href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined}>

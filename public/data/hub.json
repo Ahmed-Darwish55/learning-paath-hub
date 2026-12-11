@@ -1,30 +1,446 @@
 {
   "version": 1,
-  "owner": { "name": { "ar": "أحمد درويش", "en": "Ahmed Darwish" }, "role": { "ar": "Solution Engineer", "en": "Solution Engineer" } },
+  "owner": {
+    "name": {
+      "ar": "أحمد درويش",
+      "en": "Ahmed Darwish"
+    },
+    "role": {
+      "ar": "Solution Engineer",
+      "en": "Solution Engineer"
+    }
+  },
   "path": {
     "id": "se-onboarding",
-    "title": { "ar": "مسار Solution Engineer onboarding", "en": "Solution Engineer onboarding" },
-    "about": { "ar": "مسار إلزامي من مدير التسليم: 6 أسابيع ومشروع عملي. مفيش امتحان مكتوب، كل خطوة بتخلص بمهمة عملية بيراجعها مدير التسليم.", "en": "Mandatory path assigned by the Delivery Manager: six weeks plus a practice case. No written exam; every step ends with a hands-on task reviewed by the Delivery Manager." },
+    "title": {
+      "ar": "مسار Solution Engineer onboarding",
+      "en": "Solution Engineer onboarding"
+    },
+    "about": {
+      "ar": "مسار إلزامي من مدير التسليم: 6 أسابيع ومشروع عملي. مفيش امتحان مكتوب، كل خطوة بتخلص بمهمة عملية بيراجعها مدير التسليم.",
+      "en": "Mandatory path assigned by the Delivery Manager: six weeks plus a practice case. No written exam; every step ends with a hands-on task reviewed by the Delivery Manager."
+    },
     "start": "2026-12-10",
     "deadline": "2027-01-29",
     "mentor": "Poula Mories",
-    "reviewer": { "ar": "مدير التسليم", "en": "Delivery Manager" },
+    "reviewer": {
+      "ar": "مدير التسليم",
+      "en": "Delivery Manager"
+    },
     "platformUrl": "https://openproject.penta-b.net/learning/paths/6ca5ad86-c734-4a79-a762-edb9c2258924",
     "steps": [
-      { "id": "step-1", "n": 1, "start": "2026-12-10", "end": "2026-12-15", "title": { "ar": "الأساسيات والشغل بأمان", "en": "Foundations, our platform, working safely" }, "topics": { "ar": "Linux، الشبكات، Docker، والتعامل الآمن مع التغييرات والـ credentials", "en": "Linux, networks, Docker, safe changes and credentials" }, "courses": ["linux", "networks", "docker", "buddy-demo"], "task": "task-step-1" },
-      { "id": "step-2", "n": 2, "start": "2026-12-16", "end": "2026-12-21", "title": { "ar": "PostgreSQL وQGIS", "en": "PostgreSQL and QGIS basics" }, "topics": { "ar": "قواعد البيانات وبرنامج QGIS", "en": "Databases and QGIS" }, "courses": [] },
-      { "id": "step-3", "n": 3, "start": "2026-12-22", "end": "2026-12-29", "title": { "ar": "PostGIS ونمذجة البيانات والداشبوردات", "en": "PostGIS, data modelling and dashboards" }, "topics": { "ar": "بيانات جغرافية في قاعدة البيانات", "en": "Spatial data in the database" }, "courses": [] },
-      { "id": "step-4", "n": 4, "start": "2026-12-30", "end": "2027-01-05", "title": { "ar": "GeoServer", "en": "GeoServer" }, "topics": { "ar": "نشر الخرائط كخدمات", "en": "Publishing maps as services" }, "courses": [] },
-      { "id": "step-5", "n": 5, "start": "2027-01-06", "end": "2027-01-11", "title": { "ar": "Maps & Apps Admin والـ office apps", "en": "Maps & Apps Admin and the office apps" }, "topics": { "ar": "إدارة الخرائط والتطبيقات", "en": "Administering maps and apps" }, "courses": [] },
-      { "id": "step-6", "n": 6, "start": "2027-01-12", "end": "2027-01-18", "title": { "ar": "الميدان والمراجعة والطباعة والتسليم", "en": "The field, review, print and handover" }, "topics": { "ar": "من الميدان للتسليم للعميل", "en": "From field to client handover" }, "courses": [] },
-      { "id": "step-7", "n": 7, "start": "2027-01-19", "end": "2027-01-22", "title": { "ar": "Practice case: حل لعميل في 3 أيام", "en": "Practice case: a client solution in 3 days" }, "topics": { "ar": "بيتفتح بعد ما تخلّص الـ 6 خطوات", "en": "Unlocks after steps 1–6" }, "courses": [] }
+      {
+        "id": "step-1",
+        "n": 1,
+        "start": "2026-12-10",
+        "end": "2026-12-15",
+        "title": {
+          "ar": "الأساسيات والشغل بأمان",
+          "en": "Foundations, our platform, working safely"
+        },
+        "topics": {
+          "ar": "Linux، الشبكات، Docker، والتعامل الآمن مع التغييرات والـ credentials",
+          "en": "Linux, networks, Docker, safe changes and credentials"
+        },
+        "courses": [
+          "linux",
+          "networks",
+          "docker",
+          "buddy-demo"
+        ],
+        "task": "task-step-1"
+      },
+      {
+        "id": "step-2",
+        "n": 2,
+        "start": "2026-12-16",
+        "end": "2026-12-21",
+        "title": {
+          "ar": "PostgreSQL وQGIS",
+          "en": "PostgreSQL and QGIS basics"
+        },
+        "topics": {
+          "ar": "قواعد البيانات وبرنامج QGIS",
+          "en": "Databases and QGIS"
+        },
+        "courses": [
+          "postgresql",
+          "qgis"
+        ]
+      },
+      {
+        "id": "step-3",
+        "n": 3,
+        "start": "2026-12-22",
+        "end": "2026-12-29",
+        "title": {
+          "ar": "PostGIS ونمذجة البيانات والداشبوردات",
+          "en": "PostGIS, data modelling and dashboards"
+        },
+        "topics": {
+          "ar": "بيانات جغرافية في قاعدة البيانات",
+          "en": "Spatial data in the database"
+        },
+        "courses": [
+          "postgis",
+          "data-modelling",
+          "dashboards"
+        ]
+      },
+      {
+        "id": "step-4",
+        "n": 4,
+        "start": "2026-12-30",
+        "end": "2027-01-05",
+        "title": {
+          "ar": "GeoServer",
+          "en": "GeoServer"
+        },
+        "topics": {
+          "ar": "نشر الخرائط كخدمات",
+          "en": "Publishing maps as services"
+        },
+        "courses": [
+          "geoserver"
+        ]
+      },
+      {
+        "id": "step-5",
+        "n": 5,
+        "start": "2027-01-06",
+        "end": "2027-01-11",
+        "title": {
+          "ar": "Maps & Apps Admin والـ office apps",
+          "en": "Maps & Apps Admin and the office apps"
+        },
+        "topics": {
+          "ar": "إدارة الخرائط والتطبيقات",
+          "en": "Administering maps and apps"
+        },
+        "courses": [
+          "maps-apps-admin",
+          "office-apps"
+        ]
+      },
+      {
+        "id": "step-6",
+        "n": 6,
+        "start": "2027-01-12",
+        "end": "2027-01-18",
+        "title": {
+          "ar": "الميدان والمراجعة والطباعة والتسليم",
+          "en": "The field, review, print and handover"
+        },
+        "topics": {
+          "ar": "من الميدان للتسليم للعميل",
+          "en": "From field to client handover"
+        },
+        "courses": [
+          "field",
+          "review",
+          "print",
+          "handover"
+        ]
+      },
+      {
+        "id": "step-7",
+        "n": 7,
+        "start": "2027-01-19",
+        "end": "2027-01-22",
+        "title": {
+          "ar": "Practice case: حل لعميل في 3 أيام",
+          "en": "Practice case: a client solution in 3 days"
+        },
+        "topics": {
+          "ar": "بيتفتح بعد ما تخلّص الـ 6 خطوات",
+          "en": "Unlocks after steps 1–6"
+        },
+        "courses": [
+          "practice-case"
+        ]
+      }
     ],
-    "buffer": { "start": "2027-01-23", "end": "2027-01-29" }
+    "buffer": {
+      "start": "2027-01-23",
+      "end": "2027-01-29"
+    }
   },
   "courses": [
-    { "id": "linux", "file": "courses/linux.json", "status": "ready", "step": "step-1", "provider": "Udemy", "hours": 5.5, "title": { "ar": "أساسيات Ubuntu Linux Server", "en": "Ubuntu Linux Server Basics" }, "scope": { "ar": "الأقسام 1–4", "en": "Sections 1–4" }, "url": "https://www.udemy.com/course/become-an-ubuntu-server-pro-in-just-3-days/", "icon": "terminal" },
-    { "id": "networks", "status": "soon", "step": "step-1", "provider": "Udemy", "hours": 4.5, "title": { "ar": "أساسيات شبكات الكمبيوتر", "en": "Computer Networks Fundamentals" }, "scope": { "ar": "الكورس كله", "en": "Whole course" }, "url": "https://www.udemy.com/course/computer-networks-fundamentals/", "icon": "network" },
-    { "id": "docker", "status": "soon", "step": "step-1", "provider": "Udemy", "hours": 2, "title": { "ar": "Docker للمبتدئين", "en": "Docker for the Absolute Beginner" }, "scope": { "ar": "الأقسام 1–3 و5–8 ومحاضرات Swarm في 10 (التشغيل والفحص بس)", "en": "Sections 1–3, 5–8 and Swarm lectures of 10 (running and checking only)" }, "url": "https://www.udemy.com/course/learn-docker/", "icon": "container" },
-    { "id": "buddy-demo", "status": "session", "step": "step-1", "provider": "Poula Mories", "hours": 2.5, "title": { "ar": "Buddy demo: منصتنا والشغل بأمان", "en": "Buddy demo: our platform and working safely" }, "scope": { "ar": "جلسة مع الـ buddy", "en": "Session with your buddy" }, "icon": "people" }
+    {
+      "id": "linux",
+      "file": "courses/linux.json",
+      "status": "ready",
+      "step": "step-1",
+      "provider": "Udemy",
+      "hours": 5.5,
+      "title": {
+        "ar": "أساسيات Ubuntu Linux Server",
+        "en": "Ubuntu Linux Server Basics"
+      },
+      "scope": {
+        "ar": "الأقسام 1–4",
+        "en": "Sections 1–4"
+      },
+      "url": "https://www.udemy.com/course/become-an-ubuntu-server-pro-in-just-3-days/",
+      "icon": "terminal"
+    },
+    {
+      "id": "networks",
+      "status": "soon",
+      "step": "step-1",
+      "provider": "Udemy",
+      "hours": 4.5,
+      "title": {
+        "ar": "أساسيات شبكات الكمبيوتر",
+        "en": "Computer Networks Fundamentals"
+      },
+      "scope": {
+        "ar": "الكورس كله",
+        "en": "Whole course"
+      },
+      "url": "https://www.udemy.com/course/computer-networks-fundamentals/",
+      "icon": "network"
+    },
+    {
+      "id": "docker",
+      "status": "soon",
+      "step": "step-1",
+      "provider": "Udemy",
+      "hours": 2,
+      "title": {
+        "ar": "Docker للمبتدئين",
+        "en": "Docker for the Absolute Beginner"
+      },
+      "scope": {
+        "ar": "الأقسام 1–3 و5–8 ومحاضرات Swarm في 10 (التشغيل والفحص بس)",
+        "en": "Sections 1–3, 5–8 and Swarm lectures of 10 (running and checking only)"
+      },
+      "url": "https://www.udemy.com/course/learn-docker/",
+      "icon": "container"
+    },
+    {
+      "id": "buddy-demo",
+      "status": "session",
+      "step": "step-1",
+      "provider": "Poula Mories",
+      "hours": 2.5,
+      "title": {
+        "ar": "Buddy demo: منصتنا والشغل بأمان",
+        "en": "Buddy demo: our platform and working safely"
+      },
+      "scope": {
+        "ar": "جلسة مع الـ buddy",
+        "en": "Session with your buddy"
+      },
+      "icon": "people"
+    },
+    {
+      "id": "postgresql",
+      "status": "soon",
+      "step": "step-2",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "أساسيات PostgreSQL",
+        "en": "PostgreSQL basics"
+      },
+      "scope": {
+        "ar": "قواعد البيانات العلائقية: جداول، SQL، صلاحيات",
+        "en": "Relational databases: tables, SQL, roles"
+      },
+      "icon": "database"
+    },
+    {
+      "id": "qgis",
+      "status": "soon",
+      "step": "step-2",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "أساسيات QGIS",
+        "en": "QGIS basics"
+      },
+      "scope": {
+        "ar": "فتح الطبقات، الرموز، التحرير، الطباعة",
+        "en": "Layers, symbology, editing, print layouts"
+      },
+      "icon": "map"
+    },
+    {
+      "id": "postgis",
+      "status": "soon",
+      "step": "step-3",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "PostGIS والبيانات المكانية",
+        "en": "PostGIS and spatial data"
+      },
+      "scope": {
+        "ar": "الجداول المكانية، الـ geometry، الاستعلامات المكانية",
+        "en": "Spatial tables, geometry, spatial queries"
+      },
+      "icon": "globe"
+    },
+    {
+      "id": "data-modelling",
+      "status": "soon",
+      "step": "step-3",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "نمذجة البيانات",
+        "en": "Data modelling"
+      },
+      "scope": {
+        "ar": "تصميم الـ schema والعلاقات للمشروع",
+        "en": "Designing the schema and relations for a project"
+      },
+      "icon": "rack"
+    },
+    {
+      "id": "dashboards",
+      "status": "soon",
+      "step": "step-3",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "الداشبوردات",
+        "en": "Dashboards"
+      },
+      "scope": {
+        "ar": "بناء لوحات متابعة على بيانات المشروع",
+        "en": "Building dashboards on project data"
+      },
+      "icon": "dashboard"
+    },
+    {
+      "id": "geoserver",
+      "status": "soon",
+      "step": "step-4",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "GeoServer",
+        "en": "GeoServer"
+      },
+      "scope": {
+        "ar": "نشر الخرائط كخدمات WMS/WFS وربطها بالقاعدة",
+        "en": "Publishing WMS/WFS services from the database"
+      },
+      "icon": "server"
+    },
+    {
+      "id": "maps-apps-admin",
+      "status": "soon",
+      "step": "step-5",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "Maps & Apps Admin",
+        "en": "Maps & Apps Admin"
+      },
+      "scope": {
+        "ar": "إدارة الخرائط والتطبيقات على المنصة",
+        "en": "Administering maps and apps on the platform"
+      },
+      "icon": "gear"
+    },
+    {
+      "id": "office-apps",
+      "status": "soon",
+      "step": "step-5",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "الـ office apps",
+        "en": "The office apps"
+      },
+      "scope": {
+        "ar": "تطبيقات المكتب اللي بيشتغل بيها الفريق",
+        "en": "The office applications the team uses"
+      },
+      "icon": "laptop"
+    },
+    {
+      "id": "field",
+      "status": "soon",
+      "step": "step-6",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "العمل الميداني",
+        "en": "Field work"
+      },
+      "scope": {
+        "ar": "جمع البيانات من الميدان ومزامنتها",
+        "en": "Collecting and syncing field data"
+      },
+      "icon": "tablet"
+    },
+    {
+      "id": "review",
+      "status": "soon",
+      "step": "step-6",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "المراجعة والجودة",
+        "en": "Review and QA"
+      },
+      "scope": {
+        "ar": "مراجعة البيانات والتأكد من جودتها",
+        "en": "Reviewing data and quality checks"
+      },
+      "icon": "check"
+    },
+    {
+      "id": "print",
+      "status": "soon",
+      "step": "step-6",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "الطباعة",
+        "en": "Printing"
+      },
+      "scope": {
+        "ar": "إخراج الخرائط والتقارير للطباعة",
+        "en": "Map and report print outputs"
+      },
+      "icon": "print"
+    },
+    {
+      "id": "handover",
+      "status": "soon",
+      "step": "step-6",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "التسليم للعميل",
+        "en": "Client handover"
+      },
+      "scope": {
+        "ar": "تجهيز التسليم النهائي وتوثيقه",
+        "en": "Preparing and documenting the final handover"
+      },
+      "icon": "briefcase"
+    },
+    {
+      "id": "practice-case",
+      "status": "soon",
+      "step": "step-7",
+      "provider": "Penta-b",
+      "hours": null,
+      "title": {
+        "ar": "Practice case",
+        "en": "Practice case"
+      },
+      "scope": {
+        "ar": "حل كامل لعميل في 2.5 يوم عملي",
+        "en": "A full client solution in 2.5 hands-on days"
+      },
+      "icon": "trophy"
+    }
   ]
 }
