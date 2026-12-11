@@ -13,6 +13,7 @@ import './styles/seg.css'
 import './styles/scroll.css'
 import './styles/agenda.css'
 import './styles/planner.css'
+import './styles/features.css'
 import './styles/polish.css'
 // apply the learner's "less motion" choice before the first paint
 try { if (JSON.parse(localStorage.getItem('learningHub.v1') || '{}').motion === 'less') document.documentElement.dataset.motion = 'less' } catch {}

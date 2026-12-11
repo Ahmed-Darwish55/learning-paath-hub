@@ -8,6 +8,8 @@ import { streak, today } from '../../lib/store.js'
 import { applyTheme } from './ThemeToggle.jsx'
 import { reduce } from '../../lib/motion.js'
 import { LiquidButton } from '../liquid/Liquid.jsx'
+import { useAccount } from '../../lib/cloud.js'
+import { Avatar } from '../../views/Account.jsx'
 
 const COURSE_ICON = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group' }
 const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold' }
@@ -43,6 +45,7 @@ function Switch({ on }) { return <span className={'sw' + (on ? ' on' : '')} aria
 /** Sidebar body — shared by the desktop sidebar and the mobile drawer. */
 export function SideContent({ data, store, route, mode = 'full', onToggle, onNav }) {
   const { t, p, lang } = useT()
+  const acct = useAccount()
   const { hub, courses } = data, st = store.state
   const all = overall(data, st)
   const cur = currentStep(hub.path, st, courses)
@@ -187,10 +190,16 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
       <Row href="#path" icon={<Icon name="path" size={18} />} label={t('nav.path')} on={isActive('path')} cls="nav" />
       <Row href="#plan" icon={<Icon name="calendar" size={18} />} label={t('nav.plan')} on={isActive('plan')} cls="nav" />
       <Row href="#notes" icon={<Icon name="edit" size={18} />} label={t('nav.notes')} on={isActive('notes')} cls="nav" />
+      <Row href="#lab" icon={<Icon name="terminal" size={18} />} label={p({ ar: 'Linux Lab', en: 'Linux Lab' })} on={isActive('lab')} cls="nav" />
+      <Row href="#review" icon={<Icon name="bulb" size={18} />} label={p({ ar: 'مراجعة 5 دقايق', en: '5-min review' })} on={isActive('review')} cls="nav" />
+      <Row href="#studio" icon={<Icon name="sparkle" size={18} />} label={p({ ar: 'مولّد الكورسات', en: 'Course Studio' })} on={isActive('studio')} cls="nav" />
+      <Row href="#team" icon={<Icon name="group" size={18} />} label={acct.profile?.role === 'manager' ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' })} on={isActive('team')} cls="nav" />
+      <Row href="#cert" icon={<Icon name="trophy" size={18} />} label={p({ ar: 'الشهادة', en: 'Certificate' })} on={isActive('cert')} cls="nav" />
       <Row href="#glossary" icon={<Icon name="glossary" size={18} />} label={t('nav.glossary')} on={isActive('glossary')} cls="nav" />
       <Row href="#report" icon={<Icon name="report" size={18} />} label={t('nav.report')} on={isActive('report')} cls="nav" />
       <Row href="#settings" icon={<Icon name="settings" size={18} />} label={t('nav.settings')} on={isActive('settings')} cls="nav" />
       <i className="sb-div" />
+      <Row href="#account" icon={acct.profile ? <Avatar name={acct.profile.name} size={22} /> : <Icon name="user" size={18} />} label={acct.profile ? acct.profile.name : p({ ar: 'دخول / حساب', en: 'Sign in' })} sub={acct.profile ? (acct.profile.role === 'manager' ? p({ ar: 'مدير', en: 'Manager' }) : p({ ar: 'متزامن على كل أجهزتك', en: 'Synced on all devices' })) : null} on={isActive('account')} cls="nav" />
       <Row onClick={e => applyTheme(theme === 'dark' ? 'light' : 'dark', e.currentTarget, store)} icon={<Icon name={theme === 'dark' ? 'moon' : 'sun'} size={18} />} label={t('sb.night')} cls="nav" tip={t('theme')} end={<Switch on={theme === 'dark'} />} />
       <Row onClick={() => { const apply = () => store.set('lang', lang === 'ar' ? 'en' : 'ar'); document.startViewTransition && !reduce() ? document.startViewTransition(apply) : apply() }} icon={<Icon name="lang" size={18} />} label={t('sb.lang')} cls="nav" tip={t('language')} end={<span className="lang-code">{lang === 'ar' ? 'EN' : 'ع'}</span>} />
     </nav>

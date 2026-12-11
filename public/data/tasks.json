@@ -1,27 +1,171 @@
 {
-  "tasks": [
+ "tasks": [
+  {
+   "id": "task-step-1",
+   "step": "step-1",
+   "title": {
+    "ar": "تسليم الأسبوع الأول",
+    "en": "Week 1 hand-in"
+   },
+   "accepts": {
+    "ar": "ملف (pdf, docx, png, zip…) أو لينك أو إجابة مكتوبة، لحد 25MB",
+    "en": "File (pdf, docx, png, zip…), link or written answer, up to 25 MB"
+   },
+   "rule": {
+    "ar": "ممنوع أي password أو token أو key في التسليم.",
+    "en": "Never include a password, token or key."
+   },
+   "items": [
     {
-      "id": "task-step-1", "step": "step-1",
-      "title": { "ar": "تسليم الأسبوع الأول", "en": "Week 1 hand-in" },
-      "accepts": { "ar": "ملف (pdf, docx, png, zip…) أو لينك أو إجابة مكتوبة، لحد 25MB", "en": "File (pdf, docx, png, zip…), link or written answer, up to 25 MB" },
-      "rule": { "ar": "ممنوع أي password أو token أو key في التسليم.", "en": "Never include a password, token or key." },
-      "items": [
-        { "id": "t1-card", "title": { "ar": "Environment card لبيئة الـ testing", "en": "Environment card for the testing environment" }, "detail": { "ar": "الأجهزة، الـ Docker services والـ image tags، إزاي تتصل، إزاي تتأكد إن كل service شغالة، وفين الـ logs.", "en": "Machines, Docker services and image tags, how to connect, how to check each service, where logs are." } },
-        { "id": "t1-shot-geo", "title": { "ar": "Screenshot: GeoServer شغال في Docker", "en": "Screenshot: GeoServer running in Docker" } },
-        { "id": "t1-shot-pg", "title": { "ar": "Screenshot: PostGIS شغال في Docker", "en": "Screenshot: PostGIS running in Docker" } },
-        { "id": "t1-shot-web", "title": { "ar": "Screenshot: صفحة GeoServer مفتوحة من الـ testing server", "en": "Screenshot: GeoServer web page reached from the testing server" } },
-        { "id": "t1-notes", "title": { "ar": "Step notes: ملاحظاتك خطوة بخطوة", "en": "Step notes for the week" } }
-      ],
-      "card": {
-        "fields": [
-          { "id": "env", "label": { "ar": "اسم البيئة", "en": "Environment" }, "hint": "testing", "how": "" },
-          { "id": "machines", "label": { "ar": "الأجهزة (hostname, IP, OS)", "en": "Machines (hostname, IP, OS)" }, "hint": "test-app-01  10.x.x.x  Ubuntu 22.04", "how": "hostnamectl ; ip a ; cat /etc/os-release", "multi": true },
-          { "id": "connect", "label": { "ar": "إزاي تتصل", "en": "How to connect" }, "hint": "VPN → ssh <user>@<host>", "how": "ssh", "multi": true },
-          { "id": "services", "label": { "ar": "الـ Docker services والـ image tags والـ ports", "en": "Docker services, image tags, ports" }, "hint": "geoserver  kartoza/geoserver:2.24.1  8080", "how": "docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}'", "multi": true },
-          { "id": "checks", "label": { "ar": "إزاي تتأكد إن كل service شغالة", "en": "How to check each service" }, "hint": "curl -I http://localhost:8080/geoserver/", "how": "docker ps ; ss -tulpn ; curl -I", "multi": true },
-          { "id": "logs", "label": { "ar": "فين الـ logs", "en": "Where the logs are" }, "hint": "docker logs --tail 100 geoserver", "how": "docker logs ; journalctl -u docker", "multi": true }
-        ]
-      }
+     "id": "t1-card",
+     "title": {
+      "ar": "Environment card لبيئة الـ testing",
+      "en": "Environment card for the testing environment"
+     },
+     "detail": {
+      "ar": "الأجهزة، الـ Docker services والـ image tags، إزاي تتصل، إزاي تتأكد إن كل service شغالة، وفين الـ logs.",
+      "en": "Machines, Docker services and image tags, how to connect, how to check each service, where logs are."
+     }
+    },
+    {
+     "id": "t1-shot-geo",
+     "title": {
+      "ar": "Screenshot: GeoServer شغال في Docker",
+      "en": "Screenshot: GeoServer running in Docker"
+     }
+    },
+    {
+     "id": "t1-shot-pg",
+     "title": {
+      "ar": "Screenshot: PostGIS شغال في Docker",
+      "en": "Screenshot: PostGIS running in Docker"
+     }
+    },
+    {
+     "id": "t1-shot-web",
+     "title": {
+      "ar": "Screenshot: صفحة GeoServer مفتوحة من الـ testing server",
+      "en": "Screenshot: GeoServer web page reached from the testing server"
+     }
+    },
+    {
+     "id": "t1-notes",
+     "title": {
+      "ar": "Step notes: ملاحظاتك خطوة بخطوة",
+      "en": "Step notes for the week"
+     }
     }
-  ]
+   ],
+   "card": {
+    "fields": [
+     {
+      "id": "env",
+      "label": {
+       "ar": "اسم البيئة",
+       "en": "Environment"
+      },
+      "hint": "testing",
+      "how": ""
+     },
+     {
+      "id": "machines",
+      "label": {
+       "ar": "الأجهزة (hostname, IP, OS)",
+       "en": "Machines (hostname, IP, OS)"
+      },
+      "hint": "test-app-01  10.x.x.x  Ubuntu 22.04",
+      "how": "hostnamectl ; ip a ; cat /etc/os-release",
+      "multi": true
+     },
+     {
+      "id": "connect",
+      "label": {
+       "ar": "إزاي تتصل",
+       "en": "How to connect"
+      },
+      "hint": "VPN → ssh <user>@<host>",
+      "how": "ssh",
+      "multi": true
+     },
+     {
+      "id": "services",
+      "label": {
+       "ar": "الـ Docker services والـ image tags والـ ports",
+       "en": "Docker services, image tags, ports"
+      },
+      "hint": "geoserver  kartoza/geoserver:2.24.1  8080",
+      "how": "docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}'",
+      "multi": true
+     },
+     {
+      "id": "checks",
+      "label": {
+       "ar": "إزاي تتأكد إن كل service شغالة",
+       "en": "How to check each service"
+      },
+      "hint": "curl -I http://localhost:8080/geoserver/",
+      "how": "docker ps ; ss -tulpn ; curl -I",
+      "multi": true
+     },
+     {
+      "id": "logs",
+      "label": {
+       "ar": "فين الـ logs",
+       "en": "Where the logs are"
+      },
+      "hint": "docker logs --tail 100 geoserver",
+      "how": "docker logs ; journalctl -u docker",
+      "multi": true
+     }
+    ]
+   },
+   "rubric": [
+    {
+     "id": "complete",
+     "title": {
+      "ar": "كامل",
+      "en": "Complete"
+     },
+     "desc": {
+      "ar": "كل البنود المطلوبة موجودة",
+      "en": "Every required item is there"
+     }
+    },
+    {
+     "id": "correct",
+     "title": {
+      "ar": "صح",
+      "en": "Correct"
+     },
+     "desc": {
+      "ar": "الـ services شغالة والأوامر صح",
+      "en": "Services run and the commands are right"
+     }
+    },
+    {
+     "id": "clear",
+     "title": {
+      "ar": "واضح",
+      "en": "Clear"
+     },
+     "desc": {
+      "ar": "أي حد يقدر يمشي على الخطوات",
+      "en": "Anyone can follow the steps"
+     }
+    },
+    {
+     "id": "safe",
+     "title": {
+      "ar": "آمن",
+      "en": "Safe"
+     },
+     "desc": {
+      "ar": "مفيش passwords أو keys",
+      "en": "No passwords or keys"
+     }
+    }
+   ],
+   "pass": 9
+  }
+ ]
 }

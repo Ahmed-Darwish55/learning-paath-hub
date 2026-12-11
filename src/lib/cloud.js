@@ -1,0 +1,258 @@
+/* Accounts + sync + team data.
+ * Two backends behind one API:
+ *  - "cloud": Supabase (auth, Postgres, row-level security). Turned on by VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY.
+ *  - "demo" : everything lives in this browser, with a seeded demo team so the manager dashboard,
+ *             cohort and reviews can be shown before a backend exists. The UI always labels it "Demo".
+ * Views never talk to Supabase directly; they call the functions below. */
+import { useSyncExternalStore } from 'react'
+import { today } from './store.js'
+
+const SB_URL = import.meta.env.VITE_SUPABASE_URL
+const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
+export const MODE = SB_URL && SB_KEY ? 'cloud' : 'demo'
+const DEMO_KEY = 'learningHub.demo.v1'
+
+/* ------------------------------------------------------------------ tiny reactive store */
+let snap = { ready: false, user: null, profile: null, sync: 'idle', syncedAt: null, error: null }
+const subs = new Set()
+const emit = patch => { snap = { ...snap, ...patch }; subs.forEach(f => f()) }
+export const useAccount = () => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb) }, () => snap)
+export const account = () => snap
+
+let sbp
+async function sb() {
+  if (!sbp) sbp = import('@supabase/supabase-js').then(({ createClient }) => createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: true } }))
+  return sbp
+}
+
+/* ------------------------------------------------------------------ demo storage */
+const demoRead = () => { try { return JSON.parse(localStorage.getItem(DEMO_KEY)) || null } catch { return null } }
+const demoWrite = d => { try { localStorage.setItem(DEMO_KEY, JSON.stringify(d)) } catch { /* private mode */ } }
+function demoDb() {
+  let d = demoRead()
+  if (!d || d.v !== 1) { d = { v: 1, me: null, team: seedTeam(), submissions: seedSubmissions(), courses: [] }; demoWrite(d) }
+  if (!Array.isArray(d.team) || !d.team.length) { d.team = seedTeam(); d.submissions = [...seedSubmissions(), ...(d.submissions || [])]; demoWrite(d) }
+  if (!Array.isArray(d.submissions)) d.submissions = []
+  if (!Array.isArray(d.courses)) d.courses = []
+  return d
+}
+const demoSave = fn => { const d = demoDb(); fn(d); demoWrite(d); return d }
+
+/** Fake colleagues with believable, date-stamped progress so charts and "behind" flags have something to show. */
+function seedTeam() {
+  const people = [
+    { id: 'demo-sara', name: { ar: 'سارة محمود', en: 'Sara Mahmoud' }, pace: 1.25, quiz: 0.92, hue: 'sky' },
+    { id: 'demo-omar', name: { ar: 'عمر خالد', en: 'Omar Khaled' }, pace: 0.6, quiz: 0.7, hue: 'amber' },
+    { id: 'demo-mona', name: { ar: 'منى عادل', en: 'Mona Adel' }, pace: 0.95, quiz: 0.84, hue: 'violet' },
+    { id: 'demo-karim', name: { ar: 'كريم يوسف', en: 'Karim Youssef' }, pace: 0.1, quiz: 0.6, hue: 'rose' }
+  ]
+  return people.map(p => ({ ...p, role: 'learner', email: p.id.replace('demo-', '') + '@demo.team', seed: true }))
+}
+function seedSubmissions() {
+  const at = new Date(Date.now() - 864e5 * 1.2).toISOString()
+  return [
+    { id: 'demo-sub-1', user_id: 'demo-sara', task_id: 'task-step-1', status: 'submitted', submitted_at: at,
+      body: { text: 'Environment card + 3 screenshots. GeoServer 2.24.1 and PostGIS 16 running on test-app-01.', links: ['https://example.com/sara-week1'] }, scores: null, feedback: '' },
+    { id: 'demo-sub-2', user_id: 'demo-mona', task_id: 'task-step-1', status: 'approved', submitted_at: at, reviewed_at: at,
+      body: { text: 'Week 1 hand-in with notes per step.', links: [] }, scores: { complete: 3, correct: 3, clear: 2, safe: 3 }, feedback: 'ممتاز. وضّحي مكان الـ logs أكتر.' }
+  ]
+}
+
+/** Deterministic pseudo progress for a seeded colleague, built from the real lesson list. */
+export function demoStateFor(member, data) {
+  const lessons = []
+  for (const s of data.hub.path.steps) for (const cid of s.courses) {
+    const c = data.courses[cid]; if (!c?.sections) continue
+    c.sections.forEach(sec => sec.lessons.forEach(l => lessons.push({ key: l.id + '@' + cid, sec, cid })))
+  }
+  const start = new Date(data.hub.path.start + 'T00:00:00')
+  const days = Math.max(1, Math.round((Date.now() - start) / 864e5) + 1)
+  const n = Math.min(lessons.length, Math.round(days * 6 * member.pace))
+  const done = {}, quiz = {}
+  lessons.slice(0, n).forEach((l, i) => {
+    const d = new Date(start); d.setDate(d.getDate() + Math.min(days - 1, Math.floor(i / Math.max(1, 6 * member.pace))))
+    done[l.key] = d.toISOString().slice(0, 10)
+  })
+  const secs = new Set(lessons.slice(0, n).map(l => l.cid + '|' + l.sec.id))
+  for (const k of secs) {
+    const [cid, sid] = k.split('|'); const sec = data.courses[cid].sections.find(s => s.id === sid)
+    if (sec?.quiz?.length) quiz[cid + '-' + sid] = { best: Math.round(sec.quiz.length * member.quiz), total: sec.quiz.length, attempts: 1, date: today() }
+  }
+  return { done, quiz, book: {}, tasks: {} }
+}
+
+/* ------------------------------------------------------------------ session */
+export async function initAccount() {
+  if (MODE === 'demo') {
+    const d = demoDb()
+    emit({ ready: true, user: d.me ? { id: d.me.id, email: d.me.email } : null, profile: d.me })
+    return
+  }
+  try {
+    const c = await sb()
+    const { data } = await c.auth.getSession()
+    await adoptSession(data.session)
+    c.auth.onAuthStateChange((_e, session) => { adoptSession(session) })
+  } catch (e) { emit({ ready: true, error: String(e?.message || e) }) }
+}
+async function adoptSession(session) {
+  if (!session) { emit({ ready: true, user: null, profile: null }); return }
+  const c = await sb()
+  const u = session.user
+  let { data: profile } = await c.from('profiles').select('*').eq('id', u.id).maybeSingle()
+  if (!profile) {
+    const meta = u.user_metadata || {}
+    const row = { id: u.id, email: u.email, name: meta.name || u.email.split('@')[0], role: meta.role === 'manager' ? 'manager' : 'learner', team: meta.team || 'default' }
+    const r = await c.from('profiles').upsert(row).select().single()
+    profile = r.data || row
+  }
+  emit({ ready: true, user: { id: u.id, email: u.email }, profile })
+}
+
+/** Demo sign-in: no password, just who you are and which hat you wear. */
+export async function signIn({ email, password, name, role = 'learner', team = 'default', create = false }) {
+  if (MODE === 'demo') {
+    const me = { id: 'me', email: email || 'me@demo.team', name: name || (email || 'me').split('@')[0], role, team, seed: false }
+    demoSave(d => { d.me = me })
+    emit({ user: { id: me.id, email: me.email }, profile: me })
+    return { ok: true }
+  }
+  const c = await sb()
+  const r = create
+    ? await c.auth.signUp({ email, password, options: { data: { name, role, team }, emailRedirectTo: location.href.split('#')[0] } })
+    : await c.auth.signInWithPassword({ email, password })
+  if (r.error) return { ok: false, error: r.error.message }
+  if (create && !r.data.session) return { ok: true, confirm: true }
+  return { ok: true }
+}
+export async function magicLink(email) {
+  if (MODE === 'demo') return signIn({ email })
+  const c = await sb()
+  const r = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } })
+  return r.error ? { ok: false, error: r.error.message } : { ok: true, sent: true }
+}
+export async function signOut() {
+  if (MODE === 'demo') { demoSave(d => { d.me = null }); emit({ user: null, profile: null }); return }
+  const c = await sb(); await c.auth.signOut(); emit({ user: null, profile: null })
+}
+export async function updateProfile(patch) {
+  const p = { ...snap.profile, ...patch }
+  if (MODE === 'demo') { demoSave(d => { d.me = p }); emit({ profile: p }); return { ok: true } }
+  const c = await sb()
+  const r = await c.from('profiles').update({ name: p.name, team: p.team }).eq('id', p.id).select().single()
+  if (r.error) return { ok: false, error: r.error.message }
+  emit({ profile: r.data }); return { ok: true }
+}
+
+/* ------------------------------------------------------------------ progress sync */
+const SYNC_KEYS = ['done', 'quiz', 'book', 'tasks', 'card', 'plan', 'lab', 'srs', 'custom']
+const pickSync = s => Object.fromEntries(SYNC_KEYS.map(k => [k, s[k]]))
+
+/** Merge two progress states without losing work done on either device. */
+export function mergeState(a = {}, b = {}) {
+  const out = { ...a }
+  const union = (x = {}, y = {}, win) => { const o = { ...x }; for (const [k, v] of Object.entries(y || {})) o[k] = k in o ? win(o[k], v) : v; return o }
+  out.done = union(a.done, b.done, (x, y) => (x < y ? x : y))
+  out.quiz = union(a.quiz, b.quiz, (x, y) => ({ ...(x.best >= y.best ? x : y), attempts: Math.max(x.attempts || 0, y.attempts || 0) }))
+  out.tasks = union(a.tasks, b.tasks, (x, y) => x || y)
+  out.card = union(a.card, b.card, (x, y) => (String(x || '').length >= String(y || '').length ? x : y))
+  out.lab = union(a.lab, b.lab, (x, y) => ({ ...x, ...y, done: { ...(x?.done || {}), ...(y?.done || {}) } }))
+  out.srs = union(a.srs, b.srs, (x, y) => ((x?.seen || '') >= (y?.seen || '') ? x : y))
+  out.custom = union(a.custom, b.custom, (x, y) => ((x?.updated || '') >= (y?.updated || '') ? x : y))
+  out.book = union(a.book, b.book, (x, y) => { const m = new Map(); [...(y || []), ...(x || [])].forEach(e => { const o = m.get(e.id); if (!o || (e.upd || e.at) > (o.upd || o.at)) m.set(e.id, e) }); return [...m.values()].sort((p, q) => (q.at > p.at ? 1 : -1)) })
+  out.plan = a.plan || b.plan
+  return out
+}
+
+let pushTimer
+/** Debounced upload of the local state; called by the store on every change while signed in. */
+export function schedulePush(state) {
+  if (!snap.user) return
+  clearTimeout(pushTimer)
+  emit({ sync: 'pending' })
+  pushTimer = setTimeout(() => pushNow(state), 1200)
+}
+async function pushNow(state) {
+  if (MODE === 'demo') { demoSave(d => { d.myState = pickSync(state) }); emit({ sync: 'ok', syncedAt: new Date().toISOString() }); return }
+  try {
+    const c = await sb()
+    const r = await c.from('progress').upsert({ user_id: snap.user.id, state: pickSync(state), updated_at: new Date().toISOString() })
+    emit(r.error ? { sync: 'error', error: r.error.message } : { sync: 'ok', syncedAt: new Date().toISOString(), error: null })
+  } catch (e) { emit({ sync: 'error', error: String(e?.message || e) }) }
+}
+/** Pull the server copy and merge it into the local one (on sign-in and when the tab regains focus). */
+export async function pull(local) {
+  if (!snap.user) return null
+  emit({ sync: 'pulling' })
+  if (MODE === 'demo') { const d = demoDb(); emit({ sync: 'ok', syncedAt: new Date().toISOString() }); return d.myState ? mergeState(local, d.myState) : null }
+  const c = await sb()
+  const { data, error } = await c.from('progress').select('state').eq('user_id', snap.user.id).maybeSingle()
+  if (error) { emit({ sync: 'error', error: error.message }); return null }
+  emit({ sync: 'ok', syncedAt: new Date().toISOString() })
+  return data?.state ? mergeState(local, data.state) : null
+}
+
+/* ------------------------------------------------------------------ team */
+/** Everyone in my team with their progress state. Managers see all; learners see the cohort (names + progress only). */
+export async function teamMembers(data, myState) {
+  const me = snap.profile
+  if (MODE === 'demo') {
+    const d = demoDb()
+    const mine = me ? [{ ...me, state: myState, me: true }] : []
+    return [...mine, ...d.team.map(m => ({ ...m, state: demoStateFor(m, data) }))]
+  }
+  const c = await sb()
+  const { data: rows, error } = await c.from('team_progress').select('*')
+  if (error) throw new Error(error.message)
+  return rows.map(r => ({ id: r.user_id, name: r.name, email: r.email, role: r.role, team: r.team, state: r.user_id === me?.id ? myState : r.state || {}, me: r.user_id === me?.id, updated_at: r.updated_at }))
+}
+
+/* ------------------------------------------------------------------ submissions */
+export async function mySubmissions(taskId) {
+  const uid = snap.user?.id; if (!uid) return []
+  if (MODE === 'demo') return demoDb().submissions.filter(s => s.user_id === uid && (!taskId || s.task_id === taskId)).sort((a, b) => (b.submitted_at > a.submitted_at ? 1 : -1))
+  const c = await sb()
+  let q = c.from('submissions').select('*').eq('user_id', uid).order('submitted_at', { ascending: false })
+  if (taskId) q = q.eq('task_id', taskId)
+  const { data } = await q; return data || []
+}
+export async function submit(taskId, body) {
+  const uid = snap.user?.id; if (!uid) return { ok: false, error: 'signin' }
+  const row = { task_id: taskId, user_id: uid, body, status: 'submitted', submitted_at: new Date().toISOString(), scores: null, feedback: '' }
+  if (MODE === 'demo') { const id = 'sub-' + Date.now().toString(36); demoSave(d => { d.submissions.push({ id, ...row }) }); return { ok: true, id } }
+  const c = await sb()
+  const r = await c.from('submissions').insert(row).select().single()
+  return r.error ? { ok: false, error: r.error.message } : { ok: true, id: r.data.id }
+}
+/** Manager inbox: all submissions of the team, newest first. */
+export async function teamSubmissions() {
+  if (MODE === 'demo') return [...demoDb().submissions].sort((a, b) => (b.submitted_at > a.submitted_at ? 1 : -1))
+  const c = await sb()
+  const { data } = await c.from('submissions').select('*').order('submitted_at', { ascending: false })
+  return data || []
+}
+export async function review(id, { status, scores, feedback }) {
+  const patch = { status, scores, feedback, reviewed_at: new Date().toISOString(), reviewer: snap.user?.id }
+  if (MODE === 'demo') { demoSave(d => { const s = d.submissions.find(x => x.id === id); if (s) Object.assign(s, patch) }); return { ok: true } }
+  const c = await sb()
+  const r = await c.from('submissions').update(patch).eq('id', id)
+  return r.error ? { ok: false, error: r.error.message } : { ok: true }
+}
+
+/* ------------------------------------------------------------------ shared generated courses */
+export async function publishCourse(course) {
+  if (MODE === 'demo') { demoSave(d => { d.courses = [...(d.courses || []).filter(c => c.id !== course.id), course] }); return { ok: true } }
+  const c = await sb()
+  const r = await c.from('courses').upsert({ id: course.id, owner: snap.user?.id, team: snap.profile?.team, json: course, updated_at: new Date().toISOString() })
+  return r.error ? { ok: false, error: r.error.message } : { ok: true }
+}
+export async function teamCourses() {
+  if (MODE === 'demo') return demoDb().courses || []
+  const c = await sb()
+  const { data } = await c.from('courses').select('json')
+  return (data || []).map(r => r.json)
+}
+
+/** Resets the demo team (used by the "reset demo" button). */
+export function resetDemo() { localStorage.removeItem(DEMO_KEY); demoDb(); emit({ user: null, profile: null }) }
+export const isManager = () => snap.profile?.role === 'manager'

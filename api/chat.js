@@ -1,0 +1,58 @@
+// Study buddy: answers in simple Egyptian Arabic, grounded on the lesson excerpts the browser retrieved.
+import Anthropic from '@anthropic-ai/sdk'
+import { ai, guard, MODEL } from './_lib.js'
+
+export const config = { maxDuration: 60 }
+
+const SYSTEM = `You are "Buddy", a friendly study partner inside a company onboarding hub for a Solution Engineer (Linux, networks, Docker, PostgreSQL/PostGIS, QGIS, GeoServer).
+
+Language and style:
+- If the learner writes Arabic, answer in simple Egyptian Arabic (عامية مصرية). Keep technical terms and commands in English.
+- Never write a long sentence that mixes Arabic with several English terms. Use short bullet points instead: one idea per line, a short bold label first.
+- Commands go in \`backticks\`, one per line, so they read left-to-right.
+- Be brief: at most ~8 bullets unless the learner asks for more.
+
+Grounding:
+- Base your answer on the EXCERPTS from the course summaries in the user turn. Mention the lesson title you used.
+- If the excerpts don't cover it, say so in one line, then give a short general answer and mark it as general knowledge.
+- Never invent company-specific facts (server names, passwords, internal hosts). Never ask for or repeat passwords, tokens or keys.
+
+Modes:
+- explain: explain the question, then end with one quick check question.
+- quiz: ask ONE short question about the excerpts (multiple choice or a command to type). Don't give the answer yet.
+- check: the learner answered your last question; say if it's right, correct it kindly, and give the one thing they missed.`
+
+export default async function handler(req, res) {
+  if (!guard(req, res)) return
+  const { question = '', history = [], context = [], lang = 'ar', mode = 'explain', lessonTitle } = req.body || {}
+  if (!String(question).trim() && mode !== 'quiz') return res.status(400).send('empty question')
+  const excerpts = context.slice(0, 6).map((c, i) => `<excerpt n="${i + 1}" lesson="${String(c.title || '').slice(0, 120)}">\n${String(c.text || '').slice(0, 2400)}\n</excerpt>`).join('\n')
+  const messages = [
+    ...history.filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.text).slice(-8).map(m => ({ role: m.role, content: String(m.text).slice(0, 4000) })),
+    { role: 'user', content: `mode: ${mode}\nlanguage: ${lang}\n${lessonTitle ? `current lesson: ${lessonTitle}\n` : ''}\n${excerpts}\n\nlearner: ${String(question).slice(0, 2000) || '(quiz me)'}` }
+  ]
+  // the API needs the first message to be from the user
+  while (messages.length && messages[0].role !== 'user') messages.shift()
+  res.setHeader('content-type', 'text/plain; charset=utf-8')
+  res.setHeader('cache-control', 'no-store')
+  try {
+    const stream = ai().beta.messages.stream({
+      model: MODEL,
+      max_tokens: 2000,
+      system: SYSTEM,
+      output_config: { effort: 'low' },
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      messages
+    })
+    for await (const ev of stream) {
+      if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') res.write(ev.delta.text)
+    }
+    const final = await stream.finalMessage()
+    if (final.stop_reason === 'refusal') res.write(lang === 'ar' ? '\n\n(مقدرش أجاوب على ده.)' : '\n\n(I can’t help with that one.)')
+    res.end()
+  } catch (e) {
+    const msg = e instanceof Anthropic.RateLimitError ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError ? `AI error ${e.status}` : 'AI error'
+    if (!res.headersSent) res.status(502).send(msg); else res.end('\n\n[' + msg + ']')
+  }
+}
