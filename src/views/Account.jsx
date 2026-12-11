@@ -76,13 +76,13 @@ export default function Account({ data, store }) {
       title={p({ ar: 'تقدّمك معاك على أي جهاز', en: 'Your progress, on every device' })}
       lead={p({ ar: 'ادخل بحسابك علشان التقدم يتحفظ، والمدير يشوف الفريق ويراجع التسليمات.', en: 'Sign in so progress is saved, and your manager can see the team and review hand-ins.' })} />
     <LockGate key={gateKey}
-      title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'ادخل الباسورد علشان تفتح', en: 'Enter your password to unlock' })}
-      sub={demo ? p({ ar: 'وضع تجريبي: أي باسورد قوي بيفتح.', en: 'Demo: any strong password unlocks.' }) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
+      title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'سجّل دخولك علشان تفتح', en: 'Sign in to unlock' })}
+      sub={demo ? (tab === 'up' ? p({ ar: 'وضع تجريبي: اختار باسورد قوي.', en: 'Demo: pick a strong password.' }) : p({ ar: 'وضع تجريبي: أي باسورد بيفتح.', en: 'Demo: any password unlocks.' })) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
       submitLabel={tab === 'up' ? p({ ar: 'اعمل الحساب', en: 'Create account' }) : p({ ar: 'افتح', en: 'Unlock' })}
-      needStrong={tab === 'up' || demo}
+      needStrong={tab === 'up'}
       onSubmit={async password => {
         setMsg(null)
-        if (!f.email || (tab === 'up' || demo) && !f.name) return { ok: false, error: p({ ar: 'اكتب الاسم والإيميل الأول.', en: 'Fill in your name and email first.' }) }
+        if (!f.email || tab === 'up' && !f.name) return { ok: false, error: tab === 'up' ? p({ ar: 'اكتب الاسم والإيميل الأول.', en: 'Fill in your name and email first.' }) : p({ ar: 'اكتب الإيميل الأول.', en: 'Enter your email first.' }) }
         setOpening(true)
         const r = await signIn({ ...f, password, create: tab === 'up' })
         if (!r.ok) { setOpening(false); return { ok: false, error: r.error } }
@@ -99,8 +99,8 @@ export default function Account({ data, store }) {
         {msg && <div className={'callout ' + msg.kind}><Icon name={msg.kind === 'ok' ? 'check-circle' : 'warning'} size={20} /><div>{msg.text}</div></div>}
       </div>}>
       <Seg size="sm" className="lk-tabs" value={tab} onChange={setTab} items={[{ id: 'in', label: p({ ar: 'دخول', en: 'Sign in' }) }, { id: 'up', label: p({ ar: 'حساب جديد', en: 'Create account' }) }]} />
-      <div className={'lk-pair' + ((tab === 'up' || demo) ? '' : ' one')}>
-        {(tab === 'up' || demo) && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الاسم', en: 'Name' })}</b><input required value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" /></label>}
+      <div className={'lk-pair' + (tab === 'up' ? '' : ' one')}>
+        {tab === 'up' && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الاسم', en: 'Name' })}</b><input required value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" /></label>}
         <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الإيميل', en: 'Email' })}</b><input required type="email" dir="ltr" value={f.email} onChange={e => set('email', e.target.value)} autoComplete="email" /></label>
       </div>
     </LockGate>

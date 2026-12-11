@@ -44,7 +44,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
   const geo = useRef({ w: 300, h: 50 }), shape = useRef({ sag: 0, a: 0, ext: 1 })
   const st = strength(pw)
   const hintKey = err ? null : st.key
-  const hint = err || (hintKey === 'short' ? (lang === 'ar' ? HINTS.short.ar(st.need) : HINTS.short.en(st.need)) : p(HINTS[hintKey]))
+  const hint = err || (!needStrong ? '' : hintKey === 'short' ? (lang === 'ar' ? HINTS.short.ar(st.need) : HINTS.short.en(st.need)) : p(HINTS[hintKey]))
 
 
   /* The field is ONE outline (like the reference): its own bottom edge is the part that sags under weak
@@ -67,7 +67,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
   const sagFor = (v, lvl) => !v ? 0 : lvl === 1 ? Math.min(9, 2 + v.length * 0.55) : lvl === 2 ? Math.min(3, v.length * 0.15) : 0
   const bounce = (v, kick) => {
     if (phase === 'broken' && shape.current.a) return
-    const target = sagFor(v, strength(v).lvl)
+    const target = needStrong ? sagFor(v, strength(v).lvl) : 0 // sign-in: no strength meter, the edge only bounces
     if (reduce()) { shape.current.sag = target; draw(); return }
     gsap.killTweensOf(shape.current, 'sag')
     gsap.timeline({ onUpdate: draw })
@@ -207,7 +207,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
         </button>
         <div className="lk-h"><b>{titleNow}</b><small>{subNow}</small></div>
         {children}
-        <label className={'lk-field' + (st.lvl ? ' s' + st.lvl : '')}>
+        <label className={'lk-field' + (needStrong && st.lvl ? ' s' + st.lvl : '')}>
           <span className="lk-lab">{label || p({ ar: 'الباسورد', en: 'Password' })}</span>
           <span ref={box} className="lk-box" dir="ltr">
             <svg className="lk-frame" aria-hidden="true"><path ref={fill} className="lk-well" /><path ref={frame} className="lk-edge" /></svg>
