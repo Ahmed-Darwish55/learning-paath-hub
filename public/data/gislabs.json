@@ -1,0 +1,150 @@
+{
+ "labs": [
+  {
+   "id": "gis-postgis1",
+   "course": "postgis",
+   "minutes": 20,
+   "icon": "globe",
+   "tone": "sky",
+   "title": {
+    "ar": "GIS Lab 1: أول أسئلة مكانية",
+    "en": "GIS Lab 1: First spatial questions"
+   },
+   "story": {
+    "ar": "البلدية بعتت بيانات مدينة صغيرة. عايزين نجاوب على أسئلتهم بـ PostGIS.",
+    "en": "The municipality sent data for a small town. Answer their questions with PostGIS."
+   },
+   "start": "SELECT * FROM schools",
+   "tasks": [
+    {
+     "id": "t1",
+     "title": {
+      "ar": "اعرض كل المدارس",
+      "en": "List every school"
+     },
+     "hint": "SELECT * FROM schools",
+     "answer": "SELECT name FROM schools"
+    },
+    {
+     "id": "t2",
+     "title": {
+      "ar": "المدارس اللي فيها أكتر من 400 طالب",
+      "en": "Schools with more than 400 students"
+     },
+     "hint": "SELECT name, students\nFROM schools\nWHERE students > 400",
+     "answer": "SELECT name FROM schools WHERE students > 400"
+    },
+    {
+     "id": "t3",
+     "title": {
+      "ar": "المدارس اللي جوّه حي Nour",
+      "en": "Schools inside the Nour district"
+     },
+     "hint": "SELECT s.name\nFROM schools s\nJOIN districts d ON ST_Within(s.geom, d.geom)\nWHERE d.name = 'Nour'",
+     "answer": "SELECT s.name FROM schools s JOIN districts d ON ST_Within(s.geom, d.geom) WHERE d.name = 'Nour'"
+    },
+    {
+     "id": "t4",
+     "title": {
+      "ar": "كام مستشفى في حدود 300 متر من النقطة (300, 300)؟",
+      "en": "How many hospitals are within 300 m of point (300, 300)?"
+     },
+     "hint": "SELECT count(*)\nFROM hospitals\nWHERE ST_DWithin(geom, ST_MakePoint(300, 300), 300)",
+     "answer": "SELECT count(*) FROM hospitals WHERE ST_DWithin(geom, ST_MakePoint(300,300), 300)"
+    },
+    {
+     "id": "t5",
+     "title": {
+      "ar": "مساحة كل حي، من الأكبر للأصغر",
+      "en": "Area of each district, largest first"
+     },
+     "hint": "SELECT name, ST_Area(geom) AS area\nFROM districts\nORDER BY area DESC",
+     "answer": "SELECT name, ST_Area(geom) FROM districts ORDER BY 2 DESC",
+     "ordered": true
+    },
+    {
+     "id": "t6",
+     "title": {
+      "ar": "أقرب مستشفى لمدرسة Al Rowad",
+      "en": "Nearest hospital to Al Rowad school"
+     },
+     "hint": "SELECT h.name\nFROM schools s, hospitals h\nWHERE s.name = 'Al Rowad'\nORDER BY ST_Distance(s.geom, h.geom)\nLIMIT 1",
+     "answer": "SELECT h.name FROM schools s, hospitals h WHERE s.name='Al Rowad' ORDER BY ST_Distance(s.geom,h.geom) LIMIT 1"
+    }
+   ]
+  },
+  {
+   "id": "gis-postgis2",
+   "course": "postgis",
+   "minutes": 25,
+   "icon": "globe",
+   "tone": "violet",
+   "title": {
+    "ar": "GIS Lab 2: تحليل للبلدية",
+    "en": "GIS Lab 2: Analysis for the municipality"
+   },
+   "story": {
+    "ar": "المدير عايز أرقام: توزيع المدارس، الطرق، وتغطية المستشفيات.",
+    "en": "The manager wants numbers: school spread, roads and hospital coverage."
+   },
+   "start": "SELECT d.name, count(*)\nFROM districts d\nJOIN schools s ON ST_Within(s.geom, d.geom)\nGROUP BY d.name",
+   "tasks": [
+    {
+     "id": "t1",
+     "title": {
+      "ar": "عدد المدارس في كل حي",
+      "en": "Number of schools per district"
+     },
+     "hint": "SELECT d.name, count(*)\nFROM districts d\nJOIN schools s ON ST_Within(s.geom, d.geom)\nGROUP BY d.name",
+     "answer": "SELECT d.name, count(*) FROM districts d JOIN schools s ON ST_Within(s.geom,d.geom) GROUP BY d.name"
+    },
+    {
+     "id": "t2",
+     "title": {
+      "ar": "الطرق اللي بتعدّي في حي Wadi",
+      "en": "Roads that cross the Wadi district"
+     },
+     "hint": "SELECT r.name\nFROM roads r\nJOIN districts d ON ST_Intersects(r.geom, d.geom)\nWHERE d.name = 'Wadi'",
+     "answer": "SELECT r.name FROM roads r JOIN districts d ON ST_Intersects(r.geom,d.geom) WHERE d.name='Wadi'"
+    },
+    {
+     "id": "t3",
+     "title": {
+      "ar": "ارسم دايرة 200 متر حوالين مستشفى Central",
+      "en": "Draw a 200 m buffer around Central hospital"
+     },
+     "hint": "SELECT ST_Buffer(geom, 200)\nFROM hospitals\nWHERE name = 'Central'",
+     "answer": "SELECT ST_Buffer(geom, 200) FROM hospitals WHERE name='Central'"
+    },
+    {
+     "id": "t4",
+     "title": {
+      "ar": "المدارس اللي أبعد من 300 متر عن Central",
+      "en": "Schools farther than 300 m from Central"
+     },
+     "hint": "SELECT s.name\nFROM schools s, hospitals h\nWHERE h.name = 'Central'\n  AND ST_Distance(s.geom, h.geom) > 300",
+     "answer": "SELECT s.name FROM schools s, hospitals h WHERE h.name='Central' AND ST_Distance(s.geom,h.geom) > 300"
+    },
+    {
+     "id": "t5",
+     "title": {
+      "ar": "إجمالي طول الطرق لكل نوع (kind)",
+      "en": "Total road length per kind"
+     },
+     "hint": "SELECT kind, sum(ST_Length(geom))\nFROM roads\nGROUP BY kind",
+     "answer": "SELECT kind, sum(ST_Length(geom)) FROM roads GROUP BY kind"
+    },
+    {
+     "id": "t6",
+     "title": {
+      "ar": "إجمالي الطلاب في كل حي، من الأكتر للأقل",
+      "en": "Total students per district, highest first"
+     },
+     "hint": "SELECT d.name, sum(s.students) AS total\nFROM districts d\nJOIN schools s ON ST_Within(s.geom, d.geom)\nGROUP BY d.name\nORDER BY total DESC",
+     "answer": "SELECT d.name, sum(s.students) FROM districts d JOIN schools s ON ST_Within(s.geom,d.geom) GROUP BY d.name ORDER BY 2 DESC",
+     "ordered": true
+    }
+   ]
+  }
+ ]
+}

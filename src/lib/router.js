@@ -9,6 +9,7 @@ export function parse(h) {
   if ((m = r.match(/^task-(.+)$/))) return { view: 'task', task: m[1] }
   if ((m = r.match(/^notes-([a-z0-9-]+)$/))) return { view: 'notes', course: m[1] }
   if ((m = r.match(/^lab-(.+)$/))) return { view: 'lab', lab: m[1] }
+  if ((m = r.match(/^gis-(.+)$/))) return { view: 'gis', lab: m[1] }
   return { view: r }
 }
 export function useRoute() {
