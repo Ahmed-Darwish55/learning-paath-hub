@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
 import { useT } from '../lib/i18n.jsx'
-import { Reveal, Ring, Count, copyText } from '../components/ui.jsx'
+import { Reveal, Ring, Count, copyText, EmptyState } from '../components/ui.jsx'
 import { ShareBloom } from '../components/liquid/Liquid.jsx'
+import { Icon } from '../icons/index.jsx'
 import Chart, { useChartTheme } from '../components/Chart.jsx'
 import { sectionsStacked, activityCalendar, quizRadar, minutesPerDay, daysGauge, stepsTimeline, sectionRows, minutesByDay } from '../lib/charts.js'
-import { overall, courseStats, daysLeft, currentStep, stepDone, isDone, doneKey, quizAvg } from '../lib/progress.js'
+import { overall, courseStats, daysLeft, currentStep, stepDone, isDone, doneKey, quizAvg, firstQuiz } from '../lib/progress.js'
 import { today, streak, daysBetween } from '../lib/store.js'
 
 /* Inline strings that are not in ui.json. Short, one language per line. */
@@ -52,6 +53,7 @@ export default function Report({ data, store }) {
   const left = daysLeft(hub.path.deadline)
   const totalDays = Math.max(1, daysBetween(hub.path.start, hub.path.deadline))
   const qa = quizAvg(st)
+  const fq = firstQuiz(data, st)
   const stk = streak(st.done)
   const minutes = minutesByDay(data, st)
   const totalMin = Object.values(minutes).reduce((a, b) => a + b, 0)
@@ -115,7 +117,7 @@ export default function Report({ data, store }) {
     </div>
 
     {/* ---- KPI row ---- */}
-    <div className="grid12">
+    <div className="grid12 kpis">
       <div className="kpi card col-3" style={card}>
         <span className="l">{t('daysLeft')}</span>
         <span className="v"><Count to={left} /></span>
@@ -131,8 +133,10 @@ export default function Report({ data, store }) {
       </div>
       <div className="kpi card col-3" style={card}>
         <span className="l">{t('quizAvg')}</span>
-        <span className="v">{qa == null ? '—' : <Count to={qa} suffix="%" />}</span>
-        <span className="muted">{qa == null ? p(S.noQuiz) : `${Object.keys(st.quiz).length} ${t('sections')}`}</span>
+        {qa == null
+          ? <><span className="kpi-empty-t"><b>{p(S.noQuiz)}</b><small className="muted">{p({ ar: 'حل أول اختبار عشان يظهر هنا.', en: 'Take a quiz to fill this in.' })}</small></span>
+              <a className="kpi-cta" href={fq?.href || '#courses'}>{p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })}<Icon name="chevron" size={14} className="ic-flip" /></a></>
+          : <><span className="v"><Count to={qa} suffix="%" /></span><span className="muted">{`${Object.keys(st.quiz).length} ${t('sections')}`}</span></>}
       </div>
       <div className="kpi card col-3" style={card}>
         <span className="l">{t('streak')}</span>
@@ -149,7 +153,9 @@ export default function Report({ data, store }) {
       </div>
       <div className="card col-6" style={card}>
         <Head title={p(S.radarChart)} hint={p(S.radarHint)} />
-        {optRadar && <Chart option={optRadar} height={240} ariaLabel={p(S.radarChart)} />}
+        {qa == null
+          ? <EmptyState icon="quiz" title={p({ ar: 'الرسم ده بيتملى من نتايج الاختبارات', en: 'This chart fills from your quiz results' })} lines={[p({ ar: 'كل قسم ليه اختبار صغير.', en: 'Every section has a short quiz.' }), p({ ar: 'نتيجتك هتظهر هنا كشكل.', en: 'Your score shows up here as a shape.' })]} href={fq?.href} cta={p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })} />
+          : optRadar && <Chart option={optRadar} height={240} ariaLabel={p(S.radarChart)} />}
       </div>
       <div className="card col-8" style={card}>
         <Head title={p(S.minutesChart)} hint={p(S.minutesHint)} />
@@ -177,7 +183,7 @@ export default function Report({ data, store }) {
       const tMin = rows.reduce((a, r) => a + r.min, 0), tMinDone = rows.reduce((a, r) => a + r.minDone, 0)
       return <div className="card" key={c.id} style={card}>
         <Head title={`${p(S.table)}: ${p(c.title)}`} hint={`${s.done} / ${s.total} ${t('lessons')}`} />
-        <div className="well" style={{ overflowX: 'auto', padding: 0 }}>
+        <div className="well rep-table" style={{ overflowX: 'auto', padding: 0 }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
             <thead><tr><th style={th}>{t('section')}</th><th style={th}>{t('done')}</th><th style={th}>{p(S.bestQuiz)}</th><th style={th}>{p(S.minutesCol)}</th></tr></thead>
             <tbody>

@@ -6,7 +6,7 @@ import { Fig } from './basics.jsx'
 
 const L = (ar, en) => ({ ar, en })
 const box = { border: '1px solid var(--line)', borderRadius: 10, padding: '10px 12px', background: 'var(--surface-2)' }
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+import { reduce as still } from '../lib/motion.js'
 
 export function Raid() {
   const { p } = useT()

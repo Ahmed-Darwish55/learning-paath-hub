@@ -5,7 +5,7 @@ import { ghostMorph } from './JellyMenu.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { Icon } from '../icons/index.jsx'
 
-const reduce = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+import { reduce } from '../lib/motion.js'
 
 /** Fades + lifts direct children in sequence when mounted or when `k` changes. */
 export function Reveal({ children, k, as: Tag = 'div', className, stagger = 0.06, ...rest }) {
@@ -144,5 +144,15 @@ export function Notice({ id, kind = 'info', title, children, icon, auto = 6000 }
       ? <div ref={box} className={'callout ' + kind} role="status"><Icon name={ic} size={22} />{title && <b>{title}</b>}<div>{children}</div>
           <button type="button" className="notice-x" onClick={collapse} aria-label="close"><Icon name="close" size={16} /></button></div>
       : <button ref={box} type="button" className={'notice-pin ' + kind} onClick={expand} title={title} aria-label={title} aria-expanded="false"><Icon name={ic} size={18} /></button>}
+  </div>
+}
+
+/** Empty state: a small drawing + what is missing + the one action that fills it. Never a bare "—". */
+export function EmptyState({ icon = 'info', title, lines = [], href, cta, compact }) {
+  return <div className={'empty-state' + (compact ? ' compact' : '')}>
+    <span className="es-art" aria-hidden="true"><i /><i /><i /><Icon name={icon} size={compact ? 22 : 28} /></span>
+    <b>{title}</b>
+    {lines.map((x, i) => <small key={i} className="muted">{x}</small>)}
+    {href && cta && <a className="btn sm ghost es-cta" href={href}>{cta}<Icon name="chevron" size={14} className="ic-flip" /></a>}
   </div>
 }

@@ -5,8 +5,15 @@ import { Reveal, CopyBtn, toast, Notice } from '../components/ui.jsx'
 import { LiquidToggle, LiquidButton } from '../components/liquid/Liquid.jsx'
 import { applyTheme } from '../components/shell/ThemeToggle.jsx'
 
+/** Tiny live preview: a jelly drop that bounces when motion is full, sits still when it is reduced. */
+function MotionPreview({ less }) {
+  return <span className={'mo-prev' + (less ? ' still' : '')} aria-hidden="true"><i /><b /></span>
+}
+
 export default function Settings({ store }) {
-  const { t, lang } = useT()
+  const { t, p, lang } = useT()
+  const less = store.state.motion === 'less'
+  const sysReduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const [imp, setImp] = useState('')
   const theme = document.documentElement.dataset.theme
   const exp = JSON.stringify(store.state, null, 1)
@@ -16,6 +23,14 @@ export default function Settings({ store }) {
     <section className="card settings-card">
       <div className="set-item"><b>{t('language')}</b><Seg value={lang} onChange={v => store.set('lang', v)} ariaLabel="language" items={[{ id: 'ar', label: 'عربي' }, { id: 'en', label: 'English' }]} /></div>
       <div className="set-item"><b>{t('theme')}</b><LiquidToggle on={theme === 'dark'} labelOff={t('solar')} labelOn={t('lunar')} onChange={(next, btn) => applyTheme(next ? 'dark' : 'light', btn, store)} /></div>
+      <div className="set-item set-motion">
+        <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'حركة أقل', en: 'Reduce motion' })}</b>
+          <small className="muted">{p({ ar: 'بيوقف الأنيميشن الكبيرة.', en: 'Turns off the big animations.' })}</small>
+          <small className="muted">{p({ ar: 'مريح للاستخدام اليومي الطويل.', en: 'Easier for long daily use.' })}</small>
+          {sysReduce && <small className="muted">{p({ ar: 'جهازك مفعّل "تقليل الحركة"، فالحركة قليلة أصلًا.', en: 'Your device already asks for reduced motion.' })}</small>}</span>
+        <MotionPreview less={less} />
+        <Seg value={less ? 'less' : 'full'} onChange={v => store.set('motion', v)} ariaLabel={p({ ar: 'الحركة', en: 'Motion' })} items={[{ id: 'full', label: p({ ar: 'كاملة', en: 'Full' }) }, { id: 'less', label: p({ ar: 'أقل', en: 'Less' }) }]} />
+      </div>
     </section>
     <section className="card"><div className="row" style={{ justifyContent: 'space-between' }}><h2 className="h2">{t('export')}</h2><CopyBtn className="btn sm" text={exp} /></div><p className="muted">{t('exportHint')}</p><textarea readOnly rows={6} value={exp} className="ltr" style={{ fontFamily: 'var(--mono)', fontSize: 13 }} /></section>
     <section className="card"><h2 className="h2">{t('import')}</h2><textarea rows={4} value={imp} onChange={e => setImp(e.target.value)} className="ltr" style={{ fontFamily: 'var(--mono)', fontSize: 13 }} /><div style={{ alignSelf: 'flex-start' }}><LiquidButton size="sm" color="info" icon="download" label={t('importBtn')} disabled={!imp.trim()} onAction={doImport} revert={1200} /></div></section>

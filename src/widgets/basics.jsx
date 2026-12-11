@@ -3,7 +3,7 @@ import Seg from '../components/Seg.jsx'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+import { reduce as still } from '../lib/motion.js'
 export function Fig({ title, cap, children }) {
   return <figure className="fig" style={{ margin: 0 }}><h4>{title}</h4>{children}{cap && <figcaption className="cap">{cap}</figcaption>}</figure>
 }

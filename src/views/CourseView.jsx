@@ -17,7 +17,7 @@ export default function CourseView({ data, store, route }) {
       <Ring value={s.ratio} />
       <div className="stack" style={{ flex: 1, gap: 6 }}>
         <h1 className="h1">{p(c.title)}</h1>
-        <div className="row"><span className="pill">{c.provider}</span>{c.instructor && <span className="pill">{c.instructor}</span>}<span className="pill gold">{p(c.scope)}</span>{c.hours != null && <span className="pill">{c.hours} {t('hours')}</span>}</div>
+        <div className="row cv-meta"><span className="pill gold">{p(c.scope)}</span><small className="muted">{[c.provider, c.instructor].filter(Boolean).join(' · ')}{c.hours != null && <> · <span className="num">{c.hours}</span> {t('hours')}</>}</small></div>
         {c.intro && <p className="lead">{p(c.intro)}</p>}
         {c.url && <div className="row"><LiquidButton size="sm" color="info" icon="external" label={t('openCourse')} href={c.url} target="_blank" revert={900} /></div>}
       </div>
@@ -38,7 +38,7 @@ export default function CourseView({ data, store, route }) {
         {sec.lessons.map((l, li) => <a key={l.id} className={'lrow' + (isDone(st, c.id, l.id) ? ' done' : '')} href={`#lesson-${c.id}-${l.id}`}>
           <span className={'chk' + (isDone(st, c.id, l.id) ? ' on' : '')}>{isDone(st, c.id, l.id) ? <Icon name="check" size={14} /> : li + 1}</span>
           <span className="t"><b>{si + 1}.{li + 1} {p({ ar: l.ar, en: l.title })}</b><small>{l.title}</small></span>
-          <span className="row" style={{ gap: 6 }}>{l.bonus && <span className="pill gold">{t('bonus')}</span>}<span className="chip num">{l.min}′</span></span>
+          <span className="row lr-end">{l.bonus && <span className="pill gold">{t('bonus')}</span>}<small className="muted num">{l.min}′</small></span>
         </a>)}
       </Reveal> })}
   </div>
