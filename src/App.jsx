@@ -65,7 +65,8 @@ export default function App() {
     const h = document.documentElement
     h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = theme
     h.dataset.motion = store.state.motion === 'less' ? 'less' : 'full'
-  }, [lang, theme, store.state.motion])
+    h.dataset.palette = store.state.palette || 'forest'
+  }, [lang, theme, store.state.motion, store.state.palette])
   useEffect(() => { if (route.view === 'lesson') store.set('last', location.hash) }, [route.view, route.lesson])
   useEffect(() => { if (data) document.title = pick(data.ui.appName, lang) + ' · ' + pick(data.hub.path.title, lang) }, [data, lang])
   // boot splash (lives in index.html so it animates before any JS): fill the bar, then lift it off like a sheet

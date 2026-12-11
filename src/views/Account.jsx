@@ -5,6 +5,7 @@ import { Icon } from '../icons/index.jsx'
 import Seg from '../components/Seg.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import FeatureHero from '../components/FeatureHero.jsx'
+import LockGate from '../components/LockGate.jsx'
 import { MODE, useAccount, signIn, signOut, magicLink, updateProfile, pull, resetDemo } from '../lib/cloud.js'
 import { overall } from '../lib/progress.js'
 
@@ -28,19 +29,12 @@ export default function Account({ data, store }) {
   const [msg, setMsg] = useState(null)
   const set = (k, v) => setF(o => ({ ...o, [k]: v }))
   const demo = MODE === 'demo'
+  const [opening, setOpening] = useState(false) // keep the padlock on screen while it opens
+  const [gateKey, setGateKey] = useState(0)
 
-  const go = async () => {
-    setBusy(true); setMsg(null)
-    const r = await signIn({ ...f, create: tab === 'up' })
-    setBusy(false)
-    if (!r.ok) { setMsg({ kind: 'bad', text: r.error }); return }
-    if (r.confirm) { setMsg({ kind: 'ok', text: p({ ar: 'بعتنالك إيميل تأكيد. افتحه وارجع هنا.', en: 'Check your email to confirm, then come back.' }) }); return }
-    const merged = await pull(store.state); if (merged) store.replace({ ...store.state, ...merged })
-    toast(p({ ar: 'أهلًا بيك', en: 'Welcome' }))
-  }
   const link = async () => { setBusy(true); const r = await magicLink(f.email); setBusy(false); setMsg(r.ok ? { kind: 'ok', text: p({ ar: 'بعتنالك لينك دخول على الإيميل.', en: 'We emailed you a sign-in link.' }) } : { kind: 'bad', text: r.error }) }
 
-  if (a.user && a.profile) {
+  if (a.user && a.profile && !opening) {
     const all = overall(data, store.state)
     return <Reveal className="view">
       <FeatureHero art="team" icon="user" eyebrow={p({ ar: 'حسابك', en: 'Your account' })} badge={demo ? 'Demo' : 'Cloud'} title={a.profile.name}
@@ -81,21 +75,36 @@ export default function Account({ data, store }) {
     <FeatureHero art="team" icon="user" eyebrow={p({ ar: 'الحسابات', en: 'Accounts' })} badge={demo ? 'Demo' : null}
       title={p({ ar: 'تقدّمك معاك على أي جهاز', en: 'Your progress, on every device' })}
       lead={p({ ar: 'ادخل بحسابك علشان التقدم يتحفظ، والمدير يشوف الفريق ويراجع التسليمات.', en: 'Sign in so progress is saved, and your manager can see the team and review hand-ins.' })} />
-    <section className="card auth-card">
-      <Seg value={tab} onChange={setTab} items={[{ id: 'in', label: p({ ar: 'دخول', en: 'Sign in' }) }, { id: 'up', label: p({ ar: 'حساب جديد', en: 'Create account' }) }]} />
-      <form className="stack auth-form" onSubmit={e => { e.preventDefault(); go() }}>
+    <LockGate key={gateKey}
+      title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'ادخل الباسورد علشان تفتح', en: 'Enter your password to unlock' })}
+      sub={demo ? p({ ar: 'وضع تجريبي: أي باسورد قوي بيفتح.', en: 'Demo: any strong password unlocks.' }) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
+      submitLabel={tab === 'up' ? p({ ar: 'اعمل الحساب', en: 'Create account' }) : p({ ar: 'افتح', en: 'Unlock' })}
+      needStrong={tab === 'up' || demo}
+      onSubmit={async password => {
+        setMsg(null)
+        if (!f.email || (tab === 'up' || demo) && !f.name) return { ok: false, error: p({ ar: 'اكتب الاسم والإيميل الأول.', en: 'Fill in your name and email first.' }) }
+        setOpening(true)
+        const r = await signIn({ ...f, password, create: tab === 'up' })
+        if (!r.ok) { setOpening(false); return { ok: false, error: r.error } }
+        return r
+      }}
+      onUnlocked={async r => {
+        if (r?.confirm) { setOpening(false); setGateKey(k => k + 1); setMsg({ kind: 'ok', text: p({ ar: 'بعتنالك إيميل تأكيد. افتحه وارجع هنا.', en: 'Check your email to confirm, then come back.' }) }); return }
+        const merged = await pull(store.state); if (merged) store.replace({ ...store.state, ...merged })
+        setOpening(false); toast(p({ ar: 'أهلًا بيك', en: 'Welcome' }))
+      }}
+      extra={<div className="lk-extra">
+        {tab === 'up' && !demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'اسم الفريق', en: 'Team' })}</b><input dir="ltr" value={f.team} onChange={e => set('team', e.target.value)} /></label>}
+        {demo && <div className="lk-role"><b>{p({ ar: 'ادخل كـ', en: 'Sign in as' })}</b><Seg size="sm" value={f.role} onChange={v => set('role', v)} items={[{ id: 'learner', label: p({ ar: 'متدرّب', en: 'Learner' }) }, { id: 'manager', label: p({ ar: 'مدير', en: 'Manager' }) }]} /></div>}
+        {msg && <div className={'callout ' + msg.kind}><Icon name={msg.kind === 'ok' ? 'check-circle' : 'warning'} size={20} /><div>{msg.text}</div></div>}
+      </div>}>
+      <Seg size="sm" className="lk-tabs" value={tab} onChange={setTab} items={[{ id: 'in', label: p({ ar: 'دخول', en: 'Sign in' }) }, { id: 'up', label: p({ ar: 'حساب جديد', en: 'Create account' }) }]} />
+      <div className={'lk-pair' + ((tab === 'up' || demo) ? '' : ' one')}>
         {(tab === 'up' || demo) && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الاسم', en: 'Name' })}</b><input required value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" /></label>}
         <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الإيميل', en: 'Email' })}</b><input required type="email" dir="ltr" value={f.email} onChange={e => set('email', e.target.value)} autoComplete="email" /></label>
-        {!demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الباسورد', en: 'Password' })}</b><input required minLength={8} type="password" dir="ltr" value={f.password} onChange={e => set('password', e.target.value)} autoComplete={tab === 'up' ? 'new-password' : 'current-password'} /></label>}
-        {(tab === 'up' || demo) && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'اسم الفريق', en: 'Team' })}</b><input dir="ltr" value={f.team} onChange={e => set('team', e.target.value)} /><span className="muted">{p({ ar: 'زمايلك بنفس اسم الفريق هيظهروا معاك.', en: 'Teammates with the same team name appear together.' })}</span></label>}
-        {demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'ادخل كـ', en: 'Sign in as' })}</b><Seg value={f.role} onChange={v => set('role', v)} items={[{ id: 'learner', label: p({ ar: 'متدرّب', en: 'Learner' }) }, { id: 'manager', label: p({ ar: 'مدير', en: 'Manager' }) }]} /></label>}
-        {msg && <div className={'callout ' + msg.kind}><Icon name={msg.kind === 'ok' ? 'check-circle' : 'warning'} size={20} /><div>{msg.text}</div></div>}
-        <div className="row">
-          <LiquidButton color="lime" icon="user" label={busy ? '…' : tab === 'up' ? p({ ar: 'اعمل الحساب', en: 'Create account' }) : p({ ar: 'ادخل', en: 'Sign in' })} disabled={busy} onAction={go} revert={1000} />
-          {!demo && tab === 'in' && <button type="button" className="btn ghost" disabled={!f.email || busy} onClick={link}><Icon name="envelope" size={16} />{p({ ar: 'ابعتلي لينك دخول', en: 'Email me a link' })}</button>}
-        </div>
-      </form>
-    </section>
+      </div>
+    </LockGate>
+    {!demo && tab === 'in' && <div className="lk-alt"><button type="button" className="btn ghost" disabled={!f.email || busy} onClick={link}><Icon name="envelope" size={16} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button></div>}
     {demo && <Notice id="demo-mode-in" kind="warn" title={p({ ar: 'وضع تجريبي', en: 'Demo mode' })}>{p({ ar: 'لسه مفيش Supabase متوصل. الدخول هنا بيتحفظ في المتصفح ده بس، وفيه فريق تجريبي علشان تشوف لوحة المدير.', en: 'Supabase is not connected yet. Sign-in is kept in this browser, with a demo team so you can see the manager dashboard.' })}</Notice>}
   </Reveal>
 }

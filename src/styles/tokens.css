@@ -14,11 +14,17 @@
 
 :root {
   /* ---- 1. Brand palette (raw, never used directly in components) -------- */
-  --green:        #4D7F71;
-  --green-deep:   #35594f;
-  --green-soft:   #8fbcae;   /* derived: readable green on dark */
+  --green:        #2f6f5e;
+  --green-deep:   #1f5446;
+  --green-soft:   #93cdb9;   /* derived: readable green on dark */
   --green-pale:   #dfe9e5;   /* derived: tints on light */
-  --night:        #14231f;
+  --night:        #12201c;
+  /* palette pops (overridden per palette in palette.css) */
+  --lime:         #c6f24d;
+  --lime-hi:      #dcff73;
+  --lime-lo:      #9fd42a;
+  --on-lime:      #172400;
+  --mint:         #22c37a;
   --asphalt:      #1b2522;
   --gold:         #B99C16;
   --gold-hi:      #e3c64a;
@@ -102,30 +108,29 @@
    ========================================================================== */
 :root, :root[data-theme=light] {
   color-scheme: light;
-  --bg:            #f3f6f4;
-  --bg-2:          #e4ece8;
+  --bg:            #f4f3ee;
+  --bg-2:          #e8e6dd;
   --stage-a:       rgba(94,184,160,.42);   /* mint glow */
   --stage-b:       rgba(236,196,88,.30);   /* warm amber glow */
   --stage-c:       rgba(96,150,210,.30);   /* sky glow */
   --stage-d:       rgba(255,255,255,.9);   /* light bloom */
   --stage-grid:    rgba(20,35,31,.05);
-  --stage-ink:     rgba(20,60,45,.085);     /* line illustrations on light */
+  --stage-ink:     color-mix(in srgb, var(--green-deep) 9%, transparent);     /* line illustrations on light */
 
   --text:          var(--ink-light);
-  --text-2:        #3b4a45;
-  --muted:         #66736e;
+  --text-2:        #33413c;
+  --muted:         #5d6964;
   --text-invert:   var(--ink-dark);
 
   --accent:        var(--green-deep);      /* text/icon accent — AA on light */
   --accent-fill:   var(--green);           /* buttons, bars, fills */
-  --accent-soft:   rgba(77,127,113,.12);
-  --accent-line:   rgba(77,127,113,.35);
+  --accent-soft:   color-mix(in srgb, var(--green) 12%, transparent);
+  --accent-line:   color-mix(in srgb, var(--green) 35%, transparent);
   --accent-contrast: #ffffff;              /* text on accent-fill */
 
-  --lime:          #c6f24d;
   --lime-ink:      #4f6a00;                 /* lime text on light (AA) */
-  --lime-soft:     rgba(198,242,77,.22);
-  --lime-line:     rgba(120,160,20,.45);
+  --lime-soft:     color-mix(in srgb, var(--lime) 24%, transparent);
+  --lime-line:     color-mix(in srgb, var(--lime-lo) 50%, transparent);
   --sky:           #5db1ff; --violet: #8b7dff; --amber: #f1a33a; --rose: #ff4d6d;
   --smoke:         #101215;                 /* smoked optical glass base */
   --smoke-2:       #1a1d22;
@@ -150,28 +155,28 @@
   --line-strong:   rgba(28,42,38,.24);
 
   /* glass — light: milky white with green tint */
-  --glass-bg:        rgba(255,255,255,.55);
-  --glass-bg-2:      rgba(255,255,255,.68);
-  --glass-bg-3:      rgba(255,255,255,.80);
-  --glass-bg-strong: rgba(255,255,255,.90);
+  --glass-bg:        rgba(255,255,255,.78);
+  --glass-bg-2:      rgba(255,255,255,.84);
+  --glass-bg-3:      rgba(255,255,255,.9);
+  --glass-bg-strong: rgba(255,255,255,.96);
   --glass-solid:     #ffffff;              /* fallback when no backdrop-filter */
   --glass-solid-2:   #fbfcfb;
-  --glass-tint:      rgba(77,127,113,.06);
+  --glass-tint:      color-mix(in srgb, var(--green) 4%, transparent);
   --glass-border:    rgba(255,255,255,.75);
-  --glass-border-out:rgba(28,42,38,.10);
+  --glass-border-out:color-mix(in srgb, var(--night) 9%, transparent);
   --glass-hi:        rgba(255,255,255,.95); /* inner top highlight */
   --glass-lo:        rgba(28,42,38,.06);    /* inner bottom shade */
   --glass-blur:      18px;
   --glass-sat:       160%;
   --noise-opacity:   .035;
 
-  --shadow-1: 0 1px 2px rgba(20,35,31,.06), 0 6px 18px rgba(20,35,31,.06);
-  --shadow-2: 0 2px 6px rgba(20,35,31,.08), 0 14px 36px rgba(20,35,31,.10);
-  --shadow-3: 0 6px 16px rgba(20,35,31,.10), 0 28px 64px rgba(20,35,31,.16);
+  --shadow-1: 0 1px 2px color-mix(in srgb, var(--night) 7%, transparent), 0 10px 28px -10px color-mix(in srgb, var(--night) 16%, transparent);
+  --shadow-2: 0 2px 6px color-mix(in srgb, var(--night) 8%, transparent), 0 18px 44px -14px color-mix(in srgb, var(--night) 24%, transparent);
+  --shadow-3: 0 6px 16px color-mix(in srgb, var(--night) 10%, transparent), 0 32px 72px -20px color-mix(in srgb, var(--night) 32%, transparent);
   --shadow-glow-gold:  0 0 0 1px rgba(185,156,22,.35), 0 8px 28px rgba(185,156,22,.25);
   --shadow-glow-green: 0 0 0 1px rgba(77,127,113,.35), 0 8px 28px rgba(77,127,113,.25);
 
-  --term-bg:   #14231f; --term-ink: #e9efec; --term-dim: #8fbcae; --term-prompt: var(--gold-hi); --term-cursor: var(--gold-hi);
+  --term-bg:   var(--night); --term-ink: #e9efec; --term-dim: #8fbcae; --term-prompt: var(--gold-hi); --term-cursor: var(--gold-hi);
   --code-bg:   rgba(28,42,38,.06); --code-ink: var(--green-deep);
 
   /* illustration kit */
@@ -193,8 +198,8 @@
    ========================================================================== */
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg:            #0b1412;
-  --bg-2:          #06100e;
+  --bg:            #0a100f;
+  --bg-2:          #050909;
   --stage-a:       rgba(46,170,140,.34);   /* emerald aurora */
   --stage-b:       rgba(214,160,44,.09);   /* amber ember */
   --stage-c:       rgba(72,134,222,.30);   /* electric blue */
@@ -203,19 +208,19 @@
   --stage-ink:     rgba(210,235,220,.065);  /* line illustrations on dark */
 
   --text:          var(--ink-dark);
-  --text-2:        #cdd6d1;
-  --muted:         #93a39b;
+  --text-2:        #ccd6d1;
+  --muted:         #93a19b;
   --text-invert:   var(--ink-light);
 
   --accent:        var(--green-soft);
   --accent-fill:   var(--green);
-  --accent-soft:   rgba(143,188,174,.14);
-  --accent-line:   rgba(143,188,174,.35);
-  --accent-contrast: #0b1512;
+  --accent-soft:   color-mix(in srgb, var(--green-soft) 14%, transparent);
+  --accent-line:   color-mix(in srgb, var(--green-soft) 35%, transparent);
+  --accent-contrast: #ffffff;
 
   --lime-ink:      #d9ff6a;
-  --lime-soft:     rgba(198,242,77,.16);
-  --lime-line:     rgba(198,242,77,.4);
+  --lime-soft:     color-mix(in srgb, var(--lime) 16%, transparent);
+  --lime-line:     color-mix(in srgb, var(--lime) 40%, transparent);
   --sb-bg:         rgba(14,18,17,.46);
   --sb-row-on:     rgba(255,255,255,.08);
   --sb-row-line:   rgba(255,255,255,.12);
@@ -234,13 +239,13 @@
   --line-strong:   rgba(243,241,232,.22);
 
   /* glass — dark: smoked asphalt with green depth */
-  --glass-bg:        rgba(34,48,44,.55);
-  --glass-bg-2:      rgba(30,42,39,.70);
-  --glass-bg-3:      rgba(28,40,37,.82);
+  --glass-bg:        rgba(26,36,33,.72);
+  --glass-bg-2:      rgba(30,41,38,.8);
+  --glass-bg-3:      rgba(34,46,42,.88);
   --glass-bg-strong: rgba(20,35,31,.92);
-  --glass-solid:     #1b2522;
-  --glass-solid-2:   #20302b;
-  --glass-tint:      rgba(143,188,174,.05);
+  --glass-solid:     #17201d;
+  --glass-solid-2:   #1d2824;
+  --glass-tint:      color-mix(in srgb, var(--green-soft) 5%, transparent);
   --glass-border:    rgba(243,241,232,.14);
   --glass-border-out:rgba(255,255,255,.10);
   --glass-hi:        rgba(255,255,255,.14);
@@ -255,7 +260,7 @@
   --shadow-glow-gold:  0 0 0 1px rgba(227,198,74,.45), 0 10px 34px rgba(227,198,74,.22);
   --shadow-glow-green: 0 0 0 1px rgba(143,188,174,.45), 0 10px 34px rgba(77,127,113,.35);
 
-  --term-bg:   #0b1512; --term-ink: #e9efec; --term-dim: #8fbcae; --term-prompt: var(--gold-hi); --term-cursor: var(--gold-hi);
+  --term-bg:   #070c0b; --term-ink: #e9efec; --term-dim: #8fbcae; --term-prompt: var(--gold-hi); --term-cursor: var(--gold-hi);
   --code-bg:   rgba(243,241,232,.08); --code-ink: var(--green-soft);
 
   --illu-body:     #28352f;

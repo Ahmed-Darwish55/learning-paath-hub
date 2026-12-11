@@ -99,7 +99,7 @@ export default function Report({ data, store }) {
 
   return <Reveal className="view">
     {/* ---- header ---- */}
-    <div className="card" style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
+    <div className="card rep-head" style={{ ...card, alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
       <Ring value={all.ratio} size={104} />
       <div className="stack" style={{ gap: 6, flex: 1, minWidth: 240 }}>
         <h1 className="h1" style={{ margin: 0 }}>{t('report')}</h1>

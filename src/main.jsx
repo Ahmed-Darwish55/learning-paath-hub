@@ -16,8 +16,12 @@ import './styles/planner.css'
 import './styles/features.css'
 import './styles/features2.css'
 import './styles/polish.css'
+import './styles/palette.css'
+import './styles/liquid-glass.css'
+import './styles/lock.css'
+import './styles/daylight.css'
 // apply the learner's "less motion" choice before the first paint
-try { if (JSON.parse(localStorage.getItem('learningHub.v1') || '{}').motion === 'less') document.documentElement.dataset.motion = 'less' } catch {}
+try { const s0 = JSON.parse(localStorage.getItem('learningHub.v1') || '{}'); if (s0.motion === 'less') document.documentElement.dataset.motion = 'less'; if (s0.palette) document.documentElement.dataset.palette = s0.palette } catch {}
 import { registerSW } from './lib/reminders.js'
 createRoot(document.getElementById('root')).render(<App />)
 // installable app + offline + reminder taps (skipped in dev and inside iframes)

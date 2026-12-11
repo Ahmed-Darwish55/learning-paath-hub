@@ -223,9 +223,22 @@ export default function PlannerView({ data, store }) {
       <section className="card col-5 pl-side">
         <DayDial plan={plan} lang={lang} />
         <div className="pl-slots">{slots.length ? slots.map(s => <span key={s.start} className="pl-slot"><Icon name="clock" size={14} /><span className="num" dir="ltr">{s.start} → {hhmm(mins(s.start) + s.min)}</span></span>) : <span className="muted">{p({ ar: 'لسه مختارتش وقت', en: 'No time chosen yet' })}</span>}</div>
-        <div className="set-item"><b>{p({ ar: 'نبّهني قبلها بـ', en: 'Remind me before' })}</b><Seg size="sm" value={plan.lead} onChange={v => set({ lead: v })} ariaLabel="lead" items={[5, 10, 15, 30].map(v => ({ id: v, label: fmtDur(v, lang) }))} /></div>
-        <div className="set-item"><b>{p({ ar: 'سرعة المذاكرة', en: 'Study pace' })}</b><Seg size="sm" value={plan.pace} onChange={v => set({ pace: v })} ariaLabel="pace" items={[{ id: 1, label: '1×' }, { id: 1.5, label: '1.5×' }, { id: 2, label: '2×' }]} /></div>
-        <p className="muted pl-pace">{p({ ar: `كل دقيقة فيديو = ${plan.pace} دقيقة مذاكرة (فيديو + ملاحظات + تجربة).`, en: `Each video minute = ${plan.pace} study minutes (video + notes + practice).` })}</p>
+        {/* reminder + pace as two visual setting tiles (were two plain rows) */}
+        <div className="pl-tile">
+          <div className="pl-tile-h"><span className="pl-tile-ic"><Icon name="bell" size={20} /></span><span className="t"><b>{p({ ar: 'نبّهني قبلها بـ', en: 'Remind me before' })}</b><small className="muted">{p({ ar: 'تنبيه قبل الجلسة + تنبيه أول ما تبدأ', en: 'One alert before + one at start' })}</small></span></div>
+          <div className="pl-lead-vis" aria-hidden="true" style={{ '--k': [5, 10, 15, 30].indexOf(plan.lead) / 3 }}>
+            <span className="bell"><Icon name="bell" size={14} /></span><span className="rail"><i /></span><span className="gap num">{fmtDur(plan.lead, lang)}</span><span className="start"><Icon name="play" size={12} /></span>
+          </div>
+          <Seg size="sm" value={plan.lead} onChange={v => set({ lead: v })} ariaLabel="lead" items={[5, 10, 15, 30].map(v => ({ id: v, label: fmtDur(v, lang) }))} />
+        </div>
+        <div className="pl-tile">
+          <div className="pl-tile-h"><span className="pl-tile-ic"><Icon name="clock" size={20} /></span><span className="t"><b>{p({ ar: 'سرعة المذاكرة', en: 'Study pace' })}</b><small className="muted">{p({ ar: 'فيديو + ملاحظات + تجربة', en: 'Video + notes + practice' })}</small></span></div>
+          <div className="pl-pace-vis" style={{ '--pace': plan.pace }}>
+            <div className="row1"><span>{p({ ar: 'فيديو', en: 'Video' })}</span><i className="bar v" /><b className="num">1′</b></div>
+            <div className="row1"><span>{p({ ar: 'مذاكرة', en: 'Study' })}</span><i className="bar s" /><b className="num">{plan.pace}′</b></div>
+          </div>
+          <Seg size="sm" value={plan.pace} onChange={v => set({ pace: v })} ariaLabel="pace" items={[{ id: 1, label: '1×' }, { id: 1.5, label: '1.5×' }, { id: 2, label: '2×' }]} />
+        </div>
       </section>
     </div>
 

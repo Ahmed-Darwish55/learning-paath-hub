@@ -1,9 +1,9 @@
 /* Liquid — liquid-glass micro-interactions (see components/liquid/Liquid.jsx). Import after components.css.
  * Palette: frosted theme glass (never black). Primary = solid lime / gold; tones = tinted glass; completion = colour sweep. */
-:root{--lq-base:rgba(255,255,255,.65);--lq-base-2:#ffffff;--lq-ink:var(--text);--lq-dim:var(--text-2);--lq-rim:rgba(20,35,31,.12);--lq-hi:rgba(255,255,255,.9);--lq-well:rgba(20,35,31,.05);
-  --lq-shadow:0 14px 30px -18px rgba(20,35,31,.35),0 1px 3px -1px rgba(20,35,31,.18);--lq-sun:var(--gold-ink);--lq-moon:#2b6cb0;--lq-tone-ink:color-mix(in srgb,var(--c) 52%,#102018)}
+:root{--lq-base:rgba(255,255,255,.65);--lq-base-2:#ffffff;--lq-ink:var(--text);--lq-dim:var(--text-2);--lq-rim:color-mix(in srgb, var(--night) 12%, transparent);--lq-hi:rgba(255,255,255,.9);--lq-well:color-mix(in srgb, var(--night) 5%, transparent);
+  --lq-shadow:0 14px 30px -18px color-mix(in srgb, var(--night) 35%, transparent),0 1px 3px -1px color-mix(in srgb, var(--night) 18%, transparent);--lq-sun:var(--gold-ink);--lq-moon:#2b6cb0;--lq-tone-ink:color-mix(in srgb,var(--c) 52%,#102018)}
 :root[data-theme=dark]{--lq-base:rgba(255,255,255,.08);--lq-base-2:rgba(30,44,40,.96);--lq-rim:rgba(255,255,255,.14);--lq-hi:rgba(255,255,255,.18);--lq-well:rgba(255,255,255,.05);
-  --lq-shadow:0 16px 36px -18px rgba(0,0,0,.55),0 1px 3px -1px rgba(0,0,0,.35);--lq-sun:#e3c64a;--lq-moon:#cfe6ff;--lq-tone-ink:color-mix(in srgb,var(--c) 82%,#fff)}
+  --lq-shadow:0 16px 36px -18px rgba(0,0,0,.55),0 1px 3px -1px rgba(0,0,0,.35);--lq-sun:var(--gold-hi);--lq-moon:#cfe6ff;--lq-tone-ink:color-mix(in srgb,var(--c) 82%,#fff)}
 
 .lq{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid var(--lq-rim);color:var(--lq-ink);font:inherit;font-weight:700;font-size:var(--fs-sm);cursor:pointer;text-decoration:none;white-space:nowrap;overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,transparent 100%),var(--lq-base);
@@ -29,10 +29,10 @@
 /* caustic front: a bright meniscus right at the moving edge */
 .lq-fill::before{content:"";position:absolute;top:-10%;bottom:-10%;width:22px;left:calc(var(--p) * 100% - 11px);background:radial-gradient(60% 50% at 50% 50%,rgba(255,255,255,.65),rgba(255,255,255,0) 70%);filter:blur(2px);opacity:calc(var(--p) * (1 - var(--p)) * 4)}
 [dir=rtl] .lq-fill::before{left:auto;right:calc(var(--p) * 100% - 11px)}
-.lq-btn[data-tone=lime]{background:linear-gradient(180deg,#e4ff8a,var(--lime) 55%,#b6e23c);color:#14231f;border-color:rgba(110,150,20,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 14px 30px -14px rgba(198,242,77,.6),var(--lq-shadow)}
-.lq-btn[data-tone=lime] .ic{color:#14231f}
+.lq-btn[data-tone=lime]{background:linear-gradient(180deg,var(--lime-hi),var(--lime) 55%,#b6e23c);color:var(--night);border-color:rgba(110,150,20,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 14px 30px -14px color-mix(in srgb, var(--lime) 60%, transparent),var(--lq-shadow)}
+.lq-btn[data-tone=lime] .ic{color:var(--night)}
 .lq-btn[data-tone=lime] .lq-fill{background:linear-gradient(180deg,#f4ffc2,#e2ff7a 55%,#cdf05c)}
-.lq-btn[data-tone=gold]{background:linear-gradient(180deg,#f6e28a,var(--gold-hi) 55%,#cfae2a);color:#1a1a12;border-color:rgba(150,120,20,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 14px 30px -14px rgba(227,198,74,.55),var(--lq-shadow)}
+.lq-btn[data-tone=gold]{background:linear-gradient(180deg,#f6e28a,var(--gold-hi) 55%,#cfae2a);color:#1a1a12;border-color:rgba(150,120,20,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 14px 30px -14px color-mix(in srgb, var(--gold-hi) 55%, transparent),var(--lq-shadow)}
 .lq-btn[data-tone=gold] .ic{color:#1a1a12}
 .lq-btn[data-tone=gold] .lq-fill{background:linear-gradient(180deg,#fff2b0,#f3dd7a 55%,#e8cc55)}
 .lq-btn[data-tone=info],.lq-btn[data-tone=violet],.lq-btn[data-tone=amber],.lq-btn[data-tone=rose],.lq-btn[data-tone=danger],.lq-slide[data-tone],.lq-bloom[data-tone]>.lq{
@@ -50,7 +50,7 @@
 .lq-chip i{width:7px;height:7px;border-radius:50%;background:var(--c,#8b7dff);box-shadow:0 0 8px var(--c,#8b7dff)}
 .lq-chip code{font-family:var(--mono);font-size:11px;color:var(--lq-dim);max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .lq-chip.bud{inset-inline-end:14px}
-.lq-chip.bud i{background:#22c37a;box-shadow:0 0 8px #22c37a}
+.lq-chip.bud i{background:var(--mint);box-shadow:0 0 8px var(--mint)}
 .lq-chip.bud.zero i{background:#ff4d6d;box-shadow:0 0 8px #ff4d6d}
 
 /* ---- toggle (iOS-scale, palette glass) */

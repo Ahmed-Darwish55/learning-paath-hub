@@ -97,7 +97,7 @@ button.chip[aria-pressed=true]{background:var(--gold-soft);color:var(--gold-ink)
 .lrow.cur{border-color:var(--gold-line);box-shadow:var(--shadow-glow-gold)}
 .chk{width:28px;height:28px;border-radius:50%;border:1px solid var(--sb-row-line);background:var(--sb-row-on);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(0,0,0,.12);display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);flex:none;font-family:var(--font);font-weight:700;font-size:12px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:0;padding:0;direction:ltr}
 .chk>svg{display:block}
-.chk.on,.chk.done{background:var(--lime);border-color:transparent;color:#14231f;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 3px var(--lime-soft)}
+.chk.on,.chk.done{background:var(--lime);border-color:transparent;color:var(--night);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 3px var(--lime-soft)}
 .lrow:hover .chk{border-color:var(--lime-line)}
 .lrow .go{color:var(--muted)}
 
