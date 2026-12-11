@@ -29,38 +29,41 @@ export default function BuddyBot({ open }) {
   return <span ref={root} className={'bd-bot' + (open ? ' on' : '')} aria-hidden="true">
     <span className="bd-float">
       <span ref={tilt} className="bd-tilt">
-        <svg viewBox="0 0 80 100" width="100%" height="100%">
+        <svg viewBox="0 0 100 120" width="100%" height="100%">
           <defs>
-            <linearGradient id="bdShell" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#f1f5f3" /><stop offset="1" stopColor="#cfdad5" /></linearGradient>
-            <linearGradient id="bdVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#25372f" /><stop offset="1" stopColor="#101b17" /></linearGradient>
-            <radialGradient id="bdCore" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#f4ffd0" /><stop offset=".45" className="bd-lime-stop" /><stop offset="1" className="bd-lime-stop" stopOpacity=".15" /></radialGradient>
-            <filter id="bdGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.6" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+            {/* glossy ceramic shell: lit from the top-left, cool shade underneath */}
+            <radialGradient id="bdShell" cx=".34" cy=".2" r="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".45" stopColor="#f3f6f9" /><stop offset=".8" stopColor="#cfd8e2" /><stop offset="1" stopColor="#a9b6c4" /></radialGradient>
+            <linearGradient id="bdArm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#c3cedb" /></linearGradient>
+            <linearGradient id="bdVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1f2c33" /><stop offset="1" stopColor="#0b1216" /></linearGradient>
+            <linearGradient id="bdGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".2" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+            <radialGradient id="bdCore" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffffff" /><stop offset=".3" stopColor="#f1ffc4" /><stop offset=".62" className="bd-lime-stop" /><stop offset="1" className="bd-lime-stop" stopOpacity="0" /></radialGradient>
+            <radialGradient id="bdEye" cx=".5" cy=".38" r=".7"><stop offset="0" stopColor="#f4ffcf" /><stop offset=".55" className="bd-lime-stop" /></radialGradient>
+            <radialGradient id="bdAo" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#14231f" stopOpacity=".38" /><stop offset="1" stopColor="#14231f" stopOpacity="0" /></radialGradient>
+            <filter id="bdGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+            <clipPath id="bdVisorClip"><rect x="21" y="15" width="58" height="35" rx="17.5" /></clipPath>
           </defs>
-          {/* antenna */}
-          <line x1="40" y1="15" x2="40" y2="7" stroke="#b9c7c1" strokeWidth="2.4" strokeLinecap="round" />
-          <circle className="bd-ant" cx="40" cy="6" r="3.6" filter="url(#bdGlow)" />
-          {/* arms (behind the body) */}
-          <rect className="bd-arm l" x="9" y="56" width="7.5" height="19" rx="3.75" fill="url(#bdShell)" stroke="rgba(20,35,31,.14)" />
-          <rect className="bd-arm r" x="63.5" y="56" width="7.5" height="19" rx="3.75" fill="url(#bdShell)" stroke="rgba(20,35,31,.14)" />
+          {/* floating arms */}
+          <g className="bd-arm l"><rect x="3" y="66" width="11" height="27" rx="5.5" fill="url(#bdArm)" stroke="rgba(20,35,31,.16)" strokeWidth=".8" /><rect x="5.4" y="69" width="2.6" height="12" rx="1.3" fill="#fff" opacity=".9" /></g>
+          <g className="bd-arm r"><rect x="86" y="66" width="11" height="27" rx="5.5" fill="url(#bdArm)" stroke="rgba(20,35,31,.16)" strokeWidth=".8" /><rect x="88.4" y="69" width="2.6" height="12" rx="1.3" fill="#fff" opacity=".9" /></g>
           {/* body */}
-          <rect x="34" y="46" width="12" height="7" rx="3" fill="#c3d0ca" />
-          <rect x="19" y="51" width="42" height="40" rx="20" fill="url(#bdShell)" stroke="rgba(20,35,31,.14)" />
-          <path d="M26 60c3-5 8-7 14-7" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity=".9" />
+          <ellipse cx="50" cy="86" rx="29" ry="31" fill="url(#bdShell)" stroke="rgba(20,35,31,.18)" strokeWidth=".8" />
+          <ellipse cx="50" cy="59" rx="24" ry="7" fill="url(#bdAo)" />
+          <path d="M27 78c2-9 8-15 15-18" stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".95" />
           {/* belly projector lens */}
-          <circle cx="40" cy="71" r="11" fill="url(#bdVisor)" />
-          <circle cx="40" cy="71" r="11" fill="none" className="bd-ring" strokeWidth="1.4" />
-          <circle className="bd-core" cx="40" cy="71" r="5.2" fill="url(#bdCore)" filter="url(#bdGlow)" />
-          <circle cx="36.6" cy="67.6" r="1.6" fill="#fff" opacity=".85" />
+          <circle cx="50" cy="87" r="14.5" fill="#dfe6ee" stroke="rgba(20,35,31,.18)" strokeWidth=".8" />
+          <circle cx="50" cy="87" r="12.5" fill="url(#bdVisor)" />
+          <circle cx="50" cy="87" r="9.2" fill="none" className="bd-ring" strokeWidth="1.1" />
+          <circle className="bd-core" cx="50" cy="87" r="7.5" fill="url(#bdCore)" filter="url(#bdGlow)" />
+          <path d="M41 82a10.5 10.5 0 0 1 9-5.4" stroke="#fff" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" fill="none" />
           {/* head */}
-          <rect x="10" y="25" width="5" height="11" rx="2.5" fill="#c3d0ca" />
-          <rect x="65" y="25" width="5" height="11" rx="2.5" fill="#c3d0ca" />
-          <rect x="13" y="14" width="54" height="34" rx="17" fill="url(#bdShell)" stroke="rgba(20,35,31,.14)" />
-          <rect x="19.5" y="20.5" width="41" height="21" rx="10.5" fill="url(#bdVisor)" />
-          <path d="M24 24.5h10" stroke="#fff" strokeOpacity=".22" strokeWidth="2" strokeLinecap="round" />
+          <rect x="13" y="7" width="74" height="51" rx="25.5" fill="url(#bdShell)" stroke="rgba(20,35,31,.18)" strokeWidth=".8" />
+          <path d="M24 22c3-6 9-9.5 17-10.5" stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <rect x="21" y="15" width="58" height="35" rx="17.5" fill="url(#bdVisor)" stroke="rgba(0,0,0,.35)" strokeWidth=".8" />
+          <g clipPath="url(#bdVisorClip)"><path d="M21 15h58v10C62 31 38 31 21 25z" fill="url(#bdGloss)" /></g>
           <g ref={eyes}>
             <g className="bd-eyes" filter="url(#bdGlow)">
-              <rect className="bd-eye" x="28.5" y="26.5" width="7" height="9" rx="3.5" />
-              <rect className="bd-eye" x="44.5" y="26.5" width="7" height="9" rx="3.5" />
+              <ellipse className="bd-eye" cx="38.5" cy="33" rx="5.6" ry="7.4" fill="url(#bdEye)" />
+              <ellipse className="bd-eye" cx="61.5" cy="33" rx="5.6" ry="7.4" fill="url(#bdEye)" />
             </g>
           </g>
         </svg>
