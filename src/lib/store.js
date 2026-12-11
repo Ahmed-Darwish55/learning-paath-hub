@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { schedulePush } from './cloud.js'
 
 const KEY = 'learningHub.v1'
-const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, last: null, lang: null, theme: null }
+const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, last: null, lang: null, theme: null }
 
 let storageOk = true
 function read() {
@@ -28,7 +29,7 @@ export const today = () => { const d = new Date(); return `${d.getFullYear()}-${
 export function useStore() {
   const [state, setState] = useState(read)
   const timer = useRef()
-  useEffect(() => { clearTimeout(timer.current); timer.current = setTimeout(() => write(state), 250) }, [state])
+  useEffect(() => { clearTimeout(timer.current); timer.current = setTimeout(() => write(state), 250); schedulePush(state) }, [state])
   const update = useCallback(fn => setState(s => ({ ...s, ...fn(s) })), [])
   const api = {
     state,
@@ -43,6 +44,11 @@ export function useStore() {
     updEntry: (key, id, patch) => update(s => ({ book: { ...s.book, [key]: (s.book[key] || []).map(x => x.id === id ? { ...x, ...patch, upd: new Date().toISOString() } : x) } })),
     delEntry: (key, id) => update(s => { const l = (s.book[key] || []).filter(x => x.id !== id); const b = { ...s.book }; l.length ? (b[key] = l) : delete b[key]; return { book: b } }),
     setPlan: plan => update(() => ({ plan })),
+    labDone: (labId, taskId) => update(s => { const l = s.lab?.[labId] || { done: {} }; if (l.done?.[taskId]) return {}; return { lab: { ...s.lab, [labId]: { ...l, done: { ...l.done, [taskId]: today() } } } } }),
+    labReset: labId => update(s => { const lab = { ...s.lab }; delete lab[labId]; return { lab } }),
+    setSrs: (id, v) => update(s => ({ srs: { ...s.srs, [id]: v } })),
+    saveCustom: course => update(s => ({ custom: { ...s.custom, [course.id]: { ...course, updated: new Date().toISOString() } } })),
+    delCustom: id => update(s => { const c = { ...s.custom }; delete c[id]; return { custom: c } }),
     replace: next => setState(migrate({ ...blank, ...next })),
     reset: () => setState({ ...blank, lang: state.lang, theme: state.theme, plan: state.plan })
   }

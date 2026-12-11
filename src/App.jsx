@@ -19,8 +19,16 @@ import Settings from './views/Settings.jsx'
 import NotebookView from './views/NotebookView.jsx'
 import PlannerView from './views/PlannerView.jsx'
 import LivePill from './components/LivePill.jsx'
+import Buddy from './components/Buddy.jsx'
+import LabView from './views/LabView.jsx'
+import Account from './views/Account.jsx'
+import TeamView from './views/TeamView.jsx'
+import StudioView from './views/StudioView.jsx'
+import ReviewView from './views/ReviewView.jsx'
+import CertView from './views/CertView.jsx'
+import { initAccount, useAccount, pull, teamCourses } from './lib/cloud.js'
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView }
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -30,7 +38,27 @@ export default function App() {
   const lang = store.state.lang || 'ar'
   const theme = store.state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 
-  useEffect(() => { loadAll().then(setData).catch(e => setErr(String(e))) }, [])
+  const acct = useAccount()
+  const [shared, setShared] = useState([])
+  useEffect(() => { loadAll().then(setData).catch(e => setErr(String(e))); initAccount() }, [])
+  // on sign-in (and when the tab comes back), merge the server copy so every device shows the same progress
+  useEffect(() => {
+    if (!acct.user) return
+    const sync = () => pull(store.state).then(m => m && store.replace({ ...store.state, ...m }))
+    sync(); teamCourses().then(setShared).catch(() => {})
+    const vis = () => document.visibilityState === 'visible' && sync()
+    document.addEventListener('visibilitychange', vis)
+    return () => document.removeEventListener('visibilitychange', vis)
+  }, [acct.user?.id])
+  // courses made in Course Studio (mine + shared with my team) join the catalogue
+  const full = useMemo(() => {
+    if (!data) return null
+    const extra = [...shared, ...Object.values(store.state.custom || {})].filter(c => c?.id && c.sections)
+    if (!extra.length) return data
+    const courses = { ...data.courses }; const list = [...data.hub.courses]
+    for (const c of extra) { courses[c.id] = c; if (!list.some(x => x.id === c.id)) list.push({ id: c.id, status: 'ready', provider: c.provider, title: c.title, scope: c.scope, hours: c.hours, url: c.url, icon: 'sparkle', generated: true }) }
+    return { ...data, courses, hub: { ...data.hub, courses: list } }
+  }, [data, shared, store.state.custom])
   useEffect(() => {
     const h = document.documentElement
     h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = theme
@@ -54,14 +82,15 @@ export default function App() {
 
   const ctx = useMemo(() => ({ lang, ui: data?.ui || {} }), [lang, data])
   if (err) return <div className="wrap" style={{ padding: 40 }}><h2>Could not load data</h2><pre>{err}</pre></div>
-  if (!data) return null
+  if (!full) return null
   const View = VIEWS[route.view] || Home
   return (
     <LangCtx.Provider value={ctx}>
-      <AppShell data={data} store={store} route={route}>
-        <View key={location.hash} data={data} store={store} route={route} />
+      <AppShell data={full} store={store} route={route}>
+        <View key={location.hash} data={full} store={store} route={route} />
       </AppShell>
-      <LivePill data={data} store={store} route={route} />
+      <LivePill data={full} store={store} route={route} />
+      <Buddy data={full} route={route} />
     </LangCtx.Provider>
   )
 }

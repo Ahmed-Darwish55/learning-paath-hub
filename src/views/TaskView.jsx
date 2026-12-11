@@ -2,6 +2,7 @@ import { useT } from '../lib/i18n.jsx'
 import { Reveal, Callout, CopyBtn, Notice } from '../components/ui.jsx'
 import { looksSecret } from '../lib/secrets.js'
 import { LiquidSlide } from '../components/liquid/Liquid.jsx'
+import SubmitBox from '../components/SubmitBox.jsx'
 
 export default function TaskView({ data, store, route }) {
   const { t, p } = useT()
@@ -46,5 +47,6 @@ export default function TaskView({ data, store, route }) {
         </div>
       </div>
     </section>
+    <SubmitBox task={task} card={anySecret ? '' : md} />
   </Reveal>
 }

@@ -1,0 +1,46 @@
+{
+  "labs": [
+    {
+      "id": "linux-day1", "course": "linux", "section": "s2", "minutes": 15, "icon": "terminal", "tone": "lime",
+      "title": { "ar": "Lab 1: اتحرّك واتعامل مع الملفات", "en": "Lab 1: Move around and handle files" },
+      "story": { "ar": "أول يوم على الـ testing server. عايزين نجهّز فولدر للمشروع ونقرا الـ logs.", "en": "Day one on the testing server. Prepare a project folder and read the logs." },
+      "setup": { "files": { "/home/ahmed/readme.txt": "Welcome to testserv\nAsk Poula before restarting anything.\n" } },
+      "tasks": [
+        { "id": "t1", "title": { "ar": "اعرف إنت فين", "en": "Find where you are" }, "hint": "pwd", "check": { "type": "ran", "cmd": "pwd" } },
+        { "id": "t2", "title": { "ar": "اعمل فولدر ~/projects/geo جوّه بعض مرة واحدة", "en": "Create ~/projects/geo in one command" }, "hint": "mkdir -p ~/projects/geo", "check": { "type": "dir", "path": "/home/ahmed/projects/geo" } },
+        { "id": "t3", "title": { "ar": "ادخل جوّه الفولدر ده", "en": "Go into that folder" }, "hint": "cd ~/projects/geo", "check": { "type": "cwd", "path": "/home/ahmed/projects/geo" } },
+        { "id": "t4", "title": { "ar": "اعمل ملف notes.txt وفيه كلمة ready", "en": "Create notes.txt containing the word ready" }, "hint": "echo \"ready\" > notes.txt", "check": { "type": "contains", "path": "/home/ahmed/projects/geo/notes.txt", "text": "ready" } },
+        { "id": "t5", "title": { "ar": "انسخ readme.txt لجوّه الفولدر", "en": "Copy readme.txt into the folder" }, "hint": "cp ~/readme.txt .", "check": { "type": "file", "path": "/home/ahmed/projects/geo/readme.txt" } },
+        { "id": "t6", "title": { "ar": "عدّ محاولات الدخول الفاشلة في /var/log/syslog", "en": "Count failed logins in /var/log/syslog" }, "hint": "grep Failed /var/log/syslog | wc -l", "check": { "type": "all", "of": [{ "type": "ran", "cmd": "grep", "arg": "Failed" }, { "type": "ran", "cmd": "wc" }] } }
+      ]
+    },
+    {
+      "id": "linux-day2", "course": "linux", "section": "s3", "minutes": 20, "icon": "permissions", "tone": "sky",
+      "title": { "ar": "Lab 2: مستخدمين وصلاحيات", "en": "Lab 2: Users and permissions" },
+      "story": { "ar": "زميلة جديدة اسمها sara هتشتغل معاك على السيرفر. جهّزلها حساب، وأمّن ملف الإعدادات.", "en": "A new colleague, sara, joins the server. Create her account and lock down the config file." },
+      "setup": { "files": { "/home/ahmed/app/config.env": "DB_HOST=10.0.0.30\nDB_USER=geo\n", "/home/ahmed/app/deploy.sh": "#!/bin/bash\necho deploying\n" } },
+      "tasks": [
+        { "id": "t1", "title": { "ar": "اعمل user اسمه sara وليه home", "en": "Create user sara with a home folder" }, "hint": "sudo adduser sara", "check": { "type": "user", "user": "sara", "home": true } },
+        { "id": "t2", "title": { "ar": "اعمل group اسمه gis", "en": "Create a group called gis" }, "hint": "sudo groupadd gis", "check": { "type": "group", "group": "gis" } },
+        { "id": "t3", "title": { "ar": "ضيف sara لجروب gis من غير ما تشيلها من جروباتها", "en": "Add sara to gis without removing her other groups" }, "hint": "sudo usermod -aG gis sara", "check": { "type": "inGroup", "user": "sara", "group": "gis" } },
+        { "id": "t4", "title": { "ar": "خلّي config.env يتقري ويتكتب منك إنت بس (600)", "en": "Make config.env readable/writable by you only (600)" }, "hint": "chmod 600 ~/app/config.env", "check": { "type": "mode", "path": "/home/ahmed/app/config.env", "mode": "600" } },
+        { "id": "t5", "title": { "ar": "خلّي deploy.sh يتشغّل (755)", "en": "Make deploy.sh executable (755)" }, "hint": "chmod 755 ~/app/deploy.sh", "check": { "type": "mode", "path": "/home/ahmed/app/deploy.sh", "mode": "755" } },
+        { "id": "t6", "title": { "ar": "خلّي صاحب فولدر app هو sara والجروب gis", "en": "Make sara the owner of app, group gis" }, "hint": "sudo chown -R sara:gis ~/app", "check": { "type": "owner", "path": "/home/ahmed/app", "owner": "sara", "group": "gis" } }
+      ]
+    },
+    {
+      "id": "linux-day3", "course": "linux", "section": "s4", "minutes": 15, "icon": "apache", "tone": "violet",
+      "title": { "ar": "Lab 3: سطّب سيرفر مواقع", "en": "Lab 3: Install a web server" },
+      "story": { "ar": "المدير عايز صفحة بسيطة على Apache تتأكد منها إن السيرفر شغال.", "en": "The manager wants a simple Apache page to prove the server works." },
+      "setup": {},
+      "tasks": [
+        { "id": "t1", "title": { "ar": "حدّث قايمة البرامج", "en": "Refresh the package list" }, "hint": "sudo apt update", "check": { "type": "aptUpdated" } },
+        { "id": "t2", "title": { "ar": "سطّب apache2", "en": "Install apache2" }, "hint": "sudo apt install apache2", "check": { "type": "pkg", "pkg": "apache2" } },
+        { "id": "t3", "title": { "ar": "اتأكد إن الخدمة شغالة", "en": "Check the service is running" }, "hint": "systemctl status apache2", "check": { "type": "ran", "cmd": "systemctl", "arg": "status apache2" } },
+        { "id": "t4", "title": { "ar": "اكتب صفحة /var/www/html/index.html فيها Hello GIS", "en": "Write /var/www/html/index.html with Hello GIS" }, "hint": "sudo chown ahmed /var/www/html\necho \"Hello GIS\" > /var/www/html/index.html", "check": { "type": "contains", "path": "/var/www/html/index.html", "text": "Hello GIS" } },
+        { "id": "t5", "title": { "ar": "خلّي apache2 يقوم لوحده مع الـ boot", "en": "Enable apache2 on boot" }, "hint": "sudo systemctl enable apache2", "check": { "type": "svc", "svc": "apache2", "enabled": true } },
+        { "id": "t6", "title": { "ar": "اتأكد إن port 80 بيسمع", "en": "Confirm port 80 is listening" }, "hint": "ss -tulpn", "check": { "type": "ran", "cmd": "ss" } }
+      ]
+    }
+  ]
+}
