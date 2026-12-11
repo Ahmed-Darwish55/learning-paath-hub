@@ -44,7 +44,7 @@ export default function LessonView({ data, store, route }) {
         <p className="sub-en ltr">{l.title}</p>
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
-          <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={isMobile() ? t('openUdemy') : p({ ar: 'ذاكر جنب Udemy', en: 'Study beside Udemy' })} revert={900} /></span>
+          <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={isMobile() ? t('openUdemy') : p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{t('openUdemy')}</JellyItem>
@@ -60,9 +60,9 @@ export default function LessonView({ data, store, route }) {
       {study && <div className="study-bar glass" role="status">
         <span className="study-split" aria-hidden><i /><i /></span>
         <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p({ ar: 'وضع المذاكرة شغال', en: 'Study mode is on' })}</b>
-          <small className="muted">{p({ ar: 'المحاضرة مفتوحة في الشباك اللي جنبك، وبتتغير لوحدها لما تروح للدرس الجاي.', en: 'The lecture is in the window beside you and follows you to the next lesson.' })}</small>
-          <small className="muted">{p({ ar: 'على Windows دوس', en: 'On Windows press' })} <kbd dir="ltr">Win + {document.dir === 'rtl' ? '→' : '←'}</kbd> {p({ ar: 'هنا، عشان الـ Hub ياخد النص التاني.', en: 'here so the hub takes the other half.' })}</small></span>
-        <button type="button" className="btn sm ghost" onClick={focusSide}><Icon name="play" size={15} />{p({ ar: 'روح للفيديو', en: 'Go to video' })}</button>
+          <small className="muted">{p({ ar: 'الفيديو في شباك صغير عايم فوق المنصة، وبيتغير لوحده لما تروح للدرس الجاي.', en: 'The lecture plays in a small floating window and follows you to the next lesson.' })}</small>
+          <small className="muted">{p({ ar: 'عشان يفضل فوق دايمًا: شغّل الفيديو، ودوس على زرار الميديا في شريط Chrome، واختار Picture-in-Picture.', en: 'To keep it always on top: play the video, click the media button in Chrome’s toolbar, choose Picture-in-Picture.' })}</small></span>
+        <button type="button" className="btn sm ghost" onClick={focusSide}><Icon name="play" size={15} />{p({ ar: 'هات الفيديو قدّام', en: 'Bring video to front' })}</button>
         <button type="button" className="ibtn round" aria-label={p({ ar: 'اقفل', en: 'Close' })} onClick={closeSide}><Icon name="close" size={16} /></button>
       </div>}
 
