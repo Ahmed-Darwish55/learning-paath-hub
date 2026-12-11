@@ -108,3 +108,21 @@ html[data-motion=less] .lk-ch, html[data-motion=less] .is-broken .lk-box { trans
 .lk-field.s3 .lk-hint { color: #9fd9a8; }
 .lk-hint.bad, .lk-field.s1 .lk-hint, :root[data-theme=light] .lk-field.s1 .lk-hint, :root[data-theme=light] .lk-hint.bad { color: #ef8c7a; }
 .lk-body .callout { --glass-solid-2: #2c3531; }
+
+/* ---- the field is one outline (components/LockGate.jsx draws it): the bottom edge sags / bounces / hinges ---- */
+.lk-box, :root[data-theme=light] .lk-box, .lk-box:focus-within { background: none; border: 0; border-radius: 12px; }
+.lk-frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.lk-well { fill: #2c3531; }
+.lk-edge { fill: none; stroke: #3b4642; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
+.lk-box:focus-within .lk-edge { stroke: #8d8048; }
+.lk-field.s1 .lk-edge, .is-broken .lk-edge { stroke: #c8735f; }
+.lk-field.s2 .lk-edge { stroke: #b2a56a; }
+.lk-field.s3 .lk-edge, .is-checking .lk-edge, .is-unlocked .lk-edge { stroke: #6fae7d; }
+.lk-dots, .lk-ok { z-index: 1; }
+.lk-ok { background: #5f9e6e; box-shadow: none; }
+.lk-shackle { touch-action: none; }
+.lk-stage { overflow: hidden; }
+.is-broken .lk-box { animation: none; }
+/* everything the field throws stays inside the lock: falling dots disappear at the body edge */
+.lk-body { overflow: hidden; }
+.lk-shackle { overflow: visible; }
