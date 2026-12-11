@@ -162,13 +162,23 @@ export function ghostMorph(fromEl, toEl, { reverse = false, fromRect, toRect, on
 }
 
 /* ------------------------------------------------------------------ placement */
-function place(tr, pw, ph, { align, side }) {
+function place(tr, pw, ph, { align, side, gap = GAP }) {
   const vw = window.innerWidth, vh = window.innerHeight
+  const rtl0 = isRTL()
+  if (side === 'start') { // beside the trigger, on its inline-start side, bottoms aligned (falls back to 'top' when there is no room)
+    const room = rtl0 ? vw - tr.right - MARGIN : tr.left - MARGIN
+    if (pw + gap <= room) {
+      const left = rtl0 ? tr.right + gap : tr.left - gap - pw
+      const top = Math.max(MARGIN, Math.min(tr.bottom - ph, vh - MARGIN - ph))
+      return { top, left, side: 'start' }
+    }
+    side = 'top'
+  }
   const roomBelow = vh - tr.bottom - MARGIN, roomAbove = tr.top - MARGIN
   let s = side
-  if (s === 'bottom' && ph + GAP > roomBelow && roomAbove > roomBelow) s = 'top'
-  else if (s === 'top' && ph + GAP > roomAbove && roomBelow > roomAbove) s = 'bottom'
-  let top = s === 'bottom' ? tr.bottom + GAP : tr.top - GAP - ph
+  if (s === 'bottom' && ph + gap > roomBelow && roomAbove > roomBelow) s = 'top'
+  else if (s === 'top' && ph + gap > roomAbove && roomBelow > roomAbove) s = 'bottom'
+  let top = s === 'bottom' ? tr.bottom + gap : tr.top - gap - ph
   const rtl = isRTL()
   const a = rtl ? (align === 'start' ? 'end' : align === 'end' ? 'start' : align) : align
   let left = a === 'start' ? tr.left : a === 'end' ? tr.right - pw : tr.left + tr.width / 2 - pw / 2
@@ -184,7 +194,7 @@ export const useJelly = () => useContext(JellyCtx)
 const ITEM_SEL = '[role^="menuitem"]:not([aria-disabled="true"]):not([disabled])'
 
 /* ------------------------------------------------------------------ base */
-function JellyBase({ trigger, children, align = 'start', side = 'bottom', width = 240, label, onOpenChange, className = '', role = 'menu', roving = true }) {
+function JellyBase({ trigger, children, align = 'start', side = 'bottom', width = 240, label, onOpenChange, className = '', role = 'menu', roving = true, morphFrom, gap }) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const triggerRef = useRef(null)
@@ -197,6 +207,8 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
   const viaKeyboard = useRef(false)
   const fid = 'jelly-goo-' + useId().replace(/[^a-zA-Z0-9]/g, '')
 
+  /* morphFrom: a selector inside the trigger the panel grows out of (e.g. a robot's belly lens) instead of the whole trigger */
+  const srcOf = t => (morphFrom && t?.querySelector(morphFrom)) || t
   const emit = useCallback(o => { onOpenChange?.(o) }, [onOpenChange])
 
   const doOpen = useCallback((kb = false) => { viaKeyboard.current = kb; setMounted(true); setOpen(true); emit(true) }, [emit])
@@ -208,7 +220,7 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     if (p && t && p.contains(document.activeElement)) t.focus({ preventScroll: true })
     tlRef.current?.kill()
     if (!p) { setMounted(false); return }
-    tlRef.current = jellyMorph(t, p, {
+    tlRef.current = jellyMorph(srcOf(t), p, {
       reverse: true, items: contentRef.current?.children, goo: gooRef.current, gooShape: gooBRef.current,
       onProgress: pr => p.style.setProperty('--hx', String(isRTL() ? 15 + 70 * pr : 85 - 70 * pr)),
       onComplete: () => setMounted(false),
@@ -227,19 +239,21 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     p.style.width = pw + 'px'; p.style.height = ''
     if (c) c.style.width = pw + 'px'
     const ph = p.offsetHeight
-    const pos = place(tr, pw, ph, { align, side })
+    const pos = place(tr, pw, ph, { align, side, gap })
     p.style.top = pos.top + 'px'; p.style.left = pos.left + 'px'
     p.dataset.side = pos.side
     p.style.setProperty('--hx', String(isRTL() ? 85 : 15))
+    const src = srcOf(t), sr = src.getBoundingClientRect()
     const seed = p.querySelector('.jelly-seed')
-    if (seed) {
+    if (seed && src !== t) seed.style.display = 'none'
+    else if (seed) {
       seed.innerHTML = t.innerHTML
       const anchorEnd = Math.abs((pos.left + pw) - tr.right) < Math.abs(pos.left - tr.left)
       Object.assign(seed.style, { width: tr.width + 'px', height: tr.height + 'px', top: '0px', left: anchorEnd ? 'auto' : '0px', right: anchorEnd ? '0px' : 'auto' })
     }
-    gsap.set(gooARef.current, { top: tr.top, left: tr.left, width: tr.width, height: tr.height, borderRadius: radiusOf(t, tr.width, tr.height) })
+    gsap.set(gooARef.current, { top: sr.top, left: sr.left, width: sr.width, height: sr.height, borderRadius: radiusOf(src, sr.width, sr.height) })
     tlRef.current?.kill()
-    tlRef.current = jellyMorph(t, p, {
+    tlRef.current = jellyMorph(src, p, {
       items: c?.children, goo: gooRef.current, gooShape: gooBRef.current,
       toRect: { top: pos.top, left: pos.left, width: pw, height: ph },
       onProgress: pr => p.style.setProperty('--hx', String(isRTL() ? 85 - 70 * pr : 15 + 70 * pr)),
@@ -261,7 +275,7 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
       const t = triggerRef.current, p = panelRef.current
       if (!t || !p || (tlRef.current && tlRef.current.isActive())) return
       const tr = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight
-      const pos = place(tr, pw, ph, { align, side })
+      const pos = place(tr, pw, ph, { align, side, gap })
       p.style.top = pos.top + 'px'; p.style.left = pos.left + 'px'; p.dataset.side = pos.side
       gsap.set(gooARef.current, { top: tr.top, left: tr.left })
     }
