@@ -9,7 +9,8 @@ import { JellyMenu, JellyItem, JellyDivider } from '../components/JellyMenu.jsx'
 import { lessonsOf, lessonUrl } from '../lib/data.js'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
-import { LiquidButton, LiquidStepper } from '../components/liquid/Liquid.jsx'
+import { LiquidButton } from '../components/liquid/Liquid.jsx'
+import LessonCounter from '../components/LessonCounter.jsx'
 import Agenda from '../components/Agenda.jsx'
 import { MobileStudyButton, StudyDock } from '../components/StudyDock.jsx'
 import { openSide, follow, focusSide, closeSide, useStudyMode, isMobile } from '../lib/studyMode.js'
@@ -37,7 +38,7 @@ export default function LessonView({ data, store, route }) {
           <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
           <span className="spacer" />
-          <LiquidStepper value={l.li + 1} min={1} max={sec.lessons.length} label={p(sec.title)} format={v => `${v} / ${sec.lessons.length}`} onChange={v => { const tgt = sec.lessons[v - 1]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
+          <LessonCounter lessons={sec.lessons} index={l.li} label={p(sec.title)} onGo={i => { const tgt = sec.lessons[i]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
         </div>
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
         {lang !== 'en' && <p className="sub-en ltr">{l.title}</p>}

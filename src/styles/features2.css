@@ -176,3 +176,43 @@ html[data-motion=less] .bd-fab.tuck{translate:calc(var(--bd-out) * 54%) 0;opacit
 .tm-mgrs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .tm-admin { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px dashed var(--line); }
 .tm-admin .btn { min-height: 44px; }
+
+/* ---- LessonCounter (components/LessonCounter.jsx): the deck's slide counter, for lessons ---- */
+.lc { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.lc-nav { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); transition: border-color .2s, color .2s, background .2s; }
+.lc-nav:hover:not(:disabled) { border-color: var(--lime-line); color: var(--lime-ink); background: var(--lime-soft); }
+.lc-nav:disabled { opacity: .35; cursor: default; }
+.lc-nav.prev .ic { transform: rotate(180deg); }
+[dir=rtl] .lc-nav.prev .ic { transform: none; }
+[dir=rtl] .lc-nav.next .ic { transform: rotate(180deg); }
+.lc-pill { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 10px; border-radius: 999px; cursor: pointer; font: inherit; color: var(--text); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); max-width: min(64vw, 340px); transition: border-color .2s; }
+[dir=rtl] .lc-pill { padding: 0 10px 0 16px; }
+.lc-pill:hover, .lc-pill.open { border-color: var(--lime-line); }
+.lc-ring { width: 24px; height: 24px; flex: none; transform: rotate(-90deg); }
+.lc-ring circle { fill: none; stroke: var(--line-strong); stroke-width: 3; }
+.lc-ring circle + circle { stroke: var(--lime-ink); stroke-linecap: round; stroke-dasharray: 1; transition: stroke-dashoffset .6s cubic-bezier(.34,1.56,.64,1); }
+.lc-count { display: inline-flex; align-items: baseline; gap: 5px; flex: none; }
+.lc-flip { display: inline-block; font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1; color: var(--lime-ink); font-variant-numeric: tabular-nums; backface-visibility: hidden; }
+.lc-count small { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lc-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); padding-inline-start: 10px; border-inline-start: 1px solid var(--line); }
+.lc-panel { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.lc-row { display: flex; align-items: center; gap: 10px; }
+.lc-cap { font-size: var(--fs-xs); font-weight: 700; color: var(--text-2); }
+.lc-step { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+.lc-step button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; font: 700 20px/1 var(--font-display); color: var(--text); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); }
+.lc-step button:hover { border-color: var(--lime-line); color: var(--lime-ink); }
+.lc-step .lc-flip { min-width: 40px; text-align: center; font-size: 26px; }
+.lc-go { height: 44px; padding: 0 18px; border-radius: 14px; border: 0; cursor: pointer; font: inherit; font-weight: 800; color: var(--on-lime); background: var(--lime); transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+.lc-go:active { transform: scale(.94); }
+.lc-hr { height: 1px; background: var(--line); }
+.lc-name { display: flex; flex-direction: column; gap: 2px; min-height: 3.6em; }
+.lc-name small { font-size: var(--fs-2xs); color: var(--muted); }
+.lc-title { font-weight: 700; line-height: 1.5; animation: lc-in .32s cubic-bezier(.2,.8,.2,1); }
+@keyframes lc-in { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } }
+.lc-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.lc-dots i { flex: 1; min-width: 8px; max-width: 28px; height: 5px; border-radius: 99px; background: var(--line-strong); transition: background .25s, transform .3s cubic-bezier(.34,1.56,.64,1); }
+.lc-dots i.cur { background: color-mix(in srgb, var(--lime-ink) 45%, var(--line-strong)); }
+.lc-dots i.on { background: var(--lime-ink); transform: scaleY(1.6); }
+html[data-motion=less] .lc-title { animation: none; }
+@media (prefers-reduced-motion: reduce) { .lc-title { animation: none; } }
+@media (max-width: 599px) { .chips-row .lc { width: 100%; justify-content: space-between; } .lc-pill { flex: 1; max-width: none; justify-content: flex-start; } }
