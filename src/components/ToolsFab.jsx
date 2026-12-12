@@ -6,7 +6,7 @@ import { gsap } from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { reduce } from '../lib/motion.js'
 import { Icon } from '../icons/index.jsx'
-import { JellyPopover, JellyItem } from './JellyMenu.jsx'
+import { JellyPopover, JellyItem, useJelly } from './JellyMenu.jsx'
 import { useAccount } from '../lib/cloud.js'
 import { sfx } from '../lib/sfx.js'
 
@@ -61,7 +61,7 @@ export default function ToolsFab({ isActive }) {
     trigger={({ ref, props, toggle, open }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" title={t('sb.tools')} className={'tf-fab' + (here ? ' here' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <Icon name="toolbox" size={24} />
     </button>}>
-    <header className="tf-head"><span className="tf-head-ic"><Icon name="toolbox" size={18} /></span><span className="stack" style={{ gap: 0 }}><b>{t('sb.tools')}</b><small>{p({ ar: 'كل اللي تحتاجه في مكان واحد', en: 'Everything you need in one place' })}</small></span></header>
+    <header className="tf-head"><span className="tf-head-ic"><Icon name="toolbox" size={18} /></span><span className="stack" style={{ gap: 0 }}><b>{t('sb.tools')}</b><small>{p({ ar: 'كل اللي تحتاجه في مكان واحد', en: 'Everything you need in one place' })}</small></span><TfClose label={p({ ar: 'اقفل', en: 'Close' })} /></header>
     {groups.map(g => <section key={g.id} className={'tf-group g-' + g.id}>
       <h3 className="tf-gt">{g.title}</h3>
       <div className="tf-grid">
@@ -72,4 +72,10 @@ export default function ToolsFab({ isActive }) {
       </div>
     </section>)}
   </JellyPopover>
+}
+
+/** ✕ in the panel header: closes with the same morph back into the round button. */
+function TfClose({ label }) {
+  const { close } = useJelly()
+  return <button type="button" className="tf-x" aria-label={label} onClick={() => close()}><Icon name="close" size={16} /></button>
 }

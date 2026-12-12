@@ -150,3 +150,11 @@ html[dir=rtl] body:has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.
 .tf-fab:active { transform: none; scale: .92; }
 .tf-fab.here::after { top: 2px; right: 2px; }
 @media (max-width: 899px) { .tf-fab, html[dir=rtl] body:has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.bd-fab[data-side=start]) .tf-fab { top: calc(50% - 24px); bottom: auto; width: 48px; height: 48px; left: 8px; } }
+/* tools panel: equal side padding (the scrollbar gutter sits on both edges, not only the left in RTL) + close button */
+.tf-panel .jelly-content { padding-inline: 14px; scrollbar-gutter: stable both-edges; scrollbar-width: none; }
+.tf-panel .jelly-content::-webkit-scrollbar { width: 0; height: 0; }
+.tf-head { position: relative; }
+.tf-x { margin-inline-start: auto; flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); transition: transform .35s cubic-bezier(.34,1.56,.64,1), color .2s, border-color .2s; }
+.tf-x:hover { transform: rotate(90deg); color: var(--text); border-color: var(--lime-line); }
+.tf-x:active { transform: scale(.9); }
+.tf-x .ic { --icon-accent: currentColor; }

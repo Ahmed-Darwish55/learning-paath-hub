@@ -72,30 +72,30 @@ export default function VaultBg() {
     <div className="vb-tilt" ref={tilt}>
       <svg className="vb-dial" viewBox="0 0 1000 1000">
         <defs>
-          <radialGradient id="vbGlow"><stop offset="0" stopColor="#f3c97a" stopOpacity=".55" /><stop offset=".5" stopColor="#d79b4b" stopOpacity=".12" /><stop offset="1" stopColor="#d79b4b" stopOpacity="0" /></radialGradient>
+          <radialGradient id="vbGlow"><stop offset="0" style={{ stopColor: 'var(--vb-glow)', stopOpacity: .5 }} /><stop offset=".5" style={{ stopColor: 'var(--vb-glow)', stopOpacity: .1 }} /><stop offset="1" style={{ stopColor: 'var(--vb-glow)', stopOpacity: 0 }} /></radialGradient>
           <radialGradient id="vbWarn"><stop offset="0" stopColor="#ff6b5a" stopOpacity=".5" /><stop offset="1" stopColor="#ff6b5a" stopOpacity="0" /></radialGradient>
           <linearGradient id="vbBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f0d79a" /><stop offset=".5" stopColor="#b48a4a" /><stop offset="1" stopColor="#6b4f27" /></linearGradient>
         </defs>
         <g ref={set('all')}>
           <circle ref={set('glow')} cx={C} cy={C} r="330" fill="url(#vbGlow)" opacity=".45" />
           <circle ref={set('warn')} cx={C} cy={C} r="420" fill="url(#vbWarn)" opacity="0" />
-          <g ref={set('ticks')} stroke="url(#vbBrass)" strokeLinecap="round">
+          <g ref={set('ticks')} style={{ stroke: 'var(--vb-tick)' }} strokeLinecap="round">
             <circle cx={C} cy={C} r="482" fill="none" strokeWidth="1.2" opacity=".35" />
             {Array.from({ length: 180 }, (_, i) => { const L = i % 15 === 0 ? 26 : i % 5 === 0 ? 16 : 8, [x1, y1] = pol(470, i * 2), [x2, y2] = pol(470 - L, i * 2); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={i % 15 === 0 ? 2.4 : 1.2} opacity={i % 15 === 0 ? 0.7 : 0.35} /> })}
           </g>
-          <g ref={set('nums')} fill="#e8cf95" fontFamily="var(--mono), monospace" fontSize="22" fontWeight="600" textAnchor="middle">
-            <circle cx={C} cy={C} r="408" fill="none" stroke="#c9a565" strokeOpacity=".25" strokeWidth="44" />
+          <g ref={set('nums')} style={{ fill: 'var(--vb-num)' }} fontFamily="var(--mono), monospace" fontSize="22" fontWeight="600" textAnchor="middle">
+            <circle cx={C} cy={C} r="408" fill="none" style={{ stroke: 'var(--vb-line)' }} strokeOpacity=".25" strokeWidth="44" />
             {Array.from({ length: 20 }, (_, i) => { const [x, y] = pol(400, i * 18); return <text key={i} x={x} y={y + 8} transform={`rotate(${i * 18} ${x} ${y})`} opacity={i === 0 ? 0.95 : 0.55}>{String(i * 5).padStart(2, '0')}</text> })}
-            <path d={`M${C - 9} ${C - 446} L${C + 9} ${C - 446} L${C} ${C - 430} Z`} fill="#f3c97a" />
+            <path d={`M${C - 9} ${C - 446} L${C + 9} ${C - 446} L${C} ${C - 430} Z`} style={{ fill: 'var(--vb-hi)' }} />
           </g>
-          <g ref={set('notch')} fill="none" stroke="#c9a565" strokeOpacity=".4">
+          <g ref={set('notch')} fill="none" style={{ stroke: 'var(--vb-line)' }} strokeOpacity=".4">
             <circle cx={C} cy={C} r="330" strokeWidth="2" strokeDasharray="2 14" />
             <circle cx={C} cy={C} r="312" strokeWidth="1" strokeOpacity=".25" />
             {Array.from({ length: 8 }, (_, i) => { const [x1, y1] = pol(300, i * 45), [x2, y2] = pol(150, i * 45); return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth="1" strokeOpacity=".18" /> })}
           </g>
           <g ref={set('gear')}>
-            <path d={gear(232, 48, 16)} fill="none" stroke="#c9a565" strokeOpacity=".35" strokeWidth="1.5" />
-            <circle cx={C} cy={C} r="150" fill="none" stroke="#c9a565" strokeOpacity=".22" strokeWidth="1" strokeDasharray="1 6" />
+            <path d={gear(232, 48, 16)} fill="none" style={{ stroke: 'var(--vb-line)' }} strokeOpacity=".35" strokeWidth="1.5" />
+            <circle cx={C} cy={C} r="150" fill="none" style={{ stroke: 'var(--vb-line)' }} strokeOpacity=".22" strokeWidth="1" strokeDasharray="1 6" />
           </g>
         </g>
       </svg>
