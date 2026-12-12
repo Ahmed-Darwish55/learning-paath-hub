@@ -1,4 +1,4 @@
-// Study buddy: answers in simple Egyptian Arabic, grounded on the lesson excerpts the browser retrieved.
+// Study buddy: answers in clear Modern Standard Arabic (فصحى), grounded on the lesson excerpts the browser retrieved.
 import Anthropic from '@anthropic-ai/sdk'
 import { ai, guard, MODEL } from './_lib.js'
 

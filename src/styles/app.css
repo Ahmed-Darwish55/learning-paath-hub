@@ -1,7 +1,7 @@
 /* legacy aliases → new semantic tokens (tokens.css). Remove once all views use the new names. */
 :root{--surface:var(--glass-solid);--surface-2:var(--glass-solid-2);--accent-ink:var(--accent);--shadow:var(--shadow-1);--ease:var(--ease-out);--flag-600:var(--green);--flag-800:var(--green-deep)}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-/* VOICE: a calm, confident study companion in Egyptian Arabic — the company's DGA look, not a toy.
+/* VOICE: a calm, confident study companion in Modern Standard Arabic — the company's DGA look, not a toy.
    IDEA: a server-room control desk: each course is a rack, each lesson a lit unit you switch on.
    PICTURE: Three.js network of server nodes in the home hero; live SVG mechanisms inside lessons.
    COLOUR/TYPE: DGA flag green + gold accent on neutral; IBM Plex Sans Arabic / Plex Mono. Same idea at night.

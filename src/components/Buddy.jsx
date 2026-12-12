@@ -122,7 +122,7 @@ export default function Buddy({ data, route }) {
     const clean = String(text).replace(/`([^`]+)`/g, '$1').replace(/\*\*/g, '').replace(/^[-•]\s*/gm, '').slice(0, 900)
     speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(clean)
-    u.lang = lang === 'ar' ? 'ar-EG' : 'en-US'
+    u.lang = lang === 'ar' ? 'ar-SA' : 'en-US'
     const v = speechSynthesis.getVoices().find(x => x.lang === u.lang) || speechSynthesis.getVoices().find(x => x.lang.startsWith(lang))
     if (v) u.voice = v
     u.rate = 1; u.onstart = () => setTalking(true); u.onend = u.onerror = () => setTalking(false)
@@ -132,13 +132,13 @@ export default function Buddy({ data, route }) {
   const toggleSpeak = () => setSpeakOn(v => { const n = !v; try { localStorage.setItem('learningHub.buddyVoice', n ? '1' : '0') } catch { /* private mode */ } if (!n) hush(); return n })
   const listen = () => {
     if (listening) { rec.current?.stop(); return }
-    if (!SR) { toast(p({ ar: 'المتصفح ده مش بيدعم الإملاء بالصوت. جرّب Chrome.', en: 'This browser has no voice dictation. Try Chrome.' })); return }
+    if (!SR) { toast(p({ ar: 'هذا المتصفح لا يدعم الإملاء الصوتي. جرّب Chrome.', en: 'This browser has no voice dictation. Try Chrome.' })); return }
     hush()
     const r = new SR(); rec.current = r
     r.lang = lang === 'ar' ? 'ar-EG' : 'en-US'; r.interimResults = true; r.continuous = false
     let final = ''
     r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; final = t; setQ(t) }
-    r.onerror = e => { setListening(false); if (e.error === 'not-allowed') toast(p({ ar: 'اسمح للموقع يستخدم المايك', en: 'Allow microphone access for this site' })) }
+    r.onerror = e => { setListening(false); if (e.error === 'not-allowed') toast(p({ ar: 'اسمح للموقع باستخدام الميكروفون', en: 'Allow microphone access for this site' })) }
     r.onend = () => { setListening(false); if (final.trim()) send(final) }
     setListening(true); r.start()
   }
@@ -244,22 +244,22 @@ export default function Buddy({ data, route }) {
     </button>}>
     <div className="bd-head">
       <span className="bd-ava"><Icon name="sparkle" size={20} accent="none" /></span>
-      <span className="bd-ttl"><b>{p({ ar: 'Buddy بالمصري', en: 'Study Buddy' })}</b>
-        <small>{!status.checked ? '…' : status.ai ? p({ ar: 'متوصل بالـ AI · بيرد من ملخصاتك', en: 'AI on · answers from your summaries' }) : p({ ar: 'بدون AI · بيدوّر في ملخصاتك', en: 'Offline · searches your summaries' })}</small></span>
+      <span className="bd-ttl"><b>{p({ ar: 'Buddy المساعد', en: 'Study Buddy' })}</b>
+        <small>{!status.checked ? '…' : status.ai ? p({ ar: 'متصل بالـ AI · يجيب من ملخصاتك', en: 'AI on · answers from your summaries' }) : p({ ar: 'دون AI · يبحث في ملخصاتك', en: 'Offline · searches your summaries' })}</small></span>
       {msgs.length > 0 && <button type="button" className="ibtn round sm" onClick={() => { abort.current?.abort(); setMsgs([]); setQuiz(null) }} aria-label="clear"><Icon name="undo" size={16} /></button>}
-      {canSpeak && <button type="button" className={'ibtn round sm bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرا الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرا الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
+      {canSpeak && <button type="button" className={'ibtn round sm bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
       <CloseBtn />
     </div>
-    <Seg value={mode === 'check' ? 'quiz' : mode} onChange={v => { setMode(v); if (v === 'quiz') send('', 'quiz') }} ariaLabel="mode" items={[{ id: 'explain', label: p({ ar: 'اشرحلي', en: 'Explain' }) }, { id: 'quiz', label: p({ ar: 'اختبرني', en: 'Quiz me' }) }]} />
+    <Seg value={mode === 'check' ? 'quiz' : mode} onChange={v => { setMode(v); if (v === 'quiz') send('', 'quiz') }} ariaLabel="mode" items={[{ id: 'explain', label: p({ ar: 'اشرح لي', en: 'Explain' }) }, { id: 'quiz', label: p({ ar: 'اختبرني', en: 'Quiz me' }) }]} />
     <div ref={list} className="bd-list" aria-live="polite">
       {msgs.length === 0 && <div className="bd-empty">
-        <p>{lessonTitle ? p({ ar: 'بتذاكر: ', en: 'Studying: ' }) + lessonTitle : p({ ar: 'اسألني أي حاجة من الكورسات.', en: 'Ask me anything from the courses.' })}</p>
+        <p>{lessonTitle ? p({ ar: 'تذاكر الآن: ', en: 'Studying: ' }) + lessonTitle : p({ ar: 'اسألني عن أي شيء في الكورسات.', en: 'Ask me anything from the courses.' })}</p>
         <div className="bd-sugs">{suggestions.map(s => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}</div>
       </div>}
       {msgs.map(m => <div key={m.id} className={'bd-msg ' + m.role + (m.tone ? ' ' + m.tone : '')}>
         {m.img && <img className="bd-shot" src={m.img} alt="screenshot" />}
         {m.pending && !m.text ? <span className="bd-typing" aria-label="typing"><i /><i /><i /></span> : <MiniMd text={m.text} />}
-        {m.role === 'assistant' && !m.pending && canSpeak && m.text && <button type="button" className="bd-say" onClick={() => say(m.text)} aria-label={p({ ar: 'اسمع الرد', en: 'Listen' })}><SpeakerIcon on /></button>}
+        {m.role === 'assistant' && !m.pending && canSpeak && m.text && <button type="button" className="bd-say" onClick={() => say(m.text)} aria-label={p({ ar: 'استمع إلى الرد', en: 'Listen' })}><SpeakerIcon on /></button>}
         {m.quiz && <div className="bd-opts">{m.quiz.map((o, i) => <button key={i} type="button" className="chip" onClick={() => send(String(i + 1))} dir="auto">{i + 1}) {o}</button>)}</div>}
         {m.refs?.length > 0 && !m.pending && <div className="bd-refs">{m.refs.filter(r => r.kind === 'lesson').map(r => <a key={r.course + r.lesson} className="chip sm" href={`#lesson-${r.course}-${r.lesson}`}><Icon name="lesson" size={12} />{p(r.title)}</a>)}</div>}
       </div>)}
