@@ -414,3 +414,17 @@ code, kbd, pre, .mono { font-family: var(--mono); font-feature-settings: "ss01",
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---- Bidi: English inside Arabic (see src/lib/bidi.js) ----
+ * Code, paths, numbers and any element marked LTR are their own left-to-right island,
+ * so they never swap places with the Arabic words around them. */
+code, kbd, samp, .mono, .c, bdi, .num, [dir=ltr] { unicode-bidi: isolate; }
+code, kbd, samp, .c { direction: ltr; }
+pre { direction: ltr; text-align: left; unicode-bidi: isolate; }
+
+/* lesson length chip: clock + number + unit, always reads "6 د" / "6 min" */
+.dur { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; unicode-bidi: isolate;
+  font-size: var(--fs-2xs, 11px); color: var(--muted); line-height: 1; font-family: var(--font); }
+.dur svg { opacity: .75; flex: none; }
+.dur b { font-weight: 700; color: var(--text-2, var(--text)); font-family: var(--font); }
+.dur small { font-size: 1em; font-weight: 500; }
