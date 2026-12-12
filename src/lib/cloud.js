@@ -206,7 +206,7 @@ export function mergeState(a = {}, b = {}) {
   const out = { ...a }
   const union = (x = {}, y = {}, win) => { const o = { ...x }; for (const [k, v] of Object.entries(y || {})) o[k] = k in o ? win(o[k], v) : v; return o }
   out.done = union(a.done, b.done, (x, y) => (x < y ? x : y))
-  out.quiz = union(a.quiz, b.quiz, (x, y) => ({ ...(x.best >= y.best ? x : y), attempts: Math.max(x.attempts || 0, y.attempts || 0) }))
+  out.quiz = union(a.quiz, b.quiz, (x, y) => { const w = x.best >= y.best ? x : y, l = w === x ? y : x; return { ...w, attempts: Math.max(x.attempts || 0, y.attempts || 0), ...(w.ans || l.ans ? { ans: w.ans || l.ans } : {}) } })
   out.tasks = union(a.tasks, b.tasks, (x, y) => x || y)
   out.card = union(a.card, b.card, (x, y) => (String(x || '').length >= String(y || '').length ? x : y))
   out.lab = union(a.lab, b.lab, (x, y) => ({ ...x, ...y, done: { ...(x?.done || {}), ...(y?.done || {}) } }))
