@@ -10,6 +10,8 @@ import { aiStatus, generateSection } from '../lib/ai.js'
 import { publishCourse, useAccount } from '../lib/cloud.js'
 import { download } from '../lib/notebook.js'
 import { reduce } from '../lib/motion.js'
+import AutoImport from '../components/studio/AutoImport.jsx'
+import { useImport } from '../lib/importer.js'
 
 const STEPS = [{ ar: 'المصدر', en: 'Source' }, { ar: 'الأقسام', en: 'Sections' }, { ar: 'التوليد', en: 'Generate' }, { ar: 'النشر', en: 'Publish' }]
 
@@ -34,6 +36,8 @@ export default function StudioView({ data, store }) {
   const first = useRef(true)
   useLayoutEffect(() => { const el = stage.current; if (first.current) { first.current = false; return } if (!el || reduce()) return; gsap.fromTo(el, { opacity: 0, x: (document.dir === 'rtl' ? -1 : 1) * 30, filter: 'blur(8px)' }, { opacity: 1, x: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', clearProps: 'filter,transform' }) }, [step])
   const mine = Object.values(store.state.custom || {})
+  const imp = useImport()
+  const [manual, setManual] = useState(false)
 
   const read = async () => {
     try {
@@ -68,9 +72,13 @@ export default function StudioView({ data, store }) {
 
   return <Reveal className="view">
     <FeatureHero art="studio" icon="sparkle" eyebrow={p({ ar: 'مولّد الكورسات', en: 'Course Studio' })} badge={ai == null ? '…' : ai.ai ? 'AI' : p({ ar: 'مسودة', en: 'Draft' })}
-      title={p({ ar: 'من فيديوهات Udemy لملخصات وأسئلة', en: 'From Udemy videos to summaries and quizzes' })}
-      lead={p({ ar: 'هات نص المحاضرات، اختار الأقسام، والمنصة تطلّع ملخص لكل درس، والأوامر، وأسئلة لكل قسم.', en: 'Bring the lecture transcripts, pick sections, and get a summary per lesson, the commands, and a quiz per section.' })} />
+      title={p({ ar: 'من Udemy لكورس كامل في المنصة، لوحده', en: 'From Udemy to a full hub course, by itself' })}
+      lead={p({ ar: 'اختار كورس من حسابك. المنصة تقرا كل محاضرة وتكتب درس بمحطات وأسئلة، وانت شايف كل حاجة بتحصل.', en: 'Pick a course from your account. The hub reads every lecture and writes a lesson with stops and checks, live.' })} />
 
+    <AutoImport store={store} />
+
+    {!imp.job && <details className="card st-manual" open={manual || step > 0} onToggle={e => setManual(e.currentTarget.open)}>
+    <summary><Icon name="file" size={18} /><b>{p({ ar: 'طرق تانية (يدوي): ملف captions أو نص', en: 'Other ways (manual): a captions file or text' })}</b><Icon name="chevron" size={16} className="st-manual-chev" /></summary>
     <ol className="st-steps" aria-label="steps">{STEPS.map((s, i) => <li key={i} className={i < step ? 'done' : i === step ? 'cur' : ''}><span className="st-n">{i < step ? <Icon name="check" size={14} /> : i + 1}</span>{p(s)}</li>)}</ol>
 
     <div ref={stage}>
@@ -152,6 +160,7 @@ export default function StudioView({ data, store }) {
         <p className="muted">{p({ ar: 'علشان يبقى رسمي للكل: نزّل الـ JSON وحطه في public/data/courses وضيفه في hub.json.', en: 'To make it official for everyone: put the JSON in public/data/courses and list it in hub.json.' })}</p>
       </section>}
     </div>
+    </details>}
 
     {mine.length > 0 && <section className="card">
       <h2 className="h2">{p({ ar: 'كورساتك المتولّدة', en: 'Your generated courses' })}</h2>

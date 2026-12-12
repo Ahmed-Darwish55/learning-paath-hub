@@ -76,7 +76,8 @@ The serverless functions live in `/api` (`health`, `chat`, `generate`). Without 
 
 ### Notes
 - The Linux lab (`#lab`, tasks in `public/data/labs.json`) is a simulated shell in the browser, not a real VM.
-- Course Studio's Udemy bookmarklet reads the course curriculum and captions from your own logged-in Udemy tab; you can always paste a transcript or drop a `.vtt/.srt/.txt` file instead.
+- **Automatic Udemy import** (`#studio`): install the Chrome extension in `extension/` (zip in `public/learning-hub-importer.zip`, rebuild with `npm run ext`). It lists your Udemy courses in the Studio; one click reads every lecture's captions in your own session and the hub writes a lesson with stops and checks per lecture (`/api/lesson`, needs `ANTHROPIC_API_KEY`; without it you get an offline draft). See `extension/README.md`.
+- Course Studio's Udemy bookmarklet (manual fallback) reads the course curriculum and captions from your own logged-in Udemy tab; you can always paste a transcript or drop a `.vtt/.srt/.txt` file instead.
 
 ### Round 2 features
 - **GIS Lab** (`#gis`): a small in-browser spatial SQL engine (`src/lib/gis.js`) over a fictional town, tasks in `public/data/gislabs.json`. Each task has a reference `answer` query; a task passes when the learner's result contains the same rows. It is a teaching subset of PostGIS, not a real database.

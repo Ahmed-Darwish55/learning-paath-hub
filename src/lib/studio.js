@@ -71,3 +71,59 @@ export function assemble({ id, title, url, sections, draft }) {
     hours: Math.round(sections.reduce((a, s) => a + (s.lessons || []).reduce((b, l) => b + (l.min || 0), 0), 0) / 6) / 10
   }
 }
+
+/* ------------------------------------------------------------------ automatic import (Chrome extension) */
+const SENT = t => String(t || '').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => words(s) > 4)
+const cut = (s, n) => { const w = String(s).split(/\s+/); return w.length > n ? w.slice(0, n).join(' ') + '…' : s }
+/** Transcript with [m:ss] markers → [{at, txt}] */
+export function marks(text) {
+  const parts = String(text || '').split(/\[(\d+:\d{2})\]/), out = []
+  if (parts[0].trim()) out.push({ at: '0:00', txt: parts[0].trim() })
+  for (let i = 1; i < parts.length; i += 2) out.push({ at: parts[i], txt: (parts[i + 1] || '').trim() })
+  return out.filter(m => m.txt)
+}
+export const plain = text => String(text || '').replace(/\[\d+:\d{2}\]\s*/g, '')
+
+/** No-AI lesson for one lecture: stops every ~2–3 minutes with the key sentences, commands by pattern. Marked draft. */
+export function offlineLesson(lec) {
+  const ms = marks(lec.text)
+  const per = Math.max(4, Math.ceil(ms.length / 8))
+  const groups = []; for (let i = 0; i < ms.length; i += per) groups.push(ms.slice(i, i + per))
+  const chapters = groups.map((g, k) => {
+    const txt = g.map(m => m.txt).join(' '), ss = SENT(txt)
+    const keep = ss.map((s, i) => ({ s, i, w: words(s) })).sort((a, b) => b.w - a.w).slice(0, 3).sort((a, b) => a.i - b.i).map(x => x.s)
+    const cmds = [...new Set((txt.match(CMD_RX) || []).map(tidyCmd).filter(c => c.includes(' ')))].slice(0, 4).map(c => ({ c, ar: '', en: '' }))
+    const title = cut((ss[0] || txt).replace(/^(so|okay|ok|alright|now|and|well|hi|hello)[, ]+/i, ''), 6)
+    const body = keep.length ? keep : [cut(txt, 60)]
+    return { id: 'c' + (k + 1), at: g[0].at, t: { ar: title, en: title }, body: { ar: body, en: body }, ...(cmds.length ? { cmds } : {}) }
+  })
+  const all = plain(lec.text), ss = SENT(all)
+  const pick = ss.filter((_, i) => i % Math.max(1, Math.floor(ss.length / 5)) === 0).slice(0, 5)
+  const cmds = [...new Set((all.match(CMD_RX) || []).map(tidyCmd).filter(c => c.includes(' ')))].slice(0, 8).map(c => ({ c, ar: '', en: '' }))
+  return {
+    ar: lec.title, draft: true,
+    learn: { ar: chapters.map(c => c.t.ar), en: chapters.map(c => c.t.en) },
+    summary: { ar: pick.length ? pick : [cut(all, 40)], en: pick.length ? pick : [cut(all, 40)] }, points: { ar: [], en: [] }, cmds,
+    chapters: chapters.length ? chapters : undefined
+  }
+}
+
+/** A lecture with no captions (or a quiz/resource): a lesson that sends you to the video. */
+export function emptyLesson(lec) {
+  return { ar: lec.title, nocap: true, summary: { ar: ['المحاضرة دي مفيهاش نص مكتوب (captions).', 'اتفرج عليها على Udemy من زرار الفيديو.'], en: ['This lecture has no captions.', 'Watch it on Udemy with the video button.'] }, points: { ar: [], en: [] }, cmds: [] }
+}
+
+/** Clean up what /api/lesson returns so it matches the hand-written lessons exactly. */
+export function fixLesson(g) {
+  const blocks = arr => (arr || []).map(b => (b.items?.length ? (b.lead ? b : { items: b.items }) : b.lead)).filter(Boolean)
+  const bi = x => (x && (x.ar || x.en) ? x : undefined)
+  const cmds = l => (l || []).filter(c => c?.c?.trim())
+  const chapters = (g.chapters || []).map((c, k) => {
+    const o = c.check?.o, n = Math.min(o?.ar?.length || 0, o?.en?.length || 0)
+    const check = n >= 2 && c.check.a >= 0 && c.check.a < n ? { q: c.check.q, o: { ar: o.ar.slice(0, n), en: o.en.slice(0, n) }, a: c.check.a, why: bi(c.check.why) } : undefined
+    const out = { id: 'c' + (k + 1), at: /^\d+:\d{2}$/.test(c.at) ? c.at : undefined, t: c.t, body: { ar: blocks(c.body?.ar), en: blocks(c.body?.en) }, cmds: cmds(c.cmds), tip: bi(c.tip), warn: bi(c.warn), check }
+    Object.keys(out).forEach(k2 => (out[k2] === undefined || (Array.isArray(out[k2]) && !out[k2].length)) && delete out[k2])
+    return out
+  })
+  return { ar: g.ar, learn: g.learn, summary: g.summary, points: g.points, cmds: cmds(g.cmds), chapters: chapters.length ? chapters : undefined, _quiz: (g.quiz || []).filter(q => q.o?.length >= 2 && q.a >= 0 && q.a < q.o.length), _sectionAr: g.sectionAr }
+}
