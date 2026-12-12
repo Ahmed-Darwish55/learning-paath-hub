@@ -6,7 +6,10 @@ import { Blocks, Steps, Links } from '../components/Blocks.jsx'
 import Terminal from '../components/Terminal.jsx'
 import { Icon, conceptIcon } from '../icons/index.jsx'
 import { JellyMenu, JellyItem, JellyDivider } from '../components/JellyMenu.jsx'
-import { lessonsOf, lessonUrl } from '../lib/data.js'
+import { lessonsOf, lessonUrl, atUrl } from '../lib/data.js'
+import { Journey, journeyState } from '../components/lesson/Journey.jsx'
+import ToolSetup from '../components/lesson/ToolSetup.jsx'
+import { BackChip, WhereAmI, NextUp } from '../components/lesson/Wayfinding.jsx'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
@@ -31,8 +34,14 @@ export default function LessonView({ data, store, route }) {
   const Scene = sceneFor(l.id)
   const secDone = sec.lessons.filter(x => isDone(store.state, c.id, x.id)).length
   const toggle = () => store.toggleDone(doneKey(c.id, l.id))
+  const key = doneKey(c.id, l.id)
+  const chapters = l.chapters || []
+  const marks = store.state.ch?.[key] || {}
+  const js = journeyState(chapters, marks)
+  const allDone = () => { if (!isDone(store.state, c.id, l.id)) store.toggleDone(key) }
   return <div className="view lesson-grid">
     <article className="stack" style={{ gap: 'var(--sp-6)' }}>
+      <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} sec={sec} lesson={l} /></div>
       <header className="lesson-head glass">
         <div className="row chips-row">
           <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
@@ -42,6 +51,8 @@ export default function LessonView({ data, store, route }) {
         </div>
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
         {lang !== 'en' && <p className="sub-en ltr">{l.title}</p>}
+        {l.learn && <div className="learn"><b>{p({ ar: 'هتتعلم في الدرس ده', en: 'In this lesson you will learn' })}</b><ul>{p(l.learn).map((x, i) => <li key={i}><Icon name="check" size={14} /><span><Rich text={x} /></span></li>)}</ul></div>}
+        {chapters.length > 0 && <p className="muted learn-meta num"><Icon name="path" size={14} />{p({ ar: `${chapters.length} محطات · كل محطة فيها شرح + سؤال أو تجربة`, en: `${chapters.length} stops · each has an explanation + a check or a try-it` })}{js.count > 0 && <> · <b>{p({ ar: `خلّصت ${js.count}`, en: `${js.count} done` })}</b></>}</p>}
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
           {isMobile()
@@ -71,31 +82,33 @@ export default function LessonView({ data, store, route }) {
       {Scene && <Suspense fallback={<Loader height={260} />}><Scene key={l.id} /></Suspense>}
 
       <Reveal k={l.id} className="stack" style={{ gap: 'var(--sp-6)' }}>
-        <section className="card prose"><div className="sec-h"><h2 className="h2"><Icon name="lesson" />{t('summary')}</h2></div><Blocks items={p(l.summary)} /></section>
-        {l.links?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="download" />{p({ ar: 'لينكات التحميل', en: 'Download links' })}</h2></div><p className="muted">{p({ ar: 'اضغط الزرار، هيفتح الموقع الرسمي في تاب جديدة.', en: 'Click a button to open the official site in a new tab.' })}</p><Links links={l.links} p={p} /></section>}
-        {l.steps?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="task" />{p({ ar: 'الخطوات واحدة واحدة', en: 'Step by step' })}</h2><span className="chip">{l.steps.length} {p({ ar: 'خطوة', en: 'steps' })}</span></div><Steps steps={l.steps} p={p} /></section>}
-        {l.points && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="bulb" />{t('keyPoints')}</h2></div><ul className="iconlist">{p(l.points).map((x, i) => <li key={i}><Icon name={conceptIcon(x)} size={18} /><span><Rich text={x} /></span></li>)}</ul></section>}
-        {l.cmds && <section className="stack"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('commands')}</h2></div><Terminal cmds={l.cmds} /></section>}
+        {l.setup?.length > 0 && <ToolSetup ids={l.setup} tools={data.tools || {}} store={store} />}
+        {chapters.length > 0
+          ? <Journey key={"j" + l.id} chapters={chapters} marks={marks} onMark={(cid, v) => store.setChapter(key, cid, v)} onAllDone={allDone} urlAt={at => atUrl(c, l, at)} />
+          : <section className="card prose"><div className="sec-h"><h2 className="h2"><Icon name="lesson" />{t('summary')}</h2></div><Blocks items={p(l.summary)} /></section>}
+        {!l.setup && l.links?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="download" />{p({ ar: 'لينكات التحميل', en: 'Download links' })}</h2></div><p className="muted">{p({ ar: 'اضغط الزرار، هيفتح الموقع الرسمي في تاب جديدة.', en: 'Click a button to open the official site in a new tab.' })}</p><Links links={l.links} p={p} /></section>}
+        {!chapters.length && l.steps?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="task" />{p({ ar: 'الخطوات واحدة واحدة', en: 'Step by step' })}</h2><span className="chip">{l.steps.length} {p({ ar: 'خطوة', en: 'steps' })}</span></div><Steps steps={l.steps} p={p} /></section>}
+        {l.points && <section className="card recap"><div className="sec-h"><h2 className="h2"><Icon name="bulb" />{chapters.length ? p({ ar: 'الخلاصة في سطور', en: 'Recap in a few lines' }) : t('keyPoints')}</h2></div><ul className="iconlist">{p(l.points).map((x, i) => <li key={i}><Icon name={conceptIcon(x)} size={18} /><span><Rich text={x} /></span></li>)}</ul></section>}
+        {l.cmds && <section className="stack"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{chapters.length ? p({ ar: 'كل أوامر الدرس في مكان واحد', en: 'All the lesson commands in one place' }) : t('commands')}</h2></div><Terminal cmds={l.cmds} /></section>}
         {l.code && <div className="codewrap"><pre className="code">{l.code}</pre><div className="codewrap-btn"><CopyBtn text={l.code} /></div></div>}
-        {(l.story || l.work) && <div className="grid2">
+        {!chapters.length && (l.story || l.work) && <div className="grid2">
           {l.story && <Callout kind="info" title={t('story')}><Rich text={p(l.story)} /></Callout>}
           {l.work && <Callout kind="warn" title={t('work')} icon="briefcase"><Rich text={p(l.work)} /></Callout>}
         </div>}
-        {l.tryIt && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('tryIt')}</h2></div><Steps steps={p(l.tryIt).map(x => ({ ar: x, en: x }))} p={p} /></section>}
+        {!chapters.length && l.tryIt && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('tryIt')}</h2></div><Steps steps={p(l.tryIt).map(x => ({ ar: x, en: x }))} p={p} /></section>}
         <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
           onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />
       </Reveal>
-      <div className="navpair">
-        {prev ? <a className="btn ghost nav-prev" title={p({ ar: prev.ar, en: prev.title })} href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={18} className="ic-flip" style={{ transform: 'scaleX(-1)' }} /><span className="nav-prev-t">{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</span></a> : <span />}
-        {next ? <LiquidButton color="lime" icon="chevron" label={t('markDone') + ' · ' + t('next')} href={`#lesson-${c.id}-${next.id}`} onAction={() => { if (!done) toggle() }} /> : <LiquidButton color="gold" icon="quiz" label={t('quiz')} href={`#quiz-${c.id}-${sec.id}`} />}
-      </div>
+      <NextUp data={data} store={store} c={c} l={l} ready={!chapters.length || js.all || done} onBefore={() => { if (!chapters.length && !done) toggle() }} />
+      {prev && <a className="prevlink" href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={16} className="ic-back" />{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</a>}
       <StudyDock lessonKey={doneKey(c.id, l.id)} title={p({ ar: l.ar, en: l.title })} minutes={l.min} done={done} onDone={() => { if (!done) toggle() }} />
     </article>
     <aside className="lesson-rail noprint">
       <div className="card" style={{ gap: 10 }}>
         <div className="sec-h"><b>{p(sec.title)}</b><span className="chip ok num">{secDone}/{sec.lessons.length}</span></div>
         <ol className="rail-list">{sec.lessons.map((x, i) => { const d = isDone(store.state, c.id, x.id), cur = x.id === l.id
-          return <li key={x.id}><a href={`#lesson-${c.id}-${x.id}`} className={(cur ? 'cur' : '') + (d ? ' done' : '')} aria-current={cur ? 'page' : undefined}><span className="rail-n">{d ? <Icon name="check" size={14} /> : i + 1}</span><span>{p({ ar: x.ar, en: x.title })}</span><small className="num">{x.min}′</small></a></li> })}</ol>
+          return <li key={x.id}><a href={`#lesson-${c.id}-${x.id}`} className={(cur ? 'cur' : '') + (d ? ' done' : '')} aria-current={cur ? 'page' : undefined}><span className="rail-n">{d ? <Icon name="check" size={14} /> : i + 1}</span><span>{p({ ar: x.ar, en: x.title })}</span><small className="num">{x.min}′</small></a>
+            {cur && chapters.length > 0 && <ol className="rail-stops">{chapters.map((ch, k) => <li key={ch.id} className={js.done[k] ? 'done' : k === js.cur ? 'cur' : ''}><a href={'#stop-' + ch.id} onClick={e => { e.preventDefault(); dispatchEvent(new CustomEvent('journey:jump', { detail: ch.id })) }}><i />{p(ch.t)}</a></li>)}</ol>}</li> })}</ol>
         {sec.quiz?.length > 0 && <a className="btn sm ghost" href={`#quiz-${c.id}-${sec.id}`}><Icon name="quiz" size={16} />{t('quiz')} · {sec.quiz.length}</a>}
       </div>
     </aside>

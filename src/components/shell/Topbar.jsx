@@ -21,7 +21,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
     if (route.view === 'lesson') {
       const all = lessonsOf(c), i = all.findIndex(l => l.id === route.lesson), l = all[i]
       if (l) {
-        crumbs.push({ label: p(l.section.title) })
+        crumbs.push({ label: p(l.section.title), href: `#course-${c.id}~${l.section.id}` } )
         const done = isDone(store.state, c.id, l.id)
         slot = <>
           <span className="tb-prog"><span className="muted num">{l.li + 1} / {l.section.lessons.length}</span><Bar value={(i + 1) / all.length} /></span>

@@ -5,14 +5,20 @@ import { Reveal, Ring, Callout, Notice } from '../components/ui.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { Icon } from '../icons/index.jsx'
 import { heroFor } from '../scenes/index.js'
-import { courseStats, isDone } from '../lib/progress.js'
+import { courseStats, isDone, resumeLesson } from '../lib/progress.js'
+import { useEffect } from 'react'
+import { BackChip, WhereAmI } from '../components/lesson/Wayfinding.jsx'
 
 export default function CourseView({ data, store, route }) {
   const { t, p } = useT()
   const c = data.courses[route.course]
+  useEffect(() => { if (!route.sec) return; const t = setTimeout(() => document.getElementById('sec-' + route.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); return () => clearTimeout(t) }, [route.sec])
   if (!c) return <p>404</p>
   const st = store.state, s = courseStats(c, st)
+  const here = resumeLesson(data, st)
+  const hereId = here && here.c.id === c.id ? here.l.id : null
   return <div className="view">
+    <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} /></div>
     <div className="card course-head" style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
       <Ring value={s.ratio} />
       <div className="stack" style={{ flex: 1, gap: 6 }}>
@@ -31,14 +37,14 @@ export default function CourseView({ data, store, route }) {
     </a>}
     {c.sections.map((sec, si) => { const done = sec.lessons.filter(l => isDone(st, c.id, l.id)).length
       const Hero = heroFor(sec.id)
-      return <Reveal key={sec.id} className="stack section-block" k={sec.id}>
+      return <Reveal key={sec.id} className={'stack section-block' + (route.sec === sec.id ? ' focus' : '')} k={sec.id} id={'sec-' + sec.id}>
         {Hero && <Suspense fallback={<Loader height={200} />}><Hero /></Suspense>}
         <div className="sec-h"><div><span className="muted">{t('section')} {si + 1}</span><h2 className="h2">{p(sec.title)}</h2><p className="muted">{p(sec.summary)}</p></div>
           <div className="row"><span className="pill ok">{done}/{sec.lessons.length}</span>{sec.quiz?.length > 0 && <a className="btn sm ghost" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} ({sec.quiz.length}){st.quiz[c.id + '-' + sec.id] ? ` · ${st.quiz[c.id + '-' + sec.id].best}/${sec.quiz.length}` : ''}</a>}</div></div>
-        {sec.lessons.map((l, li) => <a key={l.id} className={'lrow' + (isDone(st, c.id, l.id) ? ' done' : '')} href={`#lesson-${c.id}-${l.id}`}>
+        {sec.lessons.map((l, li) => <a key={l.id} className={'lrow' + (isDone(st, c.id, l.id) ? ' done' : '') + (l.id === hereId ? ' here' : '')} href={`#lesson-${c.id}-${l.id}`}>
           <span className={'chk' + (isDone(st, c.id, l.id) ? ' on' : '')}>{isDone(st, c.id, l.id) ? <Icon name="check" size={14} /> : li + 1}</span>
           <span className="t"><b>{si + 1}.{li + 1} {p({ ar: l.ar, en: l.title })}</b><small>{l.title}</small></span>
-          <span className="row lr-end">{l.bonus && <span className="pill gold">{t('bonus')}</span>}<small className="muted num">{l.min}′</small></span>
+          <span className="row lr-end">{l.id === hereId && <span className="pill here-pill"><Icon name="map-pin" size={13} />{p({ ar: 'انت هنا', en: 'You are here' })}</span>}{l.chapters?.length > 0 && <small className="muted num">{l.chapters.length} {p({ ar: 'محطات', en: 'stops' })}</small>}{l.bonus && <span className="pill gold">{t('bonus')}</span>}<small className="muted num">{l.min}′</small></span>
         </a>)}
       </Reveal> })}
   </div>

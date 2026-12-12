@@ -98,11 +98,19 @@ export function Term({ cmds }) {
   )
 }
 
+// In Arabic text, Latin runs (commands, paths like /etc/kernel, options like -R) are wrapped in <bdi>
+// so the bidi algorithm cannot flip their slashes and dots to the wrong side.
+const LATIN = /([A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*[A-Za-z0-9\/~][A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*(?: +[A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*[A-Za-z0-9\/~][A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*)*)/g
+function isolate(s) {
+  const out = s.split(LATIN)
+  return out.map((x, i) => (i % 2 ? <bdi key={i} dir="ltr">{x}</bdi> : x))
+}
 /** Renders text, turning `backtick` spans into inline code chips. */
 export function Rich({ text }) {
   if (!text) return null
   const parts = String(text).split(/`([^`]+)`/g)
-  return parts.map((s, i) => (i % 2 ? <code className="c" key={i}>{s}</code> : <span key={i}>{s}</span>))
+  const ar = /[\u0600-\u06FF]/.test(text)
+  return parts.map((s, i) => (i % 2 ? <code className="c" key={i}>{s}</code> : <span key={i}>{ar || document.documentElement.dir === "rtl" ? isolate(s) : s}</span>))
 }
 
 export function Callout({ kind = 'info', title, children, icon }) {

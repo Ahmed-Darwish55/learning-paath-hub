@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { schedulePush } from './cloud.js'
 
 const KEY = 'learningHub.v1'
-const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, last: null, lang: null, theme: null }
+const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, ch: {}, tools: {}, last: null, lang: null, theme: null }
 
 let storageOk = true
 function read() {
@@ -43,6 +43,11 @@ export function useStore() {
     addEntry: (key, e) => update(s => ({ book: { ...s.book, [key]: [{ id: uid(), at: new Date().toISOString(), ...e }, ...(s.book[key] || [])] } })),
     updEntry: (key, id, patch) => update(s => ({ book: { ...s.book, [key]: (s.book[key] || []).map(x => x.id === id ? { ...x, ...patch, upd: new Date().toISOString() } : x) } })),
     delEntry: (key, id) => update(s => { const l = (s.book[key] || []).filter(x => x.id !== id); const b = { ...s.book }; l.length ? (b[key] = l) : delete b[key]; return { book: b } }),
+    /** Lesson journey: ch[lessonKey][chapterId] = 'ok' (checkpoint passed) | 'seen' (read without answering). */
+    setChapter: (key, cid, v) => update(s => ({ ch: { ...s.ch, [key]: { ...(s.ch?.[key] || {}), [cid]: v } } })),
+    resetChapters: key => update(s => { const ch = { ...s.ch }; delete ch[key]; return { ch } }),
+    /** Tool setup: tools[toolId] = { s: 'yes' | 'no', step: n, at } — global, a tool installed once counts everywhere. */
+    setTool: (id, patch) => update(s => ({ tools: { ...s.tools, [id]: { ...(s.tools?.[id] || {}), ...patch, at: today() } } })),
     setPlan: plan => update(() => ({ plan })),
     labDone: (labId, taskId) => update(s => { const l = s.lab?.[labId] || { done: {} }; if (l.done?.[taskId]) return {}; return { lab: { ...s.lab, [labId]: { ...l, done: { ...l.done, [taskId]: today() } } } } }),
     labReset: labId => update(s => { const lab = { ...s.lab }; delete lab[labId]; return { lab } }),

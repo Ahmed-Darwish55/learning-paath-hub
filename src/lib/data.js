@@ -15,11 +15,12 @@ export async function loadJSON(path) {
 /** Loads hub.json, ui.json, glossary, tasks and every course whose entry has a "file". */
 export async function loadAll() {
   const [hub, ui, glossary, tasks] = await Promise.all(['hub.json', 'ui.json', 'glossary.json', 'tasks.json'].map(loadJSON))
+  const tools = await loadJSON('tools.json').then(x => x.tools || {}).catch(() => ({}))
   const courses = {}
   await Promise.all(hub.courses.map(async c => {
     courses[c.id] = c.file ? { ...c, ...(await loadJSON(c.file)) } : { ...c, sections: [] }
   }))
-  return { hub, ui, glossary, tasks: tasks.tasks, courses }
+  return { hub, ui, glossary, tasks: tasks.tasks, courses, tools }
 }
 
 /** Flat ordered list of lessons for one course, with section index. */
@@ -29,3 +30,10 @@ export function lessonsOf(course) {
   return out
 }
 export const lessonUrl = (course, l) => (course.lectureUrl && l.lec ? course.lectureUrl + l.lec : course.url)
+
+/** Udemy lecture link that starts the video at "m:ss" (Udemy honours ?start=<seconds>). */
+export const atUrl = (course, l, at) => {
+  const u = lessonUrl(course, l); if (!at) return u
+  const [m, s] = String(at).split(':').map(Number)
+  return u + (u.includes('?') ? '&' : '?') + 'start=' + ((m || 0) * 60 + (s || 0))
+}
