@@ -213,3 +213,14 @@ html[data-motion=less] :is(.aim-art-drop, .aim-art-bar, .aim-liquid svg, .aim-no
 @media (max-width: 899px) { .cart { width: 100%; max-width: 280px; margin-inline: auto; } }
 .aim-cc-act .btn { flex: 1 1 calc(50% - 8px); min-width: 0; padding-inline: 10px; }
 .aim-cc-act .btn:only-child, .aim-cc-act .btn:last-child:nth-child(odd) { flex-basis: 100%; }
+
+/* course page header: the text column never gets squeezed next to the course art; on phones art on top, text full width */
+.course-head > .stack { flex: 1 1 280px; min-width: 0; }
+.course-head .h1 { overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .course-head { flex-direction: column !important; align-items: stretch !important; gap: 18px !important; }
+  .course-head .cart { width: min(100%, 340px); align-self: center; }
+  .course-head .h1 { font-size: clamp(24px, 7vw, 32px); line-height: 1.2; }
+  .course-head .lead { font-size: var(--fs-sm); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .course-head .cv-meta { flex-wrap: wrap; }
+}

@@ -123,12 +123,29 @@
 .pl-limits { display: flex; flex-direction: column; gap: 8px; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-lg); background: var(--info-soft); border: 1px solid var(--info-line); }
 .pl-limits > b { display: inline-flex; align-items: center; gap: 8px; color: var(--info); }
 
-/* live session pill (bottom centre, above the tab bar) */
-.live-pill { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: var(--r-full);
-  background: var(--sb-bg); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid var(--lime-line); box-shadow: var(--shadow-3), inset 0 1px 0 var(--glass-hi); color: var(--text); font-size: var(--fs-sm); max-width: calc(100vw - 24px); }
+/* live session pill (bottom centre, above the tab bar): ring with minutes left, title + next lesson, lime Continue, small close */
+.live-pill { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; width: min(460px, calc(100vw - 24px)); padding: 6px; padding-inline-start: 6px; border-radius: var(--r-full);
+  background: var(--sb-bg); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid var(--lime-line);
+  box-shadow: var(--shadow-3), inset 0 1px 0 var(--glass-hi); color: var(--text); }
 @media (min-width: 900px) { .live-pill { bottom: 22px; } }
-.live-pill b { color: var(--lime-ink); }
-.live-pill .btn { min-height: 36px; }
+.lp-ring { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; align-content: center; line-height: 1; }
+.lp-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.lp-ring circle { fill: none; stroke-width: 3.5; }
+.lp-ring .tr { stroke: color-mix(in srgb, var(--text) 12%, transparent); }
+.lp-ring .fg { stroke: var(--lime); stroke-linecap: round; transition: stroke-dashoffset .6s var(--ease-out); }
+.lp-ring b { font-size: 15px; color: var(--text); }
+.lp-ring small { font-size: 9px; color: var(--muted); margin-top: 1px; }
+.lp-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.25; }
+.lp-txt b { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--lime-ink); white-space: nowrap; }
+.lp-txt small { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-pill .pulse { position: static; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 60%, transparent); animation: lp-pulse 1.8s infinite; }
+@keyframes lp-pulse { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.lp-go { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: var(--r-full); background: var(--lime); color: var(--on-lime); font-weight: 700; font-size: var(--fs-sm); text-decoration: none; transition: transform .2s var(--ease-out); }
+.lp-go:active { transform: scale(.95); }
+.lp-x { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 0; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--muted); cursor: pointer; }
+.lp-x:hover { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .live-pill .pulse { animation: none; } }
 
 /* home: next-session card */
 .home-next { display: flex; flex-direction: row !important; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
@@ -149,3 +166,4 @@
 @keyframes study-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .study-bar, .study-split i { animation: none; } }
 @media (max-width: 640px) { .study-bar { flex-wrap: wrap; } }
+@media (max-width: 899px) { .live-pill { background: linear-gradient(var(--sb-bg), var(--sb-bg)), var(--bg); } }
