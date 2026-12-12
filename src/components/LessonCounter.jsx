@@ -7,11 +7,11 @@ import { sfx } from '../lib/sfx.js'
 
 /* Lesson counter, copied from the slide counter of Ahmed's deck (artifact TGuQ5nYRxZ1KbggYsQ4Rtx, `#cnt`, v97/v180):
    round prev / next buttons around a pill "03 / 10" with a progress ring. The digits flip like a split-flap.
-   Ahmed's rule for EVERY menu: the thing you press becomes the menu. Pressing the pill lifts the pill itself out of
-   its slot (the slot stays as a faint dashed outline), it drops straight down below the whole control (no rotation),
-   stretches tall then wide with an elastic overshoot, and the pill's own content (ring, 03 / 10, label) stays as the
-   panel's header while the stepper, title and dots grow in under it. Closing reverses it: the body folds away, the
-   shape shrinks back to the pill and travels up into its slot, and the pill pops. One shape the whole time. */
+   Ahmed's rule for EVERY menu: the thing you press becomes the menu. Pressing the pill turns the pill itself into
+   the panel IN PLACE of the control: the round prev / next buttons shrink away and nothing is left behind (no empty
+   slot), the pill grows down and wide over the control's spot with an elastic overshoot, and its own content (ring,
+   03 / 10, label) stays as the panel's header while the stepper, title and dots grow in under it. Closing reverses it:
+   the body folds away, the shape shrinks back into the pill, the pill pops and the arrows grow back. */
 const f2 = n => String(n).padStart(2, '0')
 
 /** A value that flips over (rotateX) whenever it changes. */
@@ -101,9 +101,9 @@ export default function LessonCounter({ lessons, index, label, onGo }) {
     tl.current?.kill()
     const PW = Math.max(gw, Math.min(340, window.innerWidth - 24))
     gsap.set(P, { width: PW, height: 'auto', xPercent: -50, yPercent: -50, x: gw / 2, y: 0, visibility: 'hidden' })
-    const PH = P.offsetHeight, ty = gh + 12 + PH / 2
+    const PH = P.offsetHeight, ty = PH / 2, navs = root.current.querySelectorAll('.lc-nav')
     const focusIn = () => body.querySelector('button')?.focus({ preventScroll: true })
-    if (reduce()) { gsap.set(P, { visibility: 'visible', x: gw / 2, y: ty, width: PW, height: PH, borderRadius: 22 }); gsap.set(body, { opacity: 1 }); focusIn(); return }
+    if (reduce()) { gsap.set(navs, { autoAlpha: 0 }); gsap.set(P, { visibility: 'visible', x: gw / 2, y: ty, width: PW, height: PH, borderRadius: 22 }); gsap.set(body, { opacity: 1 }); focusIn(); return }
     // start = exactly the pill: same box, same radius, same face, sharp (it IS the pill)
     gsap.set(P, { visibility: 'visible', opacity: 1, x: pill.x, y: pill.y, width: pill.w, height: pill.h, borderRadius: pill.h / 2, rotation: 0 })
     gsap.set(head, { height: pill.h })
@@ -114,7 +114,9 @@ export default function LessonCounter({ lessons, index, label, onGo }) {
       // lift: a little squash as it lets go of the slot
       .fromTo(P, { scaleX: 1, scaleY: 1 }, { scaleX: 1.06, scaleY: 0.9, duration: 0.12, ease: 'power2.out' }, 0)
       .to(P, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1.1,.45)' }, 0.12)
-      // drop straight down below the whole control, then tall first, wide a moment later
+      // the arrows shrink away: the pill takes the whole control's place
+      .to(navs, { scale: 0.4, autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 0)
+      // grow from the pill's spot: top stays on the control's top, tall first, wide a moment later
       .to(P, { y: ty, duration: 0.55, ease: 'elastic.out(1,.78)' }, 0.06)
       .to(P, { height: PH, duration: 0.6, ease: 'elastic.out(1.05,.62)' }, 0.1)
       .to(P, { x: gw / 2, width: PW, duration: 0.62, ease: 'elastic.out(1.05,.6)' }, 0.16)
@@ -129,7 +131,9 @@ export default function LessonCounter({ lessons, index, label, onGo }) {
   const close = (focusPill = false) => {
     if (!open) return
     setOpen(false)
-    const P = panel.current, done = () => { setMounted(false); if (focusPill) pillRef.current?.focus({ preventScroll: true }); if (!reduce() && pillRef.current) gsap.fromTo(pillRef.current, { scaleX: 1.06, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, duration: 0.55, ease: 'elastic.out(1.1,.36)', clearProps: 'transform' }) }
+    const navs = root.current?.querySelectorAll('.lc-nav') || []
+    const arrowsBack = () => reduce() ? gsap.set(navs, { autoAlpha: 1, scale: 1, clearProps: 'all' }) : gsap.fromTo(navs, { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: 'elastic.out(1.1,.45)', clearProps: 'all' })
+    const P = panel.current, done = () => { setMounted(false); arrowsBack(); if (focusPill) pillRef.current?.focus({ preventScroll: true }); if (!reduce() && pillRef.current) gsap.fromTo(pillRef.current, { scaleX: 1.06, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, duration: 0.55, ease: 'elastic.out(1.1,.36)', clearProps: 'transform' }) }
     if (!P || reduce()) { done(); return }
     const { pill } = geo(), body = P.querySelector('.lc-pop-body')
     tl.current?.kill()
@@ -139,7 +143,7 @@ export default function LessonCounter({ lessons, index, label, onGo }) {
       .to(P.querySelector('.lc-x'), { scale: 0, duration: 0.12, ease: 'power1.in' }, 0)
       .to(P, { x: pill.x, width: pill.w, borderRadius: pill.h / 2, duration: 0.26, ease: 'power2.inOut' }, 0.06)
       .to(P, { height: pill.h, duration: 0.24, ease: 'power3.in' }, 0.08)
-      .to(P, { y: pill.y, duration: 0.3, ease: 'back.in(1.2)' }, 0.16)
+      .to(P, { y: pill.y, duration: 0.3, ease: 'power3.inOut' }, 0.12)
       .to(P, { scaleX: 1.06, scaleY: 0.9, duration: 0.08, ease: 'power2.out' }, 0.46)
   }
   // click outside closes

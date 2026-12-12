@@ -245,7 +245,8 @@ html[data-motion=less] .lc-title { animation: none; }
 .wrong-link{position:fixed;inset-inline:0;top:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 16px;background:var(--lime);color:var(--on-lime);text-decoration:none;font-size:var(--fs-sm);text-align:center;box-shadow:var(--shadow-2)}
 .wrong-link span{text-decoration:underline;font-weight:700}
 /* the pill IS the menu: while open its slot is an empty dashed outline, and its face rides on top of the panel */
-.lc-pill.away { background: transparent; border-style: dashed; border-color: var(--line-strong); cursor: default; }
+.lc-pill.away { background: transparent; border-color: transparent; cursor: default; }
+.lc.is-open .lc-nav { pointer-events: none; }
 .lc-pill.away > * { visibility: hidden; }
 .lc-pop { display: flex; flex-direction: column; overflow: hidden; }
 .lc-pop-head { display: flex; align-items: center; gap: 10px; flex: none; height: 44px; width: 100%; padding: 0 10px; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; text-align: start; }
