@@ -24,6 +24,33 @@ import './styles/daylight.css'
 // apply the learner's "less motion" choice before the first paint
 try { const s0 = JSON.parse(localStorage.getItem('learningHub.v1') || '{}'); if (s0.motion === 'less') document.documentElement.dataset.motion = 'less'; if (s0.palette) document.documentElement.dataset.palette = s0.palette } catch {}
 import { registerSW } from './lib/reminders.js'
-createRoot(document.getElementById('root')).render(<App />)
+import { MODE, mergeState } from './lib/cloud.js'
+
+/* One site only. A deployment built without the account keys (a duplicate Vercel project, an old link) does not run
+ * a separate demo copy any more: it forwards to the official site and carries this browser's lesson progress along
+ * in the URL fragment (never sent to any server), where it is merged once and saved to the account after sign-in. */
+const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
+const KEY = 'learningHub.v1', CARRY = ['done', 'quiz', 'lab', 'tasks', 'srs']
+const b64 = { enc: o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/'))))) }
+function forwardToOfficial() {
+  if (!import.meta.env.PROD || MODE !== 'demo' || !/\.vercel\.app$/.test(location.hostname) || location.hostname === new URL(OFFICIAL).hostname) return false
+  let carry = ''
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); const pick = Object.fromEntries(CARRY.filter(k => s[k] && Object.keys(s[k]).length).map(k => [k, s[k]])); if (Object.keys(pick).length) carry = '#carry=' + b64.enc(pick) } catch { /* nothing to carry */ }
+  location.replace(OFFICIAL + (carry.length < 60000 ? carry : ''))
+  return true
+}
+function takeCarry() {
+  const m = location.hash.match(/^#carry=([\w-]+)$/); if (!m) return
+  try {
+    const inc = b64.dec(m[1]); const cur = JSON.parse(localStorage.getItem(KEY) || '{}')
+    const safe = Object.fromEntries(CARRY.filter(k => inc[k] && typeof inc[k] === 'object' && !Array.isArray(inc[k])).map(k => [k, inc[k]]))
+    if (!cur.owner) localStorage.setItem(KEY, JSON.stringify(mergeState(cur, safe))) // only into a browser that no account owns yet
+  } catch { /* ignore a broken link */ }
+  history.replaceState(null, '', location.pathname + location.search)
+}
+if (!forwardToOfficial()) {
+  takeCarry()
+  createRoot(document.getElementById('root')).render(<App />)
+}
 // installable app + offline + reminder taps (skipped in dev and inside iframes)
 if (import.meta.env.PROD) addEventListener('load', () => registerSW())

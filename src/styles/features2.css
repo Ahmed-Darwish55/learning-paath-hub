@@ -216,3 +216,42 @@ html[data-motion=less] .bd-fab.tuck{translate:calc(var(--bd-out) * 54%) 0;opacit
 html[data-motion=less] .lc-title { animation: none; }
 @media (prefers-reduced-motion: reduce) { .lc-title { animation: none; } }
 @media (max-width: 599px) { .chips-row .lc { width: 100%; justify-content: space-between; } .lc-pill { flex: 1; max-width: none; justify-content: flex-start; } }
+/* the panel lives inside .lc and drops below the whole control (see LessonCounter.jsx) */
+.lc { position: relative; }
+.lc.is-open { z-index: 40; }
+.lc-pill { transform-origin: 50% 50%; }
+.lc-pop { position: absolute; left: 0; top: 0; z-index: 2; overflow: hidden; border-radius: 22px; color: var(--text);
+  background: var(--glass-solid, var(--sb-bg)); border: 1px solid var(--sb-row-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 50px -22px rgba(0,0,0,.55), 0 4px 14px -8px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+:root[data-theme=light] .lc-pop { background: #fbfcfc; border-color: rgba(15,26,23,.1); box-shadow: inset 0 1px 0 #fff, 0 24px 50px -24px rgba(15,26,23,.35), 0 2px 8px -4px rgba(15,26,23,.15); }
+.lc-pop .lc-panel { min-width: 0; }
+
+/* ---- sign-in gate (nothing opens before sign-in) + idle countdown */
+.gate{min-height:100dvh;display:grid;place-items:start center;padding:clamp(16px,4vw,48px) clamp(12px,3vw,32px)}
+.gate>.view{width:min(100%,880px)}
+.gate-note{margin-block:0 16px}
+.idle-veil{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:16px;background:color-mix(in oklab,var(--bg) 55%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.idle-card{width:min(100%,380px);display:grid;justify-items:center;gap:12px;text-align:center;padding:28px 24px;border-radius:var(--r-2xl);background:var(--glass-solid);border:1px solid var(--glass-border-out);box-shadow:var(--shadow-3)}
+.idle-card .h2,.idle-card p{margin:0}
+.idle-ring{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.idle-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.idle-ring b{font-size:30px;color:var(--text)}
+.idle-track{fill:none;stroke:var(--line);stroke-width:6}
+.idle-arc{fill:none;stroke:var(--lime);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.idle-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
+
+/* ---- "you are on a test link" bar (build without accounts) */
+.wrong-link{position:fixed;inset-inline:0;top:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 16px;background:var(--lime);color:var(--on-lime);text-decoration:none;font-size:var(--fs-sm);text-align:center;box-shadow:var(--shadow-2)}
+.wrong-link span{text-decoration:underline;font-weight:700}
+/* the pill IS the menu: while open its slot is an empty dashed outline, and its face rides on top of the panel */
+.lc-pill.away { background: transparent; border-style: dashed; border-color: var(--line-strong); cursor: default; }
+.lc-pill.away > * { visibility: hidden; }
+.lc-pop { display: flex; flex-direction: column; overflow: hidden; }
+.lc-pop-head { display: flex; align-items: center; gap: 10px; flex: none; height: 44px; width: 100%; padding: 0 10px; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; text-align: start; }
+.lc-pop-head .lc-label { flex: 1; }
+.lc-x { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); font-style: normal; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.lc-pop-head:hover .lc-x { transform: rotate(90deg); color: var(--text); }
+.lc-x .ic { --icon-accent: currentColor; }
+.lc-pop-body { border-top: 1px solid var(--line); }
+.lc-pop-body .lc-panel { padding-top: 12px; }
