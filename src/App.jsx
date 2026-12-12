@@ -31,6 +31,7 @@ import CertView from './views/CertView.jsx'
 import RootFsView from './views/RootFsView.jsx'
 import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState } from './lib/cloud.js'
 import IdleGuard from './components/IdleGuard.jsx'
+import ImportDock from './components/ImportDock.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { toast } from './components/ui.jsx'
 
@@ -136,6 +137,7 @@ export default function App() {
         <ErrorBoundary k={location.hash}><View key={location.hash} data={full} store={store} route={route} /></ErrorBoundary>
       </AppShell>
       <LivePill data={full} store={store} route={route} />
+      <ImportDock store={store} route={route} />
       <Buddy data={full} route={route} />
       {WRONG_LINK && <a className="wrong-link" href={OFFICIAL} role="alert">
         <b>{lang === 'ar' ? 'ده رابط تجريبي: مفيش حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>

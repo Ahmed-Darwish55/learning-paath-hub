@@ -1,0 +1,15 @@
+body{margin:0;width:300px;padding:14px;font:500 13px/1.45 "IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;color:#eef6e6;
+  background:radial-gradient(120% 80% at 100% 0,#2a4a3e,#12201c 60%)}
+header{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+header img{width:38px;height:38px;border-radius:12px;box-shadow:0 6px 18px -6px #c6f24d88}
+header b{display:block;font-size:15px}header small{color:#b8cbb5}
+.checks{list-style:none;margin:0 0 12px;padding:6px;border-radius:16px;background:#ffffff10;box-shadow:inset 0 1px 0 #ffffff22,0 0 0 1px #c6f24d22}
+.checks li{display:flex;align-items:center;gap:8px;padding:7px 8px}
+.checks i{width:10px;height:10px;border-radius:50%;background:#6b7d75}
+.checks li.ok i{background:#c6f24d;box-shadow:0 0 10px #c6f24d}.checks li.no i{background:#ffb347}
+.checks em{margin-inline-start:auto;font-style:normal;color:#b8cbb5;font-size:12px}
+button{display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:700}
+.main{background:#c6f24d;color:#172400;box-shadow:0 8px 20px -8px #c6f24daa}
+.ghost{background:#ffffff14;color:#eef6e6;box-shadow:inset 0 0 0 1px #ffffff26}
+button:active{transform:scale(.97)}
+.note{margin:12px 2px 0;color:#9fb39b;font-size:11.5px}

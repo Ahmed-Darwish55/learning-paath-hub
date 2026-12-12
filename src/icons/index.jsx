@@ -82,6 +82,7 @@ const P = {
   briefcase: '<rect class="ic-fill" x="3" y="12" width="18" height="2"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
   envelope: '<path class="ic-fill" d="M3 7l9 6 9-6v2l-9 6-9-6z"/><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   download: '<path class="ic-fill" d="M8 11h8l-4 5z"/><path d="M12 3v13M8 12l4 4 4-4M4 20h16"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/>',
   usb: '<rect class="ic-fill" x="8" y="10" width="8" height="11" rx="1.5"/><rect x="8" y="10" width="8" height="11" rx="1.5"/><path d="M10 10V5h4v5M11 7h.01M13 7h.01"/>',
   edit: '<path class="ic-fill" d="m14.5 6.5 3 3L8 19H5v-3z"/><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/>',
   bell: '<path class="ic-fill" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0M12 3v2"/>',

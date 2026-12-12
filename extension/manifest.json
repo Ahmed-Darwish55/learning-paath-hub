@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Learning Hub · Udemy Importer",
+  "short_name": "Hub Importer",
+  "version": "1.0.0",
+  "description": "Sends your own Udemy courses (captions of every lecture) to your Learning Hub in one click. Runs only in your browser.",
+  "icons": { "16": "icons/i16.png", "32": "icons/i32.png", "48": "icons/i48.png", "128": "icons/i128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Learning Hub Importer", "default_icon": { "16": "icons/i16.png", "32": "icons/i32.png" } },
+  "background": { "service_worker": "bg.js" },
+  "permissions": ["storage", "unlimitedStorage", "scripting", "tabs"],
+  "host_permissions": [
+    "https://www.udemy.com/*",
+    "https://*.udemycdn.com/*",
+    "https://learning-paath-hub.vercel.app/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "content_scripts": [
+    { "matches": ["https://learning-paath-hub.vercel.app/*", "http://localhost/*", "http://127.0.0.1/*"], "js": ["bridge.js"], "run_at": "document_start" },
+    { "matches": ["https://www.udemy.com/*"], "js": ["udemy.js"], "run_at": "document_idle" }
+  ]
+}

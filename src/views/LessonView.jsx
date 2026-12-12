@@ -31,7 +31,7 @@ export default function LessonView({ data, store, route }) {
   const done = isDone(store.state, c.id, l.id)
   const prev = all[idx - 1], next = all[idx + 1]
   const sec = l.section
-  const Scene = sceneFor(l.id)
+  const Scene = c.generated ? null : sceneFor(l.id) // drawn scenes belong to the hand-written Linux lessons
   const secDone = sec.lessons.filter(x => isDone(store.state, c.id, x.id)).length
   const toggle = () => store.toggleDone(doneKey(c.id, l.id))
   const key = doneKey(c.id, l.id)
