@@ -240,3 +240,7 @@ html[data-motion=less] .lc-title { animation: none; }
 .idle-track{fill:none;stroke:var(--line);stroke-width:6}
 .idle-arc{fill:none;stroke:var(--lime);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .idle-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
+
+/* ---- "you are on a test link" bar (build without accounts) */
+.wrong-link{position:fixed;inset-inline:0;top:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 16px;background:var(--lime);color:var(--on-lime);text-decoration:none;font-size:var(--fs-sm);text-align:center;box-shadow:var(--shadow-2)}
+.wrong-link span{text-decoration:underline;font-weight:700}

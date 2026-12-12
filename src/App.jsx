@@ -32,6 +32,11 @@ import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState } f
 import IdleGuard from './components/IdleGuard.jsx'
 import { toast } from './components/ui.jsx'
 
+// A deployment built without the Supabase keys (a second Vercel project, an old preview) looks identical but has no
+// accounts and saves nothing. Say so on screen and point to the real site instead of failing silently.
+const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
+const WRONG_LINK = MODE === 'demo' && typeof location !== 'undefined' && /\.vercel\.app$/.test(location.hostname) && location.hostname !== new URL(OFFICIAL).hostname
+
 const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView }
 
 export default function App() {
@@ -130,6 +135,10 @@ export default function App() {
       </AppShell>
       <LivePill data={full} store={store} route={route} />
       <Buddy data={full} route={route} />
+      {WRONG_LINK && <a className="wrong-link" href={OFFICIAL} role="alert">
+        <b>{lang === 'ar' ? 'ده رابط تجريبي: مفيش حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>
+        <span>{lang === 'ar' ? 'افتح الرابط الرسمي ←' : 'Open the official link →'}</span>
+      </a>}
       {acct.user && MODE === 'cloud' && <IdleGuard minutes={store.state.idle || 30} />}
     </LangCtx.Provider>
   )
