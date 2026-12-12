@@ -11,6 +11,9 @@ const SB_URL = import.meta.env.VITE_SUPABASE_URL
 const SB_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 export const MODE = SB_URL && SB_KEY ? 'cloud' : 'demo'
 const DEMO_KEY = 'learningHub.demo.v1'
+const KNOWN_KEY = 'learningHub.known'
+/** Has anyone signed in on this browser before? (decides whether the gate opens on "sign in" or "create account") */
+export const knownDevice = () => { try { return !!localStorage.getItem(KNOWN_KEY) } catch { return false } }
 
 /* ------------------------------------------------------------------ tiny reactive store */
 let snap = { ready: false, user: null, profile: null, sync: 'idle', syncedAt: null, error: null }
@@ -92,13 +95,17 @@ export async function initAccount() {
     const c = await sb()
     const { data } = await c.auth.getSession()
     await adoptSession(data.session)
-    c.auth.onAuthStateChange((_e, session) => { adoptSession(session) })
+    // never await Supabase calls inside this callback: it runs while the auth lock is held, and a query
+    // from in here waits for that same lock forever (every later save would hang). Defer to the next tick.
+    c.auth.onAuthStateChange((_e, session) => { setTimeout(() => adoptSession(session), 0) })
   } catch (e) { emit({ ready: true, error: String(e?.message || e) }) }
 }
 async function adoptSession(session) {
-  if (!session) { emit({ ready: true, user: null, profile: null }); return }
+  if (!session) { hydrated = null; emit({ ready: true, user: null, profile: null }); return }
   const c = await sb()
   const u = session.user
+  if (snap.user?.id === u.id && snap.profile) return // token refresh / tab focus: same person, nothing to redo
+  try { localStorage.setItem(KNOWN_KEY, '1') } catch { /* private mode */ }
   let { data: profile } = await c.from('profiles').select('*').eq('id', u.id).maybeSingle()
   if (!profile) {
     const meta = u.user_metadata || {}
@@ -114,6 +121,7 @@ export async function signIn({ email, password, name, role = 'learner', team = '
   if (MODE === 'demo') {
     const me = { id: 'me', email: email || 'me@demo.team', name: name || (email || 'me').split('@')[0], role, team, seed: false }
     demoSave(d => { d.me = me })
+    try { localStorage.setItem(KNOWN_KEY, '1') } catch { /* private mode */ }
     emit({ user: { id: me.id, email: me.email }, profile: me })
     return { ok: true }
   }
@@ -147,6 +155,8 @@ export async function setRole(id, role) {
   return r.data?.role === role ? { ok: true } : { ok: false, error: 'not allowed' }
 }
 export async function signOut() {
+  await flush() // save the last changes before the session goes away
+  hydrated = null
   if (MODE === 'demo') { demoSave(d => { d.me = null }); emit({ user: null, profile: null }); return }
   const c = await sb(); await c.auth.signOut(); emit({ user: null, profile: null })
 }
@@ -160,7 +170,7 @@ export async function updateProfile(patch) {
 }
 
 /* ------------------------------------------------------------------ progress sync */
-const SYNC_KEYS = ['done', 'quiz', 'book', 'tasks', 'card', 'plan', 'lab', 'srs', 'custom']
+const SYNC_KEYS = ['done', 'quiz', 'book', 'tasks', 'card', 'plan', 'lab', 'srs', 'custom', 'last', 'where']
 const pickSync = s => Object.fromEntries(SYNC_KEYS.map(k => [k, s[k]]))
 
 /** Merge two progress states without losing work done on either device. */
@@ -176,16 +186,30 @@ export function mergeState(a = {}, b = {}) {
   out.custom = union(a.custom, b.custom, (x, y) => ((x?.updated || '') >= (y?.updated || '') ? x : y))
   out.book = union(a.book, b.book, (x, y) => { const m = new Map(); [...(y || []), ...(x || [])].forEach(e => { const o = m.get(e.id); if (!o || (e.upd || e.at) > (o.upd || o.at)) m.set(e.id, e) }); return [...m.values()].sort((p, q) => (q.at > p.at ? 1 : -1)) })
   out.plan = a.plan || b.plan
+  out.where = (a.where?.at || '') >= (b.where?.at || '') ? a.where || b.where : b.where
+  out.last = out.where === a.where ? a.last || b.last : b.last || a.last
   return out
 }
 
-let pushTimer
-/** Debounced upload of the local state; called by the store on every change while signed in. */
+let pushTimer, pending = null
+let hydrated = null // id of the user whose server copy is already merged into this browser
+/** Debounced upload of the local state; called by the store on every change while signed in.
+ *  Nothing is uploaded before the server copy has been merged in (see pull): otherwise a fresh browser
+ *  would overwrite the saved progress with its empty state. */
 export function schedulePush(state) {
-  if (!snap.user) return
+  if (!snap.user || hydrated !== snap.user.id) return
+  if (state.owner && state.owner !== snap.user.id) return // local data still belongs to someone else
   clearTimeout(pushTimer)
-  emit({ sync: 'pending' })
-  pushTimer = setTimeout(() => pushNow(state), 1200)
+  pending = state
+  if (snap.sync !== 'pending') emit({ sync: 'pending' })
+  pushTimer = setTimeout(() => { const s = pending; pending = null; pushNow(s) }, 1200)
+}
+/** Upload right now whatever is waiting (tab hidden, page closing, sign-out). */
+export async function flush() {
+  if (!pending || !snap.user) return
+  clearTimeout(pushTimer)
+  const s = pending; pending = null
+  await pushNow(s)
 }
 async function pushNow(state) {
   if (MODE === 'demo') { demoSave(d => { d.myState = pickSync(state) }); emit({ sync: 'ok', syncedAt: new Date().toISOString() }); return }
@@ -195,16 +219,23 @@ async function pushNow(state) {
     emit(r.error ? { sync: 'error', error: r.error.message } : { sync: 'ok', syncedAt: new Date().toISOString(), error: null })
   } catch (e) { emit({ sync: 'error', error: String(e?.message || e) }) }
 }
-/** Pull the server copy and merge it into the local one (on sign-in and when the tab regains focus). */
-export async function pull(local) {
-  if (!snap.user) return null
+/** Fetch the server copy of my progress (on sign-in and when the tab regains focus).
+ *  Returns the remote state ({} when nothing is saved yet) or null when it could not be read.
+ *  The caller merges it with store.absorb(remote, userId). */
+export async function pull() {
+  const uid = snap.user?.id
+  if (!uid) return null
   emit({ sync: 'pulling' })
-  if (MODE === 'demo') { const d = demoDb(); emit({ sync: 'ok', syncedAt: new Date().toISOString() }); return d.myState ? mergeState(local, d.myState) : null }
-  const c = await sb()
-  const { data, error } = await c.from('progress').select('state').eq('user_id', snap.user.id).maybeSingle()
-  if (error) { emit({ sync: 'error', error: error.message }); return null }
-  emit({ sync: 'ok', syncedAt: new Date().toISOString() })
-  return data?.state ? mergeState(local, data.state) : null
+  if (MODE === 'demo') { const d = demoDb(); hydrated = uid; emit({ sync: 'ok', syncedAt: new Date().toISOString() }); return d.myState || {} }
+  try {
+    const c = await sb()
+    const { data, error } = await c.from('progress').select('state').eq('user_id', uid).maybeSingle()
+    if (error) { emit({ sync: 'error', error: error.message }); return null }
+    if (snap.user?.id !== uid) return null
+    hydrated = uid
+    emit({ sync: 'ok', syncedAt: new Date().toISOString(), error: null })
+    return data?.state || {}
+  } catch (e) { emit({ sync: 'error', error: String(e?.message || e) }); return null }
 }
 
 /* ------------------------------------------------------------------ team */

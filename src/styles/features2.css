@@ -226,3 +226,17 @@ html[data-motion=less] .lc-title { animation: none; }
   -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
 :root[data-theme=light] .lc-pop { background: #fbfcfc; border-color: rgba(15,26,23,.1); box-shadow: inset 0 1px 0 #fff, 0 24px 50px -24px rgba(15,26,23,.35), 0 2px 8px -4px rgba(15,26,23,.15); }
 .lc-pop .lc-panel { min-width: 0; }
+
+/* ---- sign-in gate (nothing opens before sign-in) + idle countdown */
+.gate{min-height:100dvh;display:grid;place-items:start center;padding:clamp(16px,4vw,48px) clamp(12px,3vw,32px)}
+.gate>.view{width:min(100%,880px)}
+.gate-note{margin-block:0 16px}
+.idle-veil{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:16px;background:color-mix(in oklab,var(--bg) 55%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.idle-card{width:min(100%,380px);display:grid;justify-items:center;gap:12px;text-align:center;padding:28px 24px;border-radius:var(--r-2xl);background:var(--glass-solid);border:1px solid var(--glass-border-out);box-shadow:var(--shadow-3)}
+.idle-card .h2,.idle-card p{margin:0}
+.idle-ring{position:relative;width:96px;height:96px;display:grid;place-items:center}
+.idle-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.idle-ring b{font-size:30px;color:var(--text)}
+.idle-track{fill:none;stroke:var(--line);stroke-width:6}
+.idle-arc{fill:none;stroke:var(--lime);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.idle-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
