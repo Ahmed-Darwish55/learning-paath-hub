@@ -11,7 +11,8 @@ import MailSent from '../components/MailSent.jsx'
 import { checkEmail } from '../lib/email.js'
 import { reduce } from '../lib/motion.js'
 import { sfx } from '../lib/sfx.js'
-import { MODE, useAccount, signIn, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo } from '../lib/cloud.js'
+import { MODE, useAccount, signIn, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo, knownDevice } from '../lib/cloud.js'
+import { IDLE_FLAG, IDLE_CHOICES } from '../components/IdleGuard.jsx'
 import { overall } from '../lib/progress.js'
 
 export const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
@@ -25,16 +26,18 @@ export function SyncBadge() {
   return <span className={'chip sm ' + tone} title={a.error || ''}><Icon name={ic} size={13} />{label}</span>
 }
 
-export default function Account({ data, store }) {
+export default function Account({ data, store, gate = false, onBusy }) {
   const { p } = useT()
   const a = useAccount()
-  const [tab, setTab] = useState('in')
+  const [tab, setTab] = useState(() => (gate && !knownDevice() ? 'up' : 'in'))
+  const [idleOut] = useState(() => { try { const v = sessionStorage.getItem(IDLE_FLAG); sessionStorage.removeItem(IDLE_FLAG); return !!v } catch { return false } })
   const [f, setF] = useState({ email: '', password: '', name: '', role: 'learner', team: 'gis-delivery' })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
   const set = (k, v) => setF(o => ({ ...o, [k]: v }))
   const demo = MODE === 'demo'
-  const [opening, setOpening] = useState(false) // keep the padlock on screen while it opens
+  const [opening, setOpeningRaw] = useState(false) // keep the padlock on screen while it opens
+  const setOpening = v => { setOpeningRaw(v); onBusy?.(v) }
   const [gateKey, setGateKey] = useState(0)
   const [sent, setSent] = useState(() => new URLSearchParams(location.search).get('mailsent') || '') // address waiting for confirmation (?mailsent= is the QA hook)
   const [touched, setTouched] = useState(false)
@@ -76,8 +79,11 @@ export default function Account({ data, store }) {
           <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'اسمك', en: 'Your name' })}</b><input defaultValue={a.profile.name} onBlur={e => e.target.value.trim() && e.target.value !== a.profile.name && updateProfile({ name: e.target.value.trim() }).then(() => toast(p({ ar: 'اتحفظ', en: 'Saved' })))} /></label>
           {demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'جرّب كـ', en: 'Try as' })}</b>
             <Seg value={a.profile.role} onChange={v => updateProfile({ role: v })} items={[{ id: 'learner', label: p({ ar: 'متدرّب', en: 'Learner' }) }, { id: 'manager', label: p({ ar: 'مدير', en: 'Manager' }) }]} /></label>}
+          {!demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'اقفل الحساب لو سبت المنصة', en: 'Lock when I am away for' })}</b>
+            <Seg value={String(store.state.idle || 30)} onChange={v => store.set('idle', +v)} ariaLabel={p({ ar: 'مدة الخمول', en: 'Idle time' })} items={IDLE_CHOICES.map(m => ({ id: String(m), label: p({ ar: m + ' دقيقة', en: m + ' min' }) }))} />
+            <small className="muted">{p({ ar: 'قبلها بدقيقة هيظهر عداد، وبعدها لازم تدخل بالباسورد.', en: 'A one-minute countdown shows first, then your password is needed.' })}</small></label>}
           <div className="row">
-            <LiquidButton size="sm" color="info" icon="download" label={p({ ar: 'هات آخر نسخة', en: 'Pull latest' })} onAction={async () => { const m = await pull(store.state); if (m) store.replace({ ...store.state, ...m }) }} revert={1200} />
+            <LiquidButton size="sm" color="info" icon="download" label={p({ ar: 'هات آخر نسخة', en: 'Pull latest' })} onAction={async () => { const m = await pull(); if (m) store.absorb(m, a.user.id) }} revert={1200} />
             <button type="button" className="btn ghost sm" onClick={signOut}><Icon name="shutdown" size={16} />{p({ ar: 'خروج', en: 'Sign out' })}</button>
           </div>
         </section>
@@ -96,8 +102,9 @@ export default function Account({ data, store }) {
 
   return <Reveal className="view">
     <FeatureHero art="team" icon="user" eyebrow={p({ ar: 'الحسابات', en: 'Accounts' })} badge={demo ? 'Demo' : null}
-      title={p({ ar: 'تقدّمك معاك على أي جهاز', en: 'Your progress, on every device' })}
+      title={gate ? (tab === 'up' ? p({ ar: 'أهلًا بيك. سجّل بياناتك الأول', en: 'Welcome. Create your account first' }) : p({ ar: 'سجّل دخولك علشان تكمّل', en: 'Sign in to continue' })) : p({ ar: 'تقدّمك معاك على أي جهاز', en: 'Your progress, on every device' })}
       lead={p({ ar: 'ادخل بحسابك علشان التقدم يتحفظ، والمدير يشوف الفريق ويراجع التسليمات.', en: 'Sign in so progress is saved, and your manager can see the team and review hand-ins.' })} />
+    {idleOut && <div className="callout warn gate-note" role="status"><Icon name="clock" size={20} /><div>{p({ ar: 'قفلنا الحساب علشان سبت المنصة فترة. تقدّمك محفوظ، ادخل بالباسورد وكمّل.', en: 'We locked your account because you were away. Your progress is saved: sign in to continue.' })}</div></div>}
     {sent ? <MailSent email={sent} onBack={() => { setSent(''); setTab('up') }} onResend={() => resendConfirm(sent)} /> : <LockGate key={gateKey} guard={guard}
       title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'سجّل دخولك علشان تفتح', en: 'Sign in to unlock' })}
       sub={demo ? (tab === 'up' ? p({ ar: 'وضع تجريبي: اختار باسورد قوي.', en: 'Demo: pick a strong password.' }) : p({ ar: 'وضع تجريبي: أي باسورد بيفتح.', en: 'Demo: any password unlocks.' })) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
@@ -112,7 +119,7 @@ export default function Account({ data, store }) {
       }}
       onUnlocked={async r => {
         if (r?.confirm) { setOpening(false); setGateKey(k => k + 1); setSent(f.email.trim()); return }
-        const merged = await pull(store.state); if (merged) store.replace({ ...store.state, ...merged })
+        if (!gate) { const merged = await pull(); if (merged) store.absorb(merged, a.user?.id) } // behind the gate, App does the first sync
         setOpening(false); toast(p({ ar: 'أهلًا بيك', en: 'Welcome' }))
       }}
       extra={<div className="lk-extra">
