@@ -222,3 +222,19 @@ html[data-motion=less] .jbar-stop.cur .jbar-dot { animation: none; }
 [dir=rtl] .ic-prev { transform: none; }
 [dir=rtl] .ic-next { transform: scaleX(-1); }
 @media (max-width: 599px) { .shot-th { width: 64px; } }
+
+/* ---------- scene command explainer (file tree etc.) ---------- */
+.cmd-ex { display: grid; gap: 8px; color: var(--text); }
+.cmd-ex-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cmd-ex-h code { font-family: var(--mono); font-weight: 700; font-size: var(--fs-md, 1rem); unicode-bidi: isolate; }
+.cmd-ex-r { font-size: var(--fs-xs); font-weight: 700; border-radius: 999px; padding: 2px 10px; }
+.cmd-ex-r.ok { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+.cmd-ex-r.bad { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--text); }
+.cmd-ex ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 3px; }
+.cmd-ex li { line-height: 1.7; }
+.cmd-ex-why { border-top: 1px dashed var(--line); padding-top: 8px; }
+.cmd-ex-why li::marker { content: '→ '; }
+[dir=rtl] .cmd-ex-why li::marker { content: '← '; }
+.cmd-ex-where { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; color: var(--text-2); font-size: var(--fs-sm); }
+.cmd-ex-where code { font-family: var(--mono); unicode-bidi: isolate; color: var(--text); }
+.cmd-ex-err { font-family: var(--mono); font-size: var(--fs-xs); color: var(--bad); unicode-bidi: isolate; display: inline-block; }

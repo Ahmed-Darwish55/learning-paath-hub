@@ -200,6 +200,7 @@ export function CpMv() {
     <div className="grid2">{col('~/new', st.a)}{col('~', st.b)}</div>
     <div className="chips ltr">{['cp test1', 'mv test1', 'cp copyme/', 'cp -R copyme/', 'reset'].map(k => <button key={k} className="chip mono" onClick={() => act(k)}>{k === 'reset' ? '↺' : k + ' ~'}</button>)}</div>
     {msg && <pre className="code">{msg}</pre>}
+    {msg && <div className="muted">{p(msg.includes('cannot stat') ? L('الملف مش في ~/new تاني لأن mv نقله. دوس ↺ وابدأ من الأول', 'The file is no longer in ~/new because mv moved it. Press ↺ to start over') : L('الفولدرات محتاجة -R علشان تتنسخ بكل اللي جواها', 'Folders need -R to be copied with everything inside'))}</div>}
   </Fig>
 }
 
