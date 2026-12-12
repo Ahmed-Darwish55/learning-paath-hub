@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import Loader from '../components/Loader.jsx'
 import { useT } from '../lib/i18n.jsx'
-import { Reveal, Callout, CopyBtn, Rich, toast, copyText } from '../components/ui.jsx'
+import { Reveal, Callout, CopyBtn, Rich, toast, copyText, Dur } from '../components/ui.jsx'
 import { Blocks, Steps, Links } from '../components/Blocks.jsx'
 import Terminal from '../components/Terminal.jsx'
 import { Icon, conceptIcon } from '../icons/index.jsx'
@@ -95,7 +95,7 @@ export default function LessonView({ data, store, route }) {
       <div className="card" style={{ gap: 10 }}>
         <div className="sec-h"><b>{p(sec.title)}</b><span className="chip ok num">{secDone}/{sec.lessons.length}</span></div>
         <ol className="rail-list">{sec.lessons.map((x, i) => { const d = isDone(store.state, c.id, x.id), cur = x.id === l.id
-          return <li key={x.id}><a href={`#lesson-${c.id}-${x.id}`} className={(cur ? 'cur' : '') + (d ? ' done' : '')} aria-current={cur ? 'page' : undefined}><span className="rail-n">{d ? <Icon name="check" size={14} /> : i + 1}</span><span>{p({ ar: x.ar, en: x.title })}</span><small className="num">{x.min}′</small></a></li> })}</ol>
+          return <li key={x.id}><a href={`#lesson-${c.id}-${x.id}`} className={(cur ? 'cur' : '') + (d ? ' done' : '')} aria-current={cur ? 'page' : undefined}><span className="rail-n">{d ? <Icon name="check" size={14} /> : i + 1}</span><span>{p({ ar: x.ar, en: x.title })}</span><Dur min={x.min} /></a></li> })}</ol>
         {sec.quiz?.length > 0 && <a className="btn sm ghost" href={`#quiz-${c.id}-${sec.id}`}><Icon name="quiz" size={16} />{t('quiz')} · {sec.quiz.length}</a>}
       </div>
     </aside>

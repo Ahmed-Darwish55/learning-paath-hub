@@ -23,6 +23,7 @@ import './styles/daylight.css'
 // apply the learner's "less motion" choice before the first paint
 try { const s0 = JSON.parse(localStorage.getItem('learningHub.v1') || '{}'); if (s0.motion === 'less') document.documentElement.dataset.motion = 'less'; if (s0.palette) document.documentElement.dataset.palette = s0.palette } catch {}
 import { registerSW } from './lib/reminders.js'
+import { startBidiGuard } from './lib/bidi.js'
 import { MODE, mergeState } from './lib/cloud.js'
 
 /* One site only. A deployment built without the account keys (a duplicate Vercel project, an old link) does not run
@@ -49,6 +50,7 @@ function takeCarry() {
 }
 if (!forwardToOfficial()) {
   takeCarry()
+  startBidiGuard() // English words, commands and paths stay in their own LTR island inside Arabic text
   createRoot(document.getElementById('root')).render(<App />)
 }
 // installable app + offline + reminder taps (skipped in dev and inside iframes)

@@ -1,7 +1,7 @@
 import { useT } from '../lib/i18n.jsx'
 import { Suspense } from 'react'
 import Loader from '../components/Loader.jsx'
-import { Reveal, Ring, Callout, Notice } from '../components/ui.jsx'
+import { Reveal, Ring, Callout, Notice, Dur } from '../components/ui.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { Icon } from '../icons/index.jsx'
 import { heroFor } from '../scenes/index.js'
@@ -38,7 +38,7 @@ export default function CourseView({ data, store, route }) {
         {sec.lessons.map((l, li) => <a key={l.id} className={'lrow' + (isDone(st, c.id, l.id) ? ' done' : '')} href={`#lesson-${c.id}-${l.id}`}>
           <span className={'chk' + (isDone(st, c.id, l.id) ? ' on' : '')}>{isDone(st, c.id, l.id) ? <Icon name="check" size={14} /> : li + 1}</span>
           <span className="t"><b>{si + 1}.{li + 1} {p({ ar: l.ar, en: l.title })}</b><small>{l.title}</small></span>
-          <span className="row lr-end">{l.bonus && <span className="pill gold">{t('bonus')}</span>}<small className="muted num">{l.min}′</small></span>
+          <span className="row lr-end">{l.bonus && <span className="pill gold">{t('bonus')}</span>}<Dur min={l.min} /></span>
         </a>)}
       </Reveal> })}
   </div>
