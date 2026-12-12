@@ -1,67 +1,21 @@
-/* Sidebar: ONE row system for weeks, path courses and imported courses.
-   Every row = tile (32px squircle) · title + meta line (+ slim progress) · chevron. */
-
-/* group headers: same for "مسار التدريب" and "مقرراتي" */
+/* Sidebar groups: «مسار التدريب» and «مقرراتي» share one header; rows keep the original tree style (shell.css). */
 .sgroup-h { display: flex; align-items: center; gap: 8px; width: 100%; margin: 14px 0 4px; padding: 6px 12px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--muted); border-radius: 10px; }
 .sgroup-h:first-child { margin-top: 6px; }
-.sgroup-t { font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: none; }
-[dir=ltr] .sgroup-t { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
-.sgroup-n { font-size: 11px; font-weight: 700; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); color: var(--text-2); }
-.sgroup-h .sit-chev { margin-inline-start: auto; }
+.sgroup-t { font-size: 12px; font-weight: 700; }
+[dir=ltr] .sgroup-t { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+.sgroup-n { font-family: var(--mono); font-size: 11px; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); color: var(--text-2); }
+.sgroup-h .schev { margin-inline-start: auto; }
 @media (hover:hover) { .sgroup-h:hover { color: var(--text); } }
-.sgroup { display: flex; flex-direction: column; gap: 2px; }
-.sidebar.rail .sgroup { align-items: center; gap: 6px; }
 
-/* the row */
-.sitem { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) 14px; gap: 12px; align-items: center; min-height: 54px; padding: 8px 10px; border-radius: 15px; border: 1px solid transparent; background: none; color: var(--text-2); text-decoration: none; font: inherit; text-align: start; cursor: pointer; width: 100%; box-sizing: border-box; transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast); }
-@media (hover:hover) { .sitem:hover { background: var(--sb-row-on); color: var(--text); } .sitem:hover .stile { transform: scale(1.06); } }
-.sitem.on, .sitem.expanded { background: var(--sb-row-on); border-color: var(--sb-row-line); color: var(--text); box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255,255,255,.08)); }
-.sitem:focus:not(:focus-visible) { outline: none; }
-.sitem.rail { grid-template-columns: 1fr; justify-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 14px; }
+/* week caption under the title */
+.srow.step .slabel .sd { font-family: var(--font); font-size: 11px; }
+/* «مقرراتي»: the same tree as the path, its line starts at the header */
+.stree.mine-tree { margin-top: 2px; }
+.stree.mine-tree::before { top: 4px; }
 
-.sit-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.sit-t { font-size: var(--fs-sm); font-weight: 650; line-height: 1.35; color: inherit; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; unicode-bidi: plaintext; }
-[dir=rtl] .sit-t { text-align: right; } [dir=ltr] .sit-t { text-align: left; }
-.sit-m { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; line-height: 1.3; color: var(--muted); font-family: var(--font); }
-.sit-m b { font-weight: 700; color: var(--text-2); }
-.sit-m i { font-style: normal; opacity: .6; }
-.sit-bar { display: block; height: 3px; margin-top: 3px; border-radius: 3px; background: var(--sb-row-line); overflow: hidden; }
-.sit-bar i { display: block; height: 100%; min-width: 0; border-radius: inherit; background: var(--lime); transition: width var(--dur-slow) var(--ease-out); }
-.sitem.muted .sit-t { color: var(--muted); }
-
-/* one chevron for everything: "go" points forward, "down" opens in place */
-.sit-chev { width: 14px; height: 14px; color: var(--muted); justify-self: end; transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
-[dir=rtl] .sit-chev.go { transform: scaleX(-1); }
-.sit-chev.down { transform: rotate(90deg); }
-.sit-chev.down.open { transform: rotate(-90deg); }
-
-/* tiles */
-.stile { position: relative; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); color: var(--text-2); font-family: var(--font-display); font-size: 13px; transition: transform var(--dur-base) cubic-bezier(.34,1.56,.64,1); }
-.stile b { font-weight: 800; }
-.stile.week.current { background: var(--lime-soft); border-color: var(--lime); color: var(--text); box-shadow: 0 0 0 3px var(--lime-soft); }
-.stile.week.current::after { content: ""; position: absolute; inset: -4px; border-radius: 13px; border: 1.5px solid var(--lime); animation: stile-halo 2.4s ease-out infinite; }
-@keyframes stile-halo { from { opacity: .7; transform: scale(.92); } to { opacity: 0; transform: scale(1.25); } }
-.stile.done, .stile.week.done { background: var(--lime); border-color: transparent; color: var(--on-lime, var(--night)); }
-.stile.week.locked { color: var(--muted); }
-.stile.tint { --c: var(--lime); background: color-mix(in srgb, var(--c) 16%, transparent); border-color: color-mix(in srgb, var(--c) 30%, transparent); color: var(--c); }
-.stile.tint.sky { --c: var(--sky); } .stile.tint.violet { --c: var(--violet); } .stile.tint.amber { --c: var(--amber); } .stile.tint.rose { --c: var(--rose); } .stile.tint.gold { --c: var(--gold); }
-.stile.task { --c: var(--amber); background: color-mix(in srgb, var(--c) 16%, transparent); border-color: color-mix(in srgb, var(--c) 30%, transparent); color: var(--c); }
-.stile.cover { overflow: hidden; padding: 0; background: var(--night); }
-.stile.cover img { width: 100%; height: 100%; object-fit: cover; }
-.stile.cover i { position: absolute; inset-inline-end: 2px; bottom: 2px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: var(--night); }
-.stile .ic { --icon-accent: currentColor; }
-
-/* week states */
-.sweek.locked > .sitem .sit-t { color: var(--muted); }
-.sweek.done > .sitem .sit-t { color: var(--text-2); }
-.sweek.current > .sitem .sit-t { color: var(--text); }
-
-/* children of a week: the same row, one level in, joined by a guide line under the week tile */
-.skids { position: relative; display: flex; flex-direction: column; gap: 2px; margin: 4px 0 8px; padding-inline-start: 22px; }
-.skids::before { content: ""; position: absolute; inset-inline-start: 26px; top: 0; bottom: 22px; width: 1.5px; border-radius: 1px; background: var(--sb-row-line); }
-.sitem.lvl2 { min-height: 50px; padding-block: 7px; }
-.sitem.lvl2 .sit-t { font-size: var(--fs-xs); font-weight: 600; }
-
-/* Arabic section labels inside a course: no spaced capitals */
+/* Arabic section labels: no spaced capitals */
 [dir=rtl] .sb-sec { letter-spacing: 0; text-transform: none; font-size: 12px; }
 .sb-back .sd { font-family: var(--font); }
+/* English Udemy titles keep their own reading order */
+.mine-tree .srow.leaf .st { unicode-bidi: plaintext; }
+[dir=rtl] .mine-tree .srow.leaf .st { text-align: right; }

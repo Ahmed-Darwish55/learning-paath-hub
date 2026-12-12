@@ -51,40 +51,12 @@ export function arWord(n, k) {
 const countWord = (n, lang, k) => lang === 'ar' ? arWord(n, k) : `${n} ${FORMS[k].en[n === 1 ? 0 : 1]}`
 const lessonsText = (cst, lang) => lang === 'ar' ? `${cst.done} من ${arWord(cst.total, 'lesson').replace(/^درس واحد$/, '1 درس').replace(/^درسان$/, '2 درس')}` : `${cst.done} of ${cst.total} lessons`
 const fmtDay = (d, lang) => new Date(d + 'T00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' })
-const ICON_OF = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group', postgresql: 'database', qgis: 'map', postgis: 'globe', 'data-modelling': 'database', dashboards: 'dashboard', geoserver: 'globe', 'maps-apps-admin': 'map', 'office-apps': 'file', field: 'tablet', review: 'quiz', print: 'print', handover: 'briefcase', 'practice-case': 'trophy' }
-
-function WeekTile({ state, n }) {
-  return <span className={'stile week ' + state} aria-hidden>
-    {state === 'done' ? <Icon name="check" size={15} accent="none" /> : state === 'locked' ? <Icon name="lock" size={14} accent="none" /> : <b className="num">{n}</b>}
-  </span>
-}
-function CourseTile({ c, done }) {
-  if (c.image) return <span className={'stile cover' + (done ? ' done' : '')} aria-hidden><img src={c.image} alt="" referrerPolicy="no-referrer" />{done && <i><Icon name="check" size={10} accent="none" /></i>}</span>
-  return <span className={'stile ' + (done ? 'done' : 'tint ' + (COURSE_DOT[c.id] || 'lime'))} aria-hidden><Icon name={done ? 'check' : ICON_OF[c.id] || 'courses'} size={15} accent="none" /></span>
-}
 function GroupHead({ title, count, open, onToggle }) {
   return <button type="button" className="sgroup-h" onClick={onToggle} aria-expanded={open}>
     <span className="sgroup-t">{title}</span><span className="sgroup-n num">{count}</span>
-    <Icon name="chevron" size={12} className={'sit-chev down' + (open ? ' open' : '')} />
+    <Icon name="chevron" size={12} className={'schev' + (open ? ' open' : '')} />
   </button>
 }
-/** chev: 'down' = expands in place, null = none, default = goes to a page. */
-function Item({ href, onClick, tile, title, meta, prog, on, cls = '', expanded, chev = 'go', rail, tip, muted, refEl }) {
-  const inner = <>
-    {tile}
-    {!rail && <span className="sit-txt">
-      <span className="sit-t">{title}</span>
-      {meta && <span className="sit-m">{meta}</span>}
-      {prog != null && <span className="sit-bar" aria-hidden><i style={{ width: `${Math.max(0, Math.min(1, prog)) * 100}%` }} /></span>}
-    </span>}
-    {!rail && chev && <Icon name="chevron" size={14} className={'sit-chev ' + chev + (expanded ? ' open' : '')} />}
-  </>
-  const cn = 'sitem ' + cls + (on ? ' on' : '') + (muted ? ' muted' : '') + (rail ? ' rail' : '')
-  const tipv = rail ? (tip || (typeof title === 'string' ? title : undefined)) : undefined
-  return href ? <a ref={refEl} href={href} className={cn} aria-current={on ? 'page' : undefined} onClick={onClick} data-tip={tipv}>{inner}</a>
-    : <button ref={refEl} type="button" className={cn} onClick={onClick} aria-expanded={expanded} data-tip={tipv}>{inner}</button>
-}
-
 /** Stagger children in: blur → sharp, like the reference panel. */
 function useStagger(ref, deps) {
   useLayoutEffect(() => {
@@ -169,6 +141,15 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const nextLesson = pc ? (pc.sections || []).flatMap(sec => sec.lessons.map(l => ({ sec, l }))).find(({ l }) => !isDone(st, pc.id, l.id)) : null
 
   const mineCourses = useMemo(() => hub.courses.filter(c => c.generated).map(c => courses[c.id]).filter(Boolean), [hub.courses, courses])
+  // one leaf row for every course, in the path tree and in «مقرراتي»
+  const Leaf = ({ c }) => {
+    const cst = courseStats(c, st), on = route.course === c.id, rd = c.status === 'ready'
+    return <a href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined}>
+      {rd && cst.total > 0 && cst.ratio >= 1 ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[c.id] || 'lime')} />}
+      <span className="slabel"><span className="st">{p(c.title)}</span>{!rd ? <span className="sd">{c.status === 'session' ? t('session') : t('soon')}</span> : c.loading && !cst.total ? <span className="sd">{p({ ar: 'جارٍ التحميل…', en: 'Loading…' })}</span> : null}</span>
+      {rd && cst.total > 0 ? <span className="sd num">{cst.done}/{cst.total}</span> : <span />}
+    </a>
+  }
   const journeyRef = useRef(), courseRef = useRef(), hitsRef = useRef()
   useStagger(journeyRef, [level, q === ''])
   useStagger(courseRef, [level, panelCourse])
@@ -217,41 +198,32 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
           : <span className="sb-cta done"><Icon name="check" size={16} accent="none" /><span>{t('sb.allDone')}</span></span>}
       </> : <>
         {!rail && <GroupHead title={t('sb.journey')} count={hub.path.steps.length} open={groups.path} onToggle={() => setGroups(g => ({ ...g, path: !g.path }))} />}
-        <JellyCollapse open={rail || groups.path}><nav ref={journeyRef} className="sgroup" aria-label={t('sb.journey')}>
+        <JellyCollapse open={rail || groups.path}><nav ref={journeyRef} className="sb-steps" aria-label={t('sb.journey')}>
           {hub.path.steps.map(s => {
             const state = stepState(s, cur, st, courses)
             const isOpen = !rail && !!open[s.id]
             const cs = (s.courses || []).map(id => courses[id]).filter(Boolean)
             const hasKids = cs.length > 0 || !!s.task
-            const ready = cs.filter(c => c.status === 'ready').map(c => courseStats(c, st))
-            const tot = ready.reduce((a, x) => a + x.total, 0), dn = ready.reduce((a, x) => a + x.done, 0)
             const label = s.label ? p(s.label) : `${t('sb.week')} ${s.n}`
-            const status = state === 'done' ? t('sb.finished') : state === 'current' ? t('sb.now') : state === 'locked' ? `${t('sb.starts')} ${fmtDay(s.start, lang)}` : countWord(cs.length, lang, 'course')
-            return <div key={s.id} className={'sweek ' + state + (isOpen && hasKids ? ' open' : '')}>
-              <Item rail={rail} tip={`${label}: ${p(s.title)}`} cls={'lvl1' + (state === 'current' ? ' cur' : '') + (isOpen ? ' expanded' : '')}
-                onClick={e => { e.currentTarget.blur(); if (rail) location.hash = '#path'; else if (hasKids) setOpen(o => ({ ...o, [s.id]: !o[s.id] })) }} expanded={hasKids ? isOpen : undefined}
-                tile={<WeekTile state={state} n={s.n} />} title={p(s.title)} meta={<><b>{label}</b><i aria-hidden>·</i>{status}</>}
-                prog={state !== 'locked' && tot ? dn / tot : null} chev={hasKids ? 'down' : null} />
-              {hasKids && !rail && <JellyCollapse open={isOpen}><div className="skids">
-                {cs.map(c => {
-                  const cst = courseStats(c, st), on = route.course === c.id, rd = c.status === 'ready'
-                  return <Item key={c.id} href={'#course-' + c.id} on={on} cls="lvl2" onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }}
-                    tile={<CourseTile c={c} done={rd && cst.ratio >= 1} />} title={p(c.title)}
-                    meta={rd ? lessonsText(cst, lang) : c.status === 'session' ? t('session') : t('soon')} prog={rd ? cst.ratio : null} muted={!rd} />
-                })}
-                {s.task && <Item href={'#task-' + s.task} on={route.view === 'task'} cls="lvl2" onClick={onNav} tile={<span className="stile task"><Icon name="task" size={15} accent="none" /></span>} title={t('nav.task')} meta={t('sb.taskSub')} />}
+            const when = state === 'locked' ? ` · ${t('sb.starts')} ${fmtDay(s.start, lang)}` : state === 'done' ? ` · ${t('sb.finished')}` : ''
+            return <div key={s.id} className={'sstep ' + state + (isOpen && hasKids ? ' open' : '')}>
+              <button type="button" className={'srow step' + (state === 'current' ? ' cur' : '')} onClick={e => { e.currentTarget.blur(); if (rail) location.hash = '#path'; else if (hasKids) setOpen(o => ({ ...o, [s.id]: !o[s.id] })) }} aria-expanded={rail || !hasKids ? undefined : isOpen} data-tip={rail ? `${label}: ${p(s.title)}` : undefined}>
+                <StepNode state={state} n={s.n} size={rail ? 30 : 26} />
+                {!rail && <span className="slabel"><span className="st">{p(s.title)}</span><span className="sd">{label}{when}</span></span>}
+                {!rail && (state === 'current' ? <i className="pip lime" /> : cs.length > 1 ? <span className="sbadge">{cs.length}</span> : <span />)}
+                {!rail && hasKids && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
+              </button>
+              {hasKids && !rail && <JellyCollapse open={isOpen}><div className="stree">
+                {cs.map(c => <Leaf key={c.id} c={c} />)}
+                {s.task && <a href={'#task-' + s.task} className={'srow leaf' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><i className="ldot amber" /><span className="slabel"><span className="st">{t('nav.task')}</span><span className="sd">{t('sb.taskSub')}</span></span><span /></a>}
               </div></JellyCollapse>}
             </div>
           })}
         </nav></JellyCollapse>
         {mineCourses.length > 0 && <>
           {!rail && <GroupHead title={t('sb.mine')} count={mineCourses.length} open={groups.mine} onToggle={() => setGroups(g => ({ ...g, mine: !g.mine }))} />}
-          <JellyCollapse open={rail || groups.mine}><div className="sgroup">{mineCourses.map(c => {
-            const cst = courseStats(c, st), on = route.course === c.id
-            return <Item key={c.id} rail={rail} href={'#course-' + c.id} on={on} cls="lvl1" tip={p(c.title)} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }}
-              tile={<CourseTile c={c} done={cst.total > 0 && cst.ratio >= 1} />} title={p(c.title)}
-              meta={c.loading && !cst.total ? p({ ar: 'جارٍ التحميل…', en: 'Loading…' }) : lessonsText(cst, lang)} prog={cst.total ? cst.ratio : null} />
-          })}</div></JellyCollapse>
+          {rail ? <div className="sb-mine">{mineCourses.map(c => <a key={c.id} href={'#course-' + c.id} className={'srow mine' + (route.course === c.id ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} data-tip={p(c.title)}><span className="sico mine-ic">{c.image ? <img src={c.image} alt="" referrerPolicy="no-referrer" /> : <Icon name="sparkle" size={16} />}</span></a>)}</div>
+            : <JellyCollapse open={groups.mine}><div className="stree mine-tree">{mineCourses.map(c => <Leaf key={c.id} c={c} />)}</div></JellyCollapse>}
         </>}
       </>}
     </div>
