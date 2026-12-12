@@ -7,7 +7,8 @@ import FeatureHero from '../components/FeatureHero.jsx'
 import { LiquidButton, droplets } from '../components/liquid/Liquid.jsx'
 import { BOOKMARKLET, parseInput, offlineSection, assemble, slugId } from '../lib/studio.js'
 import { aiStatus, generateSection } from '../lib/ai.js'
-import { publishCourse, useAccount } from '../lib/cloud.js'
+import { publishCourse, useAccount, deleteCourseCloud } from '../lib/cloud.js'
+import { forget } from '../lib/courseStore.js'
 import { download } from '../lib/notebook.js'
 import { reduce } from '../lib/motion.js'
 import AutoImport from '../components/studio/AutoImport.jsx'
@@ -164,8 +165,8 @@ export default function StudioView({ data, store }) {
 
     {mine.length > 0 && <section className="card">
       <h2 className="h2">{p({ ar: 'كورساتك المُنشأة', en: 'Your generated courses' })}</h2>
-      <div className="st-mine">{mine.map(c => <div key={c.id} className="st-mine-row"><span className="lab-ic tone-violet"><Icon name="sparkle" size={18} /></span><a href={'#course-' + c.id} className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b dir="auto">{p(c.title)}</b><small className="muted">{c.sections.length} {p({ ar: 'أقسام', en: 'sections' })}{c.draft ? ' · ' + p({ ar: 'مسودة', en: 'draft' }) : ''}</small></a>
-        <LiquidButton size="sm" color="danger" icon="close" hold={800} label={p({ ar: 'حذف', en: 'Delete' })} onAction={() => store.delCustom(c.id)} /></div>)}</div>
+      <div className="st-mine">{mine.map(c => <div key={c.id} className="st-mine-row"><span className="lab-ic tone-violet"><Icon name="sparkle" size={18} /></span><a href={'#course-' + c.id} className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b dir="auto">{p(c.title)}</b><small className="muted">{c.stub ? p(c.scope || { ar: '', en: '' }) : `${c.sections?.length || 0} ${p({ ar: 'أقسام', en: 'sections' })}`}{c.draft ? ' · ' + p({ ar: 'مسودة', en: 'draft' }) : ''}</small></a>
+        <LiquidButton size="sm" color="danger" icon="close" hold={800} label={p({ ar: 'حذف', en: 'Delete' })} onAction={() => { store.delCustom(c.id); if (c.stub) { forget(c.id); deleteCourseCloud(c.id) } }} /></div>)}</div>
     </section>}
   </Reveal>
 }

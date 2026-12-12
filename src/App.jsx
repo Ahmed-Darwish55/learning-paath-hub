@@ -29,7 +29,9 @@ import StudioView from './views/StudioView.jsx'
 import ReviewView from './views/ReviewView.jsx'
 import CertView from './views/CertView.jsx'
 import RootFsView from './views/RootFsView.jsx'
-import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState } from './lib/cloud.js'
+import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState, saveCourseCloud, loadCourseCloud } from './lib/cloud.js'
+import { bindCloud, useBodies, body, ensure } from './lib/courseStore.js'
+bindCloud({ save: saveCourseCloud, load: loadCourseCloud })
 import IdleGuard from './components/IdleGuard.jsx'
 import ImportDock from './components/ImportDock.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -91,14 +93,19 @@ export default function App() {
     if (store.state.where?.h !== h) store.set('where', { h, at: new Date().toISOString() })
   }, [route, acct.user?.id, unlocking])
   // courses made in Course Studio (mine + shared with my team) join the catalogue
+  const bv = useBodies()
+  const stubIds = Object.values(store.state.custom || {}).filter(c => c?.stub).map(c => c.id).join(',')
+  useEffect(() => { if (stubIds && acct.ready) ensure(stubIds.split(',')) }, [stubIds, acct.ready, acct.user?.id])
   const full = useMemo(() => {
     if (!data) return null
-    const extra = [...shared, ...Object.values(store.state.custom || {})].filter(c => c?.id && c.sections)
+    // big imported courses keep only a small card in progress state; the lessons come from device/server storage
+    const mine = Object.values(store.state.custom || {}).map(c => (c?.stub ? { ...(body(c.id) || { sections: [], loading: true }), ...c, sections: body(c.id)?.sections || [], title: body(c.id)?.title || c.title } : c))
+    const extra = [...shared, ...mine].filter(c => c?.id && c.sections)
     if (!extra.length) return data
     const courses = { ...data.courses }; const list = [...data.hub.courses]
-    for (const c of extra) { courses[c.id] = c; if (!list.some(x => x.id === c.id)) list.push({ id: c.id, status: 'ready', provider: c.provider, title: c.title, scope: c.scope, hours: c.hours, url: c.url, icon: 'sparkle', generated: true }) }
+    for (const c of extra) { courses[c.id] = c; if (!list.some(x => x.id === c.id)) list.push({ id: c.id, status: 'ready', provider: c.provider, title: c.title, scope: c.scope, hours: c.hours, url: c.url, icon: 'sparkle', generated: true, auto: c.auto, image: c.image }) }
     return { ...data, courses, hub: { ...data.hub, courses: list } }
-  }, [data, shared, store.state.custom])
+  }, [data, shared, store.state.custom, bv])
   useEffect(() => {
     const h = document.documentElement
     h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = theme

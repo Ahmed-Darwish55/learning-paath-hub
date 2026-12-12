@@ -326,7 +326,30 @@ export async function teamCourses() {
   if (MODE === 'demo') return demoDb().courses || []
   const c = await sb()
   const { data } = await c.from('courses').select('json')
-  return (data || []).map(r => r.json)
+  // imported Udemy courses are private and compressed (json.z): they load on demand through courseStore
+  return (data || []).map(r => r.json).filter(j => j && !j.z)
+}
+
+/** Imported course → my account on the server (compressed; private to me). */
+export async function saveCourseCloud(course) {
+  if (MODE === 'demo' || !snap.user) return { ok: false }
+  const { pack } = await import('./courseStore.js')
+  const json = { id: course.id, private: true, title: course.title, updated: new Date().toISOString(), z: await pack(course) }
+  const c = await sb()
+  const r = await c.from('courses').upsert({ id: course.id, owner: snap.user.id, team: snap.profile?.team, json, updated_at: json.updated })
+  return r.error ? { ok: false, error: r.error.message } : { ok: true }
+}
+export async function loadCourseCloud(id) {
+  if (MODE === 'demo' || !snap.user) return null
+  const c = await sb()
+  const { data } = await c.from('courses').select('json').eq('id', id).maybeSingle()
+  if (!data?.json?.z) return null
+  const { unpack } = await import('./courseStore.js')
+  return unpack(data.json.z)
+}
+export async function deleteCourseCloud(id) {
+  if (MODE === 'demo' || !snap.user) return
+  const c = await sb(); await c.from('courses').delete().eq('id', id).eq('owner', snap.user.id)
 }
 
 /** Resets the demo team (used by the "reset demo" button). */

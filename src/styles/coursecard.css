@@ -1,0 +1,52 @@
+/* CourseCard: cover image + liquid-glass body (Courses page, Studio library). Tokens only. */
+.ccard-grid { display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.ccard { position: relative; display: flex; flex-direction: column; border-radius: var(--r-2xl); overflow: hidden; color: inherit; text-decoration: none;
+  background: var(--lg-fill, var(--glass-bg-strong)); border: 1px solid var(--line-soft); box-shadow: var(--shadow-1);
+  transition: box-shadow .45s var(--ease-out), border-color .3s; will-change: transform; isolation: isolate; }
+.ccard:hover { box-shadow: var(--shadow-3); border-color: var(--accent-line); }
+.ccard.skel { min-height: 290px; background: linear-gradient(100deg, var(--glass-bg-3) 30%, var(--line-soft) 50%, var(--glass-bg-3) 70%) 0 0 / 300% 100%; animation: aim-skel 1.3s linear infinite; }
+
+.ccard-cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--night); }
+.ccv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-out), filter .5s; }
+.ccard:hover .ccv-img, .ccard:hover .ccv-art svg { transform: scale(1.07); }
+.ccard.soon .ccv-img { filter: saturate(.5); }
+.ccard-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--night) 70%, transparent)); pointer-events: none; }
+
+/* drawn cover when a course has no image */
+.ccv-art { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tone); background: radial-gradient(120% 120% at 20% 0%, color-mix(in srgb, var(--tone) 30%, var(--night)), var(--night) 70%); }
+.ccv-art svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .9s var(--ease-out); }
+.ccv-ic { position: relative; width: 68px; height: 68px; border-radius: 22px; display: grid; place-items: center; color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, color-mix(in srgb, white 6%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, white 25%, transparent), 0 14px 30px -12px color-mix(in srgb, var(--tone) 60%, transparent);
+  backdrop-filter: blur(6px); }
+.tone-lime { --tone: var(--lime); } .tone-sky { --tone: var(--sky); } .tone-violet { --tone: var(--violet); }
+.tone-amber { --tone: var(--amber); } .tone-rose { --tone: var(--rose); } .tone-teal { --tone: color-mix(in srgb, var(--sky) 50%, var(--lime)); }
+
+.ccard-badge { position: absolute; inset-block-start: 10px; inset-inline-start: 10px; display: inline-flex; gap: 4px; align-items: center; padding: 4px 10px; border-radius: var(--r-full);
+  font-size: var(--fs-2xs); font-weight: 800; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--night) 50%, transparent); }
+.ccard-badge.lime, .ccard-badge.ok { background: var(--lime); color: var(--on-lime); }
+.ccard-badge.gold { background: var(--gold); color: var(--night); }
+.ccard-badge.info { background: color-mix(in srgb, var(--sky) 85%, white); color: var(--night); }
+.ccard-badge.dark { background: color-mix(in srgb, var(--night) 72%, transparent); color: var(--lime); }
+.ccard-corner { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; padding: 2px 8px; border-radius: 7px; font: 800 10px/1.7 var(--mono); background: color-mix(in srgb, var(--night) 72%, transparent); color: #fff; }
+.ccard-play { position: absolute; inset-inline-end: 14px; inset-block-end: 16px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: var(--on-lime);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--lime) 80%, transparent); transform: scale(.4) translateY(10px); opacity: 0; transition: transform .5s var(--ease-spring), opacity .25s; }
+.ccard:hover .ccard-play, .ccard:focus-visible .ccard-play { transform: none; opacity: 1; }
+.ccard-bar { position: absolute; inset-inline: 0; bottom: 0; height: 5px; background: color-mix(in srgb, white 18%, transparent); }
+.ccard-bar i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--lime); box-shadow: 0 0 10px var(--lime); border-start-end-radius: 3px; border-end-end-radius: 3px; transition: width 1s var(--ease-out); }
+
+.ccard-body { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; flex: 1; }
+.ccard-t { margin: 0; font-size: var(--fs-md); font-weight: 750; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ccard-sub { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ccard-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--fs-xs); color: var(--muted); }
+.ccard-h { display: inline-flex; gap: 4px; align-items: center; }
+.ccard-prog { display: flex; justify-content: space-between; align-items: baseline; margin-top: auto; padding-top: 4px; font-size: var(--fs-xs); }
+.ccard-prog b { color: var(--accent); font-size: var(--fs-sm); }
+.ccard-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.ccard-act .btn { flex: 1 1 calc(50% - 8px); min-width: 0; justify-content: center; padding-inline: 10px; }
+.ccard-act .btn:last-child:nth-child(odd) { flex-basis: 100%; }
+.ccard.part { border-color: var(--gold-line); }
+.ccard.have:not(.part) { border-color: var(--accent-line); }
+.ccard.full .ccard-bar i { background: var(--accent-fill); }
+@media (prefers-reduced-motion: reduce) { .ccv-img, .ccv-art svg, .ccard-play { transition: none; } }
+.ccard-meta { min-width: 0; max-width: 100%; }
+.ccard-meta > * { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

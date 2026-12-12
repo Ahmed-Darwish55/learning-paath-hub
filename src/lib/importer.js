@@ -6,6 +6,8 @@
 import { useSyncExternalStore } from 'react'
 import { aiStatus } from './ai.js'
 import { offlineLesson, emptyLesson, fixLesson } from './studio.js'
+import { keep, body, idbGet, stubOf } from './courseStore.js'
+import { canTranslate, getTranslator, translatorState, tr, trLesson } from './translate.js'
 
 const KEY = 'learningHub.import'
 const CONC_AI = 3
@@ -22,7 +24,7 @@ function saveResume(r) { try { r ? localStorage.setItem(KEY, JSON.stringify(r)) 
 
 /* ------------------------------------------------------------------ hub <-> extension */
 const send = m => window.postMessage({ ...m, src: 'lh-hub' }, location.origin)
-let host = { save: null, custom: () => ({}), sfx: null, toast: null } // filled by ImportDock (needs the store)
+let host = { saveStub: null, custom: () => ({}), sfx: null, toast: null } // filled by ImportDock (needs the store)
 export function bindHost(h) { host = { ...host, ...h } }
 
 let started = false
@@ -66,18 +68,22 @@ function onExt(m) {
 }
 
 /* ------------------------------------------------------------------ the job */
-let lessons = {}, queue = [], active = 0, token = 0, saveT = null, ai = false
+let lessons = {}, queue = [], active = 0, token = 0, saveT = null, ai = false, trOn = false
 
 /** Start (or resume) importing one Udemy course. Accepts {id, slug, title, image}. */
 export async function startImport(c) {
   if (S.job && !/done|error/.test(S.job.phase) && S.job.courseId === c.id && c.id) return // already running
   const my = ++token
+  // the on-device translator must be asked for inside the click (it may need to download its language pack once)
+  const trP = canTranslate() ? translatorState().then(st => (st === 'unavailable' ? null : getTranslator(p => set({ trDl: p })))).catch(() => null) : Promise.resolve(null)
   ai = !!(await aiStatus()).ai
+  // never wait forever for the language pack (first download can be slow or blocked): go on in English, translate later
+  trOn = !ai && !!(await Promise.race([trP, new Promise(r => setTimeout(() => r(null), 12000))]))
   // resume: lessons already written for this course are kept (unless they were drafts and AI is now on)
   lessons = {}; queue = []; active = 0
-  const prev = c.id && host.custom()['u' + c.id]
-  if (prev) for (const s of prev.sections || []) for (const l of s.lessons || []) if (l.lec && !(ai && l.draft)) lessons[l.lec] = { ...l, _sectionAr: s.title?.ar }
-  S = { ...S, job: { token: my, courseId: c.id || null, slug: c.slug || null, title: c.title || '', image: c.image || '', by: c.by || '', phase: 'connecting', ai, sections: [], total: 0, read: 0, written: 0, drafts: 0, nocap: 0, t0: Date.now(), readAt: [], writeAt: [], recent: [], error: null, readDone: false } }
+  const prev = c.id && (body(courseKey(c.id)) || await idbGet(courseKey(c.id)))
+  if (prev) for (const s of prev.sections || []) for (const l of s.lessons || []) if (l.lec && !(ai && l.draft) && !(trOn && l.draft && l.tr !== 'ar')) lessons[l.lec] = { ...l, _sectionAr: s.title?.ar }
+  S = { ...S, job: { token: my, courseId: c.id || null, slug: c.slug || null, title: c.title || '', image: c.image || '', by: c.by || '', phase: 'connecting', ai, tr: trOn, sections: [], total: 0, read: 0, written: 0, drafts: 0, nocap: 0, t0: Date.now(), readAt: [], writeAt: [], recent: [], error: null, readDone: false } }
   emit()
   if (!S.ext) { setJob(() => ({ phase: 'error', error: 'noext' })); return }
   send({ type: 'import', id: c.id, slug: c.slug })
@@ -98,6 +104,10 @@ function onMeta(m) {
   }))
   const done = Object.keys(lessons).length
   setJob(() => ({ written: Math.min(done, m.total) }))
+  if (trOn) { // course + section titles in Arabic, right away
+    const my = token
+    Promise.all([tr(c.title), ...m.sections.map(x => tr(x.title))]).then(([t, ...secs]) => { if (my !== token) return; setJob(j => ({ titleAr: t, sections: j.sections.map((x, i) => ({ ...x, ar: secs[i] })) })); save() })
+  }
   saveResume({ courseId: c.id, slug: c.slug, title: c.title, image: c.image, written: done, total: m.total })
 }
 
@@ -116,7 +126,7 @@ function onLecture(m) {
 }
 
 function pump() {
-  const max = ai ? CONC_AI : 1
+  const max = ai ? CONC_AI : 2
   while (active < max && queue.length) {
     const x = queue.shift(); if (x.tok !== token) continue
     active++
@@ -139,7 +149,8 @@ async function write(x) {
       } catch { if (attempt >= 1) break }
     }
     if (!lesson) { lesson = offlineLesson(lec); st = 'draft' }
-  } else { await new Promise(r => setTimeout(r, 140)); lesson = offlineLesson(lec); st = 'draft' }
+  } else { lesson = offlineLesson(lec); st = 'draft'; if (!trOn) await new Promise(r => setTimeout(r, 120)) }
+  if (st === 'draft' && trOn) lesson = await trLesson(lesson).catch(() => lesson)
   if (x.tok !== token) return
   lessons[lec.id] = { ...lesson, lec: lec.id, title: lec.title, min: lec.min }
   mark(x.si, x.li, st)
@@ -166,7 +177,7 @@ function build() {
   const j = S.job
   const secs = j.sections.map((s, si) => {
     const ls = s.lectures.map((l, li) => lessons[l.id] && { ...lessons[l.id], id: `l-${si + 1}-${li + 1}`, lec: l.id, title: l.title, min: l.min }).filter(Boolean)
-    const ar = ls.find(l => l._sectionAr)?._sectionAr
+    const ar = s.ar || ls.find(l => l._sectionAr)?._sectionAr
     const quiz = ls.flatMap(l => l._quiz || []).slice(0, 8)
     return { id: 's' + (si + 1), title: { ar: ar || s.title, en: s.title }, summary: { ar: '', en: '' }, lessons: ls.map(({ _quiz, _sectionAr, ...l }) => l), quiz }
   }).filter(s => s.lessons.length)
@@ -174,7 +185,7 @@ function build() {
   return {
     id: courseKey(j.courseId), provider: 'Udemy', url: j.url || `https://www.udemy.com/course/${j.slug}/`, lectureUrl: `https://www.udemy.com/course/${j.slug}/learn/lecture/`,
     status: 'ready', generated: true, auto: true, importing: j.phase !== 'done', draft: secs.some(s => s.lessons.some(l => l.draft)), icon: 'sparkle', image: j.image, instructor: j.by,
-    title: { ar: j.title, en: j.title }, intro: j.headline ? { ar: j.headline, en: j.headline } : undefined,
+    title: { ar: j.titleAr || j.title, en: j.title }, udemyId: j.courseId, total: j.total, lang: j.ai || j.tr ? 'ar' : 'en', intro: j.headline ? { ar: j.headline, en: j.headline } : undefined,
     scope: { ar: `${secs.length} أقسام · ${n} درس`, en: `${secs.length} sections · ${n} lessons` },
     sections: secs,
     hours: Math.round(secs.reduce((a, s) => a + s.lessons.reduce((b, l) => b + (l.min || 0), 0), 0) / 6) / 10
@@ -182,8 +193,13 @@ function build() {
 }
 function save(now) {
   clearTimeout(saveT)
-  const go = () => { if (S.job?.sections?.length && host.save) host.save(build()) }
-  if (now) go(); else saveT = setTimeout(go, 1800)
+  const go = () => {
+    if (!S.job?.sections?.length) return
+    const c = build()
+    keep(c, { cloudNow: !!now })           // full course: this device + the server
+    host.saveStub?.(stubOf(c, { written: S.job.written })) // small card in progress state
+  }
+  if (now) go(); else saveT = setTimeout(go, 2500)
 }
 
 /* ------------------------------------------------------------------ numbers for the UI */
@@ -196,4 +212,32 @@ export function eta(j) {
   const leftWrite = (j.total - j.written) / (wr || rr || 0.3)
   const s = Math.max(leftRead, leftWrite)
   return isFinite(s) ? Math.round(s) : null
+}
+
+/* ------------------------------------------------------------------ translate a course that was imported in English */
+export async function translateCourse(id) {
+  if (S.trJob) return
+  const c = body(id) || await idbGet(id)
+  if (!c) return
+  set({ trJob: { id, done: 0, total: 0 } })
+  const t = await Promise.race([getTranslator(p => set({ trDl: p })), new Promise(r => setTimeout(() => r(null), 60000))]).catch(() => null)
+  if (!t) { set({ trJob: null }); host.toast?.('fail'); return }
+  const all = c.sections.flatMap(sec => sec.lessons)
+  set({ trJob: { id, done: 0, total: all.length } })
+  const out = { ...c, title: { ...c.title, ar: await tr(c.title.en || c.title.ar) } }
+  out.sections = []
+  let n = 0
+  for (const sec of c.sections) {
+    const ls = []
+    for (const l of sec.lessons) {
+      ls.push(l.tr === 'ar' || !l.draft ? l : await trLesson(l).catch(() => l))
+      if (++n % 10 === 0) set({ trJob: { id, done: n, total: all.length } })
+    }
+    out.sections.push({ ...sec, title: { ...sec.title, ar: await tr(sec.title.en || sec.title.ar) }, lessons: ls })
+  }
+  out.lang = 'ar'
+  keep(out, { cloudNow: true })
+  host.saveStub?.(stubOf(out, { written: all.length }))
+  set({ trJob: null })
+  host.toast?.('ar')
 }
