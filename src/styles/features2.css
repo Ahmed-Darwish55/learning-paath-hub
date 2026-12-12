@@ -244,3 +244,14 @@ html[data-motion=less] .lc-title { animation: none; }
 /* ---- "you are on a test link" bar (build without accounts) */
 .wrong-link{position:fixed;inset-inline:0;top:0;z-index:950;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 16px;background:var(--lime);color:var(--on-lime);text-decoration:none;font-size:var(--fs-sm);text-align:center;box-shadow:var(--shadow-2)}
 .wrong-link span{text-decoration:underline;font-weight:700}
+/* the pill IS the menu: while open its slot is an empty dashed outline, and its face rides on top of the panel */
+.lc-pill.away { background: transparent; border-style: dashed; border-color: var(--line-strong); cursor: default; }
+.lc-pill.away > * { visibility: hidden; }
+.lc-pop { display: flex; flex-direction: column; overflow: hidden; }
+.lc-pop-head { display: flex; align-items: center; gap: 10px; flex: none; height: 44px; width: 100%; padding: 0 10px; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; text-align: start; }
+.lc-pop-head .lc-label { flex: 1; }
+.lc-x { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); font-style: normal; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.lc-pop-head:hover .lc-x { transform: rotate(90deg); color: var(--text); }
+.lc-x .ic { --icon-accent: currentColor; }
+.lc-pop-body { border-top: 1px solid var(--line); }
+.lc-pop-body .lc-panel { padding-top: 12px; }
