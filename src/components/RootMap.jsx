@@ -34,7 +34,11 @@ export default function RootMap({ compact = false, start = 'etc' }) {
     if (!byId[real]) return
     setMerged(false); setSel(real); sfx.ping()
     setSeen(s => { const n = { ...s, [real]: 1 }; try { localStorage.setItem(SEEN_KEY, JSON.stringify(n)) } catch { /* private mode */ } return n })
-    if (scroll && panel.current && matchMedia('(max-width: 899px)').matches) setTimeout(() => panel.current?.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }), 60)
+    // phones: jump to the explanation under the tree; desktop: only when its top has scrolled out of view
+    if (scroll && panel.current) setTimeout(() => {
+      const el = panel.current; if (!el) return
+      if (matchMedia('(max-width: 899px)').matches || el.getBoundingClientRect().top < 72) el.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' })
+    }, 60)
   }
 
   // tree grows in once
