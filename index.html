@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+    <script>
+      /* If this page is an old copy, its code/style files are gone from the server (404) and nothing would render.
+         Catch that before any app code runs and load the current page once (20 s guard against loops). */
+      addEventListener('error', function (e) {
+        var t = e.target; if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return
+        if (!/\/assets\//.test(t.src || t.href || '')) return
+        try { var k = 'learningHub.reloadAt', l = +sessionStorage.getItem(k) || 0; if (Date.now() - l < 20000) return; sessionStorage.setItem(k, String(Date.now())) } catch (x) { return }
+        location.reload()
+      }, true)
+    </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learning Hub · مسار التعلم</title>

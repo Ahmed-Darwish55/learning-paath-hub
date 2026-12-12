@@ -3,7 +3,7 @@
  * - offline: network-first for everything same-origin, cached copy when offline
  * - shows study reminders and focuses/opens the hub when a reminder is tapped
  * - `push` handler is ready for a future push server (VAPID); the static hub does not send pushes itself */
-const CACHE = 'lh-v1'
+const CACHE = 'lh-v2' // bump to drop every older cached copy on the next visit
 self.addEventListener('install', e => { self.skipWaiting() })
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
@@ -16,7 +16,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
   e.respondWith((async () => {
     try {
-      const res = await fetch(req)
+      // pages are always asked from the network, never from the browser's HTTP cache: an old page points at
+      // code files a newer release has removed (404 + black screen)
+      const res = await fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-store', credentials: 'same-origin' }) : req)
       if (res.ok) { const c = await caches.open(CACHE); c.put(req, res.clone()) }
       return res
     } catch {

@@ -31,6 +31,7 @@ import CertView from './views/CertView.jsx'
 import RootFsView from './views/RootFsView.jsx'
 import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState } from './lib/cloud.js'
 import IdleGuard from './components/IdleGuard.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { toast } from './components/ui.jsx'
 
 // A deployment built without the Supabase keys (a second Vercel project, an old preview) looks identical but has no
@@ -132,7 +133,7 @@ export default function App() {
   return (
     <LangCtx.Provider value={ctx}>
       <AppShell data={full} store={store} route={route}>
-        <View key={location.hash} data={full} store={store} route={route} />
+        <ErrorBoundary k={location.hash}><View key={location.hash} data={full} store={store} route={route} /></ErrorBoundary>
       </AppShell>
       <LivePill data={full} store={store} route={route} />
       <Buddy data={full} route={route} />
