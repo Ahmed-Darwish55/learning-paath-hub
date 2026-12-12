@@ -9,6 +9,7 @@ import { CopyBtn, toast } from '../ui.jsx'
 import { LiquidButton, droplets } from '../liquid/Liquid.jsx'
 import { useImport, refresh, loadCourses, loginUdemy, startImport, cancelImport, closeJob, eta, courseKey, translateCourse } from '../../lib/importer.js'
 import { canTranslate } from '../../lib/translate.js'
+import CourseCard from '../CourseCard.jsx'
 import { sfx } from '../../lib/sfx.js'
 
 const BASE = import.meta.env.BASE_URL || './'
@@ -106,7 +107,7 @@ function Library({ S, store }) {
   const { p } = useT()
   const ref = useRef()
   useEffect(() => { if (!S.courses && !S.loadingCourses) loadCourses() }, [])
-  useLayoutEffect(() => { if (reduce() || !ref.current || !S.courses) return; const c = gsap.context(() => gsap.from('.aim-cc', { y: 26, opacity: 0, scale: 0.94, duration: 0.7, stagger: 0.05, ease: 'back.out(1.5)', clearProps: 'all' }), ref); return () => c.revert() }, [S.courses])
+  useLayoutEffect(() => { if (reduce() || !ref.current || !S.courses) return; const c = gsap.context(() => gsap.from('.ccard', { y: 26, opacity: 0, scale: 0.94, duration: 0.7, stagger: 0.05, ease: 'back.out(1.5)', clearProps: 'all' }), ref); return () => c.revert() }, [S.courses])
   const mine = store.state.custom || {}
   const go = (c, el) => {
     if (el && !reduce()) gsap.timeline().to(el, { scaleX: 1.05, scaleY: 0.93, duration: 0.14, ease: 'power2.out' }).to(el, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' })
@@ -131,27 +132,22 @@ function Library({ S, store }) {
       <Icon name="refresh" size={18} /><span className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b dir="auto">{S.resume.title}</b><small className="muted">{p({ ar: `وقف عند ${S.resume.written} من ${S.resume.total}`, en: `Stopped at ${S.resume.written} of ${S.resume.total}` })}</small></span>
       <LiquidButton size="sm" color="lime" icon="play" label={p({ ar: 'كمّل', en: 'Resume' })} onAction={() => startImport(S.resume)} />
     </div>}
-    {!S.courses ? <div className="aim-cgrid">{[0, 1, 2, 3].map(i => <div key={i} className="aim-cc skel" />)}</div>
+    {!S.courses ? <div className="ccard-grid">{[0, 1, 2, 3].map(i => <div key={i} className="ccard skel" />)}</div>
       : !S.courses.length ? <p className="muted">{p({ ar: 'مفيش كورسات في حسابك على Udemy.', en: 'No courses in your Udemy account.' })}</p>
-      : <div className="aim-cgrid">{S.courses.map(c => {
+      : <div className="ccard-grid">{S.courses.map(c => {
         const have = mine[courseKey(c.id)]
         const n = have ? (have.written ?? have.lessons ?? 0) : 0, tot = Math.max(have?.total || 0, c.lectures || 0, n)
         const part = have && (have.importing || n < tot)
-        return <article key={c.id} className={'aim-cc' + (have ? ' have' : '') + (part ? ' part' : '')}>
-          <div className="aim-cc-img">{c.image && <img src={c.image} alt="" loading="lazy" referrerPolicy="no-referrer" />}
-            <span className={'aim-cc-badge ' + (have ? (part ? 'part' : 'ok') : 'new')}><Icon name={have ? (part ? 'clock' : 'check') : 'plus'} size={13} />{have ? (part ? p({ ar: `جزئي ${n}/${tot}`, en: `Partial ${n}/${tot}` }) : p({ ar: 'مكتمل في المنصة', en: 'Complete in the hub' })) : p({ ar: 'لم يُسحب بعد', en: 'Not imported yet' })}</span>
-            {have && have.lang !== 'ar' && <span className="aim-cc-lang">EN</span>}</div>
-          <div className="aim-cc-body">
-            <b dir="auto" className="aim-cc-t">{c.title}</b>
-            <small className="muted num">{c.lectures} {p({ ar: 'محاضرة', en: 'lectures' })}{c.length ? ' · ' + c.length.replace('total hours', p({ ar: 'ساعة', en: 'h' })) : ''}</small>
-            {c.done > 0 && <span className="aim-cc-prog" style={{ '--p': c.done / 100 }}><i /></span>}
-          </div>
-          <div className="aim-cc-act">
-            {have && <a className="btn sm ghost" href={'#course-' + have.id}><Icon name="play" size={14} />{p({ ar: 'افتح', en: 'Open' })}</a>}
-            {have && have.lang !== 'ar' && canTranslate() && !part && <button type="button" className="btn sm ghost" disabled={!!S.trJob} onClick={() => translateCourse(have.id)}><Icon name="lang" size={14} />{p({ ar: 'ترجم للعربية', en: 'Translate to Arabic' })}</button>}
-            <button type="button" className={'btn sm ' + (have && !part ? 'ghost' : 'lime')} onClick={e => go(c, e.currentTarget.closest('.aim-cc'))}><Icon name={part ? 'play' : have ? 'refresh' : 'sparkle'} size={14} />{part ? p({ ar: 'أكمل السحب', en: 'Finish import' }) : have ? p({ ar: 'حدّث', en: 'Update' }) : p({ ar: 'حوّله إلى مقرر', en: 'Make it a course' })}</button>
-          </div>
-        </article>
+        return <CourseCard key={c.id} id={courseKey(c.id)} image={c.image} title={c.title} className={'aim-cc' + (have ? ' have' : '') + (part ? ' part' : '')}
+          sub={c.by} corner={have && have.lang !== 'ar' ? 'EN' : null}
+          badge={<><Icon name={have ? (part ? 'clock' : 'check') : 'plus'} size={12} />{have ? (part ? p({ ar: `جزئي ${n}/${tot}`, en: `Partial ${n}/${tot}` }) : p({ ar: 'مكتمل في المنصة', en: 'Complete in the hub' })) : p({ ar: 'لم يُسحب بعد', en: 'Not imported yet' })}</>}
+          badgeTone={have ? (part ? 'gold' : 'lime') : 'dark'}
+          meta={<><span className="chip sm num">{c.lectures} {p({ ar: 'محاضرة', en: 'lectures' })}</span>{c.length && <span className="ccard-h"><Icon name="clock" size={12} accent="none" />{c.length.replace(' total hours', '').replace(' total mins', ' د')} {/hour/.test(c.length) ? p({ ar: 'ساعة', en: 'h' }) : ''}</span>}</>}
+          ratio={c.done > 0 ? c.done / 100 : null}>
+          {have && <a className="btn sm ghost" href={'#course-' + have.id}><Icon name="play" size={14} />{p({ ar: 'افتح', en: 'Open' })}</a>}
+          {have && have.lang !== 'ar' && canTranslate() && !part && <button type="button" className="btn sm ghost" disabled={!!S.trJob} onClick={() => translateCourse(have.id)}><Icon name="lang" size={14} />{p({ ar: 'ترجم للعربية', en: 'Translate to Arabic' })}</button>}
+          <button type="button" className={'btn sm ' + (have && !part ? 'ghost' : 'lime')} onClick={e => go(c, e.currentTarget.closest('.ccard'))}><Icon name={part ? 'play' : have ? 'refresh' : 'sparkle'} size={14} />{part ? p({ ar: 'أكمل السحب', en: 'Finish import' }) : have ? p({ ar: 'حدّث', en: 'Update' }) : p({ ar: 'حوّله إلى مقرر', en: 'Make it a course' })}</button>
+        </CourseCard>
       })}</div>}
     <p className="muted aim-small"><Icon name="info" size={14} />{p({ ar: 'أو افتح أي كورس على Udemy ودوس الزرار الأخضر اللي تحت.', en: 'Or open any course on Udemy and press the green button at the bottom.' })}</p>
   </section>
