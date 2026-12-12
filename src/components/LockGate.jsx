@@ -76,11 +76,11 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
   }
 
   const onChange = e => {
-    if (phase === 'checking' || phase === 'unlocked') return
+    if (phase === 'checking' || phase === 'ok' || phase === 'unlocked') return
     const v = e.target.value
     setErr(null); if (phase === 'broken') setPhase('idle')
-    if (v.length > pw.length) { const add = v.length - pw.length; setIds(a => [...a, ...Array.from({ length: add }, () => ++nid.current)]); setRaw(v.length - 1); clearTimeout(rawT.current); rawT.current = setTimeout(() => setRaw(-1), 650); sfx.key(); bounce(v, 4) }
-    else { setIds(a => a.slice(0, v.length)); setRaw(-1); sfx.back(); bounce(v, -2) }
+    if (v.length > pw.length) { const add = v.length - pw.length; setIds(a => [...a, ...Array.from({ length: add }, () => ++nid.current)]); setRaw(v.length - 1); clearTimeout(rawT.current); rawT.current = setTimeout(() => setRaw(-1), 650); sfx.key(); bounce(v, 4); window.dispatchEvent(new CustomEvent('lk:key', { detail: 1 })) }
+    else { setIds(a => a.slice(0, v.length)); setRaw(-1); sfx.back(); bounce(v, -2); window.dispatchEvent(new CustomEvent('lk:key', { detail: -1 })) }
     setPw(v)
   }
   // newest letter pops in
@@ -146,15 +146,25 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
     const bx = box.current.getBoundingClientRect(), cx = bx.left + bx.width / 2
     setPhase('checking'); sfx.check()
     gsap.to(shape.current, { sag: 0, duration: 0.4, ease: 'power2.out', onUpdate: draw })
+    // while the server checks, the dots gather into ONE brass bead that pulses (no ✓ yet: nothing is known)
+    let gather = null
     if (!reduce() && ds.length) {
-      const tl = gsap.timeline()
-      tl.to(ds, { x: i => cx - (ds[i].getBoundingClientRect().left + 4.5), duration: 0.45, ease: 'power3.inOut', stagger: { each: 0.018, from: 'end' } })
-        .to(ds, { scale: 1.5, duration: 0.15, ease: 'power2.out' }, '-=0.12')
+      gather = gsap.timeline()
+      gather.to(ds, { x: i => cx - (ds[i].getBoundingClientRect().left + 4.5), duration: 0.45, ease: 'power3.inOut', stagger: { each: 0.018, from: 'end' } })
+        .to(ds, { scale: 1.6, duration: 0.15, ease: 'power2.out' }, '-=0.12')
         .to(ds, { opacity: 0, duration: 0.12 }, '>')
-        .fromTo(ok.current, { scale: 0.3, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(2.4)' }, '<')
+        .fromTo(ok.current, { scale: 0.3 }, { scale: 1, duration: 0.4, ease: 'back.out(2.4)' }, '<')
     } else gsap.set(ok.current, { scale: 1 })
+    window.dispatchEvent(new CustomEvent('lk:check'))
     const r = await onSubmit?.(pw)
-    if (r && !r.ok) { gsap.set(ok.current, { scale: 0 }); gsap.set(ds, { clearProps: 'all' }); breakField(r.error); return }
+    if (r && !r.ok) {
+      gather?.kill(); gsap.killTweensOf(ok.current); gsap.set(ok.current, { scale: 0 }); gsap.set(ds, { clearProps: 'all' })
+      window.dispatchEvent(new CustomEvent('lk:break')); breakField(r.error); return
+    }
+    // only now is it right: the bead turns into a green ✓
+    setPhase('ok')
+    if (!reduce()) gsap.fromTo(ok.current, { scale: 0.6, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(2.6)' })
+    window.dispatchEvent(new CustomEvent('lk:open'))
     await new Promise(res => setTimeout(res, reduce() ? 150 : 750))
     setPhase('unlocked')
     const gate = stage.current?.closest('.lkg'), bg = gate?.querySelector('.lkg-bg')
@@ -185,7 +195,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
 
   const submit = e => {
     e?.preventDefault()
-    if (phase === 'checking' || phase === 'unlocked') return
+    if (phase === 'checking' || phase === 'ok' || phase === 'unlocked') return
     if (guard && !guard()) return
     if (!pw) { breakField(p({ ar: 'اكتب الباسورد الأول.', en: 'Type your password first.' })); return }
     if (needStrong && st.lvl < 2) { breakField(); return }
@@ -201,8 +211,8 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
       <svg ref={shackle} className="lk-shackle" viewBox="0 0 180 120" onPointerDown={grab} aria-hidden="true">
         <defs>
           {/* aged brass tube, as in the reference: dark edges, soft centre highlight */}
-          <linearGradient id="lkBrass" x1="0" x2="1"><stop offset="0" stopColor="#3f371a" /><stop offset=".18" stopColor="#6f6331" /><stop offset=".42" stopColor="#b2a56a" /><stop offset=".55" stopColor="#8d8048" /><stop offset=".82" stopColor="#5e5327" /><stop offset="1" stopColor="#3a3217" /></linearGradient>
-          <linearGradient id="lkCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9a8d52" /><stop offset=".5" stopColor="#6c6030" /><stop offset="1" stopColor="#3f3719" /></linearGradient>
+          <linearGradient id="lkBrass" x1="0" x2="1"><stop offset="0" stopColor="#4a3414" /><stop offset=".18" stopColor="#8a6630" /><stop offset=".42" stopColor="#f0d79a" /><stop offset=".55" stopColor="#c9a565" /><stop offset=".82" stopColor="#7d5f2c" /><stop offset="1" stopColor="#3e2b10" /></linearGradient>
+          <linearGradient id="lkCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e6c784" /><stop offset=".5" stopColor="#a5813f" /><stop offset="1" stopColor="#5a4019" /></linearGradient>
         </defs>
         {/* the bar slides up through the collars when it unlocks; the collars stay on the body */}
         {/* the right leg is the long one: it stays in its collar while the short left leg comes free and the bar turns on it */}
@@ -220,7 +230,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
           <Icon name="bell" size={14} />{mute && <i className="lk-mute-x" />}
         </button>
         <span ref={keyh} className="lk-plate" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><defs><radialGradient id="lkPlate" cx=".38" cy=".3" r=".8"><stop offset="0" stopColor="#cbbd7c" /><stop offset=".45" stopColor="#8d8048" /><stop offset="1" stopColor="#4a4120" /></radialGradient></defs>
+          <svg viewBox="0 0 48 48"><defs><radialGradient id="lkPlate" cx=".38" cy=".3" r=".8"><stop offset="0" stopColor="#f6e0a6" /><stop offset=".45" stopColor="#c9a565" /><stop offset="1" stopColor="#5a4019" /></radialGradient></defs>
             <circle cx="24" cy="24" r="22" fill="url(#lkPlate)" /><circle cx="24" cy="24" r="21.2" fill="none" stroke="#e8dca3" strokeOpacity=".35" />
             <circle cx="24" cy="24" r="16" fill="none" stroke="#3a3217" strokeOpacity=".35" />
             <g className="lk-hole"><circle cx="24" cy="20" r="5.2" fill="#141a17" /><path d="M21 22.5 L19.6 33 H28.4 L27 22.5 Z" fill="#141a17" /></g>
@@ -239,14 +249,14 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
               {ids.map((id, i) => <i key={id} className={'lk-ch' + (i === raw ? ' raw' : '')}>{i === raw ? pw[i] : ''}</i>)}
               <span className="lk-caret" />
             </span>
-            <span ref={ok} className="lk-ok" aria-hidden="true"><Icon name="check" size={16} /></span>
+            <span ref={ok} className={'lk-ok' + (phase === 'checking' ? ' wait' : '')} aria-hidden="true">{phase === 'checking' ? <i className="lk-bead" /> : <Icon name="check" size={16} />}</span>
           </span>
           <span id="lk-hint" className={'lk-hint' + (err || phase === 'broken' ? ' bad' : '')} aria-live="polite">{hint}</span>
         </label>
         {extra}
-        <button type="submit" className="lk-go" disabled={phase === 'checking' || phase === 'unlocked'}>
+        <button type="submit" className="lk-go" disabled={phase === 'checking' || phase === 'ok' || phase === 'unlocked'}>
           {phase === 'checking' ? <><span className="lk-spin" />{p({ ar: 'بنتأكد…', en: 'Checking…' })}</>
-            : phase === 'unlocked' ? <><Icon name="check" size={16} />{p({ ar: 'تمام', en: 'Code accepted' })}</>
+            : phase === 'unlocked' || phase === 'ok' ? <><Icon name="check" size={16} />{p({ ar: 'تمام', en: 'Code accepted' })}</>
             : <><Icon name="key" size={16} />{submitLabel}</>}
         </button>
       </div>

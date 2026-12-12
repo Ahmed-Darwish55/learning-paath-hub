@@ -20,7 +20,7 @@ const WARN = 60 // seconds of countdown before sign-out
 const last = () => { try { return +localStorage.getItem(KEY) || 0 } catch { return 0 } }
 const touch = () => { try { localStorage.setItem(KEY, String(Date.now())) } catch { /* private mode */ } }
 
-export default function IdleGuard({ minutes = 30 }) {
+export default function IdleGuard({ minutes = 30, signedAt = 0 }) {
   const { p } = useT()
   const [left, setLeft] = useState(null) // seconds left on the countdown, null = hidden
   const box = useRef(), warned = useRef(false), out = useRef(false)
@@ -34,8 +34,9 @@ export default function IdleGuard({ minutes = 30 }) {
       await signOut()
     }
     // came back after a long absence: ask for the password right away
-    const l0 = last()
-    if (l0 && Date.now() - l0 > limit * 1000) { leave(); return }
+    // (a sign-in that happened after the last activity is a fresh start, not a return)
+    const l0 = last(), fresh = (signedAt || 0) > l0
+    if (l0 && !fresh && Date.now() - l0 > limit * 1000) { leave(); return }
     touch()
     let t = 0
     const act = () => { if (warned.current) return; const n = Date.now(); if (n - t > 4000) { t = n; touch() } }

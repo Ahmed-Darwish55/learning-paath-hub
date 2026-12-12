@@ -122,7 +122,7 @@ export default function App() {
   if (err) return <div className="wrap" style={{ padding: 40 }}><h2>Could not load data</h2><pre>{err}</pre></div>
   if (!full || !acct.ready) return null
   // real accounts: nothing opens before sign-in (first visit lands on "create account")
-  if (MODE === 'cloud' && (!acct.user || unlocking)) return (
+  if (MODE === 'cloud' && (!acct.user || unlocking || acct.recovery)) return (
     <LangCtx.Provider value={ctx}>
       <main className="gate"><Account gate data={full} store={store} route={route} onBusy={setUnlocking} /></main>
     </LangCtx.Provider>
@@ -139,7 +139,7 @@ export default function App() {
         <b>{lang === 'ar' ? 'ده رابط تجريبي: مفيش حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>
         <span>{lang === 'ar' ? 'افتح الرابط الرسمي ←' : 'Open the official link →'}</span>
       </a>}
-      {acct.user && MODE === 'cloud' && <IdleGuard minutes={store.state.idle || 30} />}
+      {acct.user && MODE === 'cloud' && <IdleGuard minutes={store.state.idle || 30} signedAt={acct.user.signedAt} />}
     </LangCtx.Provider>
   )
 }

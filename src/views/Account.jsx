@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
@@ -8,11 +8,12 @@ import Seg from '../components/Seg.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import FeatureHero from '../components/FeatureHero.jsx'
 import LockGate from '../components/LockGate.jsx'
+import VaultBg from '../components/VaultBg.jsx'
 import MailSent from '../components/MailSent.jsx'
-import { checkEmail } from '../lib/email.js'
+import { checkEmail, inboxesFor } from '../lib/email.js'
 import { reduce } from '../lib/motion.js'
 import { sfx } from '../lib/sfx.js'
-import { MODE, useAccount, signIn, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo, knownDevice } from '../lib/cloud.js'
+import { MODE, useAccount, signIn, resetPassword, setNewPassword, endRecovery, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo, knownDevice } from '../lib/cloud.js'
 import { IDLE_FLAG, IDLE_CHOICES } from '../components/IdleGuard.jsx'
 import { overall } from '../lib/progress.js'
 
@@ -43,6 +44,8 @@ export default function Account({ data, store, gate = false, onBusy }) {
   const [sent, setSent] = useState(() => new URLSearchParams(location.search).get('mailsent') || '') // address waiting for confirmation (?mailsent= is the QA hook)
   const [touched, setTouched] = useState(false)
   const [unconfirmed, setUnconfirmed] = useState(false)
+  const [forgot, setForgot] = useState('') // '' | 'ask' | 'sent'
+  const recovery = a.recovery || new URLSearchParams(location.search).has('reset') // ?reset is the QA hook
   const mailRef = useRef(), nameRef = useRef()
   const ck = checkEmail(f.email)
   const mailMsg = {
@@ -72,7 +75,7 @@ export default function Account({ data, store, gate = false, onBusy }) {
 
   const link = async () => { setBusy(true); const r = await magicLink(f.email); setBusy(false); setMsg(r.ok ? { kind: 'ok', text: p({ ar: 'بعتنالك لينك دخول على الإيميل.', en: 'We emailed you a sign-in link.' }) } : { kind: 'bad', text: r.error }) }
 
-  if (a.user && a.profile && !opening) {
+  if (a.user && a.profile && !opening && !recovery) {
     const all = overall(data, store.state)
     return <Reveal className="view">
       <FeatureHero art="team" icon="user" eyebrow={p({ ar: 'حسابك', en: 'Your account' })} badge={demo ? 'Demo' : 'Cloud'} title={a.profile.name}
@@ -114,11 +117,21 @@ export default function Account({ data, store, gate = false, onBusy }) {
 
   // Signed out: the padlock IS the page. It hangs in the middle of the screen over the blurred app.
   return createPortal(<div className="lkg" role="dialog" aria-modal="true" aria-label={p({ ar: 'تسجيل الدخول', en: 'Sign in' })}>
-    <div className="lkg-bg" aria-hidden="true" />
+    <div className="lkg-bg" aria-hidden="true"><VaultBg /></div>
     {!gate && <button type="button" className="lkg-x" aria-label={p({ ar: 'رجوع', en: 'Back' })} onClick={() => { location.hash = '#home' }}><Icon name="close" size={18} /></button>}
     <div className="lkg-in">
     {idleOut && <div className="callout warn lkg-idle" role="status"><Icon name="clock" size={20} /><div>{p({ ar: 'قفلنا الحساب علشان سبت المنصة فترة. تقدّمك محفوظ، ادخل بالباسورد وكمّل.', en: 'We locked your account because you were away. Your progress is saved: sign in to continue.' })}</div></div>}
-    {sent ? <MailSent email={sent} onBack={() => { setSent(''); setTab('up') }} onResend={() => resendConfirm(sent)} /> : <LockGate key={gateKey} guard={guard}
+    {recovery ? <LockGate key="reset" needStrong
+      title={p({ ar: 'اختار باسورد جديد', en: 'Choose a new password' })}
+      sub={a.user?.email ? <span dir="ltr">{a.user.email}</span> : p({ ar: 'اللينك فتحلك القفل مرة واحدة.', en: 'The link opened the lock once.' })}
+      label={p({ ar: 'الباسورد الجديد', en: 'New password' })}
+      submitLabel={p({ ar: 'احفظ وافتح', en: 'Save and unlock' })}
+      onSubmit={async password => { setOpening(true); const r = await setNewPassword(password); if (!r.ok) { setOpening(false); return { ok: false, error: authMsg(r.error) } } return r }}
+      onUnlocked={() => { endRecovery(); setOpening(false); if (location.search.includes('reset')) history.replaceState(null, '', location.pathname + location.hash); toast(p({ ar: 'اتغيّر الباسورد', en: 'Password changed' })) }} />
+    : forgot ? <Forgot step={forgot} email={f.email} ck={ck} mailMsg={mailMsg} onEmail={v => set('email', v)}
+      onSend={async () => { if (!ck.ok) { setTouched(true); return } setBusy(true); const r = await resetPassword(f.email.trim()); setBusy(false); if (r.ok) setForgot('sent'); else setMsg({ kind: 'bad', text: authMsg(r.error) }) }}
+      onBack={() => { setForgot(''); setMsg(null) }} busy={busy} msg={msg} />
+    : sent ? <MailSent email={sent} onBack={() => { setSent(''); setTab('up') }} onResend={() => resendConfirm(sent)} /> : <LockGate key={gateKey} guard={guard}
       title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'افتح القفل', en: 'Unlock' })}
       sub={demo ? (tab === 'up' ? p({ ar: 'وضع تجريبي: اختار باسورد قوي.', en: 'Demo: pick a strong password.' }) : p({ ar: 'وضع تجريبي: أي باسورد بيفتح.', en: 'Demo: any password unlocks.' })) : tab === 'up' ? p({ ar: 'تقدّمك يتحفظ وتكمّل من أي جهاز.', en: 'Save your progress and continue anywhere.' }) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
       submitLabel={tab === 'up' ? p({ ar: 'اعمل الحساب', en: 'Create account' }) : p({ ar: 'افتح', en: 'Unlock' })}
@@ -142,6 +155,8 @@ export default function Account({ data, store, gate = false, onBusy }) {
       extra={<div className="lk-extra">
         {tab === 'up' && !demo && <Field icon="group" label={p({ ar: 'اسم الفريق', en: 'Team' })} dir="ltr" value={f.team} onChange={v => set('team', v)} />}
         {demo && <div className="lk-role"><b>{p({ ar: 'ادخل كـ', en: 'Sign in as' })}</b><Seg size="sm" value={f.role} onChange={v => set('role', v)} items={[{ id: 'learner', label: p({ ar: 'متدرّب', en: 'Learner' }) }, { id: 'manager', label: p({ ar: 'مدير', en: 'Manager' }) }]} /></div>}
+        {tab === 'in' && <button type="button" className="lk-forgot-link" onClick={() => { setForgot('ask'); setMsg(null); sfx.ping() }}>{p({ ar: 'نسيت الباسورد؟', en: 'Forgot your password?' })}</button>}
+        {a.linkError && <div className="callout bad"><Icon name="warning" size={20} /><div>{p({ ar: 'اللينك ده انتهى أو اتفتح قبل كده. اطلب لينك جديد وافتحه مرة واحدة بس.', en: 'That link expired or was already used. Ask for a new one and open it once.' })}</div></div>}
         {unconfirmed && <button type="button" className="lk-link" onClick={() => { resendConfirm(f.email.trim()); setSent(f.email.trim()) }}><Icon name="envelope" size={15} />{p({ ar: 'ابعتلي رسالة التأكيد تاني', en: 'Send the confirmation mail again' })}</button>}
         {msg && <div className={'callout ' + msg.kind}><Icon name={msg.kind === 'ok' ? 'check-circle' : 'warning'} size={20} /><div>{msg.text}</div></div>}
       </div>}>
@@ -156,10 +171,39 @@ export default function Account({ data, store, gate = false, onBusy }) {
         {ck.fix ? <>{p({ ar: 'تقصد', en: 'Did you mean' })} <button type="button" dir="ltr" onClick={() => { set('email', ck.fix); sfx.ping() }}>{ck.fix}</button>{p({ ar: '؟', en: '?' })}</> : touched && !ck.ok ? mailMsg : ''}
       </div>
     </LockGate>}
-    {!demo && tab === 'in' && !sent && <button type="button" className="lk-link lkg-alt" disabled={!ck.ok || busy} onClick={link}><Icon name="envelope" size={15} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button>}
+    {!demo && tab === 'in' && !sent && !forgot && !recovery && <button type="button" className="lk-link lkg-alt" disabled={!ck.ok || busy} onClick={link}><Icon name="envelope" size={15} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button>}
     {demo && <p className="lkg-note"><Icon name="info" size={14} />{p({ ar: 'وضع تجريبي: الحساب بيتحفظ في المتصفح ده بس.', en: 'Demo mode: the account lives in this browser only.' })}</p>}
     </div>
   </div>, document.body)
+}
+
+/** Forgot password: the same lock, holding one email slot; then a "check your inbox" state. */
+function Forgot({ step, email, ck, mailMsg, onEmail, onSend, onBack, busy, msg }) {
+  const { p } = useT()
+  const box = useRef()
+  useLayoutEffect(() => { if (!reduce() && box.current) gsap.fromTo(box.current, { y: -40, rotation: 3, opacity: 0, transformOrigin: '50% 0%' }, { y: 0, rotation: 0, opacity: 1, duration: 1, ease: 'elastic.out(1, 0.5)' }) }, [step])
+  const inbox = inboxesFor(email)[0]
+  const url = inbox.id === 'gmail' ? 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent('"Reset Your Password" newer_than:1d') : inbox.url
+  return <div className="lk-stage"><div ref={box} className="lk lk-solo"><div className="lk-body">
+    <span className="lk-plate lk-plate-ic" aria-hidden="true"><Icon name={step === 'sent' ? 'envelope' : 'key'} size={22} /></span>
+    {step === 'ask' ? <>
+      <div className="lk-h"><b>{p({ ar: 'نسيت الباسورد؟', en: 'Forgot your password?' })}</b><small>{p({ ar: 'اكتب إيميلك ونبعتلك لينك تختار بيه باسورد جديد.', en: 'Enter your email and we will send a link to choose a new one.' })}</small></div>
+      <Field icon="envelope" label={p({ ar: 'الإيميل', en: 'Email' })} className={'lk-mail' + (ck.ok ? ' ok' : email ? ' bad' : '')} type="email" inputMode="email" dir="ltr" value={email} onChange={onEmail} autoComplete="email" autoCapitalize="none" spellCheck={false}
+        onKeyDown={e => e.key === 'Enter' && onSend()} after={<i className="lk-mail-st" aria-hidden="true"><Icon name={ck.ok ? 'check' : 'warning'} size={14} /></i>} />
+      {!ck.ok && email && <div className="lk-mail-hint bad">{mailMsg}</div>}
+      {msg && <div className={'callout ' + msg.kind}><Icon name="warning" size={20} /><div>{msg.text}</div></div>}
+      <button type="button" className="lk-go" disabled={busy} onClick={onSend}>{busy ? <span className="lk-spin" /> : <Icon name="envelope" size={16} />}{p({ ar: 'ابعتلي لينك تغيير الباسورد', en: 'Send me a reset link' })}</button>
+    </> : <>
+      <div className="lk-h"><b>{p({ ar: 'اللينك في الطريق', en: 'Link on its way' })}</b><small dir="ltr">{email}</small></div>
+      <ol className="lk-steps">
+        <li>{p({ ar: 'افتح الرسالة "Reset Your Password".', en: 'Open the "Reset Your Password" mail.' })}</li>
+        <li>{p({ ar: 'دوس على اللينك من نفس الجهاز.', en: 'Tap the link on this device.' })}</li>
+        <li>{p({ ar: 'اختار باسورد جديد والقفل يفتح.', en: 'Choose a new password and the lock opens.' })}</li>
+      </ol>
+      <a className="lk-go" href={url} target="_blank" rel="noopener"><Icon name="external" size={16} />{p({ ar: 'افتح ' + inbox.name, en: 'Open ' + inbox.name })}</a>
+    </>}
+    <button type="button" className="lk-link" onClick={onBack}><Icon name="undo" size={15} />{p({ ar: 'رجوع للدخول', en: 'Back to sign in' })}</button>
+  </div></div></div>
 }
 
 /** Lock field: engraved slot with an icon and a label that floats up when you type. */

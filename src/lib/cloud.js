@@ -97,7 +97,12 @@ export async function initAccount() {
     await adoptSession(data.session)
     // never await Supabase calls inside this callback: it runs while the auth lock is held, and a query
     // from in here waits for that same lock forever (every later save would hang). Defer to the next tick.
-    c.auth.onAuthStateChange((_e, session) => { setTimeout(() => adoptSession(session), 0) })
+    // back from a "reset password" mail: Supabase signs them in for this one job, so keep the gate up for a new password
+    if (/type=recovery/.test(location.hash + location.search)) emit({ recovery: true })
+    // a mail link that failed (expired, already used, opened twice) comes back as #error=…: say so on the lock
+    const hp = new URLSearchParams(location.hash.replace(/^#/, ''))
+    if (hp.get('error_description') || hp.get('error_code')) { emit({ linkError: hp.get('error_code') || 'link' }); history.replaceState(null, '', location.pathname + location.search) }
+    c.auth.onAuthStateChange((e, session) => { if (e === 'PASSWORD_RECOVERY') emit({ recovery: true }); setTimeout(() => adoptSession(session), 0) })
   } catch (e) { emit({ ready: true, error: String(e?.message || e) }) }
 }
 async function adoptSession(session) {
@@ -113,7 +118,11 @@ async function adoptSession(session) {
     const r = await c.from('profiles').upsert(row).select().single()
     profile = r.data || row
   }
-  emit({ ready: true, user: { id: u.id, email: u.email }, profile })
+  // when this sign-in happened: the idle lock must not treat a fresh sign-in (password, magic link, reset link)
+  // as "came back after a long absence" just because the last activity stamp is old
+  const signedAt = Date.parse(u.last_sign_in_at || '') || 0
+  if (Date.now() - signedAt < 10 * 60 * 1000) { try { localStorage.setItem('learningHub.active', String(Date.now())) } catch { /* private mode */ } }
+  emit({ ready: true, user: { id: u.id, email: u.email, signedAt }, profile })
 }
 
 /** Demo sign-in: no password, just who you are and which hat you wear. */
@@ -131,6 +140,7 @@ export async function signIn({ email, password, name, role = 'learner', team = '
     : await c.auth.signInWithPassword({ email, password })
   if (r.error) return { ok: false, error: r.error.message }
   if (create && !r.data.session) return { ok: true, confirm: true }
+  try { localStorage.setItem('learningHub.active', String(Date.now())) } catch { /* private mode */ }
   return { ok: true }
 }
 export async function magicLink(email) {
@@ -139,6 +149,22 @@ export async function magicLink(email) {
   const r = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } })
   return r.error ? { ok: false, error: r.error.message } : { ok: true, sent: true }
 }
+/** Forgot password: mail a link that brings them back here to choose a new one. */
+export async function resetPassword(email) {
+  if (MODE === 'demo') return { ok: true }
+  const c = await sb()
+  const r = await c.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] })
+  return r.error ? { ok: false, error: r.error.message } : { ok: true }
+}
+/** Set the new password (only valid in the session the reset link opened). */
+export async function setNewPassword(password) {
+  if (MODE === 'demo') { emit({ recovery: false }); return { ok: true } }
+  const c = await sb()
+  const r = await c.auth.updateUser({ password })
+  if (r.error) return { ok: false, error: r.error.message }
+  return { ok: true }
+}
+export function endRecovery() { emit({ recovery: false }) }
 /** Send the sign-up confirmation mail again. */
 export async function resendConfirm(email) {
   if (MODE === 'demo') return { ok: true }

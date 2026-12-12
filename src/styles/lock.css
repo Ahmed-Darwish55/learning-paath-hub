@@ -297,3 +297,77 @@ html[data-motion=less] .ms-wait i { animation: none; opacity: 1; }
 .lk-dots.lots { gap: 2px; } .lk-dots.lots .lk-ch:not(.raw) { width: 4px; height: 4px; }
 .lk-stage:not(.is-broken) .lk-dots { overflow: hidden; }
 .lkg-idle { width: min(400px, 100%); margin: 0; }
+
+/* ======================================================================
+   v4 (12 Dec): the lock screen has its OWN identity — midnight ink + warm brass,
+   in both themes, different from the green platform inside. Background = VaultBg.
+   ====================================================================== */
+.lkg { --ink-0: #070b16; --ink-1: #0d1426; --ink-2: #141d36; --ink-3: #1c2746; --ink-line: #2a3760; --ink-text: #eef0f8; --ink-muted: #9aa4c4;
+  --brass-hi: #f0d79a; --brass: #c9a565; --brass-lo: #7d5f2c; --ok: #6fd3a0; --bad: #ff8b78; color-scheme: dark; }
+.lkg-bg, :root[data-theme=light] .lkg-bg { background: radial-gradient(90% 70% at 50% 38%, #18234a 0%, var(--ink-1) 45%, var(--ink-0) 100%); -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }
+.vb { position: absolute; inset: 0; perspective: 1400px; }
+.vb-tilt { position: absolute; left: 50%; top: 46%; width: max(118vh, 820px); aspect-ratio: 1; translate: -50% -50%; transform-style: preserve-3d; }
+.vb-dial { width: 100%; height: 100%; display: block; overflow: visible; }
+.vb-beam { position: absolute; left: 50%; top: -10%; width: min(900px, 120vw); height: 110%; translate: -50% 0; pointer-events: none;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(243,201,122,.10) 172deg, rgba(243,201,122,.16) 180deg, rgba(243,201,122,.10) 188deg, transparent 200deg);
+  filter: blur(18px); mix-blend-mode: screen; animation: vb-breathe 7s ease-in-out infinite; }
+@keyframes vb-breathe { 50% { opacity: .65 } }
+.vb-dust { position: absolute; inset: 0; pointer-events: none; }
+.vb-dust i { position: absolute; bottom: -10px; border-radius: 50%; background: #f3d79c; box-shadow: 0 0 6px #f3c97a; animation: vb-rise linear infinite; }
+@keyframes vb-rise { 0% { transform: translate(0, 0); opacity: 0 } 10% { opacity: 1 } 50% { transform: translate(24px, -55vh) } 90% { opacity: .8 } 100% { transform: translate(-12px, -110vh); opacity: 0 } }
+.vb-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(75% 65% at 50% 45%, transparent 40%, rgba(3,5,12,.75) 100%); }
+html[data-motion=less] .vb-beam, html[data-motion=less] .vb-dust i { animation: none; }
+@media (max-width: 599px) { .vb-tilt { width: 175vw; top: 38%; } }
+
+/* lock in midnight enamel with brass trim */
+.lkg .lk-body, :root[data-theme=light] .lkg .lk-body {
+  --text: var(--ink-text); --text-2: #c3c9de; --muted: var(--ink-muted); --sb-row-on: var(--ink-2); --sb-row-line: var(--ink-line);
+  background:
+    radial-gradient(120% 55% at 50% 0%, rgba(240,215,154,.10), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, rgba(0,0,0,.015) 2px 4px),
+    linear-gradient(180deg, #1d2847, #141c34 60%, #0f1529);
+  box-shadow: inset 0 1.5px 0 rgba(240,215,154,.18), inset 0 -2px 0 rgba(0,0,0,.4), inset 0 0 0 1.5px #2d3a63,
+    0 0 0 1px rgba(201,165,101,.25), 0 60px 120px -40px rgba(0,0,0,.9), 0 0 80px -20px rgba(243,201,122,.18); }
+.lkg .lk-body::before, .lkg .lk-body::after { background: radial-gradient(circle at 35% 30%, #f0d79a, #7d5f2c 70%); }
+.lkg .lk-h b { color: var(--ink-text); }
+.lkg .lk-h small, .lkg .lk-hint { color: var(--ink-muted); }
+.lkg .lk-f, .lkg .lk-well { background: #0b1122; fill: #0b1122; }
+.lkg .lk-f { box-shadow: inset 0 2px 6px rgba(0,0,0,.55), inset 0 0 0 1.5px #26325a, 0 1px 0 rgba(240,215,154,.06); }
+.lkg .lk-f:focus-within { box-shadow: inset 0 2px 6px rgba(0,0,0,.55), inset 0 0 0 1.5px var(--brass), 0 0 0 4px rgba(201,165,101,.16); }
+.lkg .lk-edge { stroke: #26325a; }
+.lkg .lk-box:focus-within .lk-edge { stroke: var(--brass); }
+.lkg .lk-f-ic, .lkg .lk-lead, .lkg .lk-ph, .lkg .lk-f-lab { color: #7d88ad; }
+.lkg .lk-f:focus-within .lk-f-ic, .lkg .lk-f.has .lk-f-ic, .lkg .lk-box:focus-within .lk-lead, .lkg .lk-f:focus-within .lk-f-lab, .lkg .lk-f.has .lk-f-lab { color: var(--brass-hi); }
+.lkg .lk-body input:not(.lk-input) { color: var(--ink-text); }
+.lkg .lk-body .seg2 { background: #0b1122; border-color: #26325a; }
+.lkg .lk-body .seg-ind { background: linear-gradient(180deg, #2f3d68, #243157); border-color: #3a4a7c; }
+.lkg .lk-body .seg-b { color: #8f9abd; } .lkg .lk-body .seg-b.on { color: #fff; }
+.lkg .lk-mute { background: #0b1122; border-color: #26325a; color: #8f9abd; }
+.lkg .lk-ch { background: var(--brass-hi); }
+.lkg .lk-caret { background: var(--brass-hi); }
+.lkg .lk-mail.ok { box-shadow: inset 0 2px 6px rgba(0,0,0,.55), inset 0 0 0 1.5px var(--ok); }
+.lkg .lk-mail-st { background: var(--ok); color: #06221a; }
+.lkg .lk-field.s3 .lk-edge, .lkg .is-ok .lk-edge, .lkg .is-unlocked .lk-edge { stroke: var(--ok); }
+.lkg .is-checking .lk-edge { stroke: var(--brass); }
+.lkg .lk-field.s3 .lk-hint { color: var(--ok); }
+.lkg .lk-hint.bad, .lkg .lk-field.s1 .lk-hint { color: var(--bad); }
+.lkg .lk-go { color: #1d1405; background: linear-gradient(180deg, #f3dca0, #c9a565 55%, #9b7a3f); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.25), 0 14px 30px -12px rgba(201,165,101,.55), 0 0 0 1px #7d5f2c; }
+.lkg .lk-go .ic { --icon-accent: #1d1405; color: #1d1405; }
+.lkg .lk-link, :root[data-theme=light] .lkg .lkg-alt { color: var(--brass-hi); background: rgba(13,20,38,.75); border-color: #3a4a7c; }
+.lkg-note, :root[data-theme=light] .lkg-note { color: var(--ink-muted); }
+.lkg-x { background: rgba(13,20,38,.75); border-color: #2d3a63; color: #dfe3f2; }
+.lkg .callout { --glass-solid-2: #0b1122; color: var(--ink-text); }
+/* checking: a pulsing brass bead, not a ✓ */
+.lk-ok.wait { background: none; box-shadow: none; }
+.lk-bead { width: 14px; height: 14px; border-radius: 50%; background: var(--brass-hi, #d9c27e); box-shadow: 0 0 0 0 rgba(240,215,154,.6); animation: lk-bead 1s ease-out infinite; }
+@keyframes lk-bead { 0% { box-shadow: 0 0 0 0 rgba(240,215,154,.6) } 100% { box-shadow: 0 0 0 14px rgba(240,215,154,0) } }
+.lkg .lk-ok:not(.wait) { background: var(--ok); color: #06221a; }
+.lk-forgot-link { align-self: flex-end; margin-top: -6px; background: none; border: 0; padding: 6px 2px; min-height: 32px; font: inherit; font-size: var(--fs-xs); font-weight: 700; color: var(--brass-hi, #d9c27e); cursor: pointer; text-decoration: underline; text-decoration-color: rgba(240,215,154,.35); text-underline-offset: 4px; }
+.lk-forgot-link:hover { text-decoration-color: currentColor; }
+.lk-solo { width: min(400px, 100%); }
+.lk-solo .lk-body { padding-top: 26px; }
+.lk-plate-ic { display: grid; place-items: center; color: #3e2b10; background: radial-gradient(circle at 38% 30%, #f6e0a6, #c9a565 45%, #5a4019); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.lk-plate-ic .ic { --icon-accent: #3e2b10; }
+.lk-steps { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; color: var(--ink-text, #e3e8e5); font-size: var(--fs-sm); }
+.lk-steps li::marker { color: var(--brass-hi, #d9c27e); font-weight: 800; }
+a.lk-go { text-decoration: none; }
