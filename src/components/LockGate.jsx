@@ -32,7 +32,7 @@ const HINTS = {
   strong: { ar: 'قوي. الطول بيكسب.', en: 'Strong. Length beats clever.' },
 }
 
-export default function LockGate({ title, sub, label, submitLabel, needStrong = false, onSubmit, onUnlocked, children, extra }) {
+export default function LockGate({ title, sub, label, submitLabel, needStrong = false, guard, onSubmit, onUnlocked, children, extra }) {
   const { p, lang } = useT()
   const [pw, setPw] = useState('')
   const [ids, setIds] = useState([])          // stable keys for each character (so new ones animate)
@@ -169,6 +169,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
   const submit = e => {
     e?.preventDefault()
     if (phase === 'checking' || phase === 'unlocked') return
+    if (guard && !guard()) return
     if (!pw) { breakField(p({ ar: 'اكتب الباسورد الأول.', en: 'Type your password first.' })); return }
     if (needStrong && st.lvl < 2) { breakField(); return }
     unlock()
@@ -211,7 +212,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
           <span className="lk-lab">{label || p({ ar: 'الباسورد', en: 'Password' })}</span>
           <span ref={box} className="lk-box" dir="ltr">
             <svg className="lk-frame" aria-hidden="true"><path ref={fill} className="lk-well" /><path ref={frame} className="lk-edge" /></svg>
-            <input ref={inp} className="lk-input" type="password" value={pw} onChange={onChange} autoComplete={needStrong ? 'new-password' : 'current-password'} aria-describedby="lk-hint" spellCheck={false} />
+            <input ref={inp} className="lk-input" type="password" value={pw} onChange={onChange} onFocus={() => { if (guard && !guard()) inp.current?.blur() }} autoComplete={needStrong ? 'new-password' : 'current-password'} aria-describedby="lk-hint" spellCheck={false} />
             <span ref={dots} className="lk-dots" aria-hidden="true">
               {ids.map((id, i) => <i key={id} className={'lk-ch' + (i === raw ? ' raw' : '')}>{i === raw ? pw[i] : ''}</i>)}
               <span className="lk-caret" />

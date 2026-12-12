@@ -171,3 +171,8 @@
 @media(max-width:899px){body:has(.study-dock) .bd-fab:not([data-custom]),body:has(.live-pill) .bd-fab:not([data-custom]){bottom:calc(var(--tabbar-h,64px) + 90px + env(safe-area-inset-bottom))}}
 html[data-motion=less] .bd-fab.tuck{translate:calc(var(--bd-out) * 54%) 0;opacity:1}
 @media(max-width:699px){.gm-lbl{font-size:22px;stroke-width:6}.gm-dl{font-size:38px}.gm-scale text{font-size:20px}.gm-p .gm-dot{transform:scale(1.35)}.gm-p.gm-on .gm-dot{transform:scale(1.55)}.gm-glyph{transform:scale(1.35)}}
+
+/* team: managers strip + promote action */
+.tm-mgrs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.tm-admin { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px dashed var(--line); }
+.tm-admin .btn { min-height: 44px; }

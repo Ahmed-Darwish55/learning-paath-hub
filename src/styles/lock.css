@@ -127,3 +127,70 @@ html[data-motion=less] .lk-ch, html[data-motion=less] .is-broken .lk-box { trans
 .lk-body { overflow: hidden; }
 .lk-shackle { overflow: visible; }
 .lk-shackle { width: 58%; }
+
+/* ---- email check: the field says if the address is right before the password opens ---- */
+.lk-pair:not(.one) { grid-template-columns: 1fr; }
+@media (min-width: 560px) { .lk-pair:not(.one) { grid-template-columns: .8fr 1.2fr; } }
+.lk-mail-in { position: relative; display: block; }
+.lk-mail-in input { padding-inline-end: 40px; }
+.lk-mail-st { position: absolute; right: 10px; top: calc(50% - 11px); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #17201b; background: #6fae7d; transform: scale(0); transition: transform .4s cubic-bezier(.34,1.56,.64,1), background .2s; }
+.lk-mail-st .ic { --icon-accent: currentColor; }
+.lk-mail.ok .lk-mail-st, .lk-mail.warn .lk-mail-st, .lk-mail.bad .lk-mail-st { transform: scale(1); }
+.lk-mail.warn .lk-mail-st { background: #b2a56a; }
+.lk-mail.bad .lk-mail-st { background: #ef8c7a; }
+.lk-body .lk-mail.ok input { border-color: #6fae7d; }
+.lk-body .lk-mail.warn input { border-color: #b2a56a; }
+.lk-body .lk-mail.bad input { border-color: #c8735f; }
+.lk-mail-hint { min-height: 1.3em; margin-top: -8px; font-size: var(--fs-2xs); color: #8f9995; }
+.lk-mail-hint:empty { display: none; }
+.lk-mail-hint.bad { color: #ef8c7a; }
+.lk-mail-hint.warn { color: #d6c98a; }
+.lk-mail-hint button { font: inherit; font-weight: 700; color: #e9dfa6; background: #3a3a26; border: 1px solid #5e5327; border-radius: 999px; padding: 2px 10px; min-height: 28px; cursor: pointer; }
+
+/* ---- MailSent: "check your inbox" (components/MailSent.jsx), same matte object as the lock ---- */
+.ms-stage { min-height: 0; padding-top: 24px; }
+.ms { width: min(440px, 100%); align-items: stretch; text-align: start; gap: 14px; }
+.ms-art { margin: -6px 0 -8px; }
+.ms-art svg { display: block; width: 100%; height: auto; max-height: 170px; overflow: visible; }
+.ms-trail { fill: none; stroke: #8d8048; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 5 8; }
+.ms-spark { fill: #b2a56a; }
+.ms-paper { fill: #e9ecea; stroke: #c9cfcb; stroke-width: 1.5; }
+.ms-flap { fill: none; stroke: #8f9995; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ms-fold { fill: none; stroke: #c1c8c4; stroke-width: 2; stroke-linecap: round; }
+.ms-badge circle { fill: #c8e64a; stroke: #262f2b; stroke-width: 3; }
+.ms-badge text { font: 800 14px/1 var(--font-display, sans-serif); fill: #1b2606; }
+.ms-tray path { fill: #343e3a; stroke: #4a5651; stroke-width: 1.5; }
+.ms-tray .ms-tray-hi { fill: none; stroke: #6c7772; stroke-width: 2; stroke-linecap: round; }
+.ms-h { padding-inline-end: 0; text-align: center; align-items: center; }
+.ms-to { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 12px; border-radius: 12px; background: #2c3531; border: 1.5px solid #3b4642; color: #b9c1bd; }
+[dir=rtl] .ms-to { padding: 4px 12px 4px 6px; }
+.ms-to bdi { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e3e8e5; font-weight: 600; text-align: start; }
+.ms-to button, .ms-again { font: inherit; font-size: var(--fs-xs); font-weight: 700; color: #d6c98a; background: none; border: 0; border-radius: 10px; min-height: 36px; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.ms-to button:hover, .ms-again:not(:disabled):hover { background: #343e3a; }
+.ms-again:disabled { color: #8f9995; cursor: default; }
+.ms-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: none; }
+.ms-steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: var(--fs-2xs); color: #b9c1bd; line-height: 1.5; }
+.ms-steps i { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--font-display, sans-serif); color: #e9dfa6; background: #3a3a26; border: 1.5px solid #5e5327; }
+.ms-steps li:first-child i { color: #1b2606; background: #c8e64a; border-color: #9fbb2e; }
+.ms-steps li + li::before { content: ''; position: absolute; top: 12px; inset-inline-end: calc(50% + 17px); width: calc(100% - 26px); border-top: 2px dashed #4a5651; }
+.ms-open { display: flex; flex-direction: column; gap: 8px; }
+.ms-open a { text-decoration: none; }
+.ms-open .lk-go { height: 52px; font-size: var(--fs-md, 16px); }
+.ms-open .lk-go:hover .ic, .ms-alt:hover .ic { transform: translate(2px, -2px); }
+.ms-open .ic { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.ms-alt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 14px; font-weight: 700; color: #e3e8e5; background: #2c3531; border: 1.5px solid #3b4642; }
+.ms-alt:hover { border-color: #8d8048; }
+.ms-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.75); flex: none; }
+.ms-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ms-wait { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); color: #b9c1bd; }
+.ms-wait i { width: 6px; height: 6px; border-radius: 50%; background: #c8e64a; animation: ms-dot 1.2s ease-in-out infinite; }
+.ms-wait i:nth-child(2) { animation-delay: .15s; } .ms-wait i:nth-child(3) { animation-delay: .3s; margin-inline-end: 4px; }
+@keyframes ms-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .45 } 30% { transform: translateY(-4px); opacity: 1 } }
+.ms-ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.ms-ring circle { fill: none; stroke: #3b4642; stroke-width: 2.5; }
+.ms-ring circle + circle { stroke: #b2a56a; stroke-dasharray: 50.3; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.ms-note { color: #8f9995; font-size: var(--fs-2xs); text-align: center; line-height: 1.6; }
+.ms-note.bad { color: #ef8c7a; }
+html[data-motion=less] .ms-wait i { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ms-wait i { animation: none; opacity: 1; } }
+.ms-env, .ms-badge, .ms-spark { transform-box: fill-box; transform-origin: 50% 50%; }

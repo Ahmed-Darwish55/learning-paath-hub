@@ -131,6 +131,21 @@ export async function magicLink(email) {
   const r = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } })
   return r.error ? { ok: false, error: r.error.message } : { ok: true, sent: true }
 }
+/** Send the sign-up confirmation mail again. */
+export async function resendConfirm(email) {
+  if (MODE === 'demo') return { ok: true }
+  const c = await sb()
+  const r = await c.auth.resend({ type: 'signup', email, options: { emailRedirectTo: location.href.split('#')[0] } })
+  return r.error ? { ok: false, error: r.error.message } : { ok: true }
+}
+/** Manager only (enforced by the guard_role trigger): change a teammate's role. */
+export async function setRole(id, role) {
+  if (MODE === 'demo') { demoSave(d => { const m = d.team.find(x => x.id === id); if (m) m.role = role }); return { ok: true } }
+  const c = await sb()
+  const r = await c.from('profiles').update({ role }).eq('id', id).select('role').single()
+  if (r.error) return { ok: false, error: r.error.message }
+  return r.data?.role === role ? { ok: true } : { ok: false, error: 'not allowed' }
+}
 export async function signOut() {
   if (MODE === 'demo') { demoSave(d => { d.me = null }); emit({ user: null, profile: null }); return }
   const c = await sb(); await c.auth.signOut(); emit({ user: null, profile: null })
