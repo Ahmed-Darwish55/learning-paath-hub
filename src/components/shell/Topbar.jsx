@@ -24,7 +24,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
         crumbs.push({ label: p(l.section.title), href: `#course-${c.id}~${l.section.id}` } )
         const done = isDone(store.state, c.id, l.id)
         slot = <>
-          <span className="tb-prog"><span className="muted num">{l.li + 1} / {l.section.lessons.length}</span><Bar value={(i + 1) / all.length} /></span>
+          <span className="tb-prog"><span className="muted num" title={p({ ar: `القسم ${l.si + 1}، درس ${l.li + 1}`, en: `Section ${l.si + 1}, lesson ${l.li + 1}` })}>{p({ ar: 'درس', en: 'Lesson' })} <bdi>{l.si + 1}.{l.li + 1}</bdi></span><Bar value={(i + 1) / all.length} /></span>
           <button type="button" className={'island-act' + (done ? ' ok' : '')} onClick={() => store.toggleDone(doneKey(c.id, l.id))} title={done ? t('done') : t('markDone')}><Icon name={done ? 'check-circle' : 'check'} size={16} /><span>{done ? t('done') : t('markDone')}</span></button>
         </>
       }

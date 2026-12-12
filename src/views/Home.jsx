@@ -66,7 +66,7 @@ export default function Home({ data, store }) {
           <span className="resume-t">
             <small className="resume-eyebrow">{res.fresh ? p({ ar: 'ابدأ رحلتك', en: 'Start your journey' }) : p({ ar: 'كمّل من حيث وقفت', en: 'Continue where you left off' })}</small>
             <b>{p({ ar: res.l.ar, en: res.l.title })}</b>
-            <small className="resume-meta"><bdi>{p(res.c.title)}</bdi><i aria-hidden="true">·</i><bdi>{p({ ar: `درس ${res.i + 1} من ${res.n}`, en: `Lesson ${res.i + 1} of ${res.n}` })}</bdi><i aria-hidden="true">·</i><bdi>{res.l.min} {t('minutes')}</bdi></small>
+            <small className="resume-meta"><bdi>{p(res.c.title)}</bdi><i aria-hidden="true">·</i><bdi>{p({ ar: `درس ${res.l.si + 1}.${res.l.li + 1}`, en: `Lesson ${res.l.si + 1}.${res.l.li + 1}` })}</bdi><i aria-hidden="true">·</i><bdi>{p({ ar: `${res.i + 1} من ${res.n} في الكورس`, en: `${res.i + 1} of ${res.n} in the course` })}</bdi><i aria-hidden="true">·</i><bdi>{res.l.min} {t('minutes')}</bdi></small>
           </span>
           <span className="resume-go" aria-hidden="true"><Icon name="chevron" size={20} className="ic-flip" /></span>
           <i className="resume-shine" aria-hidden="true" />
