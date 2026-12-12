@@ -243,3 +243,7 @@ html[data-motion=less] .jbar-stop.cur .jbar-dot { animation: none; }
 .lno { display: inline-block; min-width: 2.4em; margin-inline-end: 6px; padding: 0 5px; border-radius: 6px; font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); unicode-bidi: isolate; vertical-align: 1px; }
 .srow.on .lno, [aria-current='page'] .lno { color: var(--on-lime); background: var(--lime); border-color: var(--lime); }
 .lno-chip b { font-family: var(--mono); unicode-bidi: isolate; }
+/* section prefix inside the lesson counter: 2.|2 / 9 (same face as the flip digits) */
+.lc-num { display: inline-flex; flex-direction: row; align-items: baseline; direction: ltr; }
+.lc-sec { margin-right: 1px; }
+.lc-step .lc-num { min-width: 64px; justify-content: center; } .lc-step .lc-num .lc-flip { min-width: 0; }

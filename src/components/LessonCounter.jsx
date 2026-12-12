@@ -29,7 +29,7 @@ function Flip({ value, className = '' }) {
   return <b ref={el} className={'lc-flip ' + className}>{shown}</b>
 }
 
-function Panel({ lessons, index, label, onGo, close }) {
+function Panel({ lessons, index, label, onGo, close, sec }) {
   const { p } = useT()
   const [pick, setPick] = useState(index)
   const n = lessons.length
@@ -50,7 +50,7 @@ function Panel({ lessons, index, label, onGo, close }) {
       <span className="lc-cap">{p({ ar: 'الدرس', en: 'Lesson' })}</span>
       <div className="lc-step" dir="ltr">
         <button type="button" onClick={e => step(-1, e)} aria-label={p({ ar: 'أقل', en: 'Less' })}>−</button>
-        <Flip value={f2(pick + 1)} className="num" />
+        <span className="lc-num" dir="ltr">{sec ? <span className="lc-flip lc-sec num">{sec}.</span> : null}<Flip value={sec ? String(pick + 1) : f2(pick + 1)} className="num" /></span>
         <button type="button" onClick={e => step(1, e)} aria-label={p({ ar: 'أكثر', en: 'More' })}>+</button>
       </div>
       <button type="button" className="lc-go" onClick={go}>{p({ ar: 'انتقال', en: 'Go' })}</button>
@@ -61,15 +61,16 @@ function Panel({ lessons, index, label, onGo, close }) {
   </div>
 }
 
-function PillFace({ index, n, label }) {
+function PillFace({ index, n, label, sec }) {
   return <>
     <svg className="lc-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="9" pathLength="1" style={{ strokeDashoffset: 1 - (index + 1) / n }} /></svg>
-    <span className="lc-count num" dir="ltr"><Flip value={f2(index + 1)} /><small>/ {f2(n)}</small></span>
+    <span className="lc-count num" dir="ltr"><span className="lc-num" dir="ltr">{sec ? <span className="lc-flip lc-sec">{sec}.</span> : null}<Flip value={sec ? String(index + 1) : f2(index + 1)} /></span><small>/ {sec ? n : f2(n)}</small></span>
     <span className="lc-label">{label}</span>
   </>
 }
 
-export default function LessonCounter({ lessons, index, label, onGo }) {
+/** `sec` (optional) = section number: the face then reads 2.2 / 9, the hub-wide lesson number (section.lesson). */
+export default function LessonCounter({ lessons, index, label, onGo, sec }) {
   const { p } = useT()
   const n = lessons.length
   const root = useRef(), pillRef = useRef(), panel = useRef(), prev = useRef(index), tl = useRef(null)
@@ -156,12 +157,12 @@ export default function LessonCounter({ lessons, index, label, onGo }) {
   return <div ref={root} className={'lc' + (open ? ' is-open' : '')} role="group" aria-label={label}>
     <button type="button" className="lc-nav prev" onClick={e => move(-1, e)} disabled={index <= 0} aria-label={p({ ar: 'الدرس اللي قبله', en: 'Previous lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
     <button ref={pillRef} type="button" className={'lc-pill' + (mounted ? ' away' : '')} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close(true) : show())} title={p({ ar: 'اختار درس بالرقم', en: 'Pick a lesson by number' })}>
-      <PillFace index={index} n={n} label={label} />
+      <PillFace index={index} n={n} label={label} sec={sec} />
     </button>
     <button type="button" className="lc-nav next" onClick={e => move(1, e)} disabled={index >= n - 1} aria-label={p({ ar: 'الدرس اللي بعده', en: 'Next lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
     {mounted && <div ref={panel} className="lc-pop" role="dialog" aria-label={p({ ar: 'اختار الدرس', en: 'Pick a lesson' })}>
-      <button type="button" className="lc-pop-head" aria-expanded="true" onClick={() => close(true)} title={p({ ar: 'اقفل', en: 'Close' })}><PillFace index={index} n={n} label={label} /><i className="lc-x" aria-hidden="true"><Icon name="close" size={14} /></i></button>
-      <div className="lc-pop-body"><Panel lessons={lessons} index={index} label={label} onGo={onGo} close={close} /></div>
+      <button type="button" className="lc-pop-head" aria-expanded="true" onClick={() => close(true)} title={p({ ar: 'اقفل', en: 'Close' })}><PillFace index={index} n={n} label={label} sec={sec} /><i className="lc-x" aria-hidden="true"><Icon name="close" size={14} /></i></button>
+      <div className="lc-pop-body"><Panel lessons={lessons} index={index} label={label} onGo={onGo} close={close} sec={sec} /></div>
     </div>}
   </div>
 }
