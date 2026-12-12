@@ -127,6 +127,7 @@ async function adoptSession(session) {
 
 /** Demo sign-in: no password, just who you are and which hat you wear. */
 export async function signIn({ email, password, name, role = 'learner', team = 'default', create = false }) {
+  email = String(email || '').trim().toLowerCase() // a trailing space or a capital from the phone keyboard must not read as "wrong password"
   if (MODE === 'demo') {
     const me = { id: 'me', email: email || 'me@demo.team', name: name || (email || 'me').split('@')[0], role, team, seed: false }
     demoSave(d => { d.me = me })
@@ -151,6 +152,7 @@ export async function magicLink(email) {
 }
 /** Forgot password: mail a link that brings them back here to choose a new one. */
 export async function resetPassword(email) {
+  email = String(email || '').trim().toLowerCase()
   if (MODE === 'demo') return { ok: true }
   const c = await sb()
   const r = await c.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] })
