@@ -12,6 +12,35 @@ import { openSide, isMobile } from '../../lib/studyMode.js'
 
 const BASE = import.meta.env.BASE_URL || './'
 
+/* ------------------------------------------------------------------ shots
+ * Several video frames for one stop: a big frame with its caption, numbered thumbs under it,
+ * and prev/next. The new frame slides + unblurs in so the change reads as a step forward. */
+function Shots({ shots }) {
+  const { p } = useT()
+  const [i, setI] = useState(0)
+  const fig = useRef()
+  const go = n => {
+    const k = (n + shots.length) % shots.length
+    if (k === i) return
+    sfx.ping()
+    const dir = k > i ? 1 : -1
+    setI(k)
+    if (!reduce() && fig.current) gsap.fromTo(fig.current, { x: 24 * dir * (document.dir === 'rtl' ? -1 : 1), opacity: 0, filter: 'blur(6px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.45, ease: 'power3.out' })
+  }
+  const s = shots[i]
+  return <div className="shots">
+    <figure className="step-img shot-main" ref={fig}>
+      <img src={BASE + s.img} alt={s.cap ? p(s.cap) : ''} loading="lazy" />
+      <figcaption><span className="shot-n num">{i + 1}/{shots.length}</span>{s.cap && <Rich text={p(s.cap)} />}</figcaption>
+    </figure>
+    <div className="shot-nav">
+      <button className="ibtn round" onClick={() => go(i - 1)} aria-label={p({ ar: 'اللي قبلها', en: 'Previous' })}><Icon name="chevron" size={16} className="ic-prev" /></button>
+      <div className="shot-thumbs">{shots.map((x, k) => <button key={k} className={'shot-th' + (k === i ? ' on' : '')} onClick={() => go(k)} aria-label={String(k + 1)}><img src={BASE + x.img} alt="" loading="lazy" /><b className="num">{k + 1}</b></button>)}</div>
+      <button className="ibtn round" onClick={() => go(i + 1)} aria-label={p({ ar: 'اللي بعدها', en: 'Next' })}><Icon name="chevron" size={16} className="ic-next" /></button>
+    </div>
+  </div>
+}
+
 /* ------------------------------------------------------------------ jelly collapse
  * Height opens with a soft elastic overshoot and the content blurs in, like the Apple menu:
  * the card "pours" open instead of snapping. Closing is the reverse, quicker. */
@@ -139,6 +168,7 @@ export function Chapter({ ch, i, n, status, open, onToggle, onPass, videoUrl, re
         {status === 'locked' && <p className="jpeek"><Icon name="info" size={16} />{p({ ar: 'بتتفرج على محطة لسه ماوصلتلهاش. ممكن تقراها، بس الأحسن تمشي بالترتيب.', en: 'You are peeking ahead. Fine to read, but going in order works best.' })}</p>}
         {ch.body && <Blocks items={p(ch.body)} />}
         {ch.img && <figure className="step-img"><img src={BASE + ch.img} alt={ch.cap ? p(ch.cap) : ''} loading="lazy" />{ch.cap && <figcaption>{p(ch.cap)}</figcaption>}</figure>}
+        {ch.shots?.length > 0 && <Shots shots={ch.shots} />}
         {ch.cmds?.length > 0 && <Terminal cmds={ch.cmds} typing={false} />}
         {ch.tip && <div className="jnote tip"><Icon name="bulb" size={18} /><div><b>{p({ ar: 'نصيحة', en: 'Tip' })}</b><span><Rich text={p(ch.tip)} /></span></div></div>}
         {ch.warn && <div className="jnote warn"><Icon name="warning" size={18} /><div><b>{p({ ar: 'خلّي بالك', en: 'Watch out' })}</b><span><Rich text={p(ch.warn)} /></span></div></div>}

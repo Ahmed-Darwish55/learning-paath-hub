@@ -29,11 +29,14 @@ export function lessonsOf(course) {
   ;(course.sections || []).forEach((s, si) => s.lessons.forEach((l, li) => out.push({ ...l, section: s, si, li })))
   return out
 }
-export const lessonUrl = (course, l) => (course.lectureUrl && l.lec ? course.lectureUrl + l.lec : course.url)
+/** A lesson may point at its own video (e.g. a YouTube bonus) via `video`; otherwise the course's Udemy lecture. */
+export const lessonUrl = (course, l) => (l.video ? l.video : course.lectureUrl && l.lec ? course.lectureUrl + l.lec : course.url)
 
 /** Udemy lecture link that starts the video at "m:ss" (Udemy honours ?start=<seconds>). */
 export const atUrl = (course, l, at) => {
   const u = lessonUrl(course, l); if (!at) return u
   const [m, s] = String(at).split(':').map(Number)
-  return u + (u.includes('?') ? '&' : '?') + 'start=' + ((m || 0) * 60 + (s || 0))
+  const sec = (m || 0) * 60 + (s || 0)
+  const key = /youtube\.com|youtu\.be/.test(u) ? 't' : 'start'
+  return u + (u.includes('?') ? '&' : '?') + key + '=' + sec
 }

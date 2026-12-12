@@ -205,3 +205,20 @@ html[data-motion=less] .jbar-stop.cur .jbar-dot { animation: none; }
   .whereami li { white-space: nowrap; }
 }
 @media (max-width: 899px) { .jbar { background: color-mix(in srgb, var(--bg) 94%, transparent) !important; box-shadow: var(--shadow-2); } }
+
+/* ---------- shots: several video frames inside one stop ---------- */
+.shots { display: grid; gap: 10px; margin: 4px 0 0; }
+.shots .shot-main img { aspect-ratio: 16 / 9; object-fit: contain; background: var(--glass-solid-2); max-height: 420px; }
+.shots .shot-main figcaption { display: flex; gap: 10px; align-items: baseline; }
+.shot-n { flex: none; font-weight: 700; color: var(--accent-ink, var(--text)); background: color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 999px; padding: 1px 8px; font-size: var(--fs-xs); }
+.shot-nav { display: flex; align-items: center; gap: 8px; }
+.shot-thumbs { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.shot-th { position: relative; flex: none; width: 78px; aspect-ratio: 16 / 9; border-radius: var(--r-sm, 8px); overflow: hidden; border: 1.5px solid var(--line); padding: 0; background: var(--glass-solid-2); cursor: pointer; opacity: .65; transition: opacity .25s, transform .35s cubic-bezier(.34,1.56,.64,1), border-color .25s; }
+.shot-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shot-th b { position: absolute; inset-inline-start: 3px; bottom: 3px; font-size: 10px; line-height: 1; color: var(--text); background: var(--glass-solid-2); border-radius: 6px; padding: 2px 4px; }
+.shot-th:hover { opacity: .9; transform: translateY(-2px); }
+.shot-th.on { opacity: 1; border-color: var(--accent); transform: translateY(-2px); }
+.ic-prev { transform: scaleX(-1); }
+[dir=rtl] .ic-prev { transform: none; }
+[dir=rtl] .ic-next { transform: scaleX(-1); }
+@media (max-width: 599px) { .shot-th { width: 64px; } }

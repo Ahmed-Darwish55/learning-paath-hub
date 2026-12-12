@@ -60,7 +60,7 @@ export default function LessonView({ data, store, route }) {
             : <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>}
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
-            <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{t('openUdemy')}</JellyItem>
+            <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{l.video ? p({ ar: 'افتح الفيديو', en: 'Open video' }) : t('openUdemy')}</JellyItem>
             <JellyItem icon="quiz" as="a" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} · {p(sec.title)}</JellyItem>
             <JellyItem icon="edit" as="a" href={'#notes-' + c.id}>{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</JellyItem>
             <JellyItem icon="calendar" as="a" href="#plan">{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</JellyItem>

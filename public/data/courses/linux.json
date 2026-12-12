@@ -4954,6 +4954,1514 @@
        }
       }
      ]
+    },
+    {
+     "id": "l-1-7",
+     "min": 17,
+     "bonus": true,
+     "video": "https://www.youtube.com/watch?v=yJeDV34GzqI",
+     "title": "BONUS: Dual boot Ubuntu alongside Windows",
+     "ar": "إضافي: Ubuntu جنب Windows على نفس الجهاز",
+     "setup": [
+      "ubuntu-iso",
+      "boot-usb"
+     ],
+     "learn": {
+      "ar": [
+       "تجهّز Windows قبل أي حاجة: backup و UEFI و BitLocker",
+       "تفضّي مساحة لـ Ubuntu بـ Disk Management",
+       "تكتب الـ ISO على فلاشة بـ balenaEtcher",
+       "تشغّل الجهاز من الفلاشة (Advanced startup أو الـ BIOS)",
+       "تقسّم الهارد صح في المثبّت من غير ما تلمس Windows",
+       "تختار بين Ubuntu و Windows من GRUB كل مرة تفتح"
+      ],
+      "en": [
+       "Prepare Windows first: backup, UEFI, BitLocker",
+       "Free space for Ubuntu in Disk Management",
+       "Write the ISO to USB with balenaEtcher",
+       "Boot from the USB (Advanced startup or BIOS)",
+       "Partition correctly in the installer without touching Windows",
+       "Pick Ubuntu or Windows from GRUB on every boot"
+      ]
+     },
+     "chapters": [
+      {
+       "id": "c1",
+       "at": "0:00",
+       "t": {
+        "ar": "قبل ما تبدأ: جهّز Windows",
+        "en": "Before you start: prepare Windows"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "يعني إيه dual boot؟",
+          "items": [
+           {
+            "t": "نظامين على جهاز واحد",
+            "d": "Windows و Ubuntu على نفس الهارد، وكل مرة تفتح الجهاز تختار."
+           },
+           {
+            "t": "مش VirtualBox",
+            "d": "هنا Ubuntu شغّال على الجهاز الحقيقي بكل قوته."
+           }
+          ]
+         },
+         {
+          "lead": "4 حاجات قبل أي خطوة:",
+          "items": [
+           {
+            "t": "Backup",
+            "d": "المدرّس بيشدد: أي غلطة في التقسيم ممكن تمسح الداتا. خد نسخة من ملفاتك المهمة."
+           },
+           {
+            "t": "UEFI ولا Legacy؟",
+            "d": "اكتب msinfo32 في Start، وبص على BIOS Mode. الفيديو كله على UEFI."
+           },
+           {
+            "t": "BitLocker",
+            "d": "لو الهارد مشفّر، اعمل Suspend protection الأول، وخلي الـ recovery key معاك."
+           },
+           {
+            "t": "Fast Startup",
+            "d": "اقفلها من Control Panel ← Power Options. بتسيب Windows نص مقفول وبتلخبط Linux."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "What is dual boot?",
+          "items": [
+           {
+            "t": "Two systems, one PC",
+            "d": "Windows and Ubuntu on the same disk; you choose at every start."
+           },
+           {
+            "t": "Not VirtualBox",
+            "d": "Ubuntu runs on the real hardware at full power."
+           }
+          ]
+         },
+         {
+          "lead": "4 things before any step:",
+          "items": [
+           {
+            "t": "Backup",
+            "d": "He insists: a partitioning mistake can wipe data. Back up what matters."
+           },
+           {
+            "t": "UEFI or Legacy?",
+            "d": "Type msinfo32 in Start and read BIOS Mode. The video is all UEFI."
+           },
+           {
+            "t": "BitLocker",
+            "d": "If the disk is encrypted, Suspend protection first and keep the recovery key."
+           },
+           {
+            "t": "Fast Startup",
+            "d": "Turn it off in Control Panel → Power Options. It leaves Windows half-shut and confuses Linux."
+           }
+          ]
+         }
+        ]
+       },
+       "cmds": [
+        {
+         "c": "msinfo32",
+         "ar": "اكتبه في Start: شوف BIOS Mode",
+         "en": "Type in Start: check BIOS Mode"
+        },
+        {
+         "c": "manage-bde -status",
+         "ar": "في CMD كـ Admin: الهارد مشفّر بـ BitLocker؟",
+         "en": "Admin CMD: is BitLocker on?"
+        }
+       ],
+       "check": {
+        "q": {
+         "ar": "أول حاجة قبل ما تلمس التقسيم؟",
+         "en": "First thing before touching partitions?"
+        },
+        "o": {
+         "ar": [
+          "تنزّل Ubuntu",
+          "تاخد backup لملفاتك",
+          "تدخل الـ BIOS"
+         ],
+         "en": [
+          "Download Ubuntu",
+          "Back up your files",
+          "Enter the BIOS"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c2",
+       "at": "0:25",
+       "t": {
+        "ar": "فضّي مكان: Shrink Volume",
+        "en": "Make room: Shrink Volume"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "من جوه Windows:",
+          "items": [
+           {
+            "t": "1. افتح Disk Management",
+            "d": "اكتب disk manage في Start، واختار Create and format hard disk partitions."
+           },
+           {
+            "t": "2. لاقي C:",
+            "d": "على Disk 0. عنده 64GB، والـ Recovery و EFI جنبه."
+           },
+           {
+            "t": "3. كليك يمين على C:",
+            "d": "واختار Shrink Volume."
+           },
+           {
+            "t": "4. اكتب المساحة بالـ MB",
+            "d": "عرض عليه 43GB كحد أقصى. خد 32000 بس علشان Windows مايتخنقش."
+           },
+           {
+            "t": "5. Shrink",
+            "d": "هيظهر جزء أسود اسمه Unallocated: ده مكان Ubuntu."
+           }
+          ]
+         },
+         {
+          "lead": "قد إيه؟",
+          "items": [
+           {
+            "t": "أقل حاجة",
+            "d": "8GB."
+           },
+           {
+            "t": "المدرّس بينصح",
+            "d": "32GB أو أكتر."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "Inside Windows:",
+          "items": [
+           {
+            "t": "1. Open Disk Management",
+            "d": "Type disk manage in Start, pick Create and format hard disk partitions."
+           },
+           {
+            "t": "2. Find C:",
+            "d": "On Disk 0. His is 64GB, with Recovery and EFI beside it."
+           },
+           {
+            "t": "3. Right-click C:",
+            "d": "Choose Shrink Volume."
+           },
+           {
+            "t": "4. Enter the size in MB",
+            "d": "It offered 43GB max. He took 32000 so Windows isn't starved."
+           },
+           {
+            "t": "5. Shrink",
+            "d": "A black Unallocated block appears: Ubuntu's space."
+           }
+          ]
+         },
+         {
+          "lead": "How much?",
+          "items": [
+           {
+            "t": "Minimum",
+            "d": "8GB."
+           },
+           {
+            "t": "He recommends",
+            "d": "32GB or more."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/01-search-disk-management.webp",
+         "cap": {
+          "ar": "اكتب disk manage في Start.",
+          "en": "Type disk manage in Start."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/02-disk-management.webp",
+         "cap": {
+          "ar": "Disk 0: Recovery، الـ EFI (99MB)، وبعدين C:.",
+          "en": "Disk 0: Recovery, EFI (99MB), then C:."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/03-shrink-c.webp",
+         "cap": {
+          "ar": "Shrink C: اكتب المساحة اللي هتاخدها بالـ MB.",
+          "en": "Shrink C: enter the amount to take, in MB."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/04-unallocated.webp",
+         "cap": {
+          "ar": "C: بقى 32GB، وجنبه 31.25GB Unallocated (أسود).",
+          "en": "C: is now 32GB, next to 31.25GB Unallocated (black)."
+         }
+        }
+       ],
+       "check": {
+        "q": {
+         "ar": "بعد الـ Shrink، المساحة الجديدة بتظهر إزاي؟",
+         "en": "After Shrink, how does the new space show?"
+        },
+        "o": {
+         "ar": [
+          "drive جديد D:",
+          "جزء أسود Unallocated",
+          "مش بتظهر"
+         ],
+         "en": [
+          "A new D: drive",
+          "A black Unallocated block",
+          "It doesn't"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c3",
+       "at": "2:38",
+       "t": {
+        "ar": "حيلة: علّم المساحة بـ FAT32",
+        "en": "Trick: label the space as FAT32"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "ليه؟",
+          "items": [
+           {
+            "t": "المشكلة",
+            "d": "في مثبّت Ubuntu Server الـ Unallocated ممكن يبقى صعب تلاقيه."
+           },
+           {
+            "t": "الحل",
+            "d": "اعمله volume مؤقت بـ FAT32، فيظهر في المثبّت partition واضح بحجمه."
+           }
+          ]
+         },
+         {
+          "lead": "الخطوات:",
+          "items": [
+           {
+            "t": "1",
+            "d": "كليك يمين على Unallocated ← New Simple Volume."
+           },
+           {
+            "t": "2",
+            "d": "خد المساحة كلها."
+           },
+           {
+            "t": "3",
+            "d": "Do not assign a drive letter. مش محتاجه في Windows."
+           },
+           {
+            "t": "4",
+            "d": "File system = FAT32. الباقي زي ما هو، والاسم مش مهم."
+           },
+           {
+            "t": "5",
+            "d": "Finish. هيظهر NEW VOLUME بـ FAT32."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "Why?",
+          "items": [
+           {
+            "t": "Problem",
+            "d": "In the Ubuntu Server installer, Unallocated can be hard to spot."
+           },
+           {
+            "t": "Fix",
+            "d": "Make it a temporary FAT32 volume so it shows as a clear partition."
+           }
+          ]
+         },
+         {
+          "lead": "Steps:",
+          "items": [
+           {
+            "t": "1",
+            "d": "Right-click Unallocated → New Simple Volume."
+           },
+           {
+            "t": "2",
+            "d": "Use all the space."
+           },
+           {
+            "t": "3",
+            "d": "Do not assign a drive letter. Windows doesn't need it."
+           },
+           {
+            "t": "4",
+            "d": "File system = FAT32. Rest default; the label doesn't matter."
+           },
+           {
+            "t": "5",
+            "d": "Finish. NEW VOLUME (FAT32) appears."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/05-format-wizard.webp",
+         "cap": {
+          "ar": "Format Partition: غيّر NTFS لـ FAT32.",
+          "en": "Format Partition: change NTFS to FAT32."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/06-fat32-volume.webp",
+         "cap": {
+          "ar": "النتيجة: NEW VOLUME بـ FAT32، حجمه 31.25GB.",
+          "en": "Result: NEW VOLUME, FAT32, 31.25GB."
+         }
+        }
+       ],
+       "tip": {
+        "ar": "لو هتسطّب Ubuntu Desktop مش Server، الخطوة دي مش لازمة: المثبّت بيدّيك اختيار Install alongside Windows.",
+        "en": "Installing Ubuntu Desktop instead of Server? Skip this: its installer offers Install alongside Windows."
+       },
+       "check": {
+        "q": {
+         "ar": "ليه FAT32 هنا؟",
+         "en": "Why FAT32 here?"
+        },
+        "o": {
+         "ar": [
+          "علشان Ubuntu هيشتغل عليه FAT32",
+          "علامة مؤقتة تخلي المساحة واضحة في المثبّت",
+          "علشان Windows يقدر يقراه"
+         ],
+         "en": [
+          "Ubuntu will run on FAT32",
+          "A temporary marker so the space is easy to find",
+          "So Windows can read it"
+         ]
+        },
+        "a": 1,
+        "why": {
+         "ar": "المثبّت هيعمل عليه format لـ ext4 بعد كده.",
+         "en": "The installer reformats it as ext4 later."
+        }
+       }
+      },
+      {
+       "id": "c4",
+       "at": "3:42",
+       "t": {
+        "ar": "نزّل ISO واكتبه على فلاشة",
+        "en": "Download the ISO and write the USB"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "الـ ISO:",
+          "items": [
+           {
+            "t": "ubuntu.com/download",
+            "d": "Ubuntu Server ← نسخة LTS. الفيديو 20.04، النهارده 24.04 LTS."
+           },
+           {
+            "t": "64-bit",
+            "d": "أغلب الأجهزة الحديثة كده."
+           }
+          ]
+         },
+         {
+          "lead": "balenaEtcher (3 خطوات):",
+          "items": [
+           {
+            "t": "Flash from file",
+            "d": "اختار الـ ISO."
+           },
+           {
+            "t": "Select target",
+            "d": "اختار الفلاشة. كل اللي عليها هيتمسح."
+           },
+           {
+            "t": "Flash!",
+            "d": "وافق على رسالة Admin (Yes) واستنى لحد ما يخلص، وبعدين Exit."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "The ISO:",
+          "items": [
+           {
+            "t": "ubuntu.com/download",
+            "d": "Ubuntu Server → LTS. Video: 20.04; today 24.04 LTS."
+           },
+           {
+            "t": "64-bit",
+            "d": "Most modern PCs."
+           }
+          ]
+         },
+         {
+          "lead": "balenaEtcher (3 steps):",
+          "items": [
+           {
+            "t": "Flash from file",
+            "d": "Pick the ISO."
+           },
+           {
+            "t": "Select target",
+            "d": "Pick the USB. Everything on it is erased."
+           },
+           {
+            "t": "Flash!",
+            "d": "Accept the admin prompt (Yes), wait, then Exit."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/07-download-server.webp",
+         "cap": {
+          "ar": "ubuntu.com ← Download ← Ubuntu Server LTS.",
+          "en": "ubuntu.com → Download → Ubuntu Server LTS."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/08-etcher-drive.webp",
+         "cap": {
+          "ar": "Select a Drive: اتأكد إنها الفلاشة الصح.",
+          "en": "Select a Drive: make sure it's the right stick."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/09-etcher-admin.webp",
+         "cap": {
+          "ar": "Flash بيطلب صلاحية Admin: Yes.",
+          "en": "Flash asks for admin rights: Yes."
+         }
+        }
+       ],
+       "warn": {
+        "ar": "لو فيه أكتر من فلاشة أو هارد خارجي متوصّل، شيلهم. Etcher بيمسح الـ target كله.",
+        "en": "Unplug other USB drives. Etcher wipes the whole target."
+       },
+       "tip": {
+        "ar": "Rufus بيعمل نفس الشغل، وموجود في كارت الأدوات فوق.",
+        "en": "Rufus does the same job; it's in the tools card above."
+       },
+       "check": {
+        "q": {
+         "ar": "في Etcher اخترت الهارد الخارجي بالغلط بدل الفلاشة. يحصل إيه؟",
+         "en": "You picked the external disk instead of the USB in Etcher. Result?"
+        },
+        "o": {
+         "ar": [
+          "مفيش مشكلة",
+          "كل الداتا اللي عليه تتمسح"
+         ],
+         "en": [
+          "No problem",
+          "All its data is erased"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c5",
+       "at": "5:47",
+       "t": {
+        "ar": "شغّل الجهاز من الفلاشة",
+        "en": "Boot from the USB"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "طريقة 1 (من Windows، الأسهل):",
+          "items": [
+           {
+            "t": "1",
+            "d": "اكتب boot في Start ← Change advanced startup options."
+           },
+           {
+            "t": "2",
+            "d": "Restart now."
+           },
+           {
+            "t": "3",
+            "d": "Use a device ← اختار الفلاشة."
+           }
+          ]
+         },
+         {
+          "lead": "طريقة 2 (من الـ BIOS):",
+          "items": [
+           {
+            "t": "1",
+            "d": "الفلاشة متوصّلة، اعمل restart."
+           },
+           {
+            "t": "2",
+            "d": "اضغط F2 أو Delete كذا مرة أول ما الجهاز يفتح. المفتاح بيختلف حسب الشركة (F10، F12، Esc)."
+           },
+           {
+            "t": "3",
+            "d": "Boot Menu (F8 عنده) ← اختار UEFI: اسم الفلاشة."
+           },
+           {
+            "t": "أو",
+            "d": "Advanced Mode (F7) ← تاب Boot ← Boot Option #1 = UEFI: الفلاشة."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "Way 1 (from Windows, easiest):",
+          "items": [
+           {
+            "t": "1",
+            "d": "Type boot in Start → Change advanced startup options."
+           },
+           {
+            "t": "2",
+            "d": "Restart now."
+           },
+           {
+            "t": "3",
+            "d": "Use a device → pick the USB."
+           }
+          ]
+         },
+         {
+          "lead": "Way 2 (BIOS):",
+          "items": [
+           {
+            "t": "1",
+            "d": "USB plugged in, restart."
+           },
+           {
+            "t": "2",
+            "d": "Tap F2 or Delete as it starts. The key varies by maker (F10, F12, Esc)."
+           },
+           {
+            "t": "3",
+            "d": "Boot Menu (his F8) → UEFI: your USB."
+           },
+           {
+            "t": "Or",
+            "d": "Advanced Mode (F7) → Boot tab → Boot Option #1 = UEFI: the USB."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/10-advanced-startup.webp",
+         "cap": {
+          "ar": "طريقة 1: boot في Start ← Change advanced startup options.",
+          "en": "Way 1: boot in Start → Change advanced startup options."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/11-bios-ez.webp",
+         "cap": {
+          "ar": "طريقة 2: شاشة UEFI BIOS (ASUS، EZ Mode).",
+          "en": "Way 2: the UEFI BIOS screen (ASUS, EZ Mode)."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/12-boot-order.webp",
+         "cap": {
+          "ar": "Boot ← Boot Option #1 = UEFI: الفلاشة.",
+          "en": "Boot → Boot Option #1 = UEFI: the USB."
+         }
+        }
+       ],
+       "check": {
+        "q": {
+         "ar": "في Boot Option #1 تختار إيه؟",
+         "en": "What goes in Boot Option #1?"
+        },
+        "o": {
+         "ar": [
+          "Windows Boot Manager",
+          "UEFI: الفلاشة",
+          "الهارد"
+         ],
+         "en": [
+          "Windows Boot Manager",
+          "UEFI: the USB",
+          "The internal disk"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c6",
+       "at": "8:28",
+       "t": {
+        "ar": "Secure Boot و Fast Boot، والحفظ",
+        "en": "Secure Boot, Fast Boot, and save"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "اللي عمله في الفيديو:",
+          "items": [
+           {
+            "t": "Secure Boot",
+            "d": "OS Type = Other OS، وده بيقفل Secure Boot عنده."
+           },
+           {
+            "t": "Fast Boot",
+            "d": "قفله."
+           },
+           {
+            "t": "ليه؟",
+            "d": "من غيرهم الجهاز ممكن يتجاهل الفلاشة ويفتح Windows على طول."
+           },
+           {
+            "t": "Exit ← Save Changes & Reset",
+            "d": "يحفظ ويعمل restart على المثبّت."
+           }
+          ]
+         },
+         {
+          "lead": "النهارده:",
+          "items": [
+           {
+            "t": "Ubuntu بيدعم Secure Boot",
+            "d": "غالبًا هيشتغل وهو مفتوح. اقفله بس لو الفلاشة مابتفتحش."
+           },
+           {
+            "t": "BitLocker",
+            "d": "تغيير Secure Boot ممكن يخلي Windows يطلب الـ recovery key. علشان كده عملنا Suspend الأول."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "What he did:",
+          "items": [
+           {
+            "t": "Secure Boot",
+            "d": "OS Type = Other OS, which disables it on his board."
+           },
+           {
+            "t": "Fast Boot",
+            "d": "Off."
+           },
+           {
+            "t": "Why",
+            "d": "Otherwise the PC may skip the USB and start Windows."
+           },
+           {
+            "t": "Exit → Save Changes & Reset",
+            "d": "Saves and restarts into the installer."
+           }
+          ]
+         },
+         {
+          "lead": "Today:",
+          "items": [
+           {
+            "t": "Ubuntu supports Secure Boot",
+            "d": "Usually boots with it on. Disable only if the USB won't start."
+           },
+           {
+            "t": "BitLocker",
+            "d": "Changing Secure Boot can make Windows ask for the recovery key. That's why we suspended it."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/13-secure-boot.webp",
+         "cap": {
+          "ar": "Boot ← Secure Boot ← OS Type = Other OS.",
+          "en": "Boot → Secure Boot → OS Type = Other OS."
+         }
+        }
+       ],
+       "check": {
+        "q": {
+         "ar": "الجهاز بيفتح Windows على طول ومش شايف الفلاشة. تجرّب إيه؟",
+         "en": "The PC goes straight to Windows, ignoring the USB. Try?"
+        },
+        "o": {
+         "ar": [
+          "تكتب الـ ISO تاني",
+          "تقفل Fast Boot و Secure Boot وتتأكد من الـ boot order",
+          "تمسح Windows"
+         ],
+         "en": [
+          "Rewrite the ISO",
+          "Turn off Fast Boot and Secure Boot, check boot order",
+          "Delete Windows"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c7",
+       "at": "9:07",
+       "t": {
+        "ar": "أول شاشات المثبّت",
+        "en": "First installer screens"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "بالترتيب:",
+          "items": [
+           {
+            "t": "GRUB",
+            "d": "Install Ubuntu Server ← Enter."
+           },
+           {
+            "t": "Language",
+            "d": "English."
+           },
+           {
+            "t": "Keyboard",
+            "d": "English (US)، أو Identify keyboard."
+           },
+           {
+            "t": "Network",
+            "d": "لقى enp0s3 وخد IP بـ DHCPv4. تقدر تدخل عليه وتخليه static. هو سابه DHCP."
+           },
+           {
+            "t": "Proxy",
+            "d": "فاضي ← Done."
+           },
+           {
+            "t": "Mirror",
+            "d": "الافتراضي ← Done."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "In order:",
+          "items": [
+           {
+            "t": "GRUB",
+            "d": "Install Ubuntu Server → Enter."
+           },
+           {
+            "t": "Language",
+            "d": "English."
+           },
+           {
+            "t": "Keyboard",
+            "d": "English (US), or Identify keyboard."
+           },
+           {
+            "t": "Network",
+            "d": "Found enp0s3 with a DHCPv4 IP. You can edit it to static; he kept DHCP."
+           },
+           {
+            "t": "Proxy",
+            "d": "Empty → Done."
+           },
+           {
+            "t": "Mirror",
+            "d": "Default → Done."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/14-installer-menu.webp",
+         "cap": {
+          "ar": "قايمة GRUB على الفلاشة: Install Ubuntu Server.",
+          "en": "GRUB menu on the USB: Install Ubuntu Server."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/15-network.webp",
+         "cap": {
+          "ar": "Network: الكارت enp0s3 خد 10.0.2.15 بـ DHCPv4.",
+          "en": "Network: enp0s3 got 10.0.2.15 via DHCPv4."
+         }
+        }
+       ],
+       "tip": {
+        "ar": "نفس الشاشات دي اتشرحت بالتفصيل في درس تسطيب Ubuntu Server (1.6).",
+        "en": "These screens are covered in detail in the Ubuntu Server install lesson (1.6)."
+       },
+       "check": {
+        "q": {
+         "ar": "كتبت enp0s3 في الـ Network. ده إيه؟",
+         "en": "enp0s3 on the Network screen is?"
+        },
+        "o": {
+         "ar": [
+          "اسم كارت الشبكة",
+          "اسم الهارد",
+          "اسم السيرفر"
+         ],
+         "en": [
+          "The network card's name",
+          "The disk's name",
+          "The server's name"
+         ]
+        },
+        "a": 0
+       }
+      },
+      {
+       "id": "c8",
+       "at": "10:56",
+       "t": {
+        "ar": "أهم خطوة: Custom storage layout",
+        "en": "Key step: Custom storage layout"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "ماتختارش Use an entire disk:",
+          "items": [
+           {
+            "t": "Use an entire disk",
+            "d": "بيمسح الهارد كله، يعني Windows يروح."
+           },
+           {
+            "t": "Custom storage layout",
+            "d": "انت اللي تحدد. ده اللي هنختاره."
+           }
+          ]
+         },
+         {
+          "lead": "هتشوف 5 partitions:",
+          "items": [
+           {
+            "t": "1 (529MB ntfs)",
+            "d": "Recovery بتاع Windows. ماتلمسوش."
+           },
+           {
+            "t": "2 (99MB vfat, ESP)",
+            "d": "الـ EFI System Partition. فيها ملفات الإقلاع، والاتنين هيشاركوها."
+           },
+           {
+            "t": "3 (16MB)",
+            "d": "partition صغير بتاع Windows. ماتلمسوش."
+           },
+           {
+            "t": "4 (32GB ntfs)",
+            "d": "ده C:. ماتلمسوش."
+           },
+           {
+            "t": "5 (31.25GB vfat)",
+            "d": "الـ FAT32 اللي عملناه. ده بتاعنا."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "Don't pick Use an entire disk:",
+          "items": [
+           {
+            "t": "Use an entire disk",
+            "d": "Wipes the disk, Windows included."
+           },
+           {
+            "t": "Custom storage layout",
+            "d": "You decide. Pick this."
+           }
+          ]
+         },
+         {
+          "lead": "You'll see 5 partitions:",
+          "items": [
+           {
+            "t": "1 (529MB ntfs)",
+            "d": "Windows Recovery. Leave it."
+           },
+           {
+            "t": "2 (99MB vfat, ESP)",
+            "d": "The EFI System Partition. Boot files; both systems share it."
+           },
+           {
+            "t": "3 (16MB)",
+            "d": "Small Windows partition. Leave it."
+           },
+           {
+            "t": "4 (32GB ntfs)",
+            "d": "That's C:. Leave it."
+           },
+           {
+            "t": "5 (31.25GB vfat)",
+            "d": "Our FAT32 marker. This one is ours."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/16-custom-storage.webp",
+         "cap": {
+          "ar": "اختار ( ) Custom storage layout، مش Use an entire disk.",
+          "en": "Choose Custom storage layout, not Use an entire disk."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/17-partitions.webp",
+         "cap": {
+          "ar": "partition 5 (31.249G vfat) هو اللي هنشتغل عليه.",
+          "en": "partition 5 (31.249G vfat) is the one we use."
+         }
+        }
+       ],
+       "tip": {
+        "ar": "الأرقام عندك ممكن تختلف. دوّر على الـ partition اللي حجمه زي المساحة اللي فضّيتها ونوعه vfat.",
+        "en": "Your numbers may differ. Find the vfat partition matching the size you freed."
+       },
+       "check": {
+        "q": {
+         "ar": "اخترت Use an entire disk بالغلط وكمّلت. يحصل إيه؟",
+         "en": "You picked Use an entire disk and continued. Result?"
+        },
+        "o": {
+         "ar": [
+          "Ubuntu جنب Windows عادي",
+          "الهارد كله يتمسح و Windows يروح"
+         ],
+         "en": [
+          "Ubuntu next to Windows",
+          "Whole disk wiped, Windows gone"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c9",
+       "at": "11:42",
+       "t": {
+        "ar": "partition 5 = / بـ ext4",
+        "en": "partition 5 = / as ext4"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "على partition 5 ← Enter ← Edit:",
+          "items": [
+           {
+            "t": "Format",
+            "d": "ext4."
+           },
+           {
+            "t": "Mount",
+            "d": "/ يعني root، أول الشجرة."
+           },
+           {
+            "t": "Save",
+            "d": "احفظ."
+           }
+          ]
+         },
+         {
+          "lead": "اللي حصل لوحده:",
+          "items": [
+           {
+            "t": "/boot/efi",
+            "d": "المثبّت لقى partition 2 (ESP) وركّبه لوحده. بيضيف ملفات Ubuntu جنب Windows من غير ما يمسح حاجة."
+           },
+           {
+            "t": "100MB كفاية",
+            "d": "لنظامين."
+           }
+          ]
+         },
+         {
+          "lead": "FILE SYSTEM SUMMARY لازم يبقى كده:",
+          "items": [
+           {
+            "t": "/",
+            "d": "31.249G، new ext4، partition 5."
+           },
+           {
+            "t": "/boot/efi",
+            "d": "99M، existing vfat، partition 2."
+           },
+           {
+            "t": "partitions 1، 3، 4",
+            "d": "تحت AVAILABLE ومحدش لمسهم."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "On partition 5 → Enter → Edit:",
+          "items": [
+           {
+            "t": "Format",
+            "d": "ext4."
+           },
+           {
+            "t": "Mount",
+            "d": "/ = root, the top of the tree."
+           },
+           {
+            "t": "Save",
+            "d": "Save it."
+           }
+          ]
+         },
+         {
+          "lead": "Done automatically:",
+          "items": [
+           {
+            "t": "/boot/efi",
+            "d": "The installer found partition 2 (ESP) and mounted it. It adds Ubuntu's files beside Windows, erasing nothing."
+           },
+           {
+            "t": "100MB is enough",
+            "d": "For two systems."
+           }
+          ]
+         },
+         {
+          "lead": "FILE SYSTEM SUMMARY must read:",
+          "items": [
+           {
+            "t": "/",
+            "d": "31.249G, new ext4, partition 5."
+           },
+           {
+            "t": "/boot/efi",
+            "d": "99M, existing vfat, partition 2."
+           },
+           {
+            "t": "partitions 1, 3, 4",
+            "d": "Under AVAILABLE, untouched."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/18-mount-root.webp",
+         "cap": {
+          "ar": "Editing partition 5: Format = ext4، Mount = /.",
+          "en": "Editing partition 5: Format = ext4, Mount = /."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/19-storage-summary.webp",
+         "cap": {
+          "ar": "الملخص: / على partition 5، و /boot/efi على partition 2.",
+          "en": "Summary: / on partition 5, /boot/efi on partition 2."
+         }
+        }
+       ],
+       "check": {
+        "q": {
+         "ar": "partition 2 (ESP) هيحصله إيه؟",
+         "en": "What happens to partition 2 (ESP)?"
+        },
+        "o": {
+         "ar": [
+          "يتعمله format",
+          "يتركّب كـ /boot/efi من غير format",
+          "يتمسح"
+         ],
+         "en": [
+          "Formatted",
+          "Mounted as /boot/efi, not formatted",
+          "Deleted"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c10",
+       "at": "13:18",
+       "t": {
+        "ar": "Done والتأكيد الأخير",
+        "en": "Done and the final confirm"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "قبل Done:",
+          "items": [
+           {
+            "t": "راجع 3 مرات",
+            "d": "المدرّس بيقولها صريحة: لو اخترت partition غلط هيتمسح."
+           },
+           {
+            "t": "اللي هيتعمله format",
+            "d": "partition 5 بس."
+           }
+          ]
+         },
+         {
+          "lead": "Confirm destructive action:",
+          "items": [
+           {
+            "t": "معناها",
+            "d": "التسطيب هيبدأ ومش هتقدر ترجع."
+           },
+           {
+            "t": "Continue",
+            "d": "لو الملخص سليم."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "Before Done:",
+          "items": [
+           {
+            "t": "Check three times",
+            "d": "He says it plainly: a wrong partition gets wiped."
+           },
+           {
+            "t": "Formatted",
+            "d": "Only partition 5."
+           }
+          ]
+         },
+         {
+          "lead": "Confirm destructive action:",
+          "items": [
+           {
+            "t": "Means",
+            "d": "Install starts; no going back."
+           },
+           {
+            "t": "Continue",
+            "d": "If the summary is right."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/20-confirm.webp",
+         "cap": {
+          "ar": "Confirm destructive action ← Continue.",
+          "en": "Confirm destructive action → Continue."
+         }
+        }
+       ],
+       "warn": {
+        "ar": "لو شايف partition 4 (ntfs، الـ C:) تحت USED DEVICES مكتوب جنبه to be formatted، ارجع فورًا بـ Back.",
+        "en": "If partition 4 (ntfs, C:) shows under USED DEVICES as to be formatted, go Back immediately."
+       },
+       "check": {
+        "q": {
+         "ar": "قبل Continue، مين بس اللي المفروض يتعمله format؟",
+         "en": "Before Continue, what alone should be formatted?"
+        },
+        "o": {
+         "ar": [
+          "partition 4 (C:)",
+          "partition 5",
+          "partition 2 (EFI)"
+         ],
+         "en": [
+          "partition 4 (C:)",
+          "partition 5",
+          "partition 2 (EFI)"
+         ]
+        },
+        "a": 1
+       }
+      },
+      {
+       "id": "c11",
+       "at": "13:49",
+       "t": {
+        "ar": "Profile و SSH والبرامج",
+        "en": "Profile, SSH, extras"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "Profile setup:",
+          "items": [
+           {
+            "t": "Your name",
+            "d": "اسمك."
+           },
+           {
+            "t": "Server's name",
+            "d": "الـ hostname. اسم الجهاز على الشبكة."
+           },
+           {
+            "t": "Username + Password",
+            "d": "اللي هتدخل بيهم. احفظهم."
+           }
+          ]
+         },
+         {
+          "lead": "بعدها:",
+          "items": [
+           {
+            "t": "SSH Setup",
+            "d": "هو ماعلّمش عليها. احنا بنعلّم Install OpenSSH server، علشان درس 4.6."
+           },
+           {
+            "t": "Featured snaps",
+            "d": "ولا حاجة. تسطيب minimal، وتقدر تضيف بعدين."
+           },
+           {
+            "t": "التسطيب",
+            "d": "بيسطّب النظام والـ kernel والتحديثات. استنى."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "Profile setup:",
+          "items": [
+           {
+            "t": "Your name",
+            "d": "You."
+           },
+           {
+            "t": "Server's name",
+            "d": "The hostname on the network."
+           },
+           {
+            "t": "Username + Password",
+            "d": "Your login. Remember them."
+           }
+          ]
+         },
+         {
+          "lead": "Then:",
+          "items": [
+           {
+            "t": "SSH Setup",
+            "d": "He left it off. We tick Install OpenSSH server for lesson 4.6."
+           },
+           {
+            "t": "Featured snaps",
+            "d": "None. Minimal install; add later."
+           },
+           {
+            "t": "Install",
+            "d": "Base system, kernel, updates. Wait."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/21-profile.webp",
+         "cap": {
+          "ar": "Profile setup: الاسم، اسم السيرفر، اليوزر، الباسورد.",
+          "en": "Profile setup: name, server name, username, password."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/22-ssh.webp",
+         "cap": {
+          "ar": "SSH Setup: علّم [X] Install OpenSSH server.",
+          "en": "SSH Setup: tick [X] Install OpenSSH server."
+         }
+        }
+       ],
+       "check": {
+        "q": {
+         "ar": "علّمت Install OpenSSH server. ده هيفيدك في إيه؟",
+         "en": "You ticked Install OpenSSH server. Why useful?"
+        },
+        "o": {
+         "ar": [
+          "تدخل السيرفر من جهاز تاني",
+          "يسرّع التسطيب"
+         ],
+         "en": [
+          "Reach the server from another PC",
+          "Faster install"
+         ]
+        },
+        "a": 0
+       }
+      },
+      {
+       "id": "c12",
+       "at": "15:05",
+       "t": {
+        "ar": "Reboot و GRUB: اختار نظامك",
+        "en": "Reboot and GRUB: pick your system"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "بعد التسطيب:",
+          "items": [
+           {
+            "t": "Reboot Now",
+            "d": "اضغطها لما التسطيب يخلص."
+           },
+           {
+            "t": "Please remove the installation medium",
+            "d": "شيل الفلاشة واضغط Enter."
+           }
+          ]
+         },
+         {
+          "lead": "GRUB كل مرة تفتح الجهاز:",
+          "items": [
+           {
+            "t": "Ubuntu",
+            "d": "الافتراضي. لو ماختارتش هيفتحه لوحده بعد ثواني."
+           },
+           {
+            "t": "Windows Boot Manager",
+            "d": "يفتح Windows. المدرّس جرّبه الأول واتأكد إنه سليم."
+           },
+           {
+            "t": "الدخول لـ Ubuntu",
+            "d": "اليوزر والباسورد، ولو ظهر الـ prompt يبقى خلصت."
+           }
+          ]
+         }
+        ],
+        "en": [
+         {
+          "lead": "After install:",
+          "items": [
+           {
+            "t": "Reboot Now",
+            "d": "Press it when install finishes."
+           },
+           {
+            "t": "Please remove the installation medium",
+            "d": "Pull the USB, press Enter."
+           }
+          ]
+         },
+         {
+          "lead": "GRUB on every start:",
+          "items": [
+           {
+            "t": "Ubuntu",
+            "d": "Default; auto-starts after a few seconds."
+           },
+           {
+            "t": "Windows Boot Manager",
+            "d": "Starts Windows. He tested it first to be sure it still works."
+           },
+           {
+            "t": "Log into Ubuntu",
+            "d": "Username and password; a prompt means you're done."
+           }
+          ]
+         }
+        ]
+       },
+       "shots": [
+        {
+         "img": "img/linux/dualboot/23-grub-dual.webp",
+         "cap": {
+          "ar": "GRUB: Ubuntu، أو Windows Boot Manager (on /dev/sda2).",
+          "en": "GRUB: Ubuntu, or Windows Boot Manager (on /dev/sda2)."
+         }
+        },
+        {
+         "img": "img/linux/dualboot/24-login.webp",
+         "cap": {
+          "ar": "Ubuntu فتح وظهر الـ prompt. مبروك.",
+          "en": "Ubuntu is up with a prompt. Done."
+         }
+        }
+       ],
+       "cmds": [
+        {
+         "c": "sudo nano /etc/default/grub",
+         "ar": "GRUB_TIMEOUT = ثواني الانتظار، و GRUB_DEFAULT = النظام الافتراضي",
+         "en": "GRUB_TIMEOUT = wait seconds, GRUB_DEFAULT = default system"
+        },
+        {
+         "c": "sudo update-grub",
+         "ar": "طبّق التعديل",
+         "en": "Apply the change"
+        }
+       ],
+       "tip": {
+        "ar": "Windows مش ظاهر في GRUB؟ في Ubuntu اكتب sudo os-prober && sudo update-grub.",
+        "en": "Windows missing from GRUB? In Ubuntu run sudo os-prober && sudo update-grub."
+       },
+       "do": {
+        "task": {
+         "ar": "افتح Windows من GRUB واتأكد إنه سليم، وبعدين restart وادخل Ubuntu واكتب lsblk: هتشوف الـ partitions بتاعة الاتنين.",
+         "en": "Boot Windows from GRUB to check it, restart into Ubuntu and run lsblk: you'll see both systems' partitions."
+        },
+        "cmd": "lsblk\ndf -h /\nls /boot/efi/EFI"
+       }
+      }
+     ],
+     "points": {
+      "ar": [
+       "backup + اقفل Fast Startup + Suspend BitLocker",
+       "Shrink C: ← Unallocated (32GB+)",
+       "Etcher: ISO على الفلاشة (بتتمسح)",
+       "Boot من الفلاشة: Advanced startup أو BIOS",
+       "Custom storage: partition 5 = ext4 على /",
+       "ESP = /boot/efi من غير format",
+       "GRUB يختار بين Ubuntu و Windows"
+      ],
+      "en": [
+       "Backup + Fast Startup off + suspend BitLocker",
+       "Shrink C: → Unallocated (32GB+)",
+       "Etcher: ISO to USB (wiped)",
+       "Boot USB: Advanced startup or BIOS",
+       "Custom storage: partition 5 = ext4 at /",
+       "ESP = /boot/efi, not formatted",
+       "GRUB picks Ubuntu or Windows"
+      ]
+     }
     }
    ],
    "quiz": [
