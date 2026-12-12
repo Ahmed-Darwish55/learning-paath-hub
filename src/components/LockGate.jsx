@@ -40,7 +40,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
   const [phase, setPhase] = useState('idle')  // idle | broken | checking | unlocked
   const [err, setErr] = useState(null)
   const [mute, setMute] = useState(!soundOn())
-  const stage = useRef(null), lock = useRef(null), shackle = useRef(null), bar = useRef(null), box = useRef(null), frame = useRef(null), fill = useRef(null), dots = useRef(null), ok = useRef(null), inp = useRef(null), nid = useRef(0), rawT = useRef(0)
+  const stage = useRef(null), lock = useRef(null), shackle = useRef(null), bar = useRef(null), box = useRef(null), frame = useRef(null), fill = useRef(null), dots = useRef(null), ok = useRef(null), keyh = useRef(null), inp = useRef(null), nid = useRef(0), rawT = useRef(0)
   const geo = useRef({ w: 300, h: 50 }), shape = useRef({ sag: 0, a: 0, ext: 1 })
   const st = strength(pw)
   const hintKey = err ? null : st.key
@@ -156,15 +156,32 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
     const r = await onSubmit?.(pw)
     if (r && !r.ok) { gsap.set(ok.current, { scale: 0 }); gsap.set(ds, { clearProps: 'all' }); breakField(r.error); return }
     await new Promise(res => setTimeout(res, reduce() ? 150 : 750))
-    setPhase('unlocked'); sfx.latch()
+    setPhase('unlocked')
+    const gate = stage.current?.closest('.lkg'), bg = gate?.querySelector('.lkg-bg')
     const tl = gsap.timeline({ onComplete: () => onUnlocked?.(r) })
-    if (reduce()) { tl.add(() => sfx.chime()).to(lock.current, { opacity: 0, duration: 0.3, delay: 0.6 }); return }
-    tl.to(bar.current, { y: -22, duration: 0.34, ease: 'back.out(2.4)' })
-      .add(() => sfx.chime(), '<0.05')
-      .to(stage.current.querySelector('.lk-bg'), { filter: 'blur(0px)', opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' }, '+=0.7')
+    if (reduce()) { sfx.latch(); tl.add(() => sfx.chime()).to(lock.current, { opacity: 0, duration: 0.3, delay: 0.5 }); if (bg) tl.to(bg, { opacity: 0, duration: 0.3 }, '<'); return }
+    const hole = keyh.current?.querySelector('.lk-hole')
+    // 1) the key turns in the plate (click), 2) the bar jumps up out of the body and swings open on its right leg (latch + chime),
+    // 3) the body drops a hair as the weight leaves it, 4) the whole lock comes toward you and dissolves while the page behind sharpens
+    tl.to(keyh.current, { scale: 1.12, duration: 0.16, ease: 'power2.out' })
+      .to(hole, { rotation: 90, svgOrigin: '24 24', duration: 0.38, ease: 'back.out(2.2)' }, '<0.04')
+      .add(() => sfx.latch(), '-=0.12')
+      .to(keyh.current, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)' }, '-=0.1')
+      .to(bar.current, { y: -40, duration: 0.42, ease: 'back.out(2.6)' }, '-=0.45')
+      .to(lock.current.querySelector('.lk-body'), { y: 6, duration: 0.14, ease: 'power2.out' }, '<')
+      .to(lock.current.querySelector('.lk-body'), { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.35)' }, '>')
+      .add(() => sfx.chime(), '<-0.1')
+      .to(bar.current.querySelector('.lk-swing'), { scaleX: -0.6, svgOrigin: '146 0', duration: 0.6, ease: 'back.out(1.8)' }, '<0.1')
+      .to(lock.current, { scale: 1.07, y: -10, opacity: 0, filter: 'blur(10px)', duration: 0.6, ease: 'power2.in' }, '+=0.35')
       .add(() => sfx.whoosh(), '<')
-      .to(lock.current, { opacity: 0, scale: 0.985, filter: 'blur(8px)', duration: 0.7, ease: 'power2.inOut' }, '<')
+    if (bg) tl.to(bg, { opacity: 0, duration: 0.7, ease: 'power2.inOut' }, '<0.1')
   }
+
+  // the lock drops in on its shackle and swings to rest
+  useLayoutEffect(() => {
+    if (reduce() || !lock.current) return
+    gsap.fromTo(lock.current, { y: -70, rotation: 5, opacity: 0, transformOrigin: '50% 0%' }, { y: 0, rotation: 0, opacity: 1, duration: 1.2, ease: 'elastic.out(1, 0.45)', clearProps: 'transform,opacity' })
+  }, [])
 
   const submit = e => {
     e?.preventDefault()
@@ -179,11 +196,6 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
   const subNow = phase === 'unlocked' ? p({ ar: 'أهلًا بيك تاني.', en: 'Welcome back.' }) : sub
 
   return <div ref={stage} className={'lk-stage is-' + phase}>
-    <div className="lk-bg" aria-hidden="true">
-      <div className="lk-bg-num num">32 <small>/ 32</small></div>
-      <svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 100 L60 96 L80 40 L100 62 L160 70 L220 74 L250 20 L400 24" /><path className="fill" d="M0 100 L60 96 L80 40 L100 62 L160 70 L220 74 L250 20 L400 24 L400 120 L0 120 Z" /></svg>
-      <div className="lk-bg-rows">{[0, 1, 2, 3, 4].map(i => <i key={i} />)}</div>
-    </div>
 
     <form ref={lock} className="lk" onSubmit={submit} noValidate>
       <svg ref={shackle} className="lk-shackle" viewBox="0 0 180 120" onPointerDown={grab} aria-hidden="true">
@@ -193,11 +205,12 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
           <linearGradient id="lkCollar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9a8d52" /><stop offset=".5" stopColor="#6c6030" /><stop offset="1" stopColor="#3f3719" /></linearGradient>
         </defs>
         {/* the bar slides up through the collars when it unlocks; the collars stay on the body */}
-        <g ref={bar}>
-        <path d="M34 150 V64 a56 46 0 0 1 112 0 V150" fill="none" stroke="#2a2410" strokeWidth="22" strokeOpacity=".45" transform="translate(0 2)" />
-        <path d="M34 150 V64 a56 46 0 0 1 112 0 V150" fill="none" stroke="url(#lkBrass)" strokeWidth="20" />
+        {/* the right leg is the long one: it stays in its collar while the short left leg comes free and the bar turns on it */}
+        <g ref={bar}><g className="lk-swing">
+        <path d="M34 128 V64 a56 46 0 0 1 112 0 V210" fill="none" stroke="#2a2410" strokeWidth="22" strokeOpacity=".45" transform="translate(0 2)" />
+        <path d="M34 128 V64 a56 46 0 0 1 112 0 V210" fill="none" stroke="url(#lkBrass)" strokeWidth="20" />
         <path d="M30 62 a60 50 0 0 1 32 -40" fill="none" stroke="#e8dca3" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
-        </g>
+        </g></g>
         <rect x="19" y="112" width="30" height="8" rx="4" fill="url(#lkCollar)" />
         <rect x="131" y="112" width="30" height="8" rx="4" fill="url(#lkCollar)" />
       </svg>
@@ -206,14 +219,23 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
         <button type="button" className="lk-mute" aria-pressed={!mute} aria-label={p({ ar: 'الصوت', en: 'Sound' })} onClick={() => { setSound(mute); setMute(!mute); if (mute) setTimeout(() => sfx.ping(), 30) }}>
           <Icon name="bell" size={14} />{mute && <i className="lk-mute-x" />}
         </button>
+        <span ref={keyh} className="lk-plate" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><defs><radialGradient id="lkPlate" cx=".38" cy=".3" r=".8"><stop offset="0" stopColor="#cbbd7c" /><stop offset=".45" stopColor="#8d8048" /><stop offset="1" stopColor="#4a4120" /></radialGradient></defs>
+            <circle cx="24" cy="24" r="22" fill="url(#lkPlate)" /><circle cx="24" cy="24" r="21.2" fill="none" stroke="#e8dca3" strokeOpacity=".35" />
+            <circle cx="24" cy="24" r="16" fill="none" stroke="#3a3217" strokeOpacity=".35" />
+            <g className="lk-hole"><circle cx="24" cy="20" r="5.2" fill="#141a17" /><path d="M21 22.5 L19.6 33 H28.4 L27 22.5 Z" fill="#141a17" /></g>
+          </svg>
+        </span>
         <div className="lk-h"><b>{titleNow}</b><small>{subNow}</small></div>
         {children}
         <label className={'lk-field' + (needStrong && st.lvl ? ' s' + st.lvl : '')}>
           <span className="lk-lab">{label || p({ ar: 'الباسورد', en: 'Password' })}</span>
-          <span ref={box} className="lk-box" dir="ltr">
+          <span ref={box} className={'lk-box' + (pw ? ' has' : '')} dir="ltr">
+            <span className="lk-lead" aria-hidden="true"><Icon name="key" size={16} /></span>
+            <span className="lk-ph" aria-hidden="true">{label || p({ ar: 'الباسورد', en: 'Password' })}</span>
             <svg className="lk-frame" aria-hidden="true"><path ref={fill} className="lk-well" /><path ref={frame} className="lk-edge" /></svg>
             <input ref={inp} className="lk-input" type="password" value={pw} onChange={onChange} onFocus={() => { if (guard && !guard()) inp.current?.blur() }} autoComplete={needStrong ? 'new-password' : 'current-password'} aria-describedby="lk-hint" spellCheck={false} />
-            <span ref={dots} className="lk-dots" aria-hidden="true">
+            <span ref={dots} className={'lk-dots' + (ids.length > 26 ? ' many lots' : ids.length > 15 ? ' many' : '')} aria-hidden="true">
               {ids.map((id, i) => <i key={id} className={'lk-ch' + (i === raw ? ' raw' : '')}>{i === raw ? pw[i] : ''}</i>)}
               <span className="lk-caret" />
             </span>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Notice, toast } from '../components/ui.jsx'
@@ -41,6 +42,7 @@ export default function Account({ data, store, gate = false, onBusy }) {
   const [gateKey, setGateKey] = useState(0)
   const [sent, setSent] = useState(() => new URLSearchParams(location.search).get('mailsent') || '') // address waiting for confirmation (?mailsent= is the QA hook)
   const [touched, setTouched] = useState(false)
+  const [unconfirmed, setUnconfirmed] = useState(false)
   const mailRef = useRef(), nameRef = useRef()
   const ck = checkEmail(f.email)
   const mailMsg = {
@@ -50,6 +52,16 @@ export default function Account({ data, store, gate = false, onBusy }) {
     domain: p({ ar: 'كمّل اللي بعد @ زي gmail.com.', en: 'Finish the part after @, like gmail.com.' }),
     shape: p({ ar: 'شكل الإيميل مش مظبوط.', en: 'That email does not look right.' }),
   }[ck.code]
+  // Supabase answers in English: say it in plain words
+  const authMsg = e => {
+    const t = String(e || '')
+    if (/invalid login|invalid credentials/i.test(t)) return p({ ar: 'الإيميل أو الباسورد غلط.', en: 'Wrong email or password.' })
+    if (/confirm/i.test(t)) return p({ ar: 'لسه ما أكّدتش الإيميل. افتح رسالة التأكيد الأول.', en: 'Confirm your email first (check your inbox).' })
+    if (/already registered|already exists/i.test(t)) return p({ ar: 'الإيميل ده عنده حساب. ادخل من "دخول".', en: 'This email already has an account. Use Sign in.' })
+    if (/rate limit|too many/i.test(t)) return p({ ar: 'محاولات كتير. استنى دقيقة وجرّب تاني.', en: 'Too many tries. Wait a minute.' })
+    if (/fetch|network/i.test(t)) return p({ ar: 'مفيش اتصال بالسيرفر. جرّب تاني.', en: 'Could not reach the server.' })
+    return t
+  }
   const nudge = el => { if (!el) return; sfx.thud(); el.focus({ preventScroll: false }); if (!reduce()) gsap.fromTo(el.closest('label'), { x: 0 }, { keyframes: { x: [-7, 7, -5, 5, 0] }, duration: 0.42, ease: 'power1.inOut' }) }
   // the password only opens once the fields above it are right
   const guard = () => {
@@ -100,21 +112,26 @@ export default function Account({ data, store, gate = false, onBusy }) {
     </Reveal>
   }
 
-  return <Reveal className="view">
-    <FeatureHero art="team" icon="user" eyebrow={p({ ar: 'الحسابات', en: 'Accounts' })} badge={demo ? 'Demo' : null}
-      title={gate ? (tab === 'up' ? p({ ar: 'أهلًا بيك. سجّل بياناتك الأول', en: 'Welcome. Create your account first' }) : p({ ar: 'سجّل دخولك علشان تكمّل', en: 'Sign in to continue' })) : p({ ar: 'تقدّمك معاك على أي جهاز', en: 'Your progress, on every device' })}
-      lead={p({ ar: 'ادخل بحسابك علشان التقدم يتحفظ، والمدير يشوف الفريق ويراجع التسليمات.', en: 'Sign in so progress is saved, and your manager can see the team and review hand-ins.' })} />
-    {idleOut && <div className="callout warn gate-note" role="status"><Icon name="clock" size={20} /><div>{p({ ar: 'قفلنا الحساب علشان سبت المنصة فترة. تقدّمك محفوظ، ادخل بالباسورد وكمّل.', en: 'We locked your account because you were away. Your progress is saved: sign in to continue.' })}</div></div>}
+  // Signed out: the padlock IS the page. It hangs in the middle of the screen over the blurred app.
+  return createPortal(<div className="lkg" role="dialog" aria-modal="true" aria-label={p({ ar: 'تسجيل الدخول', en: 'Sign in' })}>
+    <div className="lkg-bg" aria-hidden="true" />
+    {!gate && <button type="button" className="lkg-x" aria-label={p({ ar: 'رجوع', en: 'Back' })} onClick={() => { location.hash = '#home' }}><Icon name="close" size={18} /></button>}
+    <div className="lkg-in">
+    {idleOut && <div className="callout warn lkg-idle" role="status"><Icon name="clock" size={20} /><div>{p({ ar: 'قفلنا الحساب علشان سبت المنصة فترة. تقدّمك محفوظ، ادخل بالباسورد وكمّل.', en: 'We locked your account because you were away. Your progress is saved: sign in to continue.' })}</div></div>}
     {sent ? <MailSent email={sent} onBack={() => { setSent(''); setTab('up') }} onResend={() => resendConfirm(sent)} /> : <LockGate key={gateKey} guard={guard}
-      title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'سجّل دخولك علشان تفتح', en: 'Sign in to unlock' })}
-      sub={demo ? (tab === 'up' ? p({ ar: 'وضع تجريبي: اختار باسورد قوي.', en: 'Demo: pick a strong password.' }) : p({ ar: 'وضع تجريبي: أي باسورد بيفتح.', en: 'Demo: any password unlocks.' })) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
+      title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'افتح القفل', en: 'Unlock' })}
+      sub={demo ? (tab === 'up' ? p({ ar: 'وضع تجريبي: اختار باسورد قوي.', en: 'Demo: pick a strong password.' }) : p({ ar: 'وضع تجريبي: أي باسورد بيفتح.', en: 'Demo: any password unlocks.' })) : tab === 'up' ? p({ ar: 'تقدّمك يتحفظ وتكمّل من أي جهاز.', en: 'Save your progress and continue anywhere.' }) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
       submitLabel={tab === 'up' ? p({ ar: 'اعمل الحساب', en: 'Create account' }) : p({ ar: 'افتح', en: 'Unlock' })}
       needStrong={tab === 'up'}
       onSubmit={async password => {
-        setMsg(null)
+        setMsg(null); setUnconfirmed(false)
         setOpening(true)
         const r = await signIn({ ...f, password, create: tab === 'up' })
-        if (!r.ok) { setOpening(false); return { ok: false, error: r.error } }
+        if (!r.ok) {
+          setOpening(false)
+          if (/confirm/i.test(r.error || '')) setUnconfirmed(true)
+          return { ok: false, error: authMsg(r.error) }
+        }
         return r
       }}
       onUnlocked={async r => {
@@ -123,23 +140,34 @@ export default function Account({ data, store, gate = false, onBusy }) {
         setOpening(false); toast(p({ ar: 'أهلًا بيك', en: 'Welcome' }))
       }}
       extra={<div className="lk-extra">
-        {tab === 'up' && !demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'اسم الفريق', en: 'Team' })}</b><input dir="ltr" value={f.team} onChange={e => set('team', e.target.value)} /></label>}
+        {tab === 'up' && !demo && <Field icon="group" label={p({ ar: 'اسم الفريق', en: 'Team' })} dir="ltr" value={f.team} onChange={v => set('team', v)} />}
         {demo && <div className="lk-role"><b>{p({ ar: 'ادخل كـ', en: 'Sign in as' })}</b><Seg size="sm" value={f.role} onChange={v => set('role', v)} items={[{ id: 'learner', label: p({ ar: 'متدرّب', en: 'Learner' }) }, { id: 'manager', label: p({ ar: 'مدير', en: 'Manager' }) }]} /></div>}
+        {unconfirmed && <button type="button" className="lk-link" onClick={() => { resendConfirm(f.email.trim()); setSent(f.email.trim()) }}><Icon name="envelope" size={15} />{p({ ar: 'ابعتلي رسالة التأكيد تاني', en: 'Send the confirmation mail again' })}</button>}
         {msg && <div className={'callout ' + msg.kind}><Icon name={msg.kind === 'ok' ? 'check-circle' : 'warning'} size={20} /><div>{msg.text}</div></div>}
       </div>}>
-      <Seg size="sm" className="lk-tabs" value={tab} onChange={setTab} items={[{ id: 'in', label: p({ ar: 'دخول', en: 'Sign in' }) }, { id: 'up', label: p({ ar: 'حساب جديد', en: 'Create account' }) }]} />
-      <div className={'lk-pair' + (tab === 'up' ? '' : ' one')}>
-        {tab === 'up' && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الاسم', en: 'Name' })}</b><input ref={nameRef} required value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" /></label>}
-        <label className={'stack lk-mail' + (ck.ok ? (ck.fix ? ' warn' : ' ok') : touched ? ' bad' : '')} style={{ gap: 4 }}><b>{p({ ar: 'الإيميل', en: 'Email' })}</b>
-          <span className="lk-mail-in"><input ref={mailRef} required type="email" inputMode="email" dir="ltr" value={f.email} onChange={e => set('email', e.target.value)} onBlur={() => f.email && setTouched(true)} autoComplete="email" autoCapitalize="none" spellCheck={false} aria-invalid={touched && !ck.ok} aria-describedby="lk-mail-hint" />
-            <i className="lk-mail-st" aria-hidden="true"><Icon name={ck.ok ? 'check' : 'warning'} size={14} /></i></span>
-        </label>
+      <Seg size="sm" className="lk-tabs" value={tab} onChange={v => { setTab(v); setUnconfirmed(false); setMsg(null) }} items={[{ id: 'in', label: p({ ar: 'دخول', en: 'Sign in' }) }, { id: 'up', label: p({ ar: 'حساب جديد', en: 'Create account' }) }]} />
+      <div className="lk-pair one">
+        {tab === 'up' && <Field inputRef={nameRef} icon="user" label={p({ ar: 'الاسم', en: 'Name' })} value={f.name} onChange={v => set('name', v)} autoComplete="name" />}
+        <Field inputRef={mailRef} icon="envelope" label={p({ ar: 'الإيميل', en: 'Email' })} className={'lk-mail' + (ck.ok ? (ck.fix ? ' warn' : ' ok') : touched ? ' bad' : '')}
+          type="email" inputMode="email" dir="ltr" value={f.email} onChange={v => set('email', v)} onBlur={() => f.email && setTouched(true)} autoComplete="email" autoCapitalize="none" spellCheck={false} aria-invalid={touched && !ck.ok} aria-describedby="lk-mail-hint"
+          after={<i className="lk-mail-st" aria-hidden="true"><Icon name={ck.ok ? 'check' : 'warning'} size={14} /></i>} />
       </div>
       <div id="lk-mail-hint" className={'lk-mail-hint' + (ck.fix ? ' warn' : touched && !ck.ok ? ' bad' : '')} aria-live="polite">
         {ck.fix ? <>{p({ ar: 'تقصد', en: 'Did you mean' })} <button type="button" dir="ltr" onClick={() => { set('email', ck.fix); sfx.ping() }}>{ck.fix}</button>{p({ ar: '؟', en: '?' })}</> : touched && !ck.ok ? mailMsg : ''}
       </div>
     </LockGate>}
-    {!demo && tab === 'in' && !sent && <div className="lk-alt"><button type="button" className="btn ghost" disabled={!ck.ok || busy} onClick={link}><Icon name="envelope" size={16} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button></div>}
-    {demo && <Notice id="demo-mode-in" kind="warn" title={p({ ar: 'وضع تجريبي', en: 'Demo mode' })}>{p({ ar: 'لسه مفيش Supabase متوصل. الدخول هنا بيتحفظ في المتصفح ده بس، وفيه فريق تجريبي علشان تشوف لوحة المدير.', en: 'Supabase is not connected yet. Sign-in is kept in this browser, with a demo team so you can see the manager dashboard.' })}</Notice>}
-  </Reveal>
+    {!demo && tab === 'in' && !sent && <button type="button" className="lk-link lkg-alt" disabled={!ck.ok || busy} onClick={link}><Icon name="envelope" size={15} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button>}
+    {demo && <p className="lkg-note"><Icon name="info" size={14} />{p({ ar: 'وضع تجريبي: الحساب بيتحفظ في المتصفح ده بس.', en: 'Demo mode: the account lives in this browser only.' })}</p>}
+    </div>
+  </div>, document.body)
+}
+
+/** Lock field: engraved slot with an icon and a label that floats up when you type. */
+function Field({ icon, label, value, onChange, inputRef, className = '', after, ...rest }) {
+  return <label className={'lk-f ' + className + (value ? ' has' : '')}>
+    <span className="lk-f-ic" aria-hidden="true"><Icon name={icon} size={16} /></span>
+    <input ref={inputRef} placeholder=" " value={value} onChange={e => onChange(e.target.value)} {...rest} />
+    <span className="lk-f-lab">{label}</span>
+    {after}
+  </label>
 }
