@@ -140,3 +140,13 @@ html[dir=rtl] body:has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.
 .tf-gt { padding-top: 2px; }
 /* English (LTR): the sidebar is on the left, so the button clears it */
 @media (min-width: 900px) { html[dir=ltr] body:has(.shell.full) .tf-fab { left: calc(var(--sidebar-w) + 20px); } html[dir=ltr] body:has(.shell.rail) .tf-fab { left: calc(var(--sidebar-w-rail) + 20px); } }
+
+/* tools button v2: a round icon button, vertically centred on the left edge, magnetic (GSAP moves x/y, so hover uses `scale`) */
+.tf-fab, html[dir=rtl] body:has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.bd-fab[data-side=start]) .tf-fab { top: calc(50% - 28px); bottom: auto; width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 50%; left: 16px;
+  transition: scale .45s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+.tf-fab::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--lime) 55%, transparent); opacity: 0; scale: .8; transition: opacity .3s, scale .5s cubic-bezier(.34,1.56,.64,1); pointer-events: none; }
+.tf-fab.near::before { opacity: 1; scale: 1; }
+.tf-fab:hover, .tf-fab.near { transform: none; scale: 1.08; }
+.tf-fab:active { transform: none; scale: .92; }
+.tf-fab.here::after { top: 2px; right: 2px; }
+@media (max-width: 899px) { .tf-fab, html[dir=rtl] body:has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.bd-fab[data-side=start]) .tf-fab { top: calc(50% - 24px); bottom: auto; width: 48px; height: 48px; left: 8px; } }
