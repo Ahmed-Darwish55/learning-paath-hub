@@ -21,7 +21,7 @@ export default function CertView({ data, store }) {
   const reqs = [
     ...ready.map(c => { const s = courseStats(c, store.state); return { id: c.id, icon: 'lesson', label: p(c.title), ratio: s.ratio, ok: s.ratio === 1 } }),
     ...labs.map(l => { const r = labProgress(l, store.state); return { id: l.id, icon: 'terminal', label: p(l.title), ratio: r.ratio, ok: r.ratio === 1 } }),
-    ...data.tasks.map(t => { const ok = subs.some(s => s.task_id === t.id && s.status === 'approved'); return { id: t.id, icon: 'task', label: p(t.title) + ' · ' + p({ ar: 'اتقبل من المدير', en: 'approved by manager' }), ratio: ok ? 1 : subs.some(s => s.task_id === t.id) ? 0.5 : 0, ok } })
+    ...data.tasks.map(t => { const ok = subs.some(s => s.task_id === t.id && s.status === 'approved'); return { id: t.id, icon: 'task', label: p(t.title) + ' · ' + p({ ar: 'قبله المدير', en: 'approved by manager' }), ratio: ok ? 1 : subs.some(s => s.task_id === t.id) ? 0.5 : 0, ok } })
   ]
   const unlocked = reqs.every(r => r.ok)
   const done = reqs.filter(r => r.ok).length
@@ -37,8 +37,8 @@ export default function CertView({ data, store }) {
 
   return <Reveal className="view">
     <FeatureHero art="cert" icon="trophy" eyebrow={p({ ar: 'الشهادة', en: 'Certificate' })} badge={`${done}/${reqs.length}`}
-      title={unlocked ? p({ ar: 'مبروك! خلّصت المسار', en: 'Congratulations! Path complete' }) : p({ ar: 'شهادتك مستنياك', en: 'Your certificate is waiting' })}
-      lead={p({ ar: 'بتتفتح لما تخلّص الكورسات والـ Labs، والمدير يقبل المهام.', en: 'It unlocks when you finish the courses and labs, and your manager approves the tasks.' })}>
+      title={unlocked ? p({ ar: 'تهانينا! أنهيت المسار', en: 'Congratulations! Path complete' }) : p({ ar: 'شهادتك بانتظارك', en: 'Your certificate is waiting' })}
+      lead={p({ ar: 'تُفتح عندما تُنهي الكورسات والـ Labs، ويقبل المدير المهام.', en: 'It unlocks when you finish the courses and labs, and your manager approves the tasks.' })}>
       {unlocked && <LiquidButton color="gold" icon="print" label={p({ ar: 'اطبع / PDF', en: 'Print / PDF' })} onAction={() => window.print()} revert={800} />}
     </FeatureHero>
     <div className="ct-wrap">

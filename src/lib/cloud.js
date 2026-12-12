@@ -57,7 +57,7 @@ function seedSubmissions() {
     { id: 'demo-sub-1', user_id: 'demo-sara', task_id: 'task-step-1', status: 'submitted', submitted_at: at,
       body: { text: 'Environment card + 3 screenshots. GeoServer 2.24.1 and PostGIS 16 running on test-app-01.', links: ['https://example.com/sara-week1'] }, scores: null, feedback: '' },
     { id: 'demo-sub-2', user_id: 'demo-mona', task_id: 'task-step-1', status: 'approved', submitted_at: at, reviewed_at: at,
-      body: { text: 'Week 1 hand-in with notes per step.', links: [] }, scores: { complete: 3, correct: 3, clear: 2, safe: 3 }, feedback: 'ممتاز. وضّحي مكان الـ logs أكتر.' }
+      body: { text: 'Week 1 hand-in with notes per step.', links: [] }, scores: { complete: 3, correct: 3, clear: 2, safe: 3 }, feedback: 'ممتاز. وضّحي مكان الـ logs أكثر.' }
   ]
 }
 

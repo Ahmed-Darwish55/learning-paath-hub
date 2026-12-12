@@ -26,9 +26,9 @@ const SCHEMA = {
 const SYSTEM = `You turn video-lecture transcripts into study notes for an onboarding hub. Output only the JSON the schema asks for.
 
 For every lecture write one lesson:
-- "lec": the lecture id you were given; "title": the original English title; "ar": a short Egyptian-Arabic title (2–6 words, English tech terms allowed).
+- "lec": the lecture id you were given; "title": the original English title; "ar": a short Modern Standard Arabic (فصحى) title (2–6 words, English tech terms allowed).
 - "min": estimated minutes from the transcript length (~140 spoken words per minute), at least 1.
-- "summary.ar": 3–6 items in simple Egyptian Arabic. One idea per item. Never a long sentence that mixes Arabic with many English terms; keep terms in English but give each its own short item. "summary.en": the same ideas in plain English.
+- "summary.ar": 3–6 items in clear, simple Modern Standard Arabic (العربية الفصحى), never dialect. One idea per item. Never a long sentence that mixes Arabic with many English terms; keep terms in English but give each its own short item. "summary.en": the same ideas in plain English.
 - "points": 3–5 very short takeaways per language (max ~8 words each).
 - "cmds": every shell command / config line actually shown or said, exactly as typed, with a 2–5 word meaning in each language. Empty array if none.
 Then write 3–6 quiz questions for the whole section ("o" = 2–4 options, "a" = index of the right option, "why" = one-line reason). Prefer practical questions (which command, what happens if) over trivia.

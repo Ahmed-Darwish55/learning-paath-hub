@@ -8,11 +8,11 @@
     "en": "Week 1 hand-in"
    },
    "accepts": {
-    "ar": "ملف (pdf, docx, png, zip…) أو لينك أو إجابة مكتوبة، لحد 25MB",
+    "ar": "ملف (pdf, docx, png, zip…) أو رابط أو إجابة مكتوبة، حتى 25MB",
     "en": "File (pdf, docx, png, zip…), link or written answer, up to 25 MB"
    },
    "rule": {
-    "ar": "ممنوع أي password أو token أو key في التسليم.",
+    "ar": "يُمنع وضع أي password أو token أو key في التسليم.",
     "en": "Never include a password, token or key."
    },
    "items": [
@@ -23,21 +23,21 @@
       "en": "Environment card for the testing environment"
      },
      "detail": {
-      "ar": "الأجهزة، الـ Docker services والـ image tags، إزاي تتصل، إزاي تتأكد إن كل service شغالة، وفين الـ logs.",
+      "ar": "الأجهزة، والـ Docker services والـ image tags، وطريقة الاتصال، وطريقة التأكد من أن كل service تعمل، وأماكن الـ logs.",
       "en": "Machines, Docker services and image tags, how to connect, how to check each service, where logs are."
      }
     },
     {
      "id": "t1-shot-geo",
      "title": {
-      "ar": "Screenshot: GeoServer شغال في Docker",
+      "ar": "Screenshot: GeoServer يعمل في Docker",
       "en": "Screenshot: GeoServer running in Docker"
      }
     },
     {
      "id": "t1-shot-pg",
      "title": {
-      "ar": "Screenshot: PostGIS شغال في Docker",
+      "ar": "Screenshot: PostGIS يعمل في Docker",
       "en": "Screenshot: PostGIS running in Docker"
      }
     },
@@ -80,7 +80,7 @@
      {
       "id": "connect",
       "label": {
-       "ar": "إزاي تتصل",
+       "ar": "طريقة الاتصال",
        "en": "How to connect"
       },
       "hint": "VPN → ssh <user>@<host>",
@@ -100,7 +100,7 @@
      {
       "id": "checks",
       "label": {
-       "ar": "إزاي تتأكد إن كل service شغالة",
+       "ar": "طريقة التأكد من أن كل service تعمل",
        "en": "How to check each service"
       },
       "hint": "curl -I http://localhost:8080/geoserver/",
@@ -110,7 +110,7 @@
      {
       "id": "logs",
       "label": {
-       "ar": "فين الـ logs",
+       "ar": "أماكن الـ logs",
        "en": "Where the logs are"
       },
       "hint": "docker logs --tail 100 geoserver",
@@ -138,7 +138,7 @@
       "en": "Correct"
      },
      "desc": {
-      "ar": "الـ services شغالة والأوامر صح",
+      "ar": "الـ services تعمل والأوامر صحيحة",
       "en": "Services run and the commands are right"
      }
     },
@@ -149,7 +149,7 @@
       "en": "Clear"
      },
      "desc": {
-      "ar": "أي حد يقدر يمشي على الخطوات",
+      "ar": "يستطيع أي شخص اتباع الخطوات",
       "en": "Anyone can follow the steps"
      }
     },
@@ -160,7 +160,7 @@
       "en": "Safe"
      },
      "desc": {
-      "ar": "مفيش passwords أو keys",
+      "ar": "لا توجد passwords أو keys",
       "en": "No passwords or keys"
      }
     }

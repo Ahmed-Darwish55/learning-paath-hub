@@ -296,7 +296,7 @@ html[data-motion=less] .ms-wait i { animation: none; opacity: 1; }
 .lk-dots.many { gap: 3px; } .lk-dots.many .lk-ch:not(.raw) { width: 6px; height: 6px; }
 .lk-dots.lots { gap: 2px; } .lk-dots.lots .lk-ch:not(.raw) { width: 4px; height: 4px; }
 .lk-stage:not(.is-broken) .lk-dots { overflow: hidden; }
-.lkg-idle { width: min(400px, 100%); margin: 0; }
+
 
 /* ======================================================================
    v4 (12 Dec): the lock screen has its OWN identity — midnight ink + warm brass,
@@ -385,3 +385,30 @@ a.lk-go { text-decoration: none; }
 .lkg .lk-ch, .lkg .lk-caret { background: color-mix(in srgb, var(--lime) 85%, #fff); }
 .lkg .lk-bead { background: var(--lime); }
 .lkg .lk-body .seg-b.on { color: #fff; }
+
+/* ---- "Session ended" notice (IdleNotice.jsx): ink capsule, brass rim + stopped dial. Not a warning colour:
+   nothing went wrong, the session just closed. ---- */
+.ino { position: relative; width: min(440px, 100%); border-radius: 26px; padding: 1.5px; transform-origin: 50% 0;
+  background: linear-gradient(160deg, rgba(246,226,173,.55), rgba(201,165,101,.16) 40%, rgba(125,95,44,.4));
+  box-shadow: 0 24px 50px -24px rgba(0,0,0,.8), 0 0 0 1px rgba(0,0,0,.35), 0 0 40px -12px rgba(201,165,101,.25); }
+.ino-in { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; border-radius: 24.5px; overflow: hidden;
+  background: radial-gradient(120% 140% at 12% 0%, rgba(240,215,154,.09), transparent 55%), linear-gradient(180deg, var(--ink-3, #1d2723), var(--ink-1, #0d1412));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.5); color: var(--ink-text, #eef4ef); }
+.ino-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgba(246,226,173,.09) 45%, transparent 60%); translate: -100% 0; animation: ino-sheen 3.2s 1.4s ease-in-out 1 forwards; }
+@keyframes ino-sheen { to { translate: 100% 0 } }
+.ino-dial { width: 52px; height: 52px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.ino-tx { display: grid; gap: 4px; min-width: 0; }
+.ino-tx b { font-size: var(--fs-sm); font-weight: 750; color: var(--brass-hi, #f0d79a); letter-spacing: -.01em; }
+.ino-tx > span { font-size: var(--fs-xs); line-height: 1.6; color: var(--ink-muted, #a3b6ac); }
+.ino-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ino-chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: #d9ccaa; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(240,215,154,.16); }
+.ino-chip.ok { color: #9fe0b8; box-shadow: inset 0 0 0 1px rgba(127,216,164,.25); }
+.ino-x { align-self: start; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; color: #b9b29a; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(240,215,154,.14); transition: background .2s, color .2s; }
+.ino-x:hover { background: rgba(240,215,154,.12); color: var(--brass-hi, #f0d79a); }
+@media (max-width: 480px) { .ino-in { gap: 11px; padding: 12px; } .ino-dial { width: 44px; height: 44px; } }
+
+/* ---- sign-in tabs: full-width, active pill clearly visible (brass-lit), measured from layout so it never drifts ---- */
+.lkg .lk-body .lk-tabs { display: grid; grid-template-columns: 1fr 1fr; align-self: stretch; width: 100%; padding: 4px; gap: 4px; align-items: stretch; }
+.lkg .lk-body .lk-tabs > .seg-b { min-height: 40px; color: var(--ink-muted, #a3b6ac); }
+.lkg .lk-body .lk-tabs .seg-ind { background: linear-gradient(180deg, rgba(246,226,173,.22), rgba(201,165,101,.1)); border: 1px solid rgba(240,215,154,.38); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px -8px rgba(0,0,0,.7), 0 0 18px -8px rgba(240,215,154,.5); }
+.lkg .lk-body .lk-tabs > .seg-b.on { color: var(--brass-hi, #f0d79a); }

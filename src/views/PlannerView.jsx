@@ -57,9 +57,9 @@ function DayDial({ plan, lang }) {
 
 /* ───────────── half-hour paint grid */
 const BANDS = [
-  { id: 'm', icon: 'sun', ar: 'الصبح', en: 'Morning', from: 5, to: 12 },
-  { id: 'a', icon: 'briefcase', ar: 'الضهر والعصر', en: 'Afternoon', from: 12, to: 18 },
-  { id: 'e', icon: 'moon', ar: 'بالليل', en: 'Evening', from: 18, to: 24 }
+  { id: 'm', icon: 'sun', ar: 'الصباح', en: 'Morning', from: 5, to: 12 },
+  { id: 'a', icon: 'briefcase', ar: 'الظهر والعصر', en: 'Afternoon', from: 12, to: 18 },
+  { id: 'e', icon: 'moon', ar: 'مساءً', en: 'Evening', from: 18, to: 24 }
 ]
 function TimeGrid({ cells, onChange }) {
   const { p } = useT()
@@ -145,9 +145,9 @@ function Runway({ start, finish, deadline, lang }) {
   const ok = f && f <= t1
   return <div className="runway" dir="ltr">
     <div className="rw-track"><i ref={bar} className={'rw-fill' + (ok ? ' ok' : ' late')} style={{ width: Math.min(100, fx * 100) + '%' }} /></div>
-    <span className="rw-mark start"><b>{lang === 'ar' ? 'النهاردة' : 'Today'}</b></span>
+    <span className="rw-mark start"><b>{lang === 'ar' ? 'اليوم' : 'Today'}</b></span>
     <span ref={pin} className={'rw-pin' + (ok ? ' ok' : ' late')} style={{ left: `min(calc(100% - 8px), ${Math.min(100, fx * 100)}%)` }}><Icon name="flag" size={16} accent="none" /><b>{finish ? new Date(finish + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' }) : '—'}</b></span>
-    <span className="rw-mark end"><b>{new Date(deadline + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' })}</b><small>{lang === 'ar' ? 'الديدلاين' : 'Deadline'}</small></span>
+    <span className="rw-mark end"><b>{new Date(deadline + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' })}</b><small>{lang === 'ar' ? 'الموعد النهائي' : 'Deadline'}</small></span>
   </div>
 }
 
@@ -190,42 +190,42 @@ export default function PlannerView({ data, store }) {
     let pm = permission()
     if (pm !== 'granted') pm = await askPermission()
     setPerm(pm)
-    if (pm === 'granted') { await registerSW(); set({ notify: true }); notify(p({ ar: 'التذكيرات اشتغلت ✓', en: 'Reminders are on ✓' }), p({ ar: 'هبعتلك قبل كل جلسة وفي أولها، طول ما الـ Hub مفتوح.', en: 'You will get a ping before and at each session while the hub is open.' }), { tag: 'hello' }) }
-    else toast(p({ ar: 'المتصفح رفض الإشعارات. فعّلها من إعدادات الموقع.', en: 'Notifications were blocked. Allow them in site settings.' }))
+    if (pm === 'granted') { await registerSW(); set({ notify: true }); notify(p({ ar: 'فُعّلت التذكيرات ✓', en: 'Reminders are on ✓' }), p({ ar: 'سأرسل إليك تنبيهًا قبل كل جلسة وفي بدايتها، ما دام الـ Hub مفتوحًا.', en: 'You will get a ping before and at each session while the hub is open.' }), { tag: 'hello' }) }
+    else toast(p({ ar: 'رفض المتصفح الإشعارات. فعّلها من إعدادات الموقع.', en: 'Notifications were blocked. Allow them in site settings.' }))
   }
-  const dlICS = () => { download('study-plan.ics', buildICS(icsSessions, plan, { lang, url: hubUrl() + '#plan' }), 'text/calendar'); toast(p({ ar: `اتنزّل ملف فيه ${icsSessions.length} ميعاد`, en: `Downloaded ${icsSessions.length} sessions` })) }
+  const dlICS = () => { download('study-plan.ics', buildICS(icsSessions, plan, { lang, url: hubUrl() + '#plan' }), 'text/calendar'); toast(p({ ar: `نُزّل ملف يحتوي على ${icsSessions.length} موعد`, en: `Downloaded ${icsSessions.length} sessions` })) }
 
   return <Reveal className="view planner">
     <section className="pl-hero glass">
       <div className="stack" style={{ gap: 10 }}>
         <span className="eyebrow"><Icon name="calendar" size={16} />{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</span>
-        <h1 className="h1 display">{p({ ar: 'حدد وقتك، والـ Hub يرتّب الباقي', en: 'Pick your time, the hub plans the rest' })}</h1>
-        <p className="lead">{p({ ar: 'اختار ساعاتك كل يوم، والأيام، والأوقات. هنوزّع الدروس الباقية على مواعيدك ونحطها منبّه على الموبايل والكمبيوتر.', en: 'Choose your daily hours, days and time blocks. Remaining lessons are laid onto your sessions and become alarms on your phone and computer.' })}</p>
-        {nx && <div className="pl-next"><span className="pulse" aria-hidden /><span><b>{p({ ar: 'الجلسة الجاية', en: 'Next session' })}</b> · {fmtDate(nx.start, lang)} · <span className="num" dir="ltr">{fmtTime(nx.start, lang)}</span> · {fmtDur(nx.min, lang)}</span></div>}
+        <h1 className="h1 display">{p({ ar: 'حدّد وقتك، ويرتّب الـ Hub الباقي', en: 'Pick your time, the hub plans the rest' })}</h1>
+        <p className="lead">{p({ ar: 'اختر ساعاتك اليومية، والأيام، والأوقات. سنوزّع الدروس المتبقية على مواعيدك ونضعها تنبيهات على الهاتف والكمبيوتر.', en: 'Choose your daily hours, days and time blocks. Remaining lessons are laid onto your sessions and become alarms on your phone and computer.' })}</p>
+        {nx && <div className="pl-next"><span className="pulse" aria-hidden /><span><b>{p({ ar: 'الجلسة التالية', en: 'Next session' })}</b> · {fmtDate(nx.start, lang)} · <span className="num" dir="ltr">{fmtTime(nx.start, lang)}</span> · {fmtDur(nx.min, lang)}</span></div>}
       </div>
       <WeekBoard assigned={pr.sessions} lang={lang} />
     </section>
 
     <div className="grid12">
       <section className="card col-7 pl-step">
-        <div className="sec-h"><h2 className="h2"><span className="pl-n">1</span>{p({ ar: 'كام ساعة في اليوم؟', en: 'How many hours a day?' })}</h2>
+        <div className="sec-h"><h2 className="h2"><span className="pl-n">1</span>{p({ ar: 'كم ساعة في اليوم؟', en: 'How many hours a day?' })}</h2>
           <LiquidStepper value={plan.daily / 30} min={1} max={16} label={p({ ar: 'في اليوم', en: 'per day' })} format={v => fmtDur(v * 30, lang)} onChange={setDaily} /></div>
-        <div className="sec-h"><h2 className="h2"><span className="pl-n">2</span>{p({ ar: 'أنهي أيام؟', en: 'Which days?' })}</h2><span className="chip num">{plan.days.length} {p({ ar: 'أيام', en: 'days' })}</span></div>
+        <div className="sec-h"><h2 className="h2"><span className="pl-n">2</span>{p({ ar: 'أي أيام؟', en: 'Which days?' })}</h2><span className="chip num">{plan.days.length} {p({ ar: 'أيام', en: 'days' })}</span></div>
         <div className="pl-days">{[0, 1, 2, 3, 4, 5, 6].map(d => <button key={d} type="button" className={'pl-day' + (plan.days.includes(d) ? ' on' : '')} aria-pressed={plan.days.includes(d)} onClick={e => toggleDay(d, e)}><b>{DAY_NAMES[lang === 'ar' ? 'arShort' : 'en'][d]}</b><small>{lang === 'ar' ? DAY_NAMES.ar[d] : ''}</small></button>)}</div>
-        <div className="sec-h"><h2 className="h2"><span className="pl-n">3</span>{p({ ar: 'أنهي ساعات؟', en: 'Which hours?' })}</h2>
+        <div className="sec-h"><h2 className="h2"><span className="pl-n">3</span>{p({ ar: 'أي ساعات؟', en: 'Which hours?' })}</h2>
           <span className={'chip num ' + (chosen === plan.daily ? 'ok' : 'gold')}>{fmtDur(chosen, lang) || '0'} / {fmtDur(plan.daily, lang)}</span></div>
-        <p className="muted">{p({ ar: 'اسحب على المربعات عشان تلوّن وقتك. كل مربع = نص ساعة.', en: 'Drag across the cells to paint your time. Each cell = 30 minutes.' })}</p>
+        <p className="muted">{p({ ar: 'اسحب على المربعات لتلوين وقتك. كل مربع = نصف ساعة.', en: 'Drag across the cells to paint your time. Each cell = 30 minutes.' })}</p>
         <div className="row">{PRESETS.map(pz => <button key={pz.id} type="button" className="chip" onClick={() => preset(pz)}><Icon name={pz.icon} size={14} />{p({ ar: pz.ar, en: pz.en })} <span className="num" dir="ltr">{pz.from}</span></button>)}
-          <button type="button" className="chip" onClick={() => set({ cells: [] })}><Icon name="undo" size={14} />{p({ ar: 'امسح', en: 'Clear' })}</button></div>
+          <button type="button" className="chip" onClick={() => set({ cells: [] })}><Icon name="undo" size={14} />{p({ ar: 'حذف', en: 'Clear' })}</button></div>
         <TimeGrid cells={plan.cells} onChange={cells => set({ cells })} />
       </section>
 
       <section className="card col-5 pl-side">
         <DayDial plan={plan} lang={lang} />
-        <div className="pl-slots">{slots.length ? slots.map(s => <span key={s.start} className="pl-slot"><Icon name="clock" size={14} /><span className="num" dir="ltr">{s.start} → {hhmm(mins(s.start) + s.min)}</span></span>) : <span className="muted">{p({ ar: 'لسه مختارتش وقت', en: 'No time chosen yet' })}</span>}</div>
+        <div className="pl-slots">{slots.length ? slots.map(s => <span key={s.start} className="pl-slot"><Icon name="clock" size={14} /><span className="num" dir="ltr">{s.start} → {hhmm(mins(s.start) + s.min)}</span></span>) : <span className="muted">{p({ ar: 'لم تختر وقتًا بعد', en: 'No time chosen yet' })}</span>}</div>
         {/* reminder + pace as two visual setting tiles (were two plain rows) */}
         <div className="pl-tile">
-          <div className="pl-tile-h"><span className="pl-tile-ic"><Icon name="bell" size={20} /></span><span className="t"><b>{p({ ar: 'نبّهني قبلها بـ', en: 'Remind me before' })}</b><small className="muted">{p({ ar: 'تنبيه قبل الجلسة + تنبيه أول ما تبدأ', en: 'One alert before + one at start' })}</small></span></div>
+          <div className="pl-tile-h"><span className="pl-tile-ic"><Icon name="bell" size={20} /></span><span className="t"><b>{p({ ar: 'نبّهني قبلها بـ', en: 'Remind me before' })}</b><small className="muted">{p({ ar: 'تنبيه قبل الجلسة + تنبيه عند بدئها', en: 'One alert before + one at start' })}</small></span></div>
           <div className="pl-lead-vis" aria-hidden="true" style={{ '--k': [5, 10, 15, 30].indexOf(plan.lead) / 3 }}>
             <span className="bell"><Icon name="bell" size={14} /></span><span className="rail"><i /></span><span className="gap num">{fmtDur(plan.lead, lang)}</span><span className="start"><Icon name="play" size={12} /></span>
           </div>
@@ -243,50 +243,50 @@ export default function PlannerView({ data, store }) {
     </div>
 
     <section className={'card pl-proj ' + (pr.ok ? 'ok' : 'late')}>
-      <div className="sec-h"><h2 className="h2"><Icon name="flag" />{p({ ar: 'هتخلص إمتى؟', en: 'When will you finish?' })}</h2>
-        <span className={'chip ' + (pr.ok ? 'ok' : 'bad')}><Icon name={pr.ok ? 'check-circle' : 'warning'} size={14} />{pr.ok ? p({ ar: 'قبل الديدلاين', en: 'Before the deadline' }) : p({ ar: 'الوقت مش كفاية', en: 'Not enough time' })}</span></div>
+      <div className="sec-h"><h2 className="h2"><Icon name="flag" />{p({ ar: 'متى ستنتهي؟', en: 'When will you finish?' })}</h2>
+        <span className={'chip ' + (pr.ok ? 'ok' : 'bad')}><Icon name={pr.ok ? 'check-circle' : 'warning'} size={14} />{pr.ok ? p({ ar: 'قبل الموعد النهائي', en: 'Before the deadline' }) : p({ ar: 'الوقت غير كافٍ', en: 'Not enough time' })}</span></div>
       <Runway finish={pr.finish} deadline={deadline} lang={lang} />
       <div className="pl-stats">
-        <div><b><Count to={Math.round(pr.need / 60)} /></b><span>{p({ ar: 'ساعة مذاكرة فاضلة', en: 'study hours left' })}</span></div>
-        <div><b><Count to={Math.round(pr.cap / 60)} /></b><span>{p({ ar: 'ساعة في جدولك لحد الديدلاين', en: 'hours scheduled until deadline' })}</span></div>
+        <div><b><Count to={Math.round(pr.need / 60)} /></b><span>{p({ ar: 'ساعة مذاكرة متبقية', en: 'study hours left' })}</span></div>
+        <div><b><Count to={Math.round(pr.cap / 60)} /></b><span>{p({ ar: 'ساعة في جدولك حتى الموعد النهائي', en: 'hours scheduled until deadline' })}</span></div>
         <div><b><Count to={pr.studyDays} /></b><span>{p({ ar: 'يوم مذاكرة', en: 'study days' })}</span></div>
-        <div><b>{fmtDur(pr.perDayNeeded, lang) || '0'}</b><span>{p({ ar: 'المطلوب في اليوم عشان تلحق', en: 'needed per day to make it' })}</span></div>
+        <div><b>{fmtDur(pr.perDayNeeded, lang) || '0'}</b><span>{p({ ar: 'المطلوب يوميًا كي تلحق', en: 'needed per day to make it' })}</span></div>
       </div>
-      {!pr.ok && <p className="pl-warn"><Icon name="bulb" size={18} />{p({ ar: `زوّد وقتك لـ ${fmtDur(pr.perDayNeeded, lang)} في اليوم، أو ضيف أيام، أو خلّي السرعة 1×.`, en: `Raise to ${fmtDur(pr.perDayNeeded, lang)} a day, add days, or set pace to 1×.` })}</p>}
+      {!pr.ok && <p className="pl-warn"><Icon name="bulb" size={18} />{p({ ar: `زِد وقتك إلى ${fmtDur(pr.perDayNeeded, lang)} يوميًا، أو أضف أيامًا، أو اجعل السرعة 1×.`, en: `Raise to ${fmtDur(pr.perDayNeeded, lang)} a day, add days, or set pace to 1×.` })}</p>}
     </section>
 
     <section className="card">
-      <div className="sec-h"><h2 className="h2"><Icon name="task" />{p({ ar: 'الجلسات الجاية', en: 'Upcoming sessions' })}</h2><span className="chip">{p({ ar: 'الدروس متوزعة أوتوماتيك', en: 'Lessons auto-assigned' })}</span></div>
+      <div className="sec-h"><h2 className="h2"><Icon name="task" />{p({ ar: 'الجلسات التالية', en: 'Upcoming sessions' })}</h2><span className="chip">{p({ ar: 'الدروس موزّعة تلقائيًا', en: 'Lessons auto-assigned' })}</span></div>
       <ol className="pl-agenda">{upcoming.map((s, i) => <li key={s.id} style={{ '--i': i }}>
         <span className="pl-when"><b>{fmtDate(s.start, lang)}</b><span className="num" dir="ltr">{fmtTime(s.start, lang)} · {fmtDur(s.min, lang)}</span></span>
         <ul>{s.items.map((w, j) => <li key={j}>{w.kind === 'lesson' ? <a href={`#lesson-${w.c.id}-${w.l.id}`}>{itemTitle(w, lang)}</a> : <span>{itemTitle(w, lang)}</span>}<small className="num">{fmtDur(w.cost, lang)}</small></li>)}</ul>
       </li>)}</ol>
-      {!upcoming.length && <p className="muted">{p({ ar: 'اختار أيام وساعات عشان نوزّع الدروس.', en: 'Choose days and hours to lay out the lessons.' })}</p>}
+      {!upcoming.length && <p className="muted">{p({ ar: 'اختر أيامًا وساعات كي نوزّع الدروس.', en: 'Choose days and hours to lay out the lessons.' })}</p>}
     </section>
 
     <section className="card pl-remind">
-      <div className="sec-h"><h2 className="h2"><Icon name="bell" />{p({ ar: 'خلّي الموبايل والكمبيوتر يفكّروك', en: 'Let your phone and computer remind you' })}</h2></div>
+      <div className="sec-h"><h2 className="h2"><Icon name="bell" />{p({ ar: 'دع الهاتف والكمبيوتر يذكّرانك', en: 'Let your phone and computer remind you' })}</h2></div>
       <div className="pl-ways">
         <article className="pl-way best">
           <span className="pl-badge">{p({ ar: 'الأقوى', en: 'Most reliable' })}</span>
           <div className="pl-way-ic"><Icon name="calendar" size={28} /></div>
-          <h3>{p({ ar: 'ملف تقويم بالمنبهات', en: 'Calendar file with alarms' })}</h3>
+          <h3>{p({ ar: 'ملف تقويم بالتنبيهات', en: 'Calendar file with alarms' })}</h3>
           <ul className="pl-bul">
-            <li><b>{p({ ar: 'بيرن إمتى:', en: 'Rings:' })}</b> {p({ ar: `قبل الجلسة بـ ${plan.lead} دقايق + أول ما تبدأ`, en: `${plan.lead} min before + at start` })}</li>
-            <li><b>{p({ ar: 'جواه:', en: 'Contains:' })}</b> {p({ ar: `${icsSessions.length} جلسة، وكل جلسة مكتوب فيها دروسها`, en: `${icsSessions.length} sessions, each listing its lessons` })}</li>
+            <li><b>{p({ ar: 'متى يرن:', en: 'Rings:' })}</b> {p({ ar: `قبل الجلسة بـ ${plan.lead} دقائق + عند بدئها`, en: `${plan.lead} min before + at start` })}</li>
+            <li><b>{p({ ar: 'بداخله:', en: 'Contains:' })}</b> {p({ ar: `${icsSessions.length} جلسة، وفي كل جلسة دروسها مكتوبة`, en: `${icsSessions.length} sessions, each listing its lessons` })}</li>
             <li><b>iPhone / Mac:</b> {p({ ar: 'افتح الملف ← Add All', en: 'Open the file → Add All' })}</li>
             <li><b>Outlook:</b> {p({ ar: 'افتح الملف ← Save & Close', en: 'Open the file → Save & Close' })}</li>
-            <li><b>{p({ ar: 'المتصفح مقفول؟', en: 'Browser closed?' })}</b> {p({ ar: 'عادي، التقويم هو اللي بيرن', en: 'Fine, the calendar rings' })}</li>
+            <li><b>{p({ ar: 'المتصفح مغلق؟', en: 'Browser closed?' })}</b> {p({ ar: 'لا بأس، فالتقويم هو الذي يرن', en: 'Fine, the calendar rings' })}</li>
           </ul>
-          <LiquidButton color="lime" icon="download" label={p({ ar: 'نزّل ملف التقويم', en: 'Download calendar file' })} doneLabel={p({ ar: 'اتنزّل', en: 'Downloaded' })} revert={1600} disabled={!icsSessions.length} onAction={dlICS} />
+          <LiquidButton color="lime" icon="download" label={p({ ar: 'نزّل ملف التقويم', en: 'Download calendar file' })} doneLabel={p({ ar: 'نُزّل', en: 'Downloaded' })} revert={1600} disabled={!icsSessions.length} onAction={dlICS} />
         </article>
         <article className="pl-way">
           <div className="pl-way-ic g"><Icon name="globe" size={28} /></div>
           <h3>Google Calendar</h3>
           <ul className="pl-bul">
             <li><b>{p({ ar: 'مناسب لـ:', en: 'Best for:' })}</b> Android + Gmail</li>
-            <li><b>{p({ ar: 'كل زرار:', en: 'Each button:' })}</b> {p({ ar: 'ميعاد بيتكرر في أيامك لحد الديدلاين', en: 'one event repeating on your days until the deadline' })}</li>
-            <li><b>{p({ ar: 'التنبيه:', en: 'Alert:' })}</b> {p({ ar: 'بياخد تنبيه Google الافتراضي، وتقدر تغيّره قبل الحفظ', en: 'uses your Google default alert; change it before saving' })}</li>
+            <li><b>{p({ ar: 'كل زر:', en: 'Each button:' })}</b> {p({ ar: 'موعد يتكرر في أيامك حتى الموعد النهائي', en: 'one event repeating on your days until the deadline' })}</li>
+            <li><b>{p({ ar: 'التنبيه:', en: 'Alert:' })}</b> {p({ ar: 'يأخذ تنبيه Google الافتراضي، ويمكنك تغييره قبل الحفظ', en: 'uses your Google default alert; change it before saving' })}</li>
           </ul>
           <div className="row">{slots.map(s => { const u = googleLink(s, plan, deadline, { lang, url: hubUrl() + '#plan' }); return u && <a key={s.start} className="btn sm ghost" href={u} target="_blank" rel="noopener"><Icon name="external" size={15} /><span className="num" dir="ltr">{s.start}</span></a> })}</div>
         </article>
@@ -294,32 +294,32 @@ export default function PlannerView({ data, store }) {
           <div className="pl-way-ic v"><Icon name="bell" size={28} /></div>
           <h3>{p({ ar: 'إشعارات من الـ Hub', en: 'Hub notifications' })}</h3>
           <ul className="pl-bul">
-            <li><b>{p({ ar: 'بتشتغل:', en: 'Works:' })}</b> {p({ ar: 'طول ما الـ Hub مفتوح ولو في تاب في الخلفية', en: 'while the hub is open, even in a background tab' })}</li>
-            <li><b>{p({ ar: 'الحالة:', en: 'Status:' })}</b> {perm === 'granted' ? p({ ar: 'مسموح ✓', en: 'Allowed ✓' }) : perm === 'denied' ? p({ ar: 'مرفوض من المتصفح', en: 'Blocked by the browser' }) : perm === 'unsupported' ? p({ ar: 'المتصفح ده مش بيدعمها', en: 'Not supported here' }) : p({ ar: 'لسه متفعلتش', en: 'Not enabled yet' })}</li>
-            {sup.framed && <li><b>{p({ ar: 'ملحوظة:', en: 'Note:' })}</b> {p({ ar: 'جوه صفحة Claude الإشعارات ممكن تتمنع. افتح نسخة GitHub Pages.', en: 'Inside a Claude page notifications may be blocked. Use the GitHub Pages copy.' })}</li>}
-            {sup.ios && !sup.standalone && <li><b>iPhone:</b> {p({ ar: 'لازم تضيف الـ Hub للشاشة الرئيسية الأول', en: 'Add the hub to the Home Screen first' })}</li>}
+            <li><b>{p({ ar: 'تعمل:', en: 'Works:' })}</b> {p({ ar: 'ما دام الـ Hub مفتوحًا ولو في تبويب في الخلفية', en: 'while the hub is open, even in a background tab' })}</li>
+            <li><b>{p({ ar: 'الحالة:', en: 'Status:' })}</b> {perm === 'granted' ? p({ ar: 'مسموحة ✓', en: 'Allowed ✓' }) : perm === 'denied' ? p({ ar: 'مرفوضة من المتصفح', en: 'Blocked by the browser' }) : perm === 'unsupported' ? p({ ar: 'هذا المتصفح لا يدعمها', en: 'Not supported here' }) : p({ ar: 'لم تُفعَّل بعد', en: 'Not enabled yet' })}</li>
+            {sup.framed && <li><b>{p({ ar: 'ملاحظة:', en: 'Note:' })}</b> {p({ ar: 'قد تُمنع الإشعارات داخل صفحة Claude. افتح نسخة GitHub Pages.', en: 'Inside a Claude page notifications may be blocked. Use the GitHub Pages copy.' })}</li>}
+            {sup.ios && !sup.standalone && <li><b>iPhone:</b> {p({ ar: 'يجب إضافة الـ Hub إلى الشاشة الرئيسية أولًا', en: 'Add the hub to the Home Screen first' })}</li>}
           </ul>
-          <div className="row"><LiquidToggle on={!!plan.notify && perm === 'granted'} labelOff={p({ ar: 'مقفولة', en: 'Off' })} labelOn={p({ ar: 'شغالة', en: 'On' })} iconOff="lock" iconOn="check" onChange={enableNotif} />
-            <button type="button" className="btn sm ghost" disabled={perm !== 'granted'} onClick={e => { droplets(e.currentTarget, '#8b7dff'); notify(p({ ar: 'تجربة تذكير', en: 'Test reminder' }), p({ ar: 'كده التذكيرات شغالة.', en: 'Reminders work.' }), { tag: 'test' }) }}><Icon name="play" size={15} />{p({ ar: 'جرّب', en: 'Test' })}</button></div>
+          <div className="row"><LiquidToggle on={!!plan.notify && perm === 'granted'} labelOff={p({ ar: 'مقفولة', en: 'Off' })} labelOn={p({ ar: 'مفعّلة', en: 'On' })} iconOff="lock" iconOn="check" onChange={enableNotif} />
+            <button type="button" className="btn sm ghost" disabled={perm !== 'granted'} onClick={e => { droplets(e.currentTarget, '#8b7dff'); notify(p({ ar: 'تجربة تذكير', en: 'Test reminder' }), p({ ar: 'التذكيرات تعمل الآن.', en: 'Reminders work.' }), { tag: 'test' }) }}><Icon name="play" size={15} />{p({ ar: 'جرّب', en: 'Test' })}</button></div>
         </article>
         <article className="pl-way">
           <div className="pl-way-ic a"><Icon name="laptop" size={28} /></div>
           <h3>{p({ ar: 'ثبّت الـ Hub كتطبيق', en: 'Install the hub as an app' })}</h3>
           <ul className="pl-bul">
-            <li><b>iPhone:</b> {p({ ar: 'Safari ← زرار المشاركة ← Add to Home Screen', en: 'Safari → Share → Add to Home Screen' })}</li>
+            <li><b>iPhone:</b> {p({ ar: 'Safari ← زر المشاركة ← Add to Home Screen', en: 'Safari → Share → Add to Home Screen' })}</li>
             <li><b>Android:</b> {p({ ar: 'Chrome ← ⋮ ← Install app', en: 'Chrome → ⋮ → Install app' })}</li>
             <li><b>{p({ ar: 'كمبيوتر:', en: 'Computer:' })}</b> {p({ ar: 'أيقونة التثبيت في شريط العنوان', en: 'install icon in the address bar' })}</li>
-            <li><b>{p({ ar: 'الفايدة:', en: 'Why:' })}</b> {p({ ar: 'أيقونة على الشاشة + يشتغل أوفلاين + إشعارات على iPhone', en: 'home icon + offline + notifications on iPhone' })}</li>
+            <li><b>{p({ ar: 'الفائدة:', en: 'Why:' })}</b> {p({ ar: 'أيقونة على الشاشة + يعمل دون اتصال + إشعارات على iPhone', en: 'home icon + offline + notifications on iPhone' })}</li>
           </ul>
-          {installEvt ? <LiquidButton color="info" icon="download" label={p({ ar: 'ثبّت دلوقتي', en: 'Install now' })} onAction={async () => { installEvt.prompt(); await installEvt.userChoice; setInstallEvt(null) }} /> : sup.standalone ? <span className="chip ok"><Icon name="check" size={14} />{p({ ar: 'متثبّت', en: 'Installed' })}</span> : null}
+          {installEvt ? <LiquidButton color="info" icon="download" label={p({ ar: 'ثبّته الآن', en: 'Install now' })} onAction={async () => { installEvt.prompt(); await installEvt.userChoice; setInstallEvt(null) }} /> : sup.standalone ? <span className="chip ok"><Icon name="check" size={14} />{p({ ar: 'مثبّت', en: 'Installed' })}</span> : null}
         </article>
       </div>
       <div className="pl-limits">
-        <b><Icon name="info" size={18} />{p({ ar: 'الحدود بصراحة', en: 'Honest limits' })}</b>
+        <b><Icon name="info" size={18} />{p({ ar: 'الحدود بوضوح', en: 'Honest limits' })}</b>
         <ul className="pl-bul">
-          <li><b>{p({ ar: 'المتصفح مقفول خالص:', en: 'Browser fully closed:' })}</b> {p({ ar: 'الموقع نفسه مايقدرش يبعت إشعار. التقويم هو اللي بيرن.', en: 'the site itself cannot ping you. The calendar does.' })}</li>
-          <li><b>{p({ ar: 'إشعار Push حقيقي:', en: 'Real push:' })}</b> {p({ ar: 'محتاج سيرفر صغير يبعت في المعاد. الـ Hub جاهز له لو حبينا نضيفه.', en: 'needs a small server to send at the right time. The hub is ready for it.' })}</li>
-          <li><b>{p({ ar: 'غيّرت الجدول؟', en: 'Changed the plan?' })}</b> {p({ ar: 'نزّل الملف تاني. لو غيّرت الساعات، امسح المواعيد القديمة من التقويم.', en: 'download again. If the hours changed, delete the old events first.' })}</li>
+          <li><b>{p({ ar: 'المتصفح مغلق تمامًا:', en: 'Browser fully closed:' })}</b> {p({ ar: 'لا يستطيع الموقع نفسه إرسال إشعار. التقويم هو الذي يرن.', en: 'the site itself cannot ping you. The calendar does.' })}</li>
+          <li><b>{p({ ar: 'إشعار Push حقيقي:', en: 'Real push:' })}</b> {p({ ar: 'يحتاج إلى سيرفر صغير يرسل في الموعد. الـ Hub جاهز لذلك إن أردنا إضافته.', en: 'needs a small server to send at the right time. The hub is ready for it.' })}</li>
+          <li><b>{p({ ar: 'غيّرت الجدول؟', en: 'Changed the plan?' })}</b> {p({ ar: 'نزّل الملف مرة أخرى. إذا غيّرت الساعات، فاحذف المواعيد القديمة من التقويم.', en: 'download again. If the hours changed, delete the old events first.' })}</li>
         </ul>
       </div>
     </section>

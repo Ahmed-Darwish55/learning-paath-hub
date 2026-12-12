@@ -33,6 +33,6 @@ export function LangToggle({ lang, store, className = 'ibtn', withLabel }) {
     if (document.startViewTransition && !reduce()) document.startViewTransition(apply); else apply()
   }
   return <button type="button" className={className} aria-label={t('language')} title={t('language')} onClick={flip}>
-    <Icon name="lang" /><span className="lang-code">{lang === 'ar' ? 'EN' : 'ع'}</span>{withLabel && <span>{t('language')}</span>}
+    <Icon name="lang" /><span className="lang-code">{lang === 'ar' ? 'EN' : 'د'}</span>{withLabel && <span>{t('language')}</span>}
   </button>
 }

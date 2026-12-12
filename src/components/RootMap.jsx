@@ -75,16 +75,16 @@ export default function RootMap({ compact = false, start = 'etc' }) {
       </div>
     </div>
     <div className="rf-legend">
-      <span><i className="t-d" />{p({ ar: 'فولدر', en: 'folder' })}</span>
+      <span><i className="t-d" />{p({ ar: 'مجلد', en: 'folder' })}</span>
       <span><i className="t-l" />{p({ ar: 'اختصار (link)', en: 'link' })}</span>
       <span><i className="t-f" />{p({ ar: 'ملف', en: 'file' })}</span>
-      <span className="rf-prog"><b>{done}</b>/{total} {p({ ar: 'شفتهم', en: 'explored' })}<span className="rf-bar"><span style={{ width: (done / total) * 100 + '%' }} /></span></span>
+      <span className="rf-prog"><b>{done}</b>/{total} {p({ ar: 'شاهدتها', en: 'explored' })}<span className="rf-bar"><span style={{ width: (done / total) * 100 + '%' }} /></span></span>
     </div>
 
     <div className="rf-grid">
       {/* the tree */}
       <nav className="rf-tree card" aria-label={p({ ar: 'شجرة الـ root', en: 'root tree' })}>
-        <div className="rf-root"><span className="rf-slash">/</span><span>{p({ ar: 'الـ root: بداية كل حاجة', en: 'root: where everything starts' })}</span></div>
+        <div className="rf-root"><span className="rf-slash">/</span><span>{p({ ar: 'الـ root: بداية كل شيء', en: 'root: where everything starts' })}</span></div>
         <div className="rf-branches">
           <span className="rf-spine" aria-hidden="true" />
           {groups.map(({ g, dirs }) => <div key={g} className={'rf-group g-' + g}>
@@ -112,15 +112,15 @@ export default function RootMap({ compact = false, start = 'etc' }) {
             <span className="chip">{p(data.groups[cur.g])}</span>
             {cur.link && <span className="rf-link" dir="ltr">{cur.path} → /{cur.link}</span>}
           </div>
-          <Sec ic="info" title={p({ ar: 'ده إيه؟', en: 'What is it?' })}><Bul items={p(cur.what)} /></Sec>
-          {cur.has?.length > 0 && <Sec ic="folder" title={p({ ar: 'جوّاه إيه؟', en: 'What is inside?' })}>
+          <Sec ic="info" title={p({ ar: 'ما هذا؟', en: 'What is it?' })}><Bul items={p(cur.what)} /></Sec>
+          {cur.has?.length > 0 && <Sec ic="folder" title={p({ ar: 'ماذا بداخله؟', en: 'What is inside?' })}>
             <ul className="rf-has">{cur.has.map(h => <li key={h.p}><code dir="ltr">{h.p}</code><span><Rich text={p(h)} /></span></li>)}</ul>
           </Sec>}
-          <Sec ic="clock" title={p({ ar: 'امتى تتعامل معاه؟', en: 'When do you use it?' })}><Bul items={p(cur.when)} /></Sec>
+          <Sec ic="clock" title={p({ ar: 'متى تتعامل معه؟', en: 'When do you use it?' })}><Bul items={p(cur.when)} /></Sec>
           <Sec ic="terminal" title={p({ ar: 'جرّب بنفسك', en: 'Try it' })}>
             <Terminal key={cur.id} typing={false} title={`ahmed@testserv: ${cur.path}`} cmds={cur.try} />
           </Sec>
-          {cur.warn && <div className="rf-sec jnote warn"><Icon name="warning" size={18} /><div><b>{p({ ar: 'خلّي بالك', en: 'Careful' })}</b><span><Rich text={p(cur.warn)} /></span></div></div>}
+          {cur.warn && <div className="rf-sec jnote warn"><Icon name="warning" size={18} /><div><b>{p({ ar: 'انتبه', en: 'Careful' })}</b><span><Rich text={p(cur.warn)} /></span></div></div>}
         </>}
       </article>
     </div>
@@ -154,15 +154,15 @@ function WhereQuiz({ quiz, dirs, onPick }) {
   }
   const next = () => { setAns(null); setI(n => n + 1); if (box.current && !reduce()) gsap.from(box.current.querySelector('.rf-q'), { opacity: 0, y: 10, duration: 0.35 }) }
   return <section className="rf-quiz card" ref={box}>
-    <div className="rf-qhead"><Icon name="search" size={18} /><b>{p({ ar: 'تدوّر فين؟', en: 'Where would you look?' })}</b><span className="chip">{score} / {i + (ans ? 1 : 0)}</span></div>
+    <div className="rf-qhead"><Icon name="search" size={18} /><b>{p({ ar: 'أين تبحث؟', en: 'Where would you look?' })}</b><span className="chip">{score} / {i + (ans ? 1 : 0)}</span></div>
     <p className="rf-q">{p(q.q)}</p>
     <div className="rf-opts">{opts.map(o => <button key={o} type="button" dir="ltr" className={'rf-opt' + (ans ? o === q.a ? ' ok' : o === ans ? ' bad' : ' dim' : '')} onClick={() => choose(o)}>/{o}</button>)}</div>
     {ans && <div className={'rf-why ' + (ans === q.a ? 'ok' : 'bad')}>
-      <b>{ans === q.a ? p({ ar: 'صح', en: 'Right' }) : p({ ar: 'لأ، الإجابة', en: 'No, it is' })}</b> {ans !== q.a && <code dir="ltr">/{q.a}</code>}
+      <b>{ans === q.a ? p({ ar: 'صح', en: 'Right' }) : p({ ar: 'لا، الإجابة', en: 'No, it is' })}</b> {ans !== q.a && <code dir="ltr">/{q.a}</code>}
       <span><Rich text={p(q.why)} /></span>
       <div className="rf-acts">
         <button type="button" className="btn ghost" onClick={() => onPick(q.a, true)}>{p({ ar: 'افتح شرحه', en: 'Open its card' })}</button>
-        <button type="button" className="btn" onClick={next}>{p({ ar: 'السؤال اللي بعده', en: 'Next question' })}</button>
+        <button type="button" className="btn" onClick={next}>{p({ ar: 'السؤال التالي', en: 'Next question' })}</button>
       </div>
     </div>}
   </section>

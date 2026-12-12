@@ -32,7 +32,7 @@ function LabCard({ lab, state, p, t }) {
     <h3>{p(lab.title)}</h3>
     <p className="muted">{p(lab.story)}</p>
     <div className="lab-mini" dir="ltr" aria-hidden><span>$</span> {lab.tasks[0].hint.split('\n')[0]}<i className="term-cursor" /></div>
-    <span className="row lab-meta"><span className="chip sm"><Icon name="clock" size={13} />{lab.minutes} {p({ ar: 'دقيقة', en: 'min' })}</span><span className="chip sm">{lab.tasks.length} {p({ ar: 'مهام', en: 'tasks' })}</span>{pr.ratio === 1 && <span className="chip sm ok"><Icon name="check" size={13} />{p({ ar: 'خلصت', en: 'Done' })}</span>}</span>
+    <span className="row lab-meta"><span className="chip sm"><Icon name="clock" size={13} />{lab.minutes} {p({ ar: 'دقيقة', en: 'min' })}</span><span className="chip sm">{lab.tasks.length} {p({ ar: 'مهام', en: 'tasks' })}</span>{pr.ratio === 1 && <span className="chip sm ok"><Icon name="check" size={13} />{p({ ar: 'منجزة', en: 'Done' })}</span>}</span>
   </a>
 }
 
@@ -41,16 +41,16 @@ function LabList({ labs, store, data }) {
   const total = labs.reduce((a, l) => a + l.tasks.length, 0), done = labs.reduce((a, l) => a + labProgress(l, store.state).n, 0)
   const next = labs.find(l => labProgress(l, store.state).ratio < 1) || labs[0]
   return <Reveal className="view">
-    <FeatureHero art="lab" icon="terminal" eyebrow={p({ ar: 'Linux Lab', en: 'Linux Lab' })} title={p({ ar: 'جرّب بإيدك، والمنصة تتأكد لوحدها', en: 'Practise for real; the hub checks your work' })}
-      lead={p({ ar: 'terminal جوّه المتصفح. كل مهمة بتتعلّم عليها أول ما تنفّذها صح.', en: 'A terminal in your browser. Each task ticks itself the moment you do it right.' })}
+    <FeatureHero art="lab" icon="terminal" eyebrow={p({ ar: 'Linux Lab', en: 'Linux Lab' })} title={p({ ar: 'جرّب بنفسك، وتتحقّق المنصة تلقائيًا', en: 'Practise for real; the hub checks your work' })}
+      lead={p({ ar: 'terminal داخل المتصفح. تُحدَّد كل مهمة كمنجزة بمجرد تنفيذها بشكل صحيح.', en: 'A terminal in your browser. Each task ticks itself the moment you do it right.' })}
       badge={`${done}/${total}`}>
       {next && <LiquidButton color="lime" icon="play" label={p({ ar: 'ابدأ ', en: 'Start ' }) + p(next.title).split(':')[0]} href={'#lab-' + next.id} />}
     </FeatureHero>
     <div className="lab-explain">
-      <span><b>{p({ ar: 'بيحصل إيه؟', en: 'How it works' })}</b></span>
+      <span><b>{p({ ar: 'ماذا يحدث؟', en: 'How it works' })}</b></span>
       <span><i className="ldot lime" />{p({ ar: 'تكتب الأمر في الـ terminal.', en: 'Type the command in the terminal.' })}</span>
-      <span><i className="ldot sky" />{p({ ar: 'المنصة تقرا حالة الجهاز بعد كل أمر.', en: 'The hub reads the machine after every command.' })}</span>
-      <span><i className="ldot violet" />{p({ ar: 'المهمة تتعلّم لوحدها، والتقدم يتحفظ في حسابك.', en: 'The task ticks itself and is saved to your account.' })}</span>
+      <span><i className="ldot sky" />{p({ ar: 'تقرأ المنصة حالة الجهاز بعد كل أمر.', en: 'The hub reads the machine after every command.' })}</span>
+      <span><i className="ldot violet" />{p({ ar: 'تُحدَّد المهمة كمنجزة تلقائيًا، ويُحفظ التقدم في حسابك.', en: 'The task ticks itself and is saved to your account.' })}</span>
     </div>
     <div className="grid lab-grid">{labs.map(l => <LabCard key={l.id} lab={l} state={store.state} p={p} t={t} />)}</div>
   </Reveal>
@@ -90,7 +90,7 @@ function LabRoom({ lab, store, data, labs }) {
       store.labDone(lab.id, t.id)
       const el = taskRefs.current[t.id]
       if (el && !reduce()) { gsap.fromTo(el.querySelector('.lab-fill'), { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }); gsap.fromTo(el, { scale: 1 }, { scale: 1.035, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' }); droplets(el, '#c6f24d', 4) }
-      toast(p({ ar: 'تمام! ', en: 'Nice! ' }) + p(t.title))
+      toast(p({ ar: 'أحسنت! ', en: 'Nice! ' }) + p(t.title))
     }, i * 350))
     const allDone = lab.tasks.every(t => doneMap[t.id] || next[t.id])
     if (allDone && newly.length) setTimeout(() => setCelebrate(true), 700 + newly.length * 350)
@@ -103,7 +103,7 @@ function LabRoom({ lab, store, data, labs }) {
     if (e.key === 'ArrowDown') { e.preventDefault(); const h = vm.history; if (hIdx < 0) return; const i = hIdx + 1; if (i >= h.length) { setHIdx(-1); setCmd('') } else { setHIdx(i); setCmd(h[i]) } return }
     if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); setLines([]) }
   }
-  const resetLab = () => { vmRef.current = makeVM(lab.setup); store.labReset(lab.id); setLive(Object.fromEntries(lab.tasks.map(t => [t.id, false]))); setLines([{ k: 'sys', text: p({ ar: 'جهاز جديد. ابدأ من الأول.', en: 'Fresh machine. Start over.' }) }]); setCelebrate(false) }
+  const resetLab = () => { vmRef.current = makeVM(lab.setup); store.labReset(lab.id); setLive(Object.fromEntries(lab.tasks.map(t => [t.id, false]))); setLines([{ k: 'sys', text: p({ ar: 'جهاز جديد. ابدأ من البداية.', en: 'Fresh machine. Start over.' }) }]); setCelebrate(false) }
 
   return <div className="view lab-room">
     <div className="lab-head">
@@ -138,7 +138,7 @@ function LabRoom({ lab, store, data, labs }) {
         </ol>
         <div className="row lab-foot">
           {sec && <a className="chip" href={`#course-${lab.course}`}><Icon name="lesson" size={14} />{p(sec.title)}</a>}
-          <LiquidButton size="sm" color="danger" icon="undo" hold={900} label={p({ ar: 'جهاز جديد (اضغط مطوّل)', en: 'New machine (hold)' })} doneLabel={p({ ar: 'اتعمل', en: 'Reset' })} onAction={resetLab} revert={1400} />
+          <LiquidButton size="sm" color="danger" icon="undo" hold={900} label={p({ ar: 'جهاز جديد (اضغط مطوّلًا)', en: 'New machine (hold)' })} doneLabel={p({ ar: 'مُنجزة', en: 'Reset' })} onAction={resetLab} revert={1400} />
         </div>
       </aside>
     </div>
@@ -160,11 +160,11 @@ export function LabWin({ lab, p, nextLab, onClose, gis }) {
     <div className="lab-conf" aria-hidden>{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ background: ['var(--lime)', 'var(--sky)', 'var(--violet)', 'var(--amber)', 'var(--gold-hi)'][i % 5] }} />)}</div>
     <div className="lab-win-card glass" onClick={e => e.stopPropagation()}>
       <span className="lab-win-ic"><Icon name="trophy" size={40} /></span>
-      <h2 className="h2">{p({ ar: 'خلّصت الـ Lab!', en: 'Lab complete!' })}</h2>
+      <h2 className="h2">{p({ ar: 'أنهيت الـ Lab!', en: 'Lab complete!' })}</h2>
       <p className="muted">{p(lab.title)}</p>
       <div className="row" style={{ justifyContent: 'center' }}>
-        {nextLab ? <LiquidButton color="lime" icon="play" label={p({ ar: 'الـ Lab اللي بعده', en: 'Next lab' })} href={base + '-' + nextLab.id} /> : <LiquidButton color="lime" icon="check" label={p({ ar: 'رجوع للـ Labs', en: 'Back to labs' })} href={base} />}
-        <button type="button" className="btn ghost" onClick={onClose}>{p({ ar: 'كمّل تجربة', en: 'Keep exploring' })}</button>
+        {nextLab ? <LiquidButton color="lime" icon="play" label={p({ ar: 'الـ Lab التالي', en: 'Next lab' })} href={base + '-' + nextLab.id} /> : <LiquidButton color="lime" icon="check" label={p({ ar: 'العودة إلى الـ Labs', en: 'Back to labs' })} href={base} />}
+        <button type="button" className="btn ghost" onClick={onClose}>{p({ ar: 'تابع التجربة', en: 'Keep exploring' })}</button>
       </div>
     </div>
   </div>

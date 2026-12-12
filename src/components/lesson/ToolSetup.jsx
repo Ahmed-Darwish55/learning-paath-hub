@@ -43,18 +43,18 @@ function Wizard({ tool, st, onStep, onDone }) {
     <div className="wz-dots" role="tablist">{steps.map((_, k) => <button key={k} type="button" className={'wz-dot' + (k < i ? ' done' : k === i ? ' cur' : '')} onClick={() => go(k)} aria-label={String(k + 1)} />)}<button type="button" className={'wz-dot verify' + (verifying ? ' cur' : '')} onClick={() => go(steps.length)} aria-label="verify"><Icon name="check" size={10} /></button></div>
     {!verifying && <WizardStep s={steps[i]} i={i} n={steps.length} dir={dir} />}
     {verifying && <div className="wz-step wz-verify">
-      <div className="wz-step-h"><span className="wz-n"><Icon name="check" size={16} /></span><b>{p({ ar: 'اتأكد إنها اشتغلت', en: 'Check that it works' })}</b></div>
+      <div className="wz-step-h"><span className="wz-n"><Icon name="check" size={16} /></span><b>{p({ ar: 'تأكد أنها تعمل', en: 'Check that it works' })}</b></div>
       {tool.verify && <p><Rich text={p(tool.verify)} /></p>}
       {tool.verifyCmd && <div className="wz-cmd ltr"><code>{tool.verifyCmd}</code><CopyBtn text={tool.verifyCmd} /></div>}
-      <JellyCollapse open={fail}><div className="wz-fix">{tool.fix && <><b>{p({ ar: 'جرّب الحلول دي', en: 'Try these fixes' })}</b><ul>{p(tool.fix).map((x, k) => <li key={k}><Rich text={x} /></li>)}</ul></>}</div></JellyCollapse>
+      <JellyCollapse open={fail}><div className="wz-fix">{tool.fix && <><b>{p({ ar: 'جرّب هذه الحلول', en: 'Try these fixes' })}</b><ul>{p(tool.fix).map((x, k) => <li key={k}><Rich text={x} /></li>)}</ul></>}</div></JellyCollapse>
     </div>}
     <div className="wz-acts">
-      {i > 0 && <button type="button" className="btn sm ghost" onClick={() => go(i - 1)}><Icon name="chevron" size={16} className="ic-back" />{p({ ar: 'اللي قبلها', en: 'Back' })}</button>}
+      {i > 0 && <button type="button" className="btn sm ghost" onClick={() => go(i - 1)}><Icon name="chevron" size={16} className="ic-back" />{p({ ar: 'السابقة', en: 'Back' })}</button>}
       <span className="spacer" />
-      {!verifying && <button type="button" className="btn sm lime" onClick={() => go(i + 1)}>{p({ ar: 'خلصت الخطوة دي', en: 'Done with this step' })}<Icon name="chevron" size={16} className="ic-flip" /></button>}
+      {!verifying && <button type="button" className="btn sm lime" onClick={() => go(i + 1)}>{p({ ar: 'أنهيت هذه الخطوة', en: 'Done with this step' })}<Icon name="chevron" size={16} className="ic-flip" /></button>}
       {verifying && <>
-        {tool.fix && !fail && <button type="button" className="btn sm ghost" onClick={() => setFail(true)}><Icon name="warning" size={16} />{p({ ar: 'مش شغالة', en: "It doesn't work" })}</button>}
-        <button type="button" className="btn sm lime" onClick={e => { sfx.chime(); droplets(e.currentTarget); onDone() }}><Icon name="check-circle" size={16} />{p({ ar: 'اشتغلت، تمام', en: 'It works' })}</button>
+        {tool.fix && !fail && <button type="button" className="btn sm ghost" onClick={() => setFail(true)}><Icon name="warning" size={16} />{p({ ar: 'لا تعمل', en: "It doesn't work" })}</button>}
+        <button type="button" className="btn sm lime" onClick={e => { sfx.chime(); droplets(e.currentTarget); onDone() }}><Icon name="check-circle" size={16} />{p({ ar: 'تعمل، تم', en: 'It works' })}</button>
       </>}
     </div>
   </div>
@@ -77,10 +77,10 @@ export default function ToolSetup({ ids = [], tools = {}, store }) {
   }
   return <section className={'card tools-setup' + (ready === list.length ? ' all' : '')}>
     <div className="sec-h">
-      <h2 className="h2"><Icon name="toolbox" />{p({ ar: 'جهّز أدواتك قبل ما تبدأ', en: 'Get your tools ready first' })}</h2>
+      <h2 className="h2"><Icon name="toolbox" />{p({ ar: 'جهّز أدواتك قبل أن تبدأ', en: 'Get your tools ready first' })}</h2>
       <span className={'chip num' + (ready === list.length ? ' ok' : '')}>{ready}/{list.length} {p({ ar: 'جاهز', en: 'ready' })}</span>
     </div>
-    <p className="muted">{p({ ar: 'الدرس ده محتاج الأدوات دي. قولّي كل واحدة متثبتة عندك ولا لأ، واللي لسه هنثبتها سوا خطوة بخطوة.', en: 'This lesson needs these tools. Tell me which ones you already have; we install the rest together, one step at a time.' })}</p>
+    <p className="muted">{p({ ar: 'يحتاج هذا الدرس إلى الأدوات التالية. أخبرني هل كل أداة مثبّتة لديك أم لا، وما لم يُثبَّت بعد سنثبّته معًا خطوة بخطوة.', en: 'This lesson needs these tools. Tell me which ones you already have; we install the rest together, one step at a time.' })}</p>
     <ul className="ts-list">{list.map(t => {
       const s = state[t.id]?.s, isOpen = open === t.id
       return <li key={t.id} className={'ts-row' + (s ? ' ' + s : '')}>
@@ -88,11 +88,11 @@ export default function ToolSetup({ ids = [], tools = {}, store }) {
           <span className="ts-ic">{s === 'yes' ? <Icon name="check" size={20} /> : <Icon name={t.icon || 'download'} size={22} />}</span>
           <span className="ts-t"><b className="ltr-inline">{t.name}</b>{t.optional && <span className="ts-opt">{p({ ar: 'اختياري', en: 'optional' })}</span>}<small className="muted"><Rich text={p(t.what)} /></small></span>
           <span className="ts-q">
-            {s !== 'yes' && <small className="muted ts-ask">{p({ ar: 'متثبتة عندك؟', en: 'Installed?' })}</small>}
+            {s !== 'yes' && <small className="muted ts-ask">{p({ ar: 'مثبّتة لديك؟', en: 'Installed?' })}</small>}
             <span className="ts-yn" role="group">
-              <button type="button" className={'ts-b yes' + (s === 'yes' ? ' on' : '')} aria-pressed={s === 'yes'} onClick={e => set(t.id, 'yes', e)}><Icon name="check" size={14} />{p({ ar: 'أيوه', en: 'Yes' })}</button>
-              <button type="button" className={'ts-b no' + (s === 'no' ? ' on' : '')} aria-pressed={s === 'no'} onClick={() => set(t.id, 'no')}>{p({ ar: 'لسه', en: 'Not yet' })}</button>
-              {t.optional && <button type="button" className={'ts-b skip' + (s === 'skip' ? ' on' : '')} aria-pressed={s === 'skip'} onClick={() => set(t.id, 'skip')}>{p({ ar: 'مش محتاجها', en: 'Not needed' })}</button>}
+              <button type="button" className={'ts-b yes' + (s === 'yes' ? ' on' : '')} aria-pressed={s === 'yes'} onClick={e => set(t.id, 'yes', e)}><Icon name="check" size={14} />{p({ ar: 'نعم', en: 'Yes' })}</button>
+              <button type="button" className={'ts-b no' + (s === 'no' ? ' on' : '')} aria-pressed={s === 'no'} onClick={() => set(t.id, 'no')}>{p({ ar: 'ليس بعد', en: 'Not yet' })}</button>
+              {t.optional && <button type="button" className={'ts-b skip' + (s === 'skip' ? ' on' : '')} aria-pressed={s === 'skip'} onClick={() => set(t.id, 'skip')}>{p({ ar: 'لا أحتاجها', en: 'Not needed' })}</button>}
             </span>
           </span>
         </div>
@@ -103,7 +103,7 @@ export default function ToolSetup({ ids = [], tools = {}, store }) {
             <Wizard tool={t} st={state[t.id]} onStep={k => store.setTool(t.id, { step: k })} onDone={() => set(t.id, 'yes')} />
           </div>
         </JellyCollapse>
-        {s === 'no' && !isOpen && <button type="button" className="btn sm ghost ts-resume" onClick={() => setOpen(t.id)}><Icon name="play" size={14} />{p({ ar: `كمّل التثبيت من خطوة ${(state[t.id]?.step || 0) + 1}`, en: `Resume at step ${(state[t.id]?.step || 0) + 1}` })}</button>}
+        {s === 'no' && !isOpen && <button type="button" className="btn sm ghost ts-resume" onClick={() => setOpen(t.id)}><Icon name="play" size={14} />{p({ ar: `تابع التثبيت من الخطوة ${(state[t.id]?.step || 0) + 1}`, en: `Resume at step ${(state[t.id]?.step || 0) + 1}` })}</button>}
       </li>
     })}</ul>
   </section>

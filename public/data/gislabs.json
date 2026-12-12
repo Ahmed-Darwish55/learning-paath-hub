@@ -11,7 +11,7 @@
     "en": "GIS Lab 1: First spatial questions"
    },
    "story": {
-    "ar": "البلدية بعتت بيانات مدينة صغيرة. عايزين نجاوب على أسئلتهم بـ PostGIS.",
+    "ar": "أرسلت البلدية بيانات مدينة صغيرة، ونريد الإجابة عن أسئلتها باستخدام PostGIS.",
     "en": "The municipality sent data for a small town. Answer their questions with PostGIS."
    },
    "start": "SELECT * FROM schools",
@@ -28,7 +28,7 @@
     {
      "id": "t2",
      "title": {
-      "ar": "المدارس اللي فيها أكتر من 400 طالب",
+      "ar": "المدارس التي يزيد عدد طلابها على 400 طالب",
       "en": "Schools with more than 400 students"
      },
      "hint": "SELECT name, students\nFROM schools\nWHERE students > 400",
@@ -37,7 +37,7 @@
     {
      "id": "t3",
      "title": {
-      "ar": "المدارس اللي جوّه حي Nour",
+      "ar": "المدارس الواقعة داخل حي Nour",
       "en": "Schools inside the Nour district"
      },
      "hint": "SELECT s.name\nFROM schools s\nJOIN districts d ON ST_Within(s.geom, d.geom)\nWHERE d.name = 'Nour'",
@@ -46,7 +46,7 @@
     {
      "id": "t4",
      "title": {
-      "ar": "كام مستشفى في حدود 300 متر من النقطة (300, 300)؟",
+      "ar": "كم مستشفى يقع في حدود 300 متر من النقطة (300, 300)؟",
       "en": "How many hospitals are within 300 m of point (300, 300)?"
      },
      "hint": "SELECT count(*)\nFROM hospitals\nWHERE ST_DWithin(geom, ST_MakePoint(300, 300), 300)",
@@ -55,7 +55,7 @@
     {
      "id": "t5",
      "title": {
-      "ar": "مساحة كل حي، من الأكبر للأصغر",
+      "ar": "مساحة كل حي، من الأكبر إلى الأصغر",
       "en": "Area of each district, largest first"
      },
      "hint": "SELECT name, ST_Area(geom) AS area\nFROM districts\nORDER BY area DESC",
@@ -84,7 +84,7 @@
     "en": "GIS Lab 2: Analysis for the municipality"
    },
    "story": {
-    "ar": "المدير عايز أرقام: توزيع المدارس، الطرق، وتغطية المستشفيات.",
+    "ar": "يريد المدير أرقامًا: توزيع المدارس، والطرق، وتغطية المستشفيات.",
     "en": "The manager wants numbers: school spread, roads and hospital coverage."
    },
    "start": "SELECT d.name, count(*)\nFROM districts d\nJOIN schools s ON ST_Within(s.geom, d.geom)\nGROUP BY d.name",
@@ -101,7 +101,7 @@
     {
      "id": "t2",
      "title": {
-      "ar": "الطرق اللي بتعدّي في حي Wadi",
+      "ar": "الطرق التي تمر عبر حي Wadi",
       "en": "Roads that cross the Wadi district"
      },
      "hint": "SELECT r.name\nFROM roads r\nJOIN districts d ON ST_Intersects(r.geom, d.geom)\nWHERE d.name = 'Wadi'",
@@ -110,7 +110,7 @@
     {
      "id": "t3",
      "title": {
-      "ar": "ارسم دايرة 200 متر حوالين مستشفى Central",
+      "ar": "ارسم دائرة نصف قطرها 200 متر حول مستشفى Central",
       "en": "Draw a 200 m buffer around Central hospital"
      },
      "hint": "SELECT ST_Buffer(geom, 200)\nFROM hospitals\nWHERE name = 'Central'",
@@ -119,7 +119,7 @@
     {
      "id": "t4",
      "title": {
-      "ar": "المدارس اللي أبعد من 300 متر عن Central",
+      "ar": "المدارس التي تبعد أكثر من 300 متر عن Central",
       "en": "Schools farther than 300 m from Central"
      },
      "hint": "SELECT s.name\nFROM schools s, hospitals h\nWHERE h.name = 'Central'\n  AND ST_Distance(s.geom, h.geom) > 300",
@@ -137,7 +137,7 @@
     {
      "id": "t6",
      "title": {
-      "ar": "إجمالي الطلاب في كل حي، من الأكتر للأقل",
+      "ar": "إجمالي الطلاب في كل حي، من الأكثر إلى الأقل",
       "en": "Total students per district, highest first"
      },
      "hint": "SELECT d.name, sum(s.students) AS total\nFROM districts d\nJOIN schools s ON ST_Within(s.geom, d.geom)\nGROUP BY d.name\nORDER BY total DESC",

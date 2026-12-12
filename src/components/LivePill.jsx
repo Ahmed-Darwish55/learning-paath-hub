@@ -25,8 +25,8 @@ export default function LivePill({ data, store, route }) {
   const close = () => { if (reduce() || !ref.current) { setHide(live.id); return } gsap.to(ref.current, { y: 50, scaleX: 0.5, opacity: 0, duration: 0.35, ease: 'back.in(1.6)', onComplete: () => setHide(live.id) }) }
   return <div ref={ref} className="live-pill" role="status">
     <span className="pulse" aria-hidden />
-    <span><b>{p({ ar: 'وقت المذاكرة', en: 'Study time' })}</b> · {p({ ar: `فاضل ${left} دقيقة`, en: `${left} min left` })}</span>
-    {nx && <a className="btn sm" href={`#lesson-${nx.c.id}-${nx.l.id}`}><Icon name="play" size={15} />{p({ ar: 'كمّل', en: 'Continue' })}</a>}
-    <button type="button" className="ibtn round" aria-label={p({ ar: 'اقفل', en: 'Close' })} onClick={close}><Icon name="close" size={16} /></button>
+    <span><b>{p({ ar: 'وقت المذاكرة', en: 'Study time' })}</b> · {p({ ar: `متبقٍ ${left} دقيقة`, en: `${left} min left` })}</span>
+    {nx && <a className="btn sm" href={`#lesson-${nx.c.id}-${nx.l.id}`}><Icon name="play" size={15} />{p({ ar: 'تابع', en: 'Continue' })}</a>}
+    <button type="button" className="ibtn round" aria-label={p({ ar: 'أغلق', en: 'Close' })} onClick={close}><Icon name="close" size={16} /></button>
   </div>
 }

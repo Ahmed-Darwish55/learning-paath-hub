@@ -44,7 +44,7 @@ export default function LessonView({ data, store, route }) {
       <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} sec={sec} lesson={l} /></div>
       <header className="lesson-head glass">
         <div className="row chips-row">
-          <span className="chip lno-chip" title={p({ ar: `القسم ${c.sections.indexOf(sec) + 1}، الدرس رقم ${l.li + 1} فيه`, en: `Section ${c.sections.indexOf(sec) + 1}, lesson ${l.li + 1}` })}><Icon name="lesson" size={14} />{p({ ar: 'درس', en: 'Lesson' })} <b className="num" dir="ltr">{c.sections.indexOf(sec) + 1}.{l.li + 1}</b></span>
+          <span className="chip lno-chip" title={p({ ar: `القسم ${c.sections.indexOf(sec) + 1}، والدرس رقم ${l.li + 1} فيه`, en: `Section ${c.sections.indexOf(sec) + 1}, lesson ${l.li + 1}` })}><Icon name="lesson" size={14} />{p({ ar: 'درس', en: 'Lesson' })} <b className="num" dir="ltr">{c.sections.indexOf(sec) + 1}.{l.li + 1}</b></span>
           <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
           <span className="spacer" />
@@ -52,15 +52,15 @@ export default function LessonView({ data, store, route }) {
         </div>
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
         {lang !== 'en' && <p className="sub-en ltr">{l.title}</p>}
-        {l.learn && <div className="learn"><b>{p({ ar: 'هتتعلم في الدرس ده', en: 'In this lesson you will learn' })}</b><ul>{p(l.learn).map((x, i) => <li key={i}><Icon name="check" size={14} /><span><Rich text={x} /></span></li>)}</ul></div>}
-        {chapters.length > 0 && <p className="muted learn-meta num"><Icon name="path" size={14} />{p({ ar: `${chapters.length} محطات · كل محطة فيها شرح + سؤال أو تجربة`, en: `${chapters.length} stops · each has an explanation + a check or a try-it` })}{js.count > 0 && <> · <b>{p({ ar: `خلّصت ${js.count}`, en: `${js.count} done` })}</b></>}</p>}
+        {l.learn && <div className="learn"><b>{p({ ar: 'ستتعلّم في هذا الدرس', en: 'In this lesson you will learn' })}</b><ul>{p(l.learn).map((x, i) => <li key={i}><Icon name="check" size={14} /><span><Rich text={x} /></span></li>)}</ul></div>}
+        {chapters.length > 0 && <p className="muted learn-meta num"><Icon name="path" size={14} />{p({ ar: `${chapters.length} محطات · في كل محطة شرح + سؤال أو تجربة`, en: `${chapters.length} stops · each has an explanation + a check or a try-it` })}{js.count > 0 && <> · <b>{p({ ar: `أنهيت ${js.count}`, en: `${js.count} done` })}</b></>}</p>}
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
           {isMobile()
             ? <MobileStudyButton url={lessonUrl(c, l)} lessonKey={doneKey(c.id, l.id)} label={p({ ar: 'شغّل الفيديو', en: 'Play video' })} />
             : <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>}
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
-            <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ لينك الدرس', en: 'Copy lesson link' })}</JellyItem>
+            <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ رابط الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{l.video ? p({ ar: 'افتح الفيديو', en: 'Open video' }) : t('openUdemy')}</JellyItem>
             <JellyItem icon="quiz" as="a" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} · {p(sec.title)}</JellyItem>
             <JellyItem icon="edit" as="a" href={'#notes-' + c.id}>{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</JellyItem>
@@ -73,11 +73,11 @@ export default function LessonView({ data, store, route }) {
 
       {study && <div className="study-bar glass" role="status">
         <span className="study-split" aria-hidden><i /><i /></span>
-        <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p({ ar: 'وضع المذاكرة شغال', en: 'Study mode is on' })}</b>
-          <small className="muted">{p({ ar: 'الفيديو في شباك صغير عايم فوق المنصة، وبيتغير لوحده لما تروح للدرس الجاي.', en: 'The lecture plays in a small floating window and follows you to the next lesson.' })}</small>
-          <small className="muted">{p({ ar: 'عشان يفضل فوق دايمًا: شغّل الفيديو، ودوس على زرار الميديا في شريط Chrome، واختار Picture-in-Picture.', en: 'To keep it always on top: play the video, click the media button in Chrome’s toolbar, choose Picture-in-Picture.' })}</small></span>
-        <button type="button" className="btn sm ghost" onClick={focusSide}><Icon name="play" size={15} />{p({ ar: 'هات الفيديو قدّام', en: 'Bring video to front' })}</button>
-        <button type="button" className="ibtn round" aria-label={p({ ar: 'اقفل', en: 'Close' })} onClick={closeSide}><Icon name="close" size={16} /></button>
+        <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}><b>{p({ ar: 'وضع المذاكرة مفعّل', en: 'Study mode is on' })}</b>
+          <small className="muted">{p({ ar: 'الفيديو في نافذة صغيرة عائمة فوق المنصة، ويتغيّر تلقائيًا عند الانتقال إلى الدرس التالي.', en: 'The lecture plays in a small floating window and follows you to the next lesson.' })}</small>
+          <small className="muted">{p({ ar: 'كي يبقى في الأعلى دائمًا: شغّل الفيديو، واضغط زر الوسائط في شريط Chrome، واختر Picture-in-Picture.', en: 'To keep it always on top: play the video, click the media button in Chrome’s toolbar, choose Picture-in-Picture.' })}</small></span>
+        <button type="button" className="btn sm ghost" onClick={focusSide}><Icon name="play" size={15} />{p({ ar: 'أحضر الفيديو إلى الأمام', en: 'Bring video to front' })}</button>
+        <button type="button" className="ibtn round" aria-label={p({ ar: 'أغلق', en: 'Close' })} onClick={closeSide}><Icon name="close" size={16} /></button>
       </div>}
 
       {Scene && <Suspense fallback={<Loader height={260} />}><Scene key={l.id} /></Suspense>}
@@ -87,8 +87,8 @@ export default function LessonView({ data, store, route }) {
         {chapters.length > 0
           ? <Journey key={"j" + l.id} chapters={chapters} marks={marks} onMark={(cid, v) => store.setChapter(key, cid, v)} onAllDone={allDone} urlAt={at => atUrl(c, l, at)} />
           : <section className="card prose"><div className="sec-h"><h2 className="h2"><Icon name="lesson" />{t('summary')}</h2></div><Blocks items={p(l.summary)} /></section>}
-        {!l.setup && l.links?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="download" />{p({ ar: 'لينكات التحميل', en: 'Download links' })}</h2></div><p className="muted">{p({ ar: 'اضغط الزرار، هيفتح الموقع الرسمي في تاب جديدة.', en: 'Click a button to open the official site in a new tab.' })}</p><Links links={l.links} p={p} /></section>}
-        {!chapters.length && l.steps?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="task" />{p({ ar: 'الخطوات واحدة واحدة', en: 'Step by step' })}</h2><span className="chip">{l.steps.length} {p({ ar: 'خطوة', en: 'steps' })}</span></div><Steps steps={l.steps} p={p} /></section>}
+        {!l.setup && l.links?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="download" />{p({ ar: 'روابط التنزيل', en: 'Download links' })}</h2></div><p className="muted">{p({ ar: 'اضغط الزر، وسيُفتح الموقع الرسمي في تبويب جديد.', en: 'Click a button to open the official site in a new tab.' })}</p><Links links={l.links} p={p} /></section>}
+        {!chapters.length && l.steps?.length > 0 && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="task" />{p({ ar: 'الخطوات واحدة تلو الأخرى', en: 'Step by step' })}</h2><span className="chip">{l.steps.length} {p({ ar: 'خطوة', en: 'steps' })}</span></div><Steps steps={l.steps} p={p} /></section>}
         {l.points && <section className="card recap"><div className="sec-h"><h2 className="h2"><Icon name="bulb" />{chapters.length ? p({ ar: 'الخلاصة في سطور', en: 'Recap in a few lines' }) : t('keyPoints')}</h2></div><ul className="iconlist">{p(l.points).map((x, i) => <li key={i}><Icon name={conceptIcon(x)} size={18} /><span><Rich text={x} /></span></li>)}</ul></section>}
         {l.cmds && <section className="stack"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{chapters.length ? p({ ar: 'كل أوامر الدرس في مكان واحد', en: 'All the lesson commands in one place' }) : t('commands')}</h2></div><Terminal cmds={l.cmds} /></section>}
         {l.code && <div className="codewrap"><pre className="code">{l.code}</pre><div className="codewrap-btn"><CopyBtn text={l.code} /></div></div>}

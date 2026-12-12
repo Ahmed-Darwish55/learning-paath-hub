@@ -53,12 +53,12 @@ export default function TeamView({ data, store, route }) {
   }
   useEffect(() => { if (a.user) reload() }, [a.user, a.profile?.role])
   if (!a.user) return <Reveal className="view">
-    <FeatureHero art="team" icon="group" eyebrow={p({ ar: 'الفريق', en: 'Team' })} title={p({ ar: 'ادخل الأول علشان تشوف فريقك', en: 'Sign in to see your team' })} lead={p({ ar: 'المدير بيشوف تقدّم كل واحد والتسليمات. والمتدرّب بيشوف دفعته.', en: 'Managers see everyone’s progress and hand-ins; learners see their cohort.' })}>
-      <LiquidButton color="lime" icon="user" label={p({ ar: 'دخول', en: 'Sign in' })} href="#account" />
+    <FeatureHero art="team" icon="group" eyebrow={p({ ar: 'الفريق', en: 'Team' })} title={p({ ar: 'سجّل الدخول أولًا لرؤية فريقك', en: 'Sign in to see your team' })} lead={p({ ar: 'يرى المدير تقدّم كل فرد والتسليمات، ويرى المتدرّب دفعته.', en: 'Managers see everyone’s progress and hand-ins; learners see their cohort.' })}>
+      <LiquidButton color="lime" icon="user" label={p({ ar: 'تسجيل الدخول', en: 'Sign in' })} href="#account" />
     </FeatureHero>
   </Reveal>
   if (err) return <div className="view"><div className="callout bad"><Icon name="warning" size={20} /><div>{err}</div></div></div>
-  if (!members) return <Loader label={p({ ar: 'بنجيب الفريق', en: 'Loading team' })} />
+  if (!members) return <Loader label={p({ ar: 'جارٍ جلب الفريق', en: 'Loading team' })} />
   const stats = members.filter(m => m.role !== 'manager').map((m, i) => ({ ...memberStats(m, data), hue: m.hue || HUES[i % HUES.length] }))
   return manager ? <Manager managers={members.filter(m => m.role === 'manager')} data={data} stats={stats} subs={subs} reload={reload} /> : <Cohort data={data} stats={stats} me={a.profile} />
 }
@@ -83,7 +83,7 @@ function Manager({ data, stats, subs, reload, managers = [] }) {
     xAxis: { type: 'value', max: 100, axisLabel: { color: tokens.muted, formatter: '{value}%' }, splitLine: { lineStyle: { color: tokens.line } } },
     yAxis: { type: 'category', inverse: true, data: stats.map(s => p(s.name).split(' ')[0]), axisLabel: { color: tokens.text, fontFamily: tokens.font, fontWeight: 600 }, axisLine: { show: false }, axisTick: { show: false } },
     series: [
-      { name: p({ ar: 'المفروض', en: 'Expected' }), type: 'bar', barGap: '-100%', barWidth: 18, data: stats.map(() => Math.round(exp * 100)), itemStyle: { color: tokens.line, borderRadius: 9 }, silent: true },
+      { name: p({ ar: 'المتوقع', en: 'Expected' }), type: 'bar', barGap: '-100%', barWidth: 18, data: stats.map(() => Math.round(exp * 100)), itemStyle: { color: tokens.line, borderRadius: 9 }, silent: true },
       { name: p({ ar: 'الفعلي', en: 'Actual' }), type: 'bar', barWidth: 18, itemStyle: { color: tokens.accentFill }, data: stats.map(s => ({ value: Math.round(s.all.ratio * 100), itemStyle: { color: s.status === 'behind' ? tokens.bad : tokens.accentFill, borderRadius: 9 } })), label: { show: true, position: 'insideRight', color: '#fff', fontWeight: 700, formatter: '{c}%' }, animationDuration: 1100, animationEasing: 'elasticOut' }
     ]
   }), [stats, tokens, lang, exp])
@@ -97,7 +97,7 @@ function Manager({ data, stats, subs, reload, managers = [] }) {
   return <Reveal className="view">
     <FeatureHero art="team" icon="group" eyebrow={p({ ar: 'لوحة المدير', en: 'Manager dashboard' })} badge={MODE === 'demo' ? 'Demo' : null}
       title={p({ ar: 'الفريق كله في شاشة واحدة', en: 'Your whole team on one screen' })}
-      lead={p({ ar: 'مين ماشي كويس، مين متأخر عن الـ deadline، وإيه اللي مستني مراجعتك.', en: 'Who is on track, who is behind the deadline, and what is waiting for your review.' })}>
+      lead={p({ ar: 'من يسير جيدًا، ومن تأخّر عن الـ deadline، وما الذي ينتظر مراجعتك.', en: 'Who is on track, who is behind the deadline, and what is waiting for your review.' })}>
       <JellyPopover width={460} side="bottom" align="start" label={p({ ar: 'تقرير الأسبوع', en: 'Weekly report' })} className="wr-panel"
         trigger={({ ref, toggle, props }) => <button ref={ref} type="button" className="btn" onClick={toggle} {...props}><Icon name="envelope" size={16} />{p({ ar: 'تقرير الأسبوع', en: 'Weekly report' })}</button>}>
         <WeeklyPanel stats={stats} subs={subs} exp={exp} />
@@ -106,28 +106,28 @@ function Manager({ data, stats, subs, reload, managers = [] }) {
     </FeatureHero>
     <div className="kpis">
       <Kpi icon="group" tone="sky" label={p({ ar: 'في الفريق', en: 'In the team' })} value={stats.length} />
-      <Kpi icon="path" tone="lime" label={p({ ar: 'متوسط التقدم', en: 'Average progress' })} value={Math.round(avg * 100)} suffix="%" sub={p({ ar: `المفروض ${Math.round(exp * 100)}%`, en: `Expected ${Math.round(exp * 100)}%` })} />
-      <Kpi icon="warning" tone="rose" label={p({ ar: 'متأخرين', en: 'Behind' })} value={behind.length} />
-      <Kpi icon="task" tone="amber" label={p({ ar: 'مستني مراجعة', en: 'To review' })} value={pending.length} onClick={() => document.getElementById('team-inbox')?.scrollIntoView({ behavior: 'smooth' })} />
+      <Kpi icon="path" tone="lime" label={p({ ar: 'متوسط التقدم', en: 'Average progress' })} value={Math.round(avg * 100)} suffix="%" sub={p({ ar: `المتوقع ${Math.round(exp * 100)}%`, en: `Expected ${Math.round(exp * 100)}%` })} />
+      <Kpi icon="warning" tone="rose" label={p({ ar: 'متأخرون', en: 'Behind' })} value={behind.length} />
+      <Kpi icon="task" tone="amber" label={p({ ar: 'بانتظار المراجعة', en: 'To review' })} value={pending.length} onClick={() => document.getElementById('team-inbox')?.scrollIntoView({ behavior: 'smooth' })} />
     </div>
     <section className="card">
-      <div className="sec-h"><h2 className="h2">{p({ ar: 'التقدم قصاد المفروض', en: 'Progress vs expected' })}</h2><span className="muted">{p({ ar: 'الرمادي = فين المفروض يكونوا النهارده', en: 'Grey = where they should be today' })}</span></div>
+      <div className="sec-h"><h2 className="h2">{p({ ar: 'التقدم مقارنةً بالمتوقع', en: 'Progress vs expected' })}</h2><span className="muted">{p({ ar: 'الرمادي = حيث يُفترض أن يكونوا اليوم', en: 'Grey = where they should be today' })}</span></div>
       <Chart option={option} height={Math.max(200, stats.length * 52 + 60)} ariaLabel="team progress" />
     </section>
     <section className="card">
       <div className="sec-h"><h2 className="h2">{p({ ar: 'الأعضاء', en: 'Members' })}</h2>
-        <Seg value={filter} onChange={setFilter} items={[{ id: 'all', label: p({ ar: 'الكل', en: 'All' }) }, { id: 'behind', label: p({ ar: 'متأخرين', en: 'Behind' }) }, { id: 'ok', label: p({ ar: 'ماشيين', en: 'On track' }) }]} /></div>
-      {managers.length > 0 && <div className="tm-mgrs"><small className="muted">{p({ ar: 'المديرين', en: 'Managers' })}</small>{managers.map(m => <span key={m.id} className="chip sm gold"><Icon name="shield" size={13} />{p(m.name)}{m.me ? p({ ar: ' (إنت)', en: ' (you)' }) : ''}</span>)}</div>}
+        <Seg value={filter} onChange={setFilter} items={[{ id: 'all', label: p({ ar: 'الكل', en: 'All' }) }, { id: 'behind', label: p({ ar: 'متأخرون', en: 'Behind' }) }, { id: 'ok', label: p({ ar: 'على المسار', en: 'On track' }) }]} /></div>
+      {managers.length > 0 && <div className="tm-mgrs"><small className="muted">{p({ ar: 'المديرون', en: 'Managers' })}</small>{managers.map(m => <span key={m.id} className="chip sm gold"><Icon name="shield" size={13} />{p(m.name)}{m.me ? p({ ar: ' (أنت)', en: ' (you)' }) : ''}</span>)}</div>}
       <div className="tm-list">
         {shown.map(s => <MemberRow key={s.id} s={s} data={data} labs={labs} open={open === s.id} onToggle={() => setOpen(o => (o === s.id ? null : s.id))} canPromote={!s.me} onPromoted={reload} />)}
-        {!shown.length && <EmptyState compact icon="group" title={p({ ar: 'مفيش حد في الفلتر ده', en: 'Nobody in this filter' })} lines={[p({ ar: 'جرّب "الكل".', en: 'Try “All”.' })]} />}
+        {!shown.length && <EmptyState compact icon="group" title={p({ ar: 'لا يوجد أحد ضمن هذا الفلتر', en: 'Nobody in this filter' })} lines={[p({ ar: 'جرّب "الكل".', en: 'Try “All”.' })]} />}
       </div>
     </section>
     <section className="card" id="team-inbox">
       <div className="sec-h"><h2 className="h2">{p({ ar: 'التسليمات', en: 'Hand-ins' })}</h2><span className="chip sm gold">{pending.length} {p({ ar: 'جديد', en: 'new' })}</span></div>
       <div className="tm-inbox">
         {subs.map(s => <SubRow key={s.id} s={s} who={names[s.user_id]} data={data} onDone={reload} />)}
-        {!subs.length && <EmptyState compact icon="task" title={p({ ar: 'لسه محدش سلّم', en: 'No hand-ins yet' })} lines={[p({ ar: 'أول ما حد يسلّم مهمة هتظهر هنا تراجعها.', en: 'Hand-ins show up here for your review.' })]} />}
+        {!subs.length && <EmptyState compact icon="task" title={p({ ar: 'لم يسلّم أحد بعد', en: 'No hand-ins yet' })} lines={[p({ ar: 'بمجرد أن يسلّم أحد مهمة ستظهر هنا لتراجعها.', en: 'Hand-ins show up here for your review.' })]} />}
       </div>
     </section>
   </Reveal>
@@ -144,40 +144,40 @@ function MemberRow({ s, data, labs, open, onToggle, canPromote, onPromoted }) {
   const promote = async () => {
     if (!ask) { setAsk(true); setTimeout(() => setAsk(false), 4000); return }
     const r = await setRole(s.id, 'manager')
-    if (!r.ok) { toast(p({ ar: 'ماقدرناش نغيّر الدور', en: 'Could not change the role' })); setAsk(false); return }
-    toast(p({ ar: `${p(s.name)} بقى مدير`, en: `${p(s.name)} is now a manager` })); onPromoted?.()
+    if (!r.ok) { toast(p({ ar: 'تعذّر تغيير الدور', en: 'Could not change the role' })); setAsk(false); return }
+    toast(p({ ar: `أصبح ${p(s.name)} مديرًا`, en: `${p(s.name)} is now a manager` })); onPromoted?.()
   }
   const skills = useMemo(() => (open && labs ? skillsOf(data, s.state, labs.labs, labs.gis) : []), [open, labs, data, s.state])
   const top = strongest(skills), weak = weakest(skills)
   const det = useRef()
   useEffect(() => { if (open && det.current && !reduce()) gsap.fromTo(det.current, { height: 0, opacity: 0, filter: 'blur(6px)' }, { height: 'auto', opacity: 1, filter: 'blur(0px)', duration: 0.55, ease: 'back.out(1.3)', clearProps: 'height,filter' }) }, [open])
-  const chip = { behind: ['bad', p({ ar: `متأخر ${-s.gap} درس`, en: `${-s.gap} lessons behind` })], ahead: ['ok', p({ ar: `سابق بـ ${s.gap}`, en: `${s.gap} ahead` })], track: ['info', p({ ar: 'ماشي في معاده', en: 'On track' })] }[s.status]
+  const chip = { behind: ['bad', p({ ar: `متأخر ${-s.gap} درس`, en: `${-s.gap} lessons behind` })], ahead: ['ok', p({ ar: `متقدّم بـ ${s.gap}`, en: `${s.gap} ahead` })], track: ['info', p({ ar: 'في موعده', en: 'On track' })] }[s.status]
   const cs = data.hub.courses.map(c => data.courses[c.id]).filter(c => c?.sections?.length)
   return <div className={'tm-row' + (open ? ' open' : '')}>
     <button type="button" className="tm-main" onClick={onToggle} aria-expanded={open}>
-      <span className="tm-who"><span className="tm-ava"><Avatar name={p(s.name)} hue={s.hue} size={42} />{s.me && <i className="tm-me">{p({ ar: 'إنت', en: 'you' })}</i>}</span><span className="stack" style={{ gap: 0 }}><b>{p(s.name)}</b><small className="muted">{p({ ar: 'خطوة', en: 'Step' })} {s.step.n} · {p(s.step.title)}</small></span></span>
+      <span className="tm-who"><span className="tm-ava"><Avatar name={p(s.name)} hue={s.hue} size={42} />{s.me && <i className="tm-me">{p({ ar: 'أنت', en: 'you' })}</i>}</span><span className="stack" style={{ gap: 0 }}><b>{p(s.name)}</b><small className="muted">{p({ ar: 'خطوة', en: 'Step' })} {s.step.n} · {p(s.step.title)}</small></span></span>
       <span className="tm-bar"><Bar value={s.all.ratio} /><small className="num muted">{s.all.done}/{s.all.total}</small></span>
       <span className={'chip sm ' + chip[0]}>{chip[1]}</span>
       <Icon name="chevron" size={16} className={'schev' + (open ? ' open' : '')} />
     </button>
     {open && <div ref={det} className="tm-detail">
       <div className="tm-facts">
-        <span><Icon name="quiz" size={16} />{p({ ar: 'الأسئلة', en: 'Quizzes' })}<b className="num">{s.quiz != null ? s.quiz + '%' : p({ ar: 'لسه', en: 'not yet' })}</b></span>
+        <span><Icon name="quiz" size={16} />{p({ ar: 'الأسئلة', en: 'Quizzes' })}<b className="num">{s.quiz != null ? s.quiz + '%' : p({ ar: 'ليس بعد', en: 'not yet' })}</b></span>
         <span><Icon name="terminal" size={16} />Lab<b className="num">{s.labs}</b></span>
-        <span><Icon name="streak" size={16} />{p({ ar: 'أيام ورا بعض', en: 'Streak' })}<b className="num">{s.streak}</b></span>
-        <span><Icon name="clock" size={16} />{p({ ar: 'آخر نشاط', en: 'Last active' })}<b className="num">{s.last || p({ ar: 'لسه', en: 'not yet' })}</b></span>
+        <span><Icon name="streak" size={16} />{p({ ar: 'أيام متتالية', en: 'Streak' })}<b className="num">{s.streak}</b></span>
+        <span><Icon name="clock" size={16} />{p({ ar: 'آخر نشاط', en: 'Last active' })}<b className="num">{s.last || p({ ar: 'ليس بعد', en: 'not yet' })}</b></span>
       </div>
       {skills.length > 0 && <div className="tm-skills">
         <b>{p({ ar: 'خريطة المهارات', en: 'Skills map' })}</b>
         <div className="tm-sk">{skills.map(k => <span key={k.id} className={'tm-sk-i lvl-' + k.level} title={p(LEVEL[k.level])}><small>{p(k.title)}</small><span className="sk-meter sm"><i style={{ '--v': k.score / 100 }} /></span><b className="num">{k.score}%</b></span>)}</div>
         <div className="tm-sk-sum">
           {top && <span className="chip sm ok"><Icon name="trophy" size={13} />{p({ ar: 'قوي في: ', en: 'Strong: ' })}{p(top.title)}</span>}
-          {weak && weak !== top && <span className="chip sm bad"><Icon name="flag" size={13} />{p({ ar: 'محتاج شغل: ', en: 'Needs work: ' })}{p(weak.title)}</span>}
+          {weak && weak !== top && <span className="chip sm bad"><Icon name="flag" size={13} />{p({ ar: 'يحتاج إلى عمل: ', en: 'Needs work: ' })}{p(weak.title)}</span>}
         </div>
       </div>}
       <div className="tm-courses">{cs.map(c => { const r = courseStats(c, { done: {}, ...s.state }); return <span key={c.id}><small>{p(c.title)}</small><Bar value={r.ratio} /></span> })}</div>
-      {canPromote && <div className="tm-admin"><small className="muted">{p({ ar: 'المدير بيشوف الفريق كله ويراجع التسليمات.', en: 'A manager sees the whole team and reviews hand-ins.' })}</small>
-        <button type="button" className={'btn sm ' + (ask ? 'gold' : 'ghost')} onClick={promote}><Icon name="shield" size={16} />{ask ? p({ ar: 'متأكد؟ دوس تاني', en: 'Sure? Press again' }) : p({ ar: 'خليه مدير', en: 'Make manager' })}</button></div>}
+      {canPromote && <div className="tm-admin"><small className="muted">{p({ ar: 'يرى المدير الفريق كله ويراجع التسليمات.', en: 'A manager sees the whole team and reviews hand-ins.' })}</small>
+        <button type="button" className={'btn sm ' + (ask ? 'gold' : 'ghost')} onClick={promote}><Icon name="shield" size={16} />{ask ? p({ ar: 'هل أنت متأكد؟ اضغط مرة أخرى', en: 'Sure? Press again' }) : p({ ar: 'اجعله مديرًا', en: 'Make manager' })}</button></div>}
     </div>}
   </div>
 }
@@ -191,8 +191,8 @@ function SubRow({ s, who: w, data, onDone }) {
   const [scores, setScores] = useState(s.scores || Object.fromEntries(rubric.map(r => [r.id, 0])))
   const [fb, setFb] = useState(s.feedback || '')
   const total = Object.values(scores).reduce((a, b) => a + (+b || 0), 0), max = rubric.length * 3
-  const st = { submitted: ['gold', p({ ar: 'جديد', en: 'New' })], changes: ['bad', p({ ar: 'محتاج تعديل', en: 'Changes requested' })], approved: ['ok', p({ ar: 'اتقبل', en: 'Approved' })] }[s.status]
-  const save = async (status, close) => { const r = await review(s.id, { status, scores, feedback: fb }); if (r.ok) { toast(status === 'approved' ? p({ ar: 'اتقبل ✓', en: 'Approved ✓' }) : p({ ar: 'اتبعت للتعديل', en: 'Sent back' })); close(); onDone() } else toast(r.error) }
+  const st = { submitted: ['gold', p({ ar: 'جديد', en: 'New' })], changes: ['bad', p({ ar: 'يحتاج إلى تعديل', en: 'Changes requested' })], approved: ['ok', p({ ar: 'مقبول', en: 'Approved' })] }[s.status]
+  const save = async (status, close) => { const r = await review(s.id, { status, scores, feedback: fb }); if (r.ok) { toast(status === 'approved' ? p({ ar: 'قُبل ✓', en: 'Approved ✓' }) : p({ ar: 'أُعيد للتعديل', en: 'Sent back' })); close(); onDone() } else toast(r.error) }
   return <div className="tm-sub">
     <Avatar name={who ? p(who.name) : '?'} hue={who?.hue} size={36} />
     <span className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b>{who ? p(who.name) : s.user_id}</b><small className="muted">{task ? p(task.title) : s.task_id} · {new Date(s.submitted_at).toLocaleDateString()}</small></span>
@@ -217,8 +217,8 @@ function ReviewPanel({ s, who, task, rubric, scores, setScores, fb, setFb, total
     <div className="row" style={{ justifyContent: 'space-between' }}><b>{p({ ar: 'المجموع', en: 'Total' })}</b><span className={'chip ' + (total >= (task?.pass || max * 0.75) ? 'ok' : 'gold')}><span className="num">{total}/{max}</span></span></div>
     <textarea rows={3} value={fb} onChange={e => setFb(e.target.value)} placeholder={p({ ar: 'ملاحظاتك للمتدرّب…', en: 'Feedback for the learner…' })} dir="auto" />
     <div className="row">
-      <LiquidButton size="sm" color="ok" icon="check" label={p({ ar: 'اقبل', en: 'Approve' })} onAction={() => save('approved', close)} />
-      <LiquidButton size="sm" color="amber" icon="reply" label={p({ ar: 'محتاج تعديل', en: 'Request changes' })} onAction={() => save('changes', close)} />
+      <LiquidButton size="sm" color="ok" icon="check" label={p({ ar: 'قبول', en: 'Approve' })} onAction={() => save('approved', close)} />
+      <LiquidButton size="sm" color="amber" icon="reply" label={p({ ar: 'يحتاج إلى تعديل', en: 'Request changes' })} onAction={() => save('changes', close)} />
     </div>
   </div>
 }
@@ -235,20 +235,20 @@ function Cohort({ data, stats, me }) {
   const peak = Math.max(1, ...week.map(w => w.n))
   return <Reveal className="view">
     <FeatureHero art="team" icon="group" eyebrow={p({ ar: 'دفعتك', en: 'Your cohort' })} badge={MODE === 'demo' ? 'Demo' : null}
-      title={p({ ar: 'بنذاكر سوا', en: 'Learning together' })} lead={p({ ar: 'شوف زمايلك وصلوا فين. مفيش ترتيب ولا مقارنة، بس تشجيع.', en: 'See where your teammates are. No ranking, just momentum.' })} />
+      title={p({ ar: 'نذاكر معًا', en: 'Learning together' })} lead={p({ ar: 'شاهد إلى أين وصل زملاؤك. لا ترتيب ولا مقارنة، بل تشجيع فقط.', en: 'See where your teammates are. No ranking, just momentum.' })} />
     <div className="kpis">
-      <div className="card kpi tone-amber"><span className="kpi-ic tone-amber"><Icon name="streak" size={22} /></span><span className="kpi-v num"><Count to={teamStreak} /></span><span className="kpi-l">{p({ ar: 'أيام الفريق ورا بعض', en: 'Team streak (days)' })}</span></div>
-      <div className="card kpi tone-lime"><span className="kpi-ic tone-lime"><Icon name="check-circle" size={22} /></span><span className="kpi-v num"><Count to={todayN} /></span><span className="kpi-l">{p({ ar: 'درس اتخلص النهارده', en: 'Lessons done today' })}</span></div>
+      <div className="card kpi tone-amber"><span className="kpi-ic tone-amber"><Icon name="streak" size={22} /></span><span className="kpi-v num"><Count to={teamStreak} /></span><span className="kpi-l">{p({ ar: 'أيام الفريق المتتالية', en: 'Team streak (days)' })}</span></div>
+      <div className="card kpi tone-lime"><span className="kpi-ic tone-lime"><Icon name="check-circle" size={22} /></span><span className="kpi-v num"><Count to={todayN} /></span><span className="kpi-l">{p({ ar: 'درس أُنجز اليوم', en: 'Lessons done today' })}</span></div>
       <div className="card kpi tone-sky"><span className="kpi-ic tone-sky"><Icon name="path" size={22} /></span><span className="kpi-v num"><Count to={Math.round((sum / Math.max(1, cap)) * 100)} suffix="%" /></span><span className="kpi-l">{p({ ar: 'هدف الفريق كله', en: 'Whole-team goal' })}</span></div>
     </div>
     <section className="card">
-      <div className="sec-h"><h2 className="h2">{p({ ar: 'آخر أسبوعين', en: 'Last two weeks' })}</h2><span className="muted">{p({ ar: 'دروس الفريق كل يوم', en: 'Team lessons per day' })}</span></div>
+      <div className="sec-h"><h2 className="h2">{p({ ar: 'آخر أسبوعين', en: 'Last two weeks' })}</h2><span className="muted">{p({ ar: 'دروس الفريق يوميًا', en: 'Team lessons per day' })}</span></div>
       <div className="co-week" role="img" aria-label="team activity">{week.map(w => <span key={w.k} className={'co-col' + (w.k === today() ? ' today' : '')} title={`${w.k}: ${w.n}`}><i style={{ '--h': w.n / peak }} /><small className="num">{w.k.slice(8)}</small></span>)}</div>
     </section>
     <div className="co-grid">
       {sorted.map(m => <div key={m.id} className={'card co-card' + (m.me ? ' me' : '')}>
         <Ring value={m.all.ratio} size={84} stroke={7} label={<Avatar name={p(m.name)} hue={m.hue} size={54} />} />
-        <b>{p(m.name)}{m.me && <span className="chip sm ok" style={{ marginInlineStart: 6 }}>{p({ ar: 'إنت', en: 'you' })}</span>}</b>
+        <b>{p(m.name)}{m.me && <span className="chip sm ok" style={{ marginInlineStart: 6 }}>{p({ ar: 'أنت', en: 'you' })}</span>}</b>
         <small className="muted">{p({ ar: 'خطوة', en: 'Step' })} {m.step.n} · {m.all.done} {p({ ar: 'درس', en: 'lessons' })}</small>
         {m.streak > 0 && <span className="chip sm gold"><Icon name="streak" size={12} />{m.streak}</span>}
       </div>)}
@@ -262,23 +262,23 @@ function WeeklyPanel({ stats, subs, exp }) {
   const a = useAccount()
   const rep = useMemo(() => weeklyReport({ rows: stats, subs, exp, lang, team: a.profile?.team || '', pick: p }), [stats, subs, exp, lang]) // eslint-disable-line react-hooks/exhaustive-deps
   const f = rep.facts
-  const copy = async () => { try { await navigator.clipboard.writeText(rep.text); toast(p({ ar: 'التقرير اتنسخ', en: 'Report copied' })) } catch { toast(p({ ar: 'مقدرتش أنسخ', en: 'Could not copy' })) } }
+  const copy = async () => { try { await navigator.clipboard.writeText(rep.text); toast(p({ ar: 'نُسخ التقرير', en: 'Report copied' })) } catch { toast(p({ ar: 'تعذّر النسخ', en: 'Could not copy' })) } }
   const mail = `mailto:${encodeURIComponent(a.user?.email || '')}?subject=${encodeURIComponent(rep.subject)}&body=${encodeURIComponent(rep.text)}`
   return <div className="wr">
     <div className="wr-head"><span className="wr-ic"><Icon name="envelope" size={20} /></span><span className="stack" style={{ gap: 0 }}><b>{p({ ar: 'تقرير الأسبوع', en: 'Weekly report' })}</b><small className="muted">{p({ ar: 'آخر 7 أيام', en: 'Last 7 days' })}</small></span></div>
     <div className="wr-kpis">
-      <span><b className="num">{f.lessons}</b><small>{p({ ar: 'درس خلص', en: 'lessons done' })}</small></span>
+      <span><b className="num">{f.lessons}</b><small>{p({ ar: 'درس أُنجز', en: 'lessons done' })}</small></span>
       <span><b className="num">{f.avg}%</b><small>{p({ ar: 'متوسط التقدم', en: 'avg progress' })}</small></span>
-      <span className={f.behind ? 'bad' : ''}><b className="num">{f.behind}</b><small>{p({ ar: 'متأخرين', en: 'behind' })}</small></span>
-      <span className={f.pending ? 'warn' : ''}><b className="num">{f.pending}</b><small>{p({ ar: 'مستني مراجعة', en: 'to review' })}</small></span>
+      <span className={f.behind ? 'bad' : ''}><b className="num">{f.behind}</b><small>{p({ ar: 'متأخرون', en: 'behind' })}</small></span>
+      <span className={f.pending ? 'warn' : ''}><b className="num">{f.pending}</b><small>{p({ ar: 'بانتظار المراجعة', en: 'to review' })}</small></span>
     </div>
     {f.star && <div className="wr-line ok"><Icon name="trophy" size={16} /><span><b>{p({ ar: 'نجم الأسبوع: ', en: 'Star of the week: ' })}</b>{f.star.name} · {f.star.n} {p({ ar: 'درس', en: 'lessons' })}</span></div>}
-    {f.quiet.length > 0 && <div className="wr-line bad"><Icon name="warning" size={16} /><span><b>{p({ ar: 'من غير نشاط: ', en: 'No activity: ' })}</b>{f.quiet.join(p({ ar: '، ', en: ', ' }))}</span></div>}
+    {f.quiet.length > 0 && <div className="wr-line bad"><Icon name="warning" size={16} /><span><b>{p({ ar: 'بلا نشاط: ', en: 'No activity: ' })}</b>{f.quiet.join(p({ ar: '، ', en: ', ' }))}</span></div>}
     <div className="wr-actions">
-      <a className="btn" href={mail}><Icon name="envelope" size={16} />{p({ ar: 'افتحه في الإيميل', en: 'Open in email' })}</a>
+      <a className="btn" href={mail}><Icon name="envelope" size={16} />{p({ ar: 'افتحه في البريد الإلكتروني', en: 'Open in email' })}</a>
       <button type="button" className="btn ghost" onClick={copy}><Icon name="copy" size={16} />{p({ ar: 'انسخ', en: 'Copy' })}</button>
       <button type="button" className="btn ghost" onClick={() => download('weekly-report.html', rep.html, 'text/html')}><Icon name="download" size={16} />HTML</button>
     </div>
-    <p className="muted wr-note">{MODE === 'cloud' ? p({ ar: 'الإرسال التلقائي كل يوم أحد بيشتغل بعد ما مفاتيح الإيميل تتحط في Vercel.', en: 'Automatic sending every Sunday starts once the email keys are set in Vercel.' }) : p({ ar: 'ده وضع تجريبي. الإرسال التلقائي كل يوم أحد بيشتغل مع الحسابات الحقيقية.', en: 'Demo mode. Automatic sending every Sunday works with real accounts.' })}</p>
+    <p className="muted wr-note">{MODE === 'cloud' ? p({ ar: 'يعمل الإرسال التلقائي كل يوم أحد بعد إضافة مفاتيح البريد الإلكتروني في Vercel.', en: 'Automatic sending every Sunday starts once the email keys are set in Vercel.' }) : p({ ar: 'هذا وضع تجريبي. يعمل الإرسال التلقائي كل يوم أحد مع الحسابات الحقيقية.', en: 'Demo mode. Automatic sending every Sunday works with real accounts.' })}</p>
   </div>
 }

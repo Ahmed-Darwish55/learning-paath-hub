@@ -16,13 +16,13 @@ export default function TaskView({ data, store, route }) {
     <div className="stack"><h1 className="h1">{p(task.title)}</h1><p className="lead">{p(task.accepts)}</p></div>
     <Notice id={'rule-'+task.id} kind="bad" title={p(task.rule)} />
     <section className="card">
-      <div className="sec-h"><h2 className="h2">{p({ ar: 'المطلوب تسلّمه', en: 'What to hand in' })}</h2><span className="pill ok">{doneN}/{task.items.length}</span></div>
+      <div className="sec-h"><h2 className="h2">{p({ ar: 'المطلوب تسليمه', en: 'What to hand in' })}</h2><span className="pill ok">{doneN}/{task.items.length}</span></div>
       {task.items.map(i => <label key={i.id} className="lrow" style={{ cursor: 'pointer' }}>
         <input type="checkbox" checked={!!st.tasks[i.id]} onChange={() => store.toggleTask(i.id)} style={{ width: 22, height: 22, accentColor: 'var(--accent)' }} />
         <span className="t"><b>{p(i.title)}</b>{i.detail && <span className="muted">{p(i.detail)}</span>}</span><span />
       </label>)}
       <div className="handin">
-        {doneN < task.items.length && <span className="muted handin-hint">{p({ ar: 'خلّص البنود الأول', en: 'Finish the items first' })}</span>}
+        {doneN < task.items.length && <span className="muted handin-hint">{p({ ar: 'أنهِ البنود أولًا', en: 'Finish the items first' })}</span>}
         <div className={'handin-slide' + (doneN < task.items.length ? ' off' : '')}>
           <LiquidSlide label={t('slideToHandIn')} releaseLabel={t('releaseToConfirm')} doneLabel={t('handedIn')} done={!!st.tasks['handin-' + task.id]} onConfirm={() => store.toggleTask('handin-' + task.id)} color="ok" />
         </div>

@@ -6,7 +6,7 @@ import { pick } from './i18n.jsx'
 
 export const DAY_IDS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'] // JS getDay() order
 export const DAY_NAMES = {
-  ar: ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'],
+  ar: ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
   arShort: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 }
@@ -16,9 +16,9 @@ export function hhmm(m) { return `${String(Math.floor(m / 60) % 24).padStart(2, 
 export const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m }
 
 export const PRESETS = [
-  { id: 'morning', icon: 'sun', ar: 'الصبح بدري', en: 'Early morning', from: '06:00' },
-  { id: 'after', icon: 'briefcase', ar: 'بعد الشغل', en: 'After work', from: '18:00' },
-  { id: 'night', icon: 'moon', ar: 'بالليل', en: 'Night', from: '21:00' }
+  { id: 'morning', icon: 'sun', ar: 'الصباح الباكر', en: 'Early morning', from: '06:00' },
+  { id: 'after', icon: 'briefcase', ar: 'بعد العمل', en: 'After work', from: '18:00' },
+  { id: 'night', icon: 'moon', ar: 'مساءً', en: 'Night', from: '21:00' }
 ]
 
 export const defaultPlan = () => ({ v: 1, daily: 120, days: [0, 1, 2, 3, 4, 6], cells: cellsFrom('20:00', 120), lead: 10, pace: 1.5, notify: false })
@@ -122,12 +122,12 @@ export function buildICS(assigned, plan, { lang = 'ar', url = '', name } = {}) {
     'X-WR-CALNAME:' + esc(name || L('مذاكرة Learning Hub', 'Learning Hub study')), 'X-APPLE-CALENDAR-COLOR:#4D7F71']
   for (const s of assigned) {
     const items = s.items.map(w => '• ' + itemTitle(w, lang))
-    const title = '📚 ' + L('ميعاد المذاكرة', 'Study session') + (s.items[0] ? ' · ' + pick(s.items[0].c.title, lang) : '')
-    const desc = [L('المطلوب في الجلسة دي:', 'Planned for this session:'), ...(items.length ? items : [L('مراجعة دفتر الملاحظات + كمّل من آخر درس', 'Review your notebook + continue from the last lesson')]), '', url ? L('افتح الـ Hub: ', 'Open the hub: ') + url : ''].join('\n')
+    const title = '📚 ' + L('موعد المذاكرة', 'Study session') + (s.items[0] ? ' · ' + pick(s.items[0].c.title, lang) : '')
+    const desc = [L('المطلوب في هذه الجلسة:', 'Planned for this session:'), ...(items.length ? items : [L('مراجعة دفتر الملاحظات + تابع من آخر درس', 'Review your notebook + continue from the last lesson')]), '', url ? L('افتح الـ Hub: ', 'Open the hub: ') + url : ''].join('\n')
     lines.push('BEGIN:VEVENT', 'UID:lh-' + s.id.replace(/[^0-9T]/g, '') + '@learning-hub', 'DTSTAMP:' + now, 'DTSTART:' + utc(s.start), 'DTEND:' + utc(s.end),
       fold('SUMMARY:' + esc(title)), fold('DESCRIPTION:' + esc(desc)), url ? fold('URL:' + url) : '', 'CATEGORIES:Study', 'TRANSP:OPAQUE',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT' + (plan.lead || 10) + 'M', fold('DESCRIPTION:' + esc(L(`المذاكرة كمان ${plan.lead || 10} دقايق`, `Study in ${plan.lead || 10} minutes`))), 'END:VALARM',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', fold('DESCRIPTION:' + esc(L('يلا نبدأ المذاكرة', 'Time to study'))), 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT' + (plan.lead || 10) + 'M', fold('DESCRIPTION:' + esc(L(`المذاكرة بعد ${plan.lead || 10} دقائق`, `Study in ${plan.lead || 10} minutes`))), 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', fold('DESCRIPTION:' + esc(L('هيا نبدأ المذاكرة', 'Time to study'))), 'END:VALARM',
       'END:VEVENT')
   }
   lines.push('END:VCALENDAR')
@@ -142,7 +142,7 @@ export function googleLink(slot, plan, deadline, { lang = 'ar', url = '' } = {})
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   const local = d => `${ymd(d).replace(/-/g, '')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`
   const rr = `RRULE:FREQ=WEEKLY;BYDAY=${plan.days.map(d => DAY_IDS[d]).join(',')};UNTIL=${deadline.replace(/-/g, '')}T235959Z`
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: '📚 ' + L('ميعاد المذاكرة', 'Study session'), dates: local(first.start) + '/' + local(first.end), ctz: tz, recur: rr, details: L('افتح الـ Hub وكمّل من آخر درس: ', 'Open the hub and continue: ') + url })
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: '📚 ' + L('موعد المذاكرة', 'Study session'), dates: local(first.start) + '/' + local(first.end), ctz: tz, recur: rr, details: L('افتح الـ Hub وتابع من آخر درس: ', 'Open the hub and continue: ') + url })
   return 'https://calendar.google.com/calendar/render?' + q.toString()
 }
 

@@ -13,7 +13,7 @@ import CourseCard from '../CourseCard.jsx'
 import { sfx } from '../../lib/sfx.js'
 
 const BASE = import.meta.env.BASE_URL || './'
-export const fmtEta = (s, p) => s == null ? '…' : s < 50 ? p({ ar: 'أقل من دقيقة', en: 'under a minute' }) : s < 3600 ? p({ ar: `حوالي ${Math.ceil(s / 60)} د`, en: `about ${Math.ceil(s / 60)} min` }) : p({ ar: `حوالي ${(s / 3600).toFixed(1)} ساعة`, en: `about ${(s / 3600).toFixed(1)} h` })
+export const fmtEta = (s, p) => s == null ? '…' : s < 50 ? p({ ar: 'أقل من دقيقة', en: 'under a minute' }) : s < 3600 ? p({ ar: `نحو ${Math.ceil(s / 60)} د`, en: `about ${Math.ceil(s / 60)} min` }) : p({ ar: `نحو ${(s / 3600).toFixed(1)} ساعة`, en: `about ${(s / 3600).toFixed(1)} h` })
 
 export default function AutoImport({ store }) {
   const S = useImport()
@@ -30,24 +30,24 @@ function InstallGuide() {
   const ref = useRef()
   useLayoutEffect(() => { if (reduce() || !ref.current) return; const c = gsap.context(() => gsap.from('.aim-step', { y: 18, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'back.out(1.6)', clearProps: 'all' }), ref); return () => c.revert() }, [])
   const steps = [
-    { ic: 'download', t: p({ ar: 'نزّل الإضافة', en: 'Download the extension' }), d: p({ ar: 'ملف zip صغير.', en: 'A small zip file.' }), act: <a className="btn sm lime" href={BASE + 'learning-hub-importer.zip'} download><Icon name="download" size={16} />{p({ ar: 'نزّل', en: 'Download' })}</a> },
-    { ic: 'folder', t: p({ ar: 'فك الضغط', en: 'Unzip it' }), d: p({ ar: 'كليك يمين على الملف ← Extract All.', en: 'Right-click the file → Extract All.' }) },
-    { ic: 'external', t: p({ ar: 'افتح صفحة الإضافات', en: 'Open the extensions page' }), d: p({ ar: 'انسخ العنوان ده والصقه في شريط العنوان في Chrome.', en: 'Copy this address and paste it in Chrome’s address bar.' }), act: <CopyBtn text="chrome://extensions" label="chrome://extensions" /> },
-    { ic: 'gear', t: p({ ar: 'شغّل Developer mode', en: 'Turn on Developer mode' }), d: p({ ar: 'المفتاح فوق على اليمين.', en: 'The switch at the top right.' }) },
-    { ic: 'plus', t: p({ ar: 'دوس Load unpacked', en: 'Click Load unpacked' }), d: p({ ar: 'واختار الفولدر اللي فكيته.', en: 'And pick the unzipped folder.' }) },
-    { ic: 'sparkle', t: p({ ar: 'خلاص!', en: 'Done!' }), d: p({ ar: 'الصفحة دي هتحس بالإضافة لوحدها.', en: 'This page notices the extension by itself.' }) }
+    { ic: 'download', t: p({ ar: 'نزّل الإضافة', en: 'Download the extension' }), d: p({ ar: 'ملف zip صغير.', en: 'A small zip file.' }), act: <a className="btn sm lime" href={BASE + 'learning-hub-importer.zip'} download><Icon name="download" size={16} />{p({ ar: 'تنزيل', en: 'Download' })}</a> },
+    { ic: 'folder', t: p({ ar: 'فك الضغط', en: 'Unzip it' }), d: p({ ar: 'انقر بالزر الأيمن على الملف ← Extract All.', en: 'Right-click the file → Extract All.' }) },
+    { ic: 'external', t: p({ ar: 'افتح صفحة الإضافات', en: 'Open the extensions page' }), d: p({ ar: 'انسخ هذا العنوان والصقه في شريط العنوان في Chrome.', en: 'Copy this address and paste it in Chrome’s address bar.' }), act: <CopyBtn text="chrome://extensions" label="chrome://extensions" /> },
+    { ic: 'gear', t: p({ ar: 'فعّل Developer mode', en: 'Turn on Developer mode' }), d: p({ ar: 'المفتاح في الأعلى على اليمين.', en: 'The switch at the top right.' }) },
+    { ic: 'plus', t: p({ ar: 'اضغط Load unpacked', en: 'Click Load unpacked' }), d: p({ ar: 'واختر المجلد الذي فككت ضغطه.', en: 'And pick the unzipped folder.' }) },
+    { ic: 'sparkle', t: p({ ar: 'انتهى!', en: 'Done!' }), d: p({ ar: 'ستتعرّف هذه الصفحة على الإضافة تلقائيًا.', en: 'This page notices the extension by itself.' }) }
   ]
   return <section ref={ref} className="card aim aim-install">
     <div className="aim-hero">
       <ExtArt />
       <div className="stack" style={{ gap: 6 }}>
-        <span className="eyebrow">{p({ ar: 'الطريقة الأوتوماتيك', en: 'The automatic way' })}</span>
-        <h2 className="h2">{p({ ar: 'ركّب إضافة Chrome مرة واحدة', en: 'Install the Chrome extension once' })}</h2>
+        <span className="eyebrow">{p({ ar: 'الطريقة التلقائية', en: 'The automatic way' })}</span>
+        <h2 className="h2">{p({ ar: 'ثبّت إضافة Chrome مرة واحدة', en: 'Install the Chrome extension once' })}</h2>
         <ul className="aim-why">
-          <li><Icon name="check" size={14} />{p({ ar: 'تشوف كل كورساتك على Udemy هنا.', en: 'See all your Udemy courses here.' })}</li>
-          <li><Icon name="check" size={14} />{p({ ar: 'ضغطة واحدة: المنصة تقرا كل المحاضرات.', en: 'One click: the hub reads every lecture.' })}</li>
-          <li><Icon name="check" size={14} />{p({ ar: 'الدروس بتتكتب قدامك وانت بتتفرج.', en: 'Lessons get written while you watch.' })}</li>
-          <li><Icon name="lock" size={14} />{p({ ar: 'مبتاخدش الباسورد بتاعك خالص.', en: 'Never asks for your password.' })}</li>
+          <li><Icon name="check" size={14} />{p({ ar: 'لترى كل كورساتك على Udemy هنا.', en: 'See all your Udemy courses here.' })}</li>
+          <li><Icon name="check" size={14} />{p({ ar: 'بضغطة واحدة: تقرأ المنصة كل المحاضرات.', en: 'One click: the hub reads every lecture.' })}</li>
+          <li><Icon name="check" size={14} />{p({ ar: 'تُكتب الدروس أمامك أثناء المشاهدة.', en: 'Lessons get written while you watch.' })}</li>
+          <li><Icon name="lock" size={14} />{p({ ar: 'لا تأخذ كلمة مرورك إطلاقًا.', en: 'Never asks for your password.' })}</li>
         </ul>
       </div>
     </div>
@@ -57,8 +57,8 @@ function InstallGuide() {
       <span className="stack" style={{ gap: 2, minWidth: 0 }}><b>{s.t}</b><small className="muted">{s.d}</small></span>
       {s.act && <span className="aim-step-act">{s.act}</span>}
     </li>)}</ol>
-    <p className="aim-listen"><i className="aim-dot" />{p({ ar: 'مستنيين الإضافة… أول ما تركّبها هتظهرلك كورساتك هنا.', en: 'Waiting for the extension… your courses appear here once it is installed.' })}</p>
-    <p className="muted aim-small">{p({ ar: 'محتاج Chrome على الكمبيوتر (مش الموبايل).', en: 'Needs Chrome on a computer (not a phone).' })}</p>
+    <p className="aim-listen"><i className="aim-dot" />{p({ ar: 'بانتظار الإضافة… بمجرد تثبيتها ستظهر كورساتك هنا.', en: 'Waiting for the extension… your courses appear here once it is installed.' })}</p>
+    <p className="muted aim-small">{p({ ar: 'يلزم Chrome على الكمبيوتر (وليس الهاتف).', en: 'Needs Chrome on a computer (not a phone).' })}</p>
   </section>
 }
 
@@ -77,7 +77,7 @@ function ExtArt() {
 function Waiting() {
   const { p } = useT()
   useEffect(() => { refresh(); const t = setTimeout(() => refresh(), 2500); return () => clearTimeout(t) }, [])
-  return <section className="card aim aim-center"><i className="st-spin" /><b>{p({ ar: 'بنكلّم الإضافة…', en: 'Talking to the extension…' })}</b></section>
+  return <section className="card aim aim-center"><i className="st-spin" /><b>{p({ ar: 'جارٍ الاتصال بالإضافة…', en: 'Talking to the extension…' })}</b></section>
 }
 
 /* ------------------------------------------------------------------ 2. sign in to Udemy */
@@ -87,17 +87,17 @@ function UdemyLogin({ unsure }) {
   return <section className="card aim aim-login">
     <span className="aim-login-ic"><Icon name="user" size={30} /></span>
     <div className="stack" style={{ gap: 6 }}>
-      <h2 className="h2">{unsure ? p({ ar: 'محتاجين نتأكد إنك عامل login على Udemy', en: 'Let’s check you are signed in to Udemy' }) : p({ ar: 'اعمل login على Udemy الأول', en: 'Sign in to Udemy first' })}</h2>
+      <h2 className="h2">{unsure ? p({ ar: 'نحتاج إلى التأكد من تسجيل دخولك إلى Udemy', en: 'Let’s check you are signed in to Udemy' }) : p({ ar: 'سجّل الدخول إلى Udemy أولًا', en: 'Sign in to Udemy first' })}</h2>
       <ul className="aim-why">
-        <li><Icon name="check" size={14} />{p({ ar: 'هتتفتح صفحة Udemy في تاب جديد.', en: 'Udemy opens in a new tab.' })}</li>
-        <li><Icon name="check" size={14} />{p({ ar: 'سجّل دخول عادي هناك.', en: 'Sign in there as usual.' })}</li>
-        <li><Icon name="check" size={14} />{p({ ar: 'هنرجعك هنا لوحدنا ونكمّل.', en: 'We bring you back here and carry on.' })}</li>
+        <li><Icon name="check" size={14} />{p({ ar: 'ستُفتح صفحة Udemy في تبويب جديد.', en: 'Udemy opens in a new tab.' })}</li>
+        <li><Icon name="check" size={14} />{p({ ar: 'سجّل الدخول هناك كالمعتاد.', en: 'Sign in there as usual.' })}</li>
+        <li><Icon name="check" size={14} />{p({ ar: 'سنعيدك إلى هنا تلقائيًا ونتابع.', en: 'We bring you back here and carry on.' })}</li>
       </ul>
       <div className="row">
-        {unsure && <LiquidButton color="lime" icon="check" label={p({ ar: 'أنا عامل login، اتأكد', en: 'I am signed in, check' })} onAction={() => refresh(true)} revert={2500} />}
-        <LiquidButton color={unsure ? 'info' : 'lime'} icon="external" label={p({ ar: 'افتح Udemy وسجّل', en: 'Open Udemy and sign in' })} onAction={() => { loginUdemy(); setAsked(true) }} revert={2500} />
+        {unsure && <LiquidButton color="lime" icon="check" label={p({ ar: 'سجّلت الدخول، تحقّق', en: 'I am signed in, check' })} onAction={() => refresh(true)} revert={2500} />}
+        <LiquidButton color={unsure ? 'info' : 'lime'} icon="external" label={p({ ar: 'افتح Udemy وسجّل الدخول', en: 'Open Udemy and sign in' })} onAction={() => { loginUdemy(); setAsked(true) }} revert={2500} />
       </div>
-      {asked && <p className="aim-listen"><i className="aim-dot" />{p({ ar: 'مستنيينك تسجّل… هنكمّل لوحدنا.', en: 'Waiting for you to sign in… we continue by ourselves.' })}</p>}
+      {asked && <p className="aim-listen"><i className="aim-dot" />{p({ ar: 'بانتظار تسجيل دخولك… سنتابع تلقائيًا.', en: 'Waiting for you to sign in… we continue by ourselves.' })}</p>}
     </div>
   </section>
 }
@@ -129,11 +129,11 @@ function Library({ S, store }) {
       <span className="aim-cc-prog" style={{ '--p': S.trJob.total ? S.trJob.done / S.trJob.total : 0, width: 120 }}><i /></span>
     </div>}
     {S.resume && <div className="aim-resume">
-      <Icon name="refresh" size={18} /><span className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b dir="auto">{S.resume.title}</b><small className="muted">{p({ ar: `وقف عند ${S.resume.written} من ${S.resume.total}`, en: `Stopped at ${S.resume.written} of ${S.resume.total}` })}</small></span>
-      <LiquidButton size="sm" color="lime" icon="play" label={p({ ar: 'كمّل', en: 'Resume' })} onAction={() => startImport(S.resume)} />
+      <Icon name="refresh" size={18} /><span className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b dir="auto">{S.resume.title}</b><small className="muted">{p({ ar: `توقّف عند ${S.resume.written} من ${S.resume.total}`, en: `Stopped at ${S.resume.written} of ${S.resume.total}` })}</small></span>
+      <LiquidButton size="sm" color="lime" icon="play" label={p({ ar: 'تابع', en: 'Resume' })} onAction={() => startImport(S.resume)} />
     </div>}
     {!S.courses ? <div className="ccard-grid">{[0, 1, 2, 3].map(i => <div key={i} className="ccard skel" />)}</div>
-      : !S.courses.length ? <p className="muted">{p({ ar: 'مفيش كورسات في حسابك على Udemy.', en: 'No courses in your Udemy account.' })}</p>
+      : !S.courses.length ? <p className="muted">{p({ ar: 'لا توجد كورسات في حسابك على Udemy.', en: 'No courses in your Udemy account.' })}</p>
       : <div className="ccard-grid">{S.courses.map(c => {
         const have = mine[courseKey(c.id)]
         const n = have ? (have.written ?? have.lessons ?? 0) : 0, tot = Math.max(have?.total || 0, c.lectures || 0, n)
@@ -149,18 +149,18 @@ function Library({ S, store }) {
           <button type="button" className={'btn sm ' + (have && !part ? 'ghost' : 'lime')} onClick={e => go(c, e.currentTarget.closest('.ccard'))}><Icon name={part ? 'play' : have ? 'refresh' : 'sparkle'} size={14} />{part ? p({ ar: 'أكمل السحب', en: 'Finish import' }) : have ? p({ ar: 'حدّث', en: 'Update' }) : p({ ar: 'حوّله إلى مقرر', en: 'Make it a course' })}</button>
         </CourseCard>
       })}</div>}
-    <p className="muted aim-small"><Icon name="info" size={14} />{p({ ar: 'أو افتح أي كورس على Udemy ودوس الزرار الأخضر اللي تحت.', en: 'Or open any course on Udemy and press the green button at the bottom.' })}</p>
+    <p className="muted aim-small"><Icon name="info" size={14} />{p({ ar: 'أو افتح أي كورس على Udemy واضغط الزر الأخضر في الأسفل.', en: 'Or open any course on Udemy and press the green button at the bottom.' })}</p>
   </section>
 }
 
 /* ------------------------------------------------------------------ 4. live import (the show) */
 const PHASE = {
-  connecting: { ar: 'بنوصل لـ Udemy…', en: 'Reaching Udemy…' },
-  reading: { ar: 'بنقرا المحاضرات وبنكتب الدروس', en: 'Reading lectures and writing lessons' },
-  writing: { ar: 'خلصنا قراية، بنكمّل كتابة', en: 'Read everything, finishing the writing' },
+  connecting: { ar: 'جارٍ الاتصال بـ Udemy…', en: 'Reaching Udemy…' },
+  reading: { ar: 'جارٍ قراءة المحاضرات وكتابة الدروس', en: 'Reading lectures and writing lessons' },
+  writing: { ar: 'انتهت القراءة، وتتواصل الكتابة', en: 'Read everything, finishing the writing' },
   done: { ar: 'الكورس جاهز', en: 'The course is ready' },
-  login: { ar: 'محتاج تعمل login على Udemy', en: 'Sign in to Udemy needed' },
-  error: { ar: 'حصلت مشكلة', en: 'Something went wrong' }
+  login: { ar: 'يجب تسجيل الدخول إلى Udemy', en: 'Sign in to Udemy needed' },
+  error: { ar: 'حدثت مشكلة', en: 'Something went wrong' }
 }
 
 export function LiveImport({ job: j }) {
@@ -221,12 +221,12 @@ export function LiveImport({ job: j }) {
       <span className={'aim-node hub' + (done ? ' full' : '')}><Icon name="courses" size={18} /><small>{p({ ar: 'المنصة', en: 'Hub' })}</small></span>
     </div>
     <div className="aim-counts">
-      <span><b className="num">{j.read}</b>/<span className="num">{j.total || '…'}</span> {p({ ar: 'اتقرت', en: 'read' })}</span>
-      <span><b className="num">{j.written}</b>/<span className="num">{j.total || '…'}</span> {p({ ar: 'اتكتبت', en: 'written' })}</span>
+      <span><b className="num">{j.read}</b>/<span className="num">{j.total || '…'}</span> {p({ ar: 'قُرئت', en: 'read' })}</span>
+      <span><b className="num">{j.written}</b>/<span className="num">{j.total || '…'}</span> {p({ ar: 'كُتبت', en: 'written' })}</span>
     </div>
 
-    {j.phase === 'login' && <div className="aim-alert"><Icon name="user" size={18} /><span>{p({ ar: 'Udemy طلب login. سجّل وهنكمّل لوحدنا.', en: 'Udemy needs a sign-in. Sign in and we continue.' })}</span><LiquidButton size="sm" color="lime" icon="external" label={p({ ar: 'افتح Udemy', en: 'Open Udemy' })} onAction={loginUdemy} revert={2000} /></div>}
-    {j.phase === 'error' && <div className="aim-alert warn"><Icon name="warning" size={18} /><span>{j.error === 'noext' ? p({ ar: 'الإضافة مش متركّبة.', en: 'The extension is not installed.' }) : p({ ar: 'الاتصال وقف. اللي اتعمل محفوظ، ودوس "كمّل".', en: 'The connection stopped. Progress is saved; press Resume.' })}</span><LiquidButton size="sm" color="lime" icon="refresh" label={p({ ar: 'كمّل', en: 'Resume' })} onAction={() => startImport({ id: j.courseId, slug: j.slug, title: j.title, image: j.image })} /></div>}
+    {j.phase === 'login' && <div className="aim-alert"><Icon name="user" size={18} /><span>{p({ ar: 'طلب Udemy تسجيل الدخول. سجّل وسنتابع تلقائيًا.', en: 'Udemy needs a sign-in. Sign in and we continue.' })}</span><LiquidButton size="sm" color="lime" icon="external" label={p({ ar: 'افتح Udemy', en: 'Open Udemy' })} onAction={loginUdemy} revert={2000} /></div>}
+    {j.phase === 'error' && <div className="aim-alert warn"><Icon name="warning" size={18} /><span>{j.error === 'noext' ? p({ ar: 'الإضافة غير مثبّتة.', en: 'The extension is not installed.' }) : p({ ar: 'توقّف الاتصال. ما أُنجز محفوظ، اضغط «تابع».', en: 'The connection stopped. Progress is saved; press Resume.' })}</span><LiquidButton size="sm" color="lime" icon="refresh" label={p({ ar: 'تابع', en: 'Resume' })} onAction={() => startImport({ id: j.courseId, slug: j.slug, title: j.title, image: j.image })} /></div>}
 
     {j.sections.length > 0 && <div className="aim-grid">
       {j.sections.map((s, si) => {
@@ -239,8 +239,8 @@ export function LiveImport({ job: j }) {
         </div>
       })}
       <div className="aim-legend">
-        <span><i className="aim-cell read" />{p({ ar: 'اتقرت', en: 'read' })}</span><span><i className="aim-cell busy" />{p({ ar: 'بتتكتب', en: 'writing' })}</span>
-        <span><i className="aim-cell ok" />{p({ ar: 'درس جاهز', en: 'lesson ready' })}</span>{j.drafts > 0 && <span><i className="aim-cell draft" />{p({ ar: 'مسودة', en: 'draft' })}</span>}{j.nocap > 0 && <span><i className="aim-cell none" />{p({ ar: 'من غير نص', en: 'no captions' })}</span>}
+        <span><i className="aim-cell read" />{p({ ar: 'قُرئت', en: 'read' })}</span><span><i className="aim-cell busy" />{p({ ar: 'قيد الكتابة', en: 'writing' })}</span>
+        <span><i className="aim-cell ok" />{p({ ar: 'درس جاهز', en: 'lesson ready' })}</span>{j.drafts > 0 && <span><i className="aim-cell draft" />{p({ ar: 'مسودة', en: 'draft' })}</span>}{j.nocap > 0 && <span><i className="aim-cell none" />{p({ ar: 'بلا نص', en: 'no captions' })}</span>}
       </div>
     </div>}
 
@@ -253,9 +253,9 @@ export function LiveImport({ job: j }) {
     </div>}
 
     <div className="row aim-actions">
-      {j.written > 0 && <LiquidButton color="lime" icon="play" label={done ? p({ ar: 'افتح الكورس', en: 'Open the course' }) : p({ ar: 'افتح اللي جهز', en: 'Open what is ready' })} onAction={() => { location.hash = '#course-' + cid }} />}
-      {!done && j.phase !== 'error' && <button type="button" className="btn ghost" onClick={() => { cancelImport(); toast(p({ ar: 'وقفنا. اللي اتعمل محفوظ.', en: 'Stopped. Progress is saved.' })) }}><Icon name="close" size={16} />{p({ ar: 'وقّف', en: 'Stop' })}</button>}
-      {(done || j.phase === 'error') && <button type="button" className="btn ghost" onClick={closeJob}>{p({ ar: 'كورس تاني', en: 'Another course' })}</button>}
+      {j.written > 0 && <LiquidButton color="lime" icon="play" label={done ? p({ ar: 'افتح الكورس', en: 'Open the course' }) : p({ ar: 'افتح ما جهز', en: 'Open what is ready' })} onAction={() => { location.hash = '#course-' + cid }} />}
+      {!done && j.phase !== 'error' && <button type="button" className="btn ghost" onClick={() => { cancelImport(); toast(p({ ar: 'توقّفنا. ما أُنجز محفوظ.', en: 'Stopped. Progress is saved.' })) }}><Icon name="close" size={16} />{p({ ar: 'إيقاف', en: 'Stop' })}</button>}
+      {(done || j.phase === 'error') && <button type="button" className="btn ghost" onClick={closeJob}>{p({ ar: 'كورس آخر', en: 'Another course' })}</button>}
     </div>
   </div></section>
 }
