@@ -7,7 +7,8 @@ import { reduce } from '../../lib/motion.js'
 import { Icon } from '../../icons/index.jsx'
 import { CopyBtn, toast } from '../ui.jsx'
 import { LiquidButton, droplets } from '../liquid/Liquid.jsx'
-import { useImport, refresh, loadCourses, loginUdemy, startImport, cancelImport, closeJob, eta, courseKey } from '../../lib/importer.js'
+import { useImport, refresh, loadCourses, loginUdemy, startImport, cancelImport, closeJob, eta, courseKey, translateCourse } from '../../lib/importer.js'
+import { canTranslate } from '../../lib/translate.js'
 import { sfx } from '../../lib/sfx.js'
 
 const BASE = import.meta.env.BASE_URL || './'
@@ -15,7 +16,7 @@ export const fmtEta = (s, p) => s == null ? '…' : s < 50 ? p({ ar: 'أقل م�
 
 export default function AutoImport({ store }) {
   const S = useImport()
-  if (S.job) return <LiveImport job={S.job} store={store} />
+  if (S.job && S.job.phase !== 'done') return <LiveImport job={S.job} store={store} />
   if (!S.ext) return <InstallGuide />
   if (!S.udemy) return <Waiting />
   if (!S.udemy.loggedIn) return <UdemyLogin unsure={S.udemy.unsure} />
@@ -116,6 +117,16 @@ function Library({ S, store }) {
       <h2 className="h2"><Icon name="sparkle" />{p({ ar: 'كورساتك على Udemy', en: 'Your Udemy courses' })}</h2>
       <span className="chip ok"><i className="aim-dot on" />{S.udemy.name}</span>
     </div>
+    {S.job?.phase === 'done' && <div className="aim-resume ok">
+      <span className="aim-res-ic"><Icon name="check" size={18} /></span>
+      <span className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b dir="auto">{S.job.titleAr || S.job.title}</b><small className="muted">{p({ ar: `أصبح جاهزًا: ${S.job.written} درسًا`, en: `Ready: ${S.job.written} lessons` })}</small></span>
+      <LiquidButton size="sm" color="lime" icon="play" label={p({ ar: 'افتح المقرر', en: 'Open the course' })} onAction={() => { location.hash = '#course-' + courseKey(S.job.courseId) }} />
+      <button type="button" className="ibtn round" aria-label={p({ ar: 'إغلاق', en: 'Close' })} onClick={closeJob}><Icon name="close" size={16} /></button>
+    </div>}
+    {S.trJob && !S.trJob.error && <div className="aim-resume">
+      <i className="st-spin" /><span className="stack" style={{ gap: 0, flex: 1 }}><b>{p({ ar: 'جارٍ الترجمة إلى العربية…', en: 'Translating to Arabic…' })}</b><small className="muted num">{S.trJob.done} / {S.trJob.total}</small></span>
+      <span className="aim-cc-prog" style={{ '--p': S.trJob.total ? S.trJob.done / S.trJob.total : 0, width: 120 }}><i /></span>
+    </div>}
     {S.resume && <div className="aim-resume">
       <Icon name="refresh" size={18} /><span className="stack" style={{ gap: 0, flex: 1, minWidth: 0 }}><b dir="auto">{S.resume.title}</b><small className="muted">{p({ ar: `وقف عند ${S.resume.written} من ${S.resume.total}`, en: `Stopped at ${S.resume.written} of ${S.resume.total}` })}</small></span>
       <LiquidButton size="sm" color="lime" icon="play" label={p({ ar: 'كمّل', en: 'Resume' })} onAction={() => startImport(S.resume)} />
@@ -124,8 +135,12 @@ function Library({ S, store }) {
       : !S.courses.length ? <p className="muted">{p({ ar: 'مفيش كورسات في حسابك على Udemy.', en: 'No courses in your Udemy account.' })}</p>
       : <div className="aim-cgrid">{S.courses.map(c => {
         const have = mine[courseKey(c.id)]
-        return <article key={c.id} className={'aim-cc' + (have ? ' have' : '')}>
-          <div className="aim-cc-img">{c.image && <img src={c.image} alt="" loading="lazy" referrerPolicy="no-referrer" />}{have && <span className="aim-cc-badge"><Icon name="check" size={13} />{have.importing ? p({ ar: 'نص الطريق', en: 'Partly' }) : p({ ar: 'في المنصة', en: 'In the hub' })}</span>}</div>
+        const n = have ? (have.written ?? have.lessons ?? 0) : 0, tot = Math.max(have?.total || 0, c.lectures || 0, n)
+        const part = have && (have.importing || n < tot)
+        return <article key={c.id} className={'aim-cc' + (have ? ' have' : '') + (part ? ' part' : '')}>
+          <div className="aim-cc-img">{c.image && <img src={c.image} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+            <span className={'aim-cc-badge ' + (have ? (part ? 'part' : 'ok') : 'new')}><Icon name={have ? (part ? 'clock' : 'check') : 'plus'} size={13} />{have ? (part ? p({ ar: `جزئي ${n}/${tot}`, en: `Partial ${n}/${tot}` }) : p({ ar: 'مكتمل في المنصة', en: 'Complete in the hub' })) : p({ ar: 'لم يُسحب بعد', en: 'Not imported yet' })}</span>
+            {have && have.lang !== 'ar' && <span className="aim-cc-lang">EN</span>}</div>
           <div className="aim-cc-body">
             <b dir="auto" className="aim-cc-t">{c.title}</b>
             <small className="muted num">{c.lectures} {p({ ar: 'محاضرة', en: 'lectures' })}{c.length ? ' · ' + c.length.replace('total hours', p({ ar: 'ساعة', en: 'h' })) : ''}</small>
@@ -133,7 +148,8 @@ function Library({ S, store }) {
           </div>
           <div className="aim-cc-act">
             {have && <a className="btn sm ghost" href={'#course-' + have.id}><Icon name="play" size={14} />{p({ ar: 'افتح', en: 'Open' })}</a>}
-            <button type="button" className={'btn sm ' + (have ? 'ghost' : 'lime')} onClick={e => go(c, e.currentTarget.closest('.aim-cc'))}><Icon name="sparkle" size={14} />{have ? p({ ar: 'حدّث', en: 'Update' }) : p({ ar: 'حوّله لكورس', en: 'Make it a course' })}</button>
+            {have && have.lang !== 'ar' && canTranslate() && !part && <button type="button" className="btn sm ghost" disabled={!!S.trJob} onClick={() => translateCourse(have.id)}><Icon name="lang" size={14} />{p({ ar: 'ترجم للعربية', en: 'Translate to Arabic' })}</button>}
+            <button type="button" className={'btn sm ' + (have && !part ? 'ghost' : 'lime')} onClick={e => go(c, e.currentTarget.closest('.aim-cc'))}><Icon name={part ? 'play' : have ? 'refresh' : 'sparkle'} size={14} />{part ? p({ ar: 'أكمل السحب', en: 'Finish import' }) : have ? p({ ar: 'حدّث', en: 'Update' }) : p({ ar: 'حوّله إلى مقرر', en: 'Make it a course' })}</button>
           </div>
         </article>
       })}</div>}
@@ -166,7 +182,8 @@ export function LiveImport({ job: j }) {
     root.current?.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' })
     if (reduce() || !root.current) return
     const c = gsap.context(() => {
-      gsap.from(root.current, { y: 30, scaleY: 0.9, scaleX: 1.04, opacity: 0, filter: 'blur(10px)', duration: 0.9, ease: 'elastic.out(1, 0.7)', clearProps: 'all' })
+      // inner wrapper only: the page's own Reveal animates (and later reverts) the card itself
+      gsap.from(root.current.firstElementChild, { y: 30, scaleY: 0.92, scaleX: 1.03, opacity: 0, filter: 'blur(10px)', duration: 0.9, ease: 'elastic.out(1, 0.7)', clearProps: 'all' })
       gsap.from('.aim-node', { scale: 0.4, opacity: 0, duration: 0.8, stagger: 0.12, delay: 0.2, ease: 'back.out(2)', clearProps: 'all' })
     }, root)
     return () => c.revert()
@@ -178,7 +195,7 @@ export function LiveImport({ job: j }) {
   useEffect(() => { if (done && ringRef.current) { droplets(ringRef.current, '#c6f24d', 8); sfx.chime() } }, [done])
 
   const cid = courseKey(j.courseId)
-  return <section ref={root} className={'card aim aim-live ' + j.phase}>
+  return <section ref={root} className={'card aim aim-live ' + j.phase}><div className="aim-live-in">
     <div className="aim-top">
       <div className="aim-cover" style={{ '--p': pct }}>
         {j.image ? <img src={j.image} alt="" referrerPolicy="no-referrer" /> : <span className="aim-cover-ph"><Icon name="sparkle" size={28} /></span>}
@@ -186,11 +203,12 @@ export function LiveImport({ job: j }) {
       </div>
       <div className="stack aim-top-t">
         <span className="aim-phase"><i className={'aim-dot' + (done ? ' on' : ' live')} />{p(PHASE[j.phase] || PHASE.connecting)}</span>
-        <h2 className="h2" dir="auto">{j.title || p({ ar: 'كورس من Udemy', en: 'A Udemy course' })}</h2>
+        <h2 className="h2" dir="auto">{p({ ar: j.titleAr || j.title, en: j.title }) || p({ ar: 'مقرر من Udemy', en: 'A Udemy course' })}</h2>
         <div className="row aim-chips">
           {j.by && <span className="chip sm" dir="auto"><Icon name="user" size={13} />{j.by}</span>}
           {!done && j.total > 0 && <span className="chip sm"><Icon name="clock" size={13} />{fmtEta(left, p)}</span>}
-          <span className={'chip sm ' + (j.ai ? 'ok' : 'gold')}><Icon name="sparkle" size={13} />{j.ai ? p({ ar: 'ملخصات AI كاملة', en: 'Full AI lessons' }) : p({ ar: 'مسودة بدون AI', en: 'Draft without AI' })}</span>
+          <span className={'chip sm ' + (j.ai ? 'ok' : 'gold')}><Icon name="sparkle" size={13} />{j.ai ? p({ ar: 'شرح كامل بالذكاء الاصطناعي', en: 'Full AI lessons' }) : p({ ar: 'مسودة بدون AI', en: 'Draft without AI' })}</span>
+          {!j.ai && <span className={'chip sm ' + (j.tr ? 'ok' : '')}><Icon name="lang" size={13} />{j.tr ? p({ ar: 'ترجمة عربية على جهازك', en: 'Arabic, translated on your device' }) : p({ ar: 'بالإنجليزية', en: 'In English' })}</span>}
         </div>
       </div>
       <div ref={ringRef} className="aim-ring" style={{ '--p': pct, '--r': readPct }} role="img" aria-label={Math.round(pct * 100) + '%'}>
@@ -219,7 +237,7 @@ export function LiveImport({ job: j }) {
         const ok = s.lectures.filter(l => /ok|draft|none/.test(l.st)).length
         return <div key={si} className={'aim-sec' + (ok === s.lectures.length ? ' full' : '')}>
           <span className="aim-sec-n num">{si + 1}</span>
-          <span className="aim-sec-t" dir="auto" title={s.title}>{s.title}</span>
+          <span className="aim-sec-t" dir="auto" title={s.title}>{p({ ar: s.ar || s.title, en: s.title })}</span>
           <span className="aim-cells">{s.lectures.map((l, li) => <i key={li} className={'aim-cell ' + l.st} title={`${si + 1}.${li + 1} ${l.title}`} />)}</span>
           <span className="aim-sec-c num">{ok}/{s.lectures.length}</span>
         </div>
@@ -243,8 +261,7 @@ export function LiveImport({ job: j }) {
       {!done && j.phase !== 'error' && <button type="button" className="btn ghost" onClick={() => { cancelImport(); toast(p({ ar: 'وقفنا. اللي اتعمل محفوظ.', en: 'Stopped. Progress is saved.' })) }}><Icon name="close" size={16} />{p({ ar: 'وقّف', en: 'Stop' })}</button>}
       {(done || j.phase === 'error') && <button type="button" className="btn ghost" onClick={closeJob}>{p({ ar: 'كورس تاني', en: 'Another course' })}</button>}
     </div>
-    {done && !j.ai && <p className="muted aim-small"><Icon name="info" size={14} />{p({ ar: 'ده مسودة من النص الإنجليزي. لما مفتاح Claude يتحط على Vercel، دوس "حدّث" وهيتكتب بالمصري كامل.', en: 'This is a draft from the English text. Once the Claude key is on Vercel, press Update for full lessons.' })}</p>}
-  </section>
+  </div></section>
 }
 
 function drop(host, kind) {

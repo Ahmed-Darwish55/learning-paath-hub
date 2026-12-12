@@ -11,6 +11,7 @@ import { LiquidButton } from '../liquid/Liquid.jsx'
 import { useAccount } from '../../lib/cloud.js'
 import { Avatar } from '../../views/Account.jsx'
 import { lessonNo, parseLessonNo } from '../../lib/data.js'
+import { JellyCollapse } from '../lesson/Journey.jsx'
 
 /** "2.2" for a lesson object inside its course. */
 const numOf = (c, l) => { const si = (c.sections || []).findIndex(s => s.lessons.includes(l)); return si < 0 ? '' : lessonNo(si, c.sections[si].lessons.indexOf(l)) }
@@ -116,8 +117,9 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const pcStats = pc ? courseStats(pc, st) : null
   const nextLesson = pc ? (pc.sections || []).flatMap(sec => sec.lessons.map(l => ({ sec, l }))).find(({ l }) => !isDone(st, pc.id, l.id)) : null
 
+  const mineCourses = useMemo(() => hub.courses.filter(c => c.generated).map(c => courses[c.id]).filter(Boolean), [hub.courses, courses])
   const journeyRef = useRef(), courseRef = useRef(), hitsRef = useRef()
-  useStagger(journeyRef, [level, open, q === ''])
+  useStagger(journeyRef, [level, q === ''])
   useStagger(courseRef, [level, panelCourse])
   useStagger(hitsRef, [q])
 
@@ -152,17 +154,27 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
           {hits.map(({ c, l }) => { const n = numOf(c, l); return <Row key={c.id + l.id} href={`#lesson-${c.id}-${l.id}`} cls="lesson" icon={<i className={'ldot ' + (isDone(st, c.id, l.id) ? 'done' : COURSE_DOT[c.id] || 'lime')} />} label={<><span className="lno num">{n}</span>{p({ ar: l.ar, en: l.title })}</>} tip={`${n} ${p({ ar: l.ar, en: l.title })}`} sub={p(c.title)} on={route.lesson === l.id} /> })}
         </div>
       </> : level === 'course' && pc && !rail ? <>
-        <button type="button" className="sb-back" onClick={() => setLevel('journey')}><span className="sb-back-ic"><Icon name="chevron" size={14} className="back" /></span><span className="slabel"><span className="st">{p(pc.title)}</span><span className="sd">{pcStats.done}/{pcStats.total} {t('lessonsDone')}</span></span></button>
+        <button type="button" className="sb-back" onClick={() => setLevel('journey')}><span className="sb-back-ic"><Icon name="chevron" size={14} className="back" /></span><span className="slabel"><span className="st" dir="auto">{p(pc.title)}</span><span className="sd">{pcStats.done}/{pcStats.total} {t('lessonsDone')}</span></span></button>
         <div ref={courseRef} className="sb-list">
           {(pc.sections || []).map((sec, si) => <div key={sec.id} className="ssec">
             <span className="sb-sec"><span className="num">{p({ ar: 'القسم', en: 'Section' })} {si + 1}</span> · {p(sec.title)}</span>
-            {sec.lessons.map((l, li) => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={<><span className="lno num">{lessonNo(si, li)}</span>{p({ ar: l.ar, en: l.title })}</>} tip={`${lessonNo(si, li)} ${p({ ar: l.ar, en: l.title })}`} on={lc} end={<Dur min={l.min} className="sd" />} /> })}
+            {sec.lessons.map((l, li) => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={<><span className="lno num">{lessonNo(si, li)}</span><span className="ltx" dir="auto">{p({ ar: l.ar, en: l.title })}</span></>} tip={`${lessonNo(si, li)} ${p({ ar: l.ar, en: l.title })}`} on={lc} end={<Dur min={l.min} className="sd" />} /> })}
             {sec.quiz?.length > 0 && <Row href={`#quiz-${pc.id}-${sec.id}`} cls="lesson quiz" icon={<i className="ldot q"><Icon name="quiz" size={10} accent="none" /></i>} label={t('quiz') + ' · ' + sec.quiz.length} on={route.view === 'quiz' && route.section === sec.id} />}
           </div>)}
         </div>
         {nextLesson ? <LiquidButton color="lime" icon="play" label={t('sb.continue')} href={`#lesson-${pc.id}-${nextLesson.l.id}`} className="sb-cta-lq" onAction={onNav} />
           : <span className="sb-cta done"><Icon name="check" size={16} accent="none" /><span>{t('sb.allDone')}</span></span>}
       </> : <>
+        {mineCourses.length > 0 && <>
+          {!rail && <span className="sb-sec">{p({ ar: 'مقرراتي من Udemy', en: 'My Udemy courses' })}</span>}
+          <div className="sb-mine">{mineCourses.map(c => {
+            const cst = courseStats(c, st), on = route.course === c.id
+            return <a key={c.id} href={'#course-' + c.id} className={'srow mine' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined} data-tip={rail ? p(c.title) : undefined}>
+              <span className="sico mine-ic">{c.image ? <img src={c.image} alt="" referrerPolicy="no-referrer" /> : <Icon name="sparkle" size={16} />}</span>
+              {!rail && <span className="slabel"><span className="st" dir="auto">{p(c.title)}</span><span className="sd num">{c.loading && !cst.total ? p({ ar: 'جارٍ التحميل…', en: 'Loading…' }) : `${cst.done}/${cst.total} ${t('lessonsDone')}`}</span></span>}
+              {!rail && <Icon name="chevron" size={14} className="schev" />}
+            </a>
+          })}</div>
         {!rail && <span className="sb-sec">{t('sb.journey')}</span>}
         <nav ref={journeyRef} className="sb-steps" aria-label={t('steps')}>
           {hub.path.steps.map((s, i) => {
@@ -177,7 +189,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
                 {!rail && (state === 'current' ? <i className="pip lime" /> : cs.length > 1 ? <span className="sbadge">{cs.length}</span> : null)}
                 {!rail && hasKids && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
               </button>
-              {isOpen && hasKids && <div className="stree">
+              {hasKids && !rail && <JellyCollapse open={isOpen}><div className="stree">
                 {cs.map(c => {
                   const cst = courseStats(c, st), on = route.course === c.id
                   return <a key={c.id} href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined}>
@@ -187,10 +199,11 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
                   </a>
                 })}
                 {s.task && <a href={'#task-' + s.task} className={'srow leaf' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><i className="ldot amber" /><span className="slabel"><span className="st">{t('nav.task')}</span></span></a>}
-              </div>}
+              </div></JellyCollapse>}
             </div>
           })}
         </nav>
+      </>}
       </>}
     </div>
 

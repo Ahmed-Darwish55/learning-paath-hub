@@ -8,10 +8,14 @@ import { heroFor } from '../scenes/index.js'
 import { courseStats, isDone, resumeLesson } from '../lib/progress.js'
 import { useEffect } from 'react'
 import { BackChip, WhereAmI } from '../components/lesson/Wayfinding.jsx'
+import CourseArt from '../components/studio/CourseArt.jsx'
+import { useImport, translateCourse } from '../lib/importer.js'
+import { canTranslate } from '../lib/translate.js'
 
 export default function CourseView({ data, store, route }) {
   const { t, p } = useT()
   const c = data.courses[route.course]
+  const imp = useImport()
   useEffect(() => { if (!route.sec) return; const t = setTimeout(() => document.getElementById('sec-' + route.sec)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350); return () => clearTimeout(t) }, [route.sec])
   if (!c) return <p>404</p>
   const st = store.state, s = courseStats(c, st)
@@ -20,12 +24,15 @@ export default function CourseView({ data, store, route }) {
   return <div className="view">
     <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} /></div>
     <div className="card course-head" style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
-      <Ring value={s.ratio} />
+      {c.generated ? <CourseArt c={c} ratio={s.ratio} /> : <Ring value={s.ratio} />}
       <div className="stack" style={{ flex: 1, gap: 6 }}>
         <h1 className="h1">{p(c.title)}</h1>
         <div className="row cv-meta"><span className="pill gold">{p(c.scope)}</span><small className="muted">{[c.provider, c.instructor].filter(Boolean).join(' · ')}{c.hours != null && <> · <span className="num">{c.hours}</span> {t('hours')}</>}</small></div>
         {c.intro && <p className="lead">{p(c.intro)}</p>}
-        {c.url && <div className="row"><LiquidButton size="sm" color="info" icon="external" label={t('openCourse')} href={c.url} target="_blank" revert={900} /></div>}
+        {c.url && <div className="row"><LiquidButton size="sm" color="info" icon="external" label={t('openCourse')} href={c.url} target="_blank" revert={900} />
+          {c.auto && c.lang !== 'ar' && canTranslate() && (imp.trJob?.id === c.id ? <span className="chip num"><i className="st-spin" />{p({ ar: 'جارٍ الترجمة', en: 'Translating' })} {imp.trJob.done}/{imp.trJob.total}</span>
+            : <LiquidButton size="sm" color="lime" icon="lang" label={p({ ar: 'ترجم المقرر إلى العربية', en: 'Translate to Arabic' })} onAction={() => translateCourse(c.id)} disabled={!!imp.trJob} />)}</div>}
+        {c.loading && !c.sections.length && <p className="muted row" style={{ gap: 8 }}><i className="st-spin" />{p({ ar: 'جارٍ تحميل الدروس من حسابك…', en: 'Loading the lessons from your account…' })}</p>}
       </div>
     </div>
     {c.status !== 'ready' && <Notice id={'status-'+c.id} kind={c.status === 'session' ? 'info' : 'warn'} title={c.status === 'session' ? t('session') : t('soon')}>{p(c.scope)}</Notice>}
@@ -36,14 +43,14 @@ export default function CourseView({ data, store, route }) {
       <Icon name="chevron" size={18} className="ic-flip" />
     </a>}
     {c.sections.map((sec, si) => { const done = sec.lessons.filter(l => isDone(st, c.id, l.id)).length
-      const Hero = heroFor(sec.id)
+      const Hero = c.generated ? null : heroFor(sec.id) // drawn heroes belong to the Linux course
       return <Reveal key={sec.id} className={'stack section-block' + (route.sec === sec.id ? ' focus' : '')} k={sec.id} id={'sec-' + sec.id}>
         {Hero && <Suspense fallback={<Loader height={200} />}><Hero /></Suspense>}
         <div className="sec-h"><div><span className="muted">{t('section')} {si + 1}</span><h2 className="h2">{p(sec.title)}</h2><p className="muted">{p(sec.summary)}</p></div>
           <div className="row"><span className="pill ok">{done}/{sec.lessons.length}</span>{sec.quiz?.length > 0 && <a className="btn sm ghost" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} ({sec.quiz.length}){st.quiz[c.id + '-' + sec.id] ? ` · ${st.quiz[c.id + '-' + sec.id].best}/${sec.quiz.length}` : ''}</a>}</div></div>
         {sec.lessons.map((l, li) => <a key={l.id} className={'lrow' + (isDone(st, c.id, l.id) ? ' done' : '') + (l.id === hereId ? ' here' : '')} href={`#lesson-${c.id}-${l.id}`}>
           <span className={'chk' + (isDone(st, c.id, l.id) ? ' on' : '')}>{isDone(st, c.id, l.id) ? <Icon name="check" size={14} /> : li + 1}</span>
-          <span className="t"><b>{si + 1}.{li + 1} {p({ ar: l.ar, en: l.title })}</b><small>{l.title}</small></span>
+          <span className="t"><b dir="auto">{si + 1}.{li + 1} {p({ ar: l.ar, en: l.title })}</b><small dir="auto">{l.title}</small></span>
           <span className="row lr-end">{l.id === hereId && <span className="pill here-pill"><Icon name="map-pin" size={13} />{p({ ar: 'انت هنا', en: 'You are here' })}</span>}{l.chapters?.length > 0 && <small className="muted num">{l.chapters.length} {p({ ar: 'محطات', en: 'stops' })}</small>}{l.bonus && <span className="pill gold">{t('bonus')}</span>}<Dur min={l.min} /></span>
         </a>)}
       </Reveal> })}

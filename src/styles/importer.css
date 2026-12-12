@@ -170,3 +170,46 @@
   .aim-art-drop, .aim-art-bar, .aim-liquid svg, .aim-node.brain.busy, .aim-node.brain.busy .ic, .aim-cell.busy, .aim-dot.live, .aim-listen .aim-dot { animation: none; }
 }
 html[data-motion=less] :is(.aim-art-drop, .aim-art-bar, .aim-liquid svg, .aim-node.brain.busy, .aim-node.brain.busy .ic, .aim-cell.busy) { animation: none; }
+
+/* ---------- round 2: library states, live wrapper, sidebar "my courses", generic course art */
+.aim-live-in { display: flex; flex-direction: column; gap: var(--sp-5); }
+.aim-resume.ok { background: var(--accent-soft); }
+.aim-res-ic { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: var(--on-lime); }
+.aim-cc-badge.part { background: var(--gold); color: var(--night); }
+.aim-cc-badge.new { background: color-mix(in srgb, var(--night) 78%, transparent); color: var(--lime); backdrop-filter: blur(6px); }
+.aim-cc-lang { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; padding: 2px 7px; border-radius: 6px; font: 800 10px/1.6 var(--mono); background: color-mix(in srgb, var(--night) 75%, transparent); color: var(--text-invert, #fff); }
+.aim-cc.part { border-color: var(--gold-line); }
+.aim-cc.have:not(.part) { border-color: var(--accent-line); }
+
+.sb-mine { display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; }
+.srow.mine { grid-template-columns: 34px minmax(0, 1fr) 14px; min-height: 50px; }
+.srow.mine .mine-ic { width: 34px; height: 34px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--night); color: var(--lime); box-shadow: 0 0 0 1px var(--sb-row-line); }
+.srow.mine .mine-ic img { width: 100%; height: 100%; object-fit: cover; }
+.srow.mine .st { font-size: var(--fs-xs); -webkit-line-clamp: 2; }
+.srow.mine .sd { font-family: var(--font); }
+[dir=rtl] .srow.mine .schev { transform: scaleX(-1); }
+.sidebar.rail .srow.mine .mine-ic { width: 30px; height: 30px; }
+.srow.lesson .st { -webkit-line-clamp: 2; }
+.ltx { unicode-bidi: isolate; }
+
+.cart { position: relative; width: 210px; flex: none; transform-style: preserve-3d; }
+.cart-win { border-radius: 16px; overflow: hidden; background: var(--night); box-shadow: var(--shadow-3), inset 0 1px 0 color-mix(in srgb, white 14%, transparent); transform: translateZ(20px); }
+.cart-bar { display: flex; gap: 5px; padding: 7px 10px; background: color-mix(in srgb, var(--night) 80%, var(--lime) 6%); }
+.cart-bar i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--lime) 40%, transparent); }
+.cart-screen { position: relative; aspect-ratio: 16 / 9; display: grid; place-items: center; }
+.cart-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cart-ph { color: var(--lime); }
+.cart-play { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--lime) 92%, transparent); color: var(--on-lime); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--lime) 70%, transparent); }
+.cart-path { display: block; width: 100%; height: 40px; margin-top: 8px; overflow: visible; }
+.cart-track { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-dasharray: 4 5; }
+.cart-done { fill: none; stroke: var(--accent-fill); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p) * 100); transition: stroke-dashoffset 1.2s var(--ease-out); }
+.cart-path circle { fill: var(--glass-bg-strong); stroke: var(--line-strong); stroke-width: 1.5; }
+.cart-path circle.on { fill: var(--lime); stroke: var(--lime-lo); }
+.cart-ring { position: absolute; inset-block-start: -14px; inset-inline-end: -14px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; transform: translateZ(40px);
+  background: conic-gradient(var(--accent-fill) calc(var(--p) * 360deg), var(--glass-bg-strong) 0); box-shadow: var(--shadow-2); }
+.cart-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--glass-bg-strong); }
+.cart-ring b { position: relative; font-size: var(--fs-sm); font-weight: 800; }
+.cart-ring b small { font-size: 9px; }
+@media (max-width: 899px) { .cart { width: 100%; max-width: 280px; margin-inline: auto; } }
+.aim-cc-act .btn { flex: 1 1 calc(50% - 8px); min-width: 0; padding-inline: 10px; }
+.aim-cc-act .btn:only-child, .aim-cc-act .btn:last-child:nth-child(odd) { flex-basis: 100%; }

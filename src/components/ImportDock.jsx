@@ -9,6 +9,7 @@ import { Icon } from '../icons/index.jsx'
 import { toast } from './ui.jsx'
 import { useImport, bindHost, connectExtension, eta } from '../lib/importer.js'
 import { fmtEta } from './studio/AutoImport.jsx'
+import { keep, stubOf } from '../lib/courseStore.js'
 
 export default function ImportDock({ store, route }) {
   const { p } = useT()
@@ -16,9 +17,17 @@ export default function ImportDock({ store, route }) {
   const ref = useRef()
   const custom = useRef(store.state.custom); custom.current = store.state.custom
   useEffect(() => {
-    bindHost({ save: store.saveCustom, custom: () => custom.current || {}, sfx: () => { sfx.chime(); toast(p({ ar: 'الكورس جاهز في المنصة', en: 'Your course is ready in the hub' })) } })
+    bindHost({ saveStub: store.saveCustom, custom: () => custom.current || {}, sfx: () => { sfx.chime(); toast(p({ ar: 'أصبح المقرر جاهزًا في المنصة', en: 'Your course is ready in the hub' })) }, toast: k => toast(k === 'fail' ? p({ ar: 'تعذّر تشغيل مترجم Chrome على هذا الجهاز', en: 'Chrome’s translator could not start on this device' }) : p({ ar: 'تمت ترجمة المقرر إلى العربية', en: 'The course is now in Arabic' })) })
     connectExtension()
   }, [])
+  // imported courses saved the old way (whole course inside progress state) move to device + server storage
+  useEffect(() => {
+    for (const c of Object.values(store.state.custom || {})) {
+      if (!c?.auto || c.stub || !c.sections) continue
+      keep({ ...c, udemyId: c.udemyId || +String(c.id).replace(/^u/, '') }, { cloudNow: true })
+      store.saveCustom(stubOf(c, { written: c.sections.reduce((a, s) => a + s.lessons.length, 0), udemyId: +String(c.id).replace(/^u/, '') }))
+    }
+  }, [store.state.custom])
   // a course sent from the Udemy pill: jump to the live view
   const jobId = S.job?.token
   useEffect(() => { if (jobId && route.view !== 'studio' && S.job?.phase === 'connecting') location.hash = '#studio' }, [jobId])
