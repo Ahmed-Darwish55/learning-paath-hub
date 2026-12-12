@@ -1,0 +1,44 @@
+/* Idle countdown = "vault dial" (design B, approved by Ahmed 12 Dec).
+   Same midnight-ink + brass identity as the sign-in lock, so the warning reads as "the lock is about to close". */
+.idle-veil { background: radial-gradient(60% 60% at 50% 45%, rgba(20,30,26,.35), rgba(3,6,5,.72)); -webkit-backdrop-filter: blur(14px) saturate(.8); backdrop-filter: blur(14px) saturate(.8); }
+.idle-card { --brass-hi: #f0d79a; --brass: #c9a565; --brass-lo: #7d5f2c; --ink-text: #eef4ef; --ink-muted: #a3b6ac; --hot: #ff9f6e; --hot-lo: #b5502a;
+  width: min(400px, 100%); border-radius: 34px; padding: 1.5px; color: var(--ink-text);
+  background: linear-gradient(165deg, rgba(246,226,173,.55), rgba(201,165,101,.12) 40%, rgba(125,95,44,.4));
+  box-shadow: 0 40px 80px -30px rgba(0,0,0,.9), 0 0 70px -20px rgba(201,165,101,.3); transition: box-shadow .6s; }
+.idle-card.urgent { box-shadow: 0 40px 80px -30px rgba(0,0,0,.9), 0 0 80px -16px rgba(255,140,90,.38); }
+.idle-in { border-radius: 32.5px; padding: 26px 24px 20px; display: grid; justify-items: center; gap: 6px; text-align: center;
+  background: radial-gradient(100% 70% at 50% 0%, rgba(240,215,154,.1), transparent 60%), linear-gradient(180deg, #1b2521, #0b1210);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+.idle-dial { position: relative; width: 188px; height: 188px; margin-bottom: 8px; }
+.idle-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.idle-g0 { stop-color: var(--brass-hi); } .idle-g1 { stop-color: var(--brass-lo); }
+.urgent .idle-g0 { stop-color: var(--hot); } .urgent .idle-g1 { stop-color: var(--hot-lo); }
+.idle-tick { stroke: rgba(240,215,154,.13); stroke-width: 1; stroke-linecap: round; transition: stroke .4s; }
+.idle-tick.major { stroke-width: 2; }
+.idle-tick.on { stroke: rgba(240,215,154,.55); }
+.urgent .idle-tick.on { stroke: rgba(255,159,110,.6); }
+.idle-track { fill: none; stroke: rgba(240,215,154,.12); stroke-width: 7; }
+.idle-arc { fill: none; stroke: url(#idle-g); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 6px rgba(240,215,154,.45)); }
+.urgent .idle-arc { filter: drop-shadow(0 0 7px rgba(255,159,110,.55)); }
+.idle-bead { fill: #fff6dc; filter: drop-shadow(0 0 6px var(--brass-hi)); transition: cx 1s linear, cy 1s linear; }
+.urgent .idle-bead { filter: drop-shadow(0 0 7px var(--hot)); }
+.idle-num { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; }
+.idle-num b { font-family: var(--mono); font-size: 44px; font-weight: 600; letter-spacing: -.02em; line-height: 1; color: #f6e2ad; direction: ltr; }
+.urgent .idle-num b { color: #ffb38a; animation: idle-tick .9s cubic-bezier(.2,1.6,.4,1); }
+@keyframes idle-tick { 0% { transform: scale(1.14) } 100% { transform: scale(1) } }
+.idle-num small { margin-top: 6px; font-size: 12px; color: var(--ink-muted); }
+.idle-h { margin: 0; font-size: 19px; font-weight: 750; color: var(--brass-hi); }
+.idle-p { margin: 0; max-width: 310px; font-size: 13.5px; line-height: 1.7; color: var(--ink-muted); }
+.idle-p b { color: var(--brass-hi); } .urgent .idle-p b { color: var(--hot); }
+.idle-acts { display: flex; gap: 10px; width: 100%; margin-top: 14px; }
+.idle-acts > button { flex: 1; min-height: 46px; border-radius: 999px; border: 0; font: inherit; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; transition: transform .15s, filter .2s; }
+.idle-acts > button:active { transform: scale(.96); }
+.idle-go { background: linear-gradient(180deg, #e2f58b, #c3e049); color: #1a2410; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 18px -8px rgba(195,224,73,.6); }
+.idle-go .ic { --icon-accent: #1a2410; color: #1a2410; }
+.idle-go:hover { filter: brightness(1.05); }
+.idle-out { background: rgba(255,255,255,.05); color: #d9ccaa; box-shadow: inset 0 0 0 1px rgba(240,215,154,.2); }
+.idle-out:hover { background: rgba(240,215,154,.1); }
+.idle-foot { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 11.5px; color: #8fa39a; }
+.idle-foot i { width: 6px; height: 6px; border-radius: 50%; background: #7fd8a4; box-shadow: 0 0 8px #7fd8a4; }
+@media (max-width: 420px) { .idle-acts { flex-direction: column; } .idle-dial { width: 168px; height: 168px; } }
+html[data-motion=less] .idle-num b { animation: none; }

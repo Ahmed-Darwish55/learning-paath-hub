@@ -89,24 +89,24 @@ export default function ReviewView({ data, store }) {
     const [h, m] = rmTime.split(':'); const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(+h, +m, 0, 0)
     const f = x => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
     const end = new Date(d.getTime() + 5 * 60e3), url = location.href.split('#')[0] + '#review'
-    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//learning-hub//review//EN', 'BEGIN:VEVENT', `UID:review-${Date.now()}@learning-hub`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(d)}`, `DTEND:${f(end)}`, 'RRULE:FREQ=DAILY', `SUMMARY:${lang === 'ar' ? 'مراجعة 5 دقايق' : '5-minute review'}`, `DESCRIPTION:${url}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Review', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
-    download('daily-review.ics', txt, 'text/calendar'); toast(p({ ar: 'افتح الملف علشان يضاف للتقويم', en: 'Open the file to add it to your calendar' }))
+    const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//learning-hub//review//EN', 'BEGIN:VEVENT', `UID:review-${Date.now()}@learning-hub`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(d)}`, `DTEND:${f(end)}`, 'RRULE:FREQ=DAILY', `SUMMARY:${lang === 'ar' ? 'مراجعة 5 دقائق' : '5-minute review'}`, `DESCRIPTION:${url}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Review', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+    download('daily-review.ics', txt, 'text/calendar'); toast(p({ ar: 'افتح الملف ليُضاف إلى التقويم', en: 'Open the file to add it to your calendar' }))
   }
 
   if (queue && !finished && cur) return <div className="view rv-room">
     <div className="rv-top">
-      <button type="button" className="chip" onClick={() => setQueue(null)}><Icon name="close" size={14} />{p({ ar: 'خروج', en: 'Exit' })}</button>
+      <button type="button" className="chip" onClick={() => setQueue(null)}><Icon name="close" size={14} />{p({ ar: 'تسجيل الخروج', en: 'Exit' })}</button>
       <div className="rv-prog"><i style={{ width: (i / queue.length) * 100 + '%' }} /></div>
       <span className="chip num"><Icon name="clock" size={14} />{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
     </div>
     <div className="rc-stage">
-      <div ref={card} className="rc" onClick={() => setFlip(f => !f)} role="button" tabIndex={0} aria-label={p({ ar: 'اقلب الكارت', en: 'Flip card' })}>
+      <div ref={card} className="rc" onClick={() => setFlip(f => !f)} role="button" tabIndex={0} aria-label={p({ ar: 'اقلب البطاقة', en: 'Flip card' })}>
         <div className="rc-inner">
           <div className={'rc-face front kind-' + cur.kind}>
             <span className="chip sm">{cur.kind === 'cmd' ? p({ ar: 'أمر', en: 'Command' }) : p({ ar: 'مصطلح', en: 'Term' })}</span>
             <b className={cur.kind === 'cmd' ? 'rc-cmd' : 'rc-term'} dir="ltr">{cur.front}</b>
-            <small className="muted">{cur.kind === 'cmd' ? p({ ar: 'الأمر ده بيعمل إيه؟', en: 'What does it do?' }) : p({ ar: 'يعني إيه؟', en: 'What does it mean?' })}</small>
-            <span className="rc-tap"><Icon name="undo" size={14} />{p({ ar: 'دوس علشان تقلب', en: 'Tap to flip' })}</span>
+            <small className="muted">{cur.kind === 'cmd' ? p({ ar: 'ماذا يفعل هذا الأمر؟', en: 'What does it do?' }) : p({ ar: 'ما معناه؟', en: 'What does it mean?' })}</small>
+            <span className="rc-tap"><Icon name="undo" size={14} />{p({ ar: 'اضغط لقلب البطاقة', en: 'Tap to flip' })}</span>
           </div>
           <div className="rc-face back">
             <b className="rc-ans" dir="auto">{cur.back}</b>
@@ -117,42 +117,42 @@ export default function ReviewView({ data, store }) {
       </div>
     </div>
     <div className={'rv-actions' + (flip ? ' on' : '')}>
-      <button type="button" className="rv-btn again" disabled={!flip} onClick={() => answer(false)}><Icon name="undo" size={20} />{p({ ar: 'تاني', en: 'Again' })}<small>{p({ ar: 'بكرة', en: 'tomorrow' })}</small></button>
-      <button type="button" className="rv-btn knew" disabled={!flip} onClick={() => answer(true)}><Icon name="check" size={20} />{p({ ar: 'عارفها', en: 'Knew it' })}<small>{p({ ar: `بعد ${LADDER[Math.min((srs[cur.id]?.n ?? -1) + 1, LADDER.length - 1)]} يوم`, en: `in ${LADDER[Math.min((srs[cur.id]?.n ?? -1) + 1, LADDER.length - 1)]}d` })}</small></button>
+      <button type="button" className="rv-btn again" disabled={!flip} onClick={() => answer(false)}><Icon name="undo" size={20} />{p({ ar: 'مرة أخرى', en: 'Again' })}<small>{p({ ar: 'غدًا', en: 'tomorrow' })}</small></button>
+      <button type="button" className="rv-btn knew" disabled={!flip} onClick={() => answer(true)}><Icon name="check" size={20} />{p({ ar: 'أعرفها', en: 'Knew it' })}<small>{p({ ar: `بعد ${LADDER[Math.min((srs[cur.id]?.n ?? -1) + 1, LADDER.length - 1)]} يوم`, en: `in ${LADDER[Math.min((srs[cur.id]?.n ?? -1) + 1, LADDER.length - 1)]}d` })}</small></button>
     </div>
-    <p className="muted rv-keys">{p({ ar: 'Space يقلب · → عارفها · ← تاني', en: 'Space flips · → knew · ← again' })}</p>
+    <p className="muted rv-keys">{p({ ar: 'Space يقلب · → أعرفها · ← مرة أخرى', en: 'Space flips · → knew · ← again' })}</p>
   </div>
 
   if (finished) return <Reveal className="view">
     <section className="card rv-done">
       <Ring value={score.ok / Math.max(1, score.ok + score.again)} size={120} stroke={10} />
-      <h2 className="h2">{p({ ar: 'خلّصت مراجعة النهارده', en: 'Today’s review is done' })}</h2>
-      <p className="muted">{p({ ar: `عرفت ${score.ok} · هتراجع ${score.again} تاني بكرة`, en: `Knew ${score.ok} · ${score.again} come back tomorrow` })}</p>
-      <div className="row" style={{ justifyContent: 'center' }}><LiquidButton color="lime" icon="play" label={p({ ar: 'كمان جولة', en: 'Another round' })} onAction={start} /><a className="btn ghost" href="#home">{p({ ar: 'الرئيسية', en: 'Home' })}</a></div>
+      <h2 className="h2">{p({ ar: 'أنهيت مراجعة اليوم', en: 'Today’s review is done' })}</h2>
+      <p className="muted">{p({ ar: `عرفت ${score.ok} · ستراجع ${score.again} مرة أخرى غدًا`, en: `Knew ${score.ok} · ${score.again} come back tomorrow` })}</p>
+      <div className="row" style={{ justifyContent: 'center' }}><LiquidButton color="lime" icon="play" label={p({ ar: 'جولة أخرى', en: 'Another round' })} onAction={start} /><a className="btn ghost" href="#home">{p({ ar: 'الرئيسية', en: 'Home' })}</a></div>
     </section>
   </Reveal>
 
   const due = todays(deck, srs).length
   return <Reveal className="view">
     <FeatureHero art="review" icon="bulb" eyebrow={p({ ar: 'مراجعة يومية', en: 'Daily review' })} badge={`${rStreak} ${p({ ar: 'يوم', en: 'd' })}`}
-      title={p({ ar: '5 دقايق كل يوم، والمعلومة متطيرش', en: 'Five minutes a day keeps it in your head' })}
-      lead={p({ ar: 'كروت أوامر ومصطلحات. اللي بتعرفه يرجعلك بعد أيام أكتر، واللي بتنساه يرجع بكرة.', en: 'Command and term cards. What you know comes back later; what you forget comes back tomorrow.' })}>
-      <LiquidButton color="lime" icon="play" label={p({ ar: `ابدأ (${due} كارت)`, en: `Start (${due} cards)` })} disabled={!due} onAction={start} />
+      title={p({ ar: '5 دقائق يوميًا، فلا تضيع المعلومة', en: 'Five minutes a day keeps it in your head' })}
+      lead={p({ ar: 'بطاقات أوامر ومصطلحات. ما تعرفه يعود إليك بعد أيام أكثر، وما تنساه يعود غدًا.', en: 'Command and term cards. What you know comes back later; what you forget comes back tomorrow.' })}>
+      <LiquidButton color="lime" icon="play" label={p({ ar: `ابدأ (${due} بطاقة)`, en: `Start (${due} cards)` })} disabled={!due} onAction={start} />
     </FeatureHero>
     <div className="kpis">
-      <div className="card kpi tone-lime"><span className="kpi-ic tone-lime"><Icon name="check-circle" size={22} /></span><span className="kpi-v num">{doneToday}</span><span className="kpi-l">{p({ ar: 'كارت النهارده', en: 'Cards today' })}</span></div>
-      <div className="card kpi tone-amber"><span className="kpi-ic tone-amber"><Icon name="streak" size={22} /></span><span className="kpi-v num">{rStreak}</span><span className="kpi-l">{p({ ar: 'أيام مراجعة ورا بعض', en: 'Review streak' })}</span></div>
-      <div className="card kpi tone-sky"><span className="kpi-ic tone-sky"><Icon name="glossary" size={22} /></span><span className="kpi-v num">{Object.keys(srs).length}/{deck.length}</span><span className="kpi-l">{p({ ar: 'كروت شفتها', en: 'Cards seen' })}</span></div>
+      <div className="card kpi tone-lime"><span className="kpi-ic tone-lime"><Icon name="check-circle" size={22} /></span><span className="kpi-v num">{doneToday}</span><span className="kpi-l">{p({ ar: 'بطاقات اليوم', en: 'Cards today' })}</span></div>
+      <div className="card kpi tone-amber"><span className="kpi-ic tone-amber"><Icon name="streak" size={22} /></span><span className="kpi-v num">{rStreak}</span><span className="kpi-l">{p({ ar: 'أيام مراجعة متتالية', en: 'Review streak' })}</span></div>
+      <div className="card kpi tone-sky"><span className="kpi-ic tone-sky"><Icon name="glossary" size={22} /></span><span className="kpi-v num">{Object.keys(srs).length}/{deck.length}</span><span className="kpi-l">{p({ ar: 'بطاقات شاهدتها', en: 'Cards seen' })}</span></div>
     </div>
     <section className="card">
-      <div className="sec-h"><h2 className="h2">{p({ ar: 'الكروت', en: 'Deck' })}</h2><Seg value={deckKind} onChange={setDeckKind} items={[{ id: 'all', label: p({ ar: 'الكل', en: 'All' }) }, { id: 'cmd', label: p({ ar: 'أوامر', en: 'Commands' }) }, { id: 'term', label: p({ ar: 'مصطلحات', en: 'Terms' }) }]} /></div>
+      <div className="sec-h"><h2 className="h2">{p({ ar: 'البطاقات', en: 'Deck' })}</h2><Seg value={deckKind} onChange={setDeckKind} items={[{ id: 'all', label: p({ ar: 'الكل', en: 'All' }) }, { id: 'cmd', label: p({ ar: 'أوامر', en: 'Commands' }) }, { id: 'term', label: p({ ar: 'مصطلحات', en: 'Terms' }) }]} /></div>
       <div className="rv-ladder">{LADDER.map((d, k) => { const n = Object.values(srs).filter(v => v.n === k).length; return <span key={d} className="rv-step"><b className="num">{n}</b><small>{p({ ar: `كل ${d} يوم`, en: `every ${d}d` })}</small></span> })}</div>
     </section>
     <section className="card">
-      <h2 className="h2">{p({ ar: 'فكّرني كل يوم', en: 'Remind me daily' })}</h2>
-      <p className="muted">{p({ ar: 'بنضيف حدث يومي 5 دقايق في التقويم بتاعك، والتذكير بيوصل الموبايل حتى لو المتصفح مقفول.', en: 'Adds a daily 5-minute event to your calendar, so the reminder reaches your phone even with the browser closed.' })}</p>
+      <h2 className="h2">{p({ ar: 'ذكّرني كل يوم', en: 'Remind me daily' })}</h2>
+      <p className="muted">{p({ ar: 'نضيف حدثًا يوميًا مدته 5 دقائق إلى تقويمك، ويصل التذكير إلى الهاتف حتى لو كان المتصفح مغلقًا.', en: 'Adds a daily 5-minute event to your calendar, so the reminder reaches your phone even with the browser closed.' })}</p>
       <div className="row"><label className="row" style={{ gap: 8 }}><b>{p({ ar: 'الساعة', en: 'Time' })}</b><input type="time" value={rmTime} onChange={e => setRmTime(e.target.value)} dir="ltr" style={{ width: 130 }} /></label>
-        <LiquidButton size="sm" color="info" icon="calendar" label={p({ ar: 'ضيف للتقويم', en: 'Add to calendar' })} onAction={ics} revert={1400} /></div>
+        <LiquidButton size="sm" color="info" icon="calendar" label={p({ ar: 'أضف إلى التقويم', en: 'Add to calendar' })} onAction={ics} revert={1400} /></div>
     </section>
   </Reveal>
 }

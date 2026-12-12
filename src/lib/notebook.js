@@ -6,10 +6,10 @@ import { today } from './store.js'
 
 /** The four entry kinds. Colour tokens map to CSS (--k-*). */
 export const KINDS = [
-  { id: 'note', icon: 'edit', ar: 'ملاحظة', en: 'Note', hintAr: 'اكتب الفكرة بكلامك', hintEn: 'The idea in your own words' },
-  { id: 'key', icon: 'bulb', ar: 'نقطة مهمة', en: 'Key point', hintAr: 'حاجة لازم تفتكرها في الشغل', hintEn: 'Something to remember at work' },
-  { id: 'question', icon: 'quiz', ar: 'سؤال', en: 'Question', hintAr: 'اسأل فيه الـ buddy بعدين', hintEn: 'Ask your buddy later' },
-  { id: 'todo', icon: 'task', ar: 'مهمة', en: 'To-do', hintAr: 'حاجة هتعملها بإيدك', hintEn: 'Something to do hands-on' }
+  { id: 'note', icon: 'edit', ar: 'ملاحظة', en: 'Note', hintAr: 'اكتب الفكرة بأسلوبك', hintEn: 'The idea in your own words' },
+  { id: 'key', icon: 'bulb', ar: 'نقطة مهمة', en: 'Key point', hintAr: 'شيء يجب أن تتذكره في العمل', hintEn: 'Something to remember at work' },
+  { id: 'question', icon: 'quiz', ar: 'سؤال', en: 'Question', hintAr: 'اسأل عنه الـ buddy لاحقًا', hintEn: 'Ask your buddy later' },
+  { id: 'todo', icon: 'task', ar: 'مهمة', en: 'To-do', hintAr: 'شيء ستنفّذه بنفسك', hintEn: 'Something to do hands-on' }
 ]
 export const kindOf = id => KINDS.find(k => k.id === id) || KINDS[0]
 
@@ -69,7 +69,7 @@ export function courseReview(course, state) {
 /** Markdown export of one course notebook (keeps Arabic RTL-friendly: one entry per bullet). */
 export function toMarkdown(course, state, p, lang) {
   const L = (ar, en) => (lang === 'ar' ? ar : en)
-  const out = [`# ${p(course.title)} · ${L('دفتر الملاحظات', 'Notebook')}`, '', `> ${L('اتصدّر', 'Exported')} ${today()}`, '']
+  const out = [`# ${p(course.title)} · ${L('دفتر الملاحظات', 'Notebook')}`, '', `> ${L('صُدّر', 'Exported')} ${today()}`, '']
   for (const { sec, si, lessons } of courseBook(course, state)) {
     if (!lessons.length) continue
     out.push(`## ${si + 1}. ${p(sec.title)}`, '')

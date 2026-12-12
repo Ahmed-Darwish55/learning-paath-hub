@@ -80,25 +80,25 @@ export function sectionsStacked(course, state, { tokens, lang }) {
   const max = Math.max(1, ...rows.map(r => r.total))
   return {
     grid: { left: 8, right: 64, top: 8, bottom: 34, containLabel: true },
-    legend: { ...legendBase(tokens), data: [L(lang, 'خلصان', 'Done'), L(lang, 'فاضل', 'Remaining')] },
+    legend: { ...legendBase(tokens), data: [L(lang, 'مكتمل', 'Done'), L(lang, 'متبقٍ', 'Remaining')] },
     tooltip: {
       trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: alpha(tokens.text, 0.05) } },
       formatter: ps => {
         const r = rows[ps[0].dataIndex]
-        return `<b>${cats[ps[0].dataIndex]}</b><br/>${L(lang, 'خلصان', 'Done')}: <b>${r.done}</b> / ${r.total}<br/>${L(lang, 'الدقايق', 'Minutes')}: ${r.minDone} / ${r.min}`
+        return `<b>${cats[ps[0].dataIndex]}</b><br/>${L(lang, 'مكتمل', 'Done')}: <b>${r.done}</b> / ${r.total}<br/>${L(lang, 'الدقائق', 'Minutes')}: ${r.minDone} / ${r.min}`
       }
     },
     xAxis: { type: 'value', max, minInterval: 1, ...axisBase(tokens), name: L(lang, 'دروس', 'lessons'), nameLocation: 'end', nameGap: 8 },
     yAxis: { type: 'category', data: cats, inverse: true, ...axisBase(tokens), splitLine: { show: false }, axisLabel: { ...axisBase(tokens).axisLabel, color: tokens.text2, width: 150, overflow: 'truncate' } },
     series: [
       {
-        name: L(lang, 'خلصان', 'Done'), type: 'bar', stack: 'a', barWidth: 16,
+        name: L(lang, 'مكتمل', 'Done'), type: 'bar', stack: 'a', barWidth: 16,
         data: rows.map(r => r.done), itemStyle: { color: tokens.accent, borderRadius: [4, 0, 0, 4], borderColor: 'transparent', borderWidth: 1 },
         label: { show: true, position: 'insideLeft', formatter: p => (p.value ? p.value : ''), color: '#fff', fontSize: 11, fontWeight: 700 },
         emphasis: { focus: 'none' }
       },
       {
-        name: L(lang, 'فاضل', 'Remaining'), type: 'bar', stack: 'a', barWidth: 16,
+        name: L(lang, 'متبقٍ', 'Remaining'), type: 'bar', stack: 'a', barWidth: 16,
         data: rows.map(r => r.total - r.done), itemStyle: { color: alpha(tokens.text, 0.1), borderRadius: [0, 4, 4, 0] },
         label: { show: true, position: 'right', formatter: p => `${rows[p.dataIndex].done}/${rows[p.dataIndex].total}`, color: tokens.muted, fontSize: 11 },
         emphasis: { focus: 'none' }
@@ -166,7 +166,7 @@ export function quizRadar(course, state, { tokens, lang }) {
     },
     series: [{
       type: 'radar', symbol: 'circle', symbolSize: 8,
-      data: [{ value: values.length >= 3 ? values : [...values, ...Array(3 - values.length).fill(0)], name: L(lang, 'أحسن نتيجة', 'Best score') }],
+      data: [{ value: values.length >= 3 ? values : [...values, ...Array(3 - values.length).fill(0)], name: L(lang, 'أفضل نتيجة', 'Best score') }],
       lineStyle: { color: tokens.accent, width: 2 },
       itemStyle: { color: tokens.accent, borderColor: '#fff', borderWidth: 2 },
       areaStyle: { color: alpha(tokens.accent, 0.18) },
@@ -227,7 +227,7 @@ export function daysGauge(daysLeft, totalDays, { tokens, lang }) {
       anchor: { show: false },
       title: { show: true, offsetCenter: [0, '28%'], color: tokens.muted, fontSize: 12, fontFamily: tokens.font },
       detail: { valueAnimation: true, offsetCenter: [0, '-6%'], color: tokens.text, fontSize: 34, fontWeight: 800, fontFamily: tokens.font, formatter: v => Math.round(v) },
-      data: [{ value: left, name: L(lang, `يوم فاضل من ${total}`, `days left of ${total}`) }]
+      data: [{ value: left, name: L(lang, `يوم متبقٍ من ${total}`, `days left of ${total}`) }]
     }]
   }
 }
@@ -245,7 +245,7 @@ export function stepsTimeline(steps, today, { tokens, lang, doneIds = [], curren
   const todayX = Math.min(span, Math.max(0, dayDiff(start, today)))
   const status = s => (doneIds.includes(s.id) ? 'done' : s.id === currentId ? 'current' : today > s.end ? 'late' : 'next')
   const colorOf = s => ({ done: tokens.accent, current: tokens.goldFill, late: alpha(tokens.bad, 0.75), next: alpha(tokens.text, 0.12) })[status(s)]
-  const statusLabel = s => ({ done: L(lang, 'خلصت', 'Done'), current: L(lang, 'الحالية', 'Current'), late: L(lang, 'متأخرة', 'Overdue'), next: L(lang, 'جاية', 'Upcoming') })[status(s)]
+  const statusLabel = s => ({ done: L(lang, 'منجزة', 'Done'), current: L(lang, 'الحالية', 'Current'), late: L(lang, 'متأخرة', 'Overdue'), next: L(lang, 'قادمة', 'Upcoming') })[status(s)]
   return {
     grid: { left: 8, right: 88, top: 26, bottom: 8, containLabel: true },
     tooltip: {
@@ -267,7 +267,7 @@ export function stepsTimeline(steps, today, { tokens, lang, doneIds = [], curren
         markLine: {
           symbol: 'none', silent: true, animation: false,
           lineStyle: { color: tokens.goldInk, type: 'dashed', width: 1.5 },
-          label: { position: 'end', rotate: 0, distance: 6, formatter: L(lang, 'النهاردة', 'today'), color: tokens.goldInk, fontSize: 11, fontWeight: 700, fontFamily: tokens.font },
+          label: { position: 'end', rotate: 0, distance: 6, formatter: L(lang, 'اليوم', 'today'), color: tokens.goldInk, fontSize: 11, fontWeight: 700, fontFamily: tokens.font },
           data: [{ xAxis: todayX }]
         }
       }

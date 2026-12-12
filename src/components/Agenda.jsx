@@ -65,20 +65,20 @@ export function Entry({ e, onUpdate, onDelete, compact, extra }) {
       {e.pin && <span className="ag-tape" aria-hidden />}
       <div className="ag-row">
         {checkable
-          ? <button type="button" className="ag-check" aria-pressed={!!e.done} aria-label={p({ ar: e.done ? 'رجّعها مفتوحة' : 'علّم إنها خلصت', en: e.done ? 'Reopen' : 'Mark done' })} onClick={toggleDone}><KindDot k={e.k} done={e.done} size={34} /></button>
+          ? <button type="button" className="ag-check" aria-pressed={!!e.done} aria-label={p({ ar: e.done ? 'أعِدها مفتوحة' : 'حدّدها كمنجزة', en: e.done ? 'Reopen' : 'Mark done' })} onClick={toggleDone}><KindDot k={e.k} done={e.done} size={34} /></button>
           : <KindDot k={e.k} size={34} />}
         <div className="ag-meta">
           <b className="ag-kind">{p({ ar: kd.ar, en: kd.en })}</b>
           <span className="ag-when num" dir="ltr">{timeOf(e.at)} · {dayOf(e.at, lang)}</span>
         </div>
         <JellyMenu align="end" width={230} label={p({ ar: 'خيارات الملاحظة', en: 'Entry options' })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="ibtn round ag-more" aria-label="more" {...props} onClick={toggle}><Icon name="more" size={18} /></button>}>
-          <JellyItem icon="edit" onSelect={() => { setTxt(e.text); setEdit(true) }}>{p({ ar: 'عدّل', en: 'Edit' })}</JellyItem>
+          <JellyItem icon="edit" onSelect={() => { setTxt(e.text); setEdit(true) }}>{p({ ar: 'تعديل', en: 'Edit' })}</JellyItem>
           {isQ && <JellyItem icon="reply" onSelect={openAnswer}>{p({ ar: e.ans ? 'عدّل الإجابة' : 'اكتب الإجابة', en: e.ans ? 'Edit answer' : 'Write the answer' })}</JellyItem>}
-          <JellyItem icon="flag" checked={!!e.pin} onSelect={() => onUpdate({ pin: !e.pin })}>{p({ ar: e.pin ? 'شيل التثبيت' : 'ثبّتها فوق', en: e.pin ? 'Unpin' : 'Pin to top' })}</JellyItem>
-          <JellyItem icon="calendar" checked={!!e.rv} onSelect={() => { onUpdate({ rv: e.rv ? null : startReview() }); toast(p(e.rv ? { ar: 'اتشالت من المراجعة', en: 'Removed from review' } : { ar: 'هتظهرلك للمراجعة بكرة', en: 'You will review it tomorrow' })) }}>{p({ ar: e.rv ? 'شيلها من المراجعة' : 'ضيفها للمراجعة', en: e.rv ? 'Remove from review' : 'Add to review' })}</JellyItem>
-          {checkable && <JellyItem icon="check-circle" checked={!!e.done} onSelect={() => onUpdate({ done: !e.done })}>{p({ ar: 'خلصت', en: 'Done' })}</JellyItem>}
+          <JellyItem icon="flag" checked={!!e.pin} onSelect={() => onUpdate({ pin: !e.pin })}>{p({ ar: e.pin ? 'إلغاء التثبيت' : 'ثبّتها في الأعلى', en: e.pin ? 'Unpin' : 'Pin to top' })}</JellyItem>
+          <JellyItem icon="calendar" checked={!!e.rv} onSelect={() => { onUpdate({ rv: e.rv ? null : startReview() }); toast(p(e.rv ? { ar: 'أُزيلت من المراجعة', en: 'Removed from review' } : { ar: 'ستظهر لك للمراجعة غدًا', en: 'You will review it tomorrow' })) }}>{p({ ar: e.rv ? 'أزلها من المراجعة' : 'أضفها إلى المراجعة', en: e.rv ? 'Remove from review' : 'Add to review' })}</JellyItem>
+          {checkable && <JellyItem icon="check-circle" checked={!!e.done} onSelect={() => onUpdate({ done: !e.done })}>{p({ ar: 'منجزة', en: 'Done' })}</JellyItem>}
           <JellyDivider />
-          <JellyItem icon="warning" tone="danger" onSelect={remove}>{p({ ar: 'امسح', en: 'Delete' })}</JellyItem>
+          <JellyItem icon="warning" tone="danger" onSelect={remove}>{p({ ar: 'حذف', en: 'Delete' })}</JellyItem>
         </JellyMenu>
       </div>
       {edit
@@ -91,7 +91,7 @@ export function Entry({ e, onUpdate, onDelete, compact, extra }) {
         {extra}
       </div>}
       {isQ && !answering && e.ans && <div className="ag-ans" ref={ansBox}><span className="ag-ans-l"><Icon name="reply" size={14} accent="none" />{p({ ar: 'الإجابة', en: 'Answer' })}</span><p><Rich text={e.ans} /></p></div>}
-      {isQ && answering && <div className="ag-ans editing"><textarea value={ans} rows={2} autoFocus placeholder={p({ ar: 'الإجابة اللي عرفتها …', en: 'The answer you found …' })} onChange={ev => setAns(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) saveAns(); if (ev.key === 'Escape') setAnswering(false) }} />
+      {isQ && answering && <div className="ag-ans editing"><textarea value={ans} rows={2} autoFocus placeholder={p({ ar: 'الإجابة التي عرفتها …', en: 'The answer you found …' })} onChange={ev => setAns(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) saveAns(); if (ev.key === 'Escape') setAnswering(false) }} />
           <div className="row"><button type="button" className="btn sm" onClick={saveAns}><Icon name="check" size={16} />{p({ ar: 'احفظ الإجابة', en: 'Save answer' })}</button><button type="button" className="btn sm ghost" onClick={() => setAnswering(false)}>{p({ ar: 'إلغاء', en: 'Cancel' })}</button></div></div>}
       {isQ && !answering && !e.ans && !edit && <button type="button" className="ag-ans-cta" onClick={openAnswer}><Icon name="reply" size={15} accent="none" />{p({ ar: 'عرفت الإجابة؟ اكتبها هنا', en: 'Found the answer? Write it here' })}</button>}
     </div>
@@ -143,7 +143,7 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
     base.current = txt ? txt.replace(/\s*$/, ' ') : ''
     r.onresult = ev => { let out = ''; for (let i = 0; i < ev.results.length; i++) out += ev.results[i][0].transcript; setTxt(base.current + out) }
     r.onend = () => setListening(false)
-    r.onerror = ev => { setListening(false); if (ev.error === 'not-allowed') toast(p({ ar: 'محتاج تسمح للمايك من المتصفح', en: 'Allow the microphone in the browser' })) }
+    r.onerror = ev => { setListening(false); if (ev.error === 'not-allowed') toast(p({ ar: 'يجب السماح باستخدام الميكروفون من المتصفح', en: 'Allow the microphone in the browser' })) }
     try { r.start(); setListening(true) } catch { setListening(false) }
   }
   useLayoutEffect(() => { if (lastNew.current) { inkIn(list.current, lastNew.current); lastNew.current = null } }, [entries])
@@ -164,9 +164,9 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
   }
 
   return <section className="agenda" aria-label={p({ ar: 'أجندة الدرس', en: 'Lesson agenda' })}>
-    <Seg className={'ag-fseg f-' + filter} size="sm" ariaLabel={p({ ar: 'فلتر', en: 'Filter' })} value={filter} onChange={id => pickTab(id)}
+    <Seg className={'ag-fseg f-' + filter} size="sm" ariaLabel={p({ ar: 'تصفية', en: 'Filter' })} value={filter} onChange={id => pickTab(id)}
       items={[{ id: 'all', icon: 'lesson', label: p({ ar: 'الكل', en: 'All' }), count: entries.length }, ...KINDS.map(k => ({ id: k.id, icon: k.icon, label: p({ ar: k.ar, en: k.en }), count: counts[k.id] }))]} />
-    <div className="ag-tabs" ref={tabs} role="tablist" aria-label={p({ ar: 'فلتر', en: 'Filter' })}>
+    <div className="ag-tabs" ref={tabs} role="tablist" aria-label={p({ ar: 'تصفية', en: 'Filter' })}>
       <button type="button" role="tab" aria-selected={filter === 'all'} className={'ag-tab all' + (filter === 'all' ? ' on' : '')} onClick={e => pickTab('all', e)}><Icon name="lesson" size={15} accent="none" /><span>{p({ ar: 'الكل', en: 'All' })}</span><b className="num">{entries.length}</b></button>
       {KINDS.map(k => <button key={k.id} type="button" role="tab" aria-selected={filter === k.id} className={'ag-tab k-' + k.id + (filter === k.id ? ' on' : '')} style={{ '--kc': KCOL[k.id] }} onClick={e => pickTab(k.id, e)}><Icon name={k.icon} size={15} accent="none" /><span>{p({ ar: k.ar, en: k.en })}</span><b className="num">{counts[k.id]}</b></button>)}
     </div>
@@ -193,12 +193,12 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
           <textarea rows={2} value={txt} placeholder={p({ ar: kd.hintAr, en: kd.hintEn }) + ' …'} aria-label={p({ ar: 'اكتب الملاحظة', en: 'Write the entry' })}
             onChange={e => setTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) add() }} />
           <div className="ag-actions">
-          {SR && <button type="button" className={'ag-mic' + (listening ? ' on' : '')} aria-pressed={listening} aria-label={p({ ar: listening ? 'وقّف التسجيل' : 'اكتب بصوتك', en: listening ? 'Stop dictation' : 'Dictate' })} onClick={dictate}>
-            <i className="ag-mic-wave" aria-hidden /><i className="ag-mic-wave w2" aria-hidden /><Icon name="mic" size={18} accent="none" /><span>{listening ? p({ ar: 'بسمعك…', en: 'Listening…' }) : p({ ar: 'بصوتك', en: 'Voice' })}</span></button>}
-          <LiquidButton size="sm" color={{ note: 'info', key: 'gold', question: 'violet', todo: 'ok' }[kind]} icon="plus" label={p({ ar: 'ضيف', en: 'Add' })} doneLabel={p({ ar: 'اتضافت', en: 'Added' })} revert={700} disabled={!txt.trim()} onAction={add} />
+          {SR && <button type="button" className={'ag-mic' + (listening ? ' on' : '')} aria-pressed={listening} aria-label={p({ ar: listening ? 'أوقف التسجيل' : 'اكتب بصوتك', en: listening ? 'Stop dictation' : 'Dictate' })} onClick={dictate}>
+            <i className="ag-mic-wave" aria-hidden /><i className="ag-mic-wave w2" aria-hidden /><Icon name="mic" size={18} accent="none" /><span>{listening ? p({ ar: 'أستمع إليك…', en: 'Listening…' }) : p({ ar: 'بصوتك', en: 'Voice' })}</span></button>}
+          <LiquidButton size="sm" color={{ note: 'info', key: 'gold', question: 'violet', todo: 'ok' }[kind]} icon="plus" label={p({ ar: 'إضافة', en: 'Add' })} doneLabel={p({ ar: 'أُضيفت', en: 'Added' })} revert={700} disabled={!txt.trim()} onAction={add} />
           </div>
         </div>
-        <small className="muted ag-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {p({ ar: 'للإضافة بسرعة', en: 'to add quickly' })}</small>
+        <small className="muted ag-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {p({ ar: 'للإضافة السريعة', en: 'to add quickly' })}</small>
       </div>
 
       {shown.length
@@ -210,8 +210,8 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
               <path d="M116 22l22-10 6 12-22 10z" className="pen" /><path d="M116 22l-6 14 12-2" className="pen" />
               <circle cx="130" cy="84" r="12" className="dot" /><path d="M125 84l4 4 7-8" className="ck" />
             </svg>
-            <b>{filter === 'all' ? p({ ar: 'الصفحة لسه فاضية', en: 'This page is still empty' }) : p({ ar: 'مفيش حاجة من النوع ده', en: 'Nothing of this type yet' })}</b>
-            <span className="muted">{p({ ar: 'اختار النوع واكتب أول سطر. كل حاجة بتتحفظ على جهازك.', en: 'Pick a type and write the first line. Everything is saved on this device.' })}</span>
+            <b>{filter === 'all' ? p({ ar: 'الصفحة ما زالت فارغة', en: 'This page is still empty' }) : p({ ar: 'لا يوجد شيء من هذا النوع', en: 'Nothing of this type yet' })}</b>
+            <span className="muted">{p({ ar: 'اختر النوع واكتب أول سطر. كل شيء يُحفظ على جهازك.', en: 'Pick a type and write the first line. Everything is saved on this device.' })}</span>
           </div>}
     </div>
   </section>

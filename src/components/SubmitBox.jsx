@@ -20,20 +20,20 @@ export default function SubmitBox({ task, card }) {
   const send = async () => {
     const body = { text: (text.trim() + (card ? '\n\n' + card : '')).trim(), links: links.split(/[\s,]+/).filter(x => /^https?:\/\//.test(x)) }
     const r = await submit(task.id, body)
-    if (r.ok) { toast(p({ ar: 'اتسلّم للمدير ✓', en: 'Sent to your manager ✓' })); setText(''); setLinks(''); load() } else toast(r.error)
+    if (r.ok) { toast(p({ ar: 'سُلّم إلى المدير ✓', en: 'Sent to your manager ✓' })); setText(''); setLinks(''); load() } else toast(r.error)
   }
   const rubric = task.rubric || []
-  const st = s => ({ submitted: ['gold', 'clock', p({ ar: 'مستني المراجعة', en: 'Waiting for review' })], changes: ['bad', 'reply', p({ ar: 'محتاج تعديل', en: 'Changes requested' })], approved: ['ok', 'check-circle', p({ ar: 'اتقبل', en: 'Approved' })] }[s.status])
+  const st = s => ({ submitted: ['gold', 'clock', p({ ar: 'بانتظار المراجعة', en: 'Waiting for review' })], changes: ['bad', 'reply', p({ ar: 'يحتاج إلى تعديل', en: 'Changes requested' })], approved: ['ok', 'check-circle', p({ ar: 'مقبول', en: 'Approved' })] }[s.status])
 
   return <section className="card hi-box">
-    <div className="sec-h"><h2 className="h2">{p({ ar: 'سلّم للمدير', en: 'Hand in to your manager' })}</h2>{MODE === 'demo' && <span className="chip sm gold">Demo</span>}</div>
-    {!a.user ? <div className="row"><p className="muted" style={{ margin: 0 }}>{p({ ar: 'ادخل بحسابك علشان التسليم يوصل للمدير ويرجعلك تقييمه.', en: 'Sign in so the hand-in reaches your manager and the review comes back to you.' })}</p><LiquidButton size="sm" color="lime" icon="user" label={p({ ar: 'دخول', en: 'Sign in' })} href="#account" /></div> : <>
+    <div className="sec-h"><h2 className="h2">{p({ ar: 'سلّم إلى المدير', en: 'Hand in to your manager' })}</h2>{MODE === 'demo' && <span className="chip sm gold">Demo</span>}</div>
+    {!a.user ? <div className="row"><p className="muted" style={{ margin: 0 }}>{p({ ar: 'سجّل الدخول بحسابك كي يصل التسليم إلى المدير ويعود إليك تقييمه.', en: 'Sign in so the hand-in reaches your manager and the review comes back to you.' })}</p><LiquidButton size="sm" color="lime" icon="user" label={p({ ar: 'تسجيل الدخول', en: 'Sign in' })} href="#account" /></div> : <>
       {rubric.length > 0 && <div className="hi-rubric">{rubric.map(r => <span key={r.id} className="hi-crit"><b>{p(r.title)}</b><small>{p(r.desc)}</small></span>)}</div>}
       {last?.status !== 'approved' && <div className="stack" style={{ gap: 10 }}>
-        <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'وصف التسليم', en: 'What you are handing in' })}</b><textarea rows={4} value={text} onChange={e => setText(e.target.value)} dir="auto" placeholder={p({ ar: 'عملت إيه، وفين الملفات…', en: 'What you did and where the files are…' })} /></label>
-        <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'لينكات (Drive، screenshots…)', en: 'Links (Drive, screenshots…)' })}</b><input value={links} onChange={e => setLinks(e.target.value)} dir="ltr" placeholder="https://…" /></label>
-        {card && <span className="muted"><Icon name="check" size={14} /> {p({ ar: 'الـ Environment card هتتبعت معاه تلقائي.', en: 'Your environment card is attached automatically.' })}</span>}
-        {secret && <div className="callout bad"><Icon name="warning" size={20} /><div>{p({ ar: 'شكله فيه password أو key. شيله قبل ما تسلّم.', en: 'This looks like it has a password or key. Remove it first.' })}</div></div>}
+        <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'وصف التسليم', en: 'What you are handing in' })}</b><textarea rows={4} value={text} onChange={e => setText(e.target.value)} dir="auto" placeholder={p({ ar: 'ماذا فعلت، وأين الملفات…', en: 'What you did and where the files are…' })} /></label>
+        <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'روابط (Drive، screenshots…)', en: 'Links (Drive, screenshots…)' })}</b><input value={links} onChange={e => setLinks(e.target.value)} dir="ltr" placeholder="https://…" /></label>
+        {card && <span className="muted"><Icon name="check" size={14} /> {p({ ar: 'ستُرسَل الـ Environment card معه تلقائيًا.', en: 'Your environment card is attached automatically.' })}</span>}
+        {secret && <div className="callout bad"><Icon name="warning" size={20} /><div>{p({ ar: 'يبدو أنه يحتوي على password أو key. احذفه قبل التسليم.', en: 'This looks like it has a password or key. Remove it first.' })}</div></div>}
         <div><LiquidButton color="lime" icon="play" label={last?.status === 'changes' ? p({ ar: 'سلّم النسخة المعدّلة', en: 'Hand in the update' }) : p({ ar: 'سلّم', en: 'Hand in' })} disabled={secret || (!text.trim() && !links.trim())} onAction={send} /></div>
       </div>}
       {list.length > 0 && <ol className="hi-timeline">
@@ -46,7 +46,7 @@ export default function SubmitBox({ task, card }) {
           </div>
         </li> })}
       </ol>}
-      {last?.status === 'approved' && <a className="card link hi-cert" href="#cert"><Icon name="trophy" size={26} /><span className="stack" style={{ gap: 0 }}><b>{p({ ar: 'المهمة اتقبلت!', en: 'Task approved!' })}</b><small className="muted">{p({ ar: 'شوف شهادتك', en: 'See your certificate' })}</small></span><Icon name="chevron" size={16} className="ic-flip" /></a>}
+      {last?.status === 'approved' && <a className="card link hi-cert" href="#cert"><Icon name="trophy" size={26} /><span className="stack" style={{ gap: 0 }}><b>{p({ ar: 'قُبلت المهمة!', en: 'Task approved!' })}</b><small className="muted">{p({ ar: 'اعرض شهادتك', en: 'See your certificate' })}</small></span><Icon name="chevron" size={16} className="ic-flip" /></a>}
     </>}
   </section>
 }

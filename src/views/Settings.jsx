@@ -11,7 +11,7 @@ function MotionPreview({ less }) {
 }
 
 const PALETTES = [
-  { id: 'forest', name: { ar: 'الغابة', en: 'Forest' }, hint: { ar: 'أخضر غامق + ليموني', en: 'Deep green + lime' } },
+  { id: 'forest', name: { ar: 'الغابة', en: 'Forest' }, hint: { ar: 'أخضر داكن + ليموني', en: 'Deep green + lime' } },
   { id: 'brand', name: { ar: 'ألوان الشركة', en: 'Company' }, hint: { ar: 'أخضر الشركة + ذهبي', en: 'Brand green + gold' } },
   { id: 'ocean', name: { ar: 'المحيط', en: 'Ocean' }, hint: { ar: 'كحلي + أكوا', en: 'Navy + aqua' } }
 ]
@@ -32,7 +32,7 @@ export default function Settings({ store }) {
       <div className="set-item"><b>{t('theme')}</b><LiquidToggle on={theme === 'dark'} labelOff={t('solar')} labelOn={t('lunar')} onChange={(next, btn) => applyTheme(next ? 'dark' : 'light', btn, store)} /></div>
       <div className="set-item set-palette">
         <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'ألوان المنصة', en: 'Colours' })}</b>
-          <small className="muted">{p({ ar: 'اختار الطقم اللي يريّح عينك.', en: 'Pick the set that suits you.' })}</small></span>
+          <small className="muted">{p({ ar: 'اختر المجموعة المريحة لعينيك.', en: 'Pick the set that suits you.' })}</small></span>
         <div className="pal-pick" role="radiogroup" aria-label={p({ ar: 'ألوان المنصة', en: 'Colours' })}>
           {PALETTES.map(x => <button key={x.id} type="button" role="radio" aria-checked={pal === x.id} className={'pal-opt' + (pal === x.id ? ' on' : '')} data-pal={x.id} onClick={() => store.set('palette', x.id)}>
             <span className="pal-sw" aria-hidden="true"><i className="a" /><i className="b" /><i className="c" /></span>
@@ -42,9 +42,9 @@ export default function Settings({ store }) {
       </div>
       <div className="set-item set-motion">
         <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'حركة أقل', en: 'Reduce motion' })}</b>
-          <small className="muted">{p({ ar: 'بيوقف الأنيميشن الكبيرة.', en: 'Turns off the big animations.' })}</small>
+          <small className="muted">{p({ ar: 'يوقف الحركات الكبيرة.', en: 'Turns off the big animations.' })}</small>
           <small className="muted">{p({ ar: 'مريح للاستخدام اليومي الطويل.', en: 'Easier for long daily use.' })}</small>
-          {sysReduce && <small className="muted">{p({ ar: 'جهازك مفعّل "تقليل الحركة"، فالحركة قليلة أصلًا.', en: 'Your device already asks for reduced motion.' })}</small>}</span>
+          {sysReduce && <small className="muted">{p({ ar: 'جهازك مفعّل عليه "تقليل الحركة"، فالحركة قليلة أصلًا.', en: 'Your device already asks for reduced motion.' })}</small>}</span>
         <MotionPreview less={less} />
         <Seg value={less ? 'less' : 'full'} onChange={v => store.set('motion', v)} ariaLabel={p({ ar: 'الحركة', en: 'Motion' })} items={[{ id: 'full', label: p({ ar: 'كاملة', en: 'Full' }) }, { id: 'less', label: p({ ar: 'أقل', en: 'Less' }) }]} />
       </div>

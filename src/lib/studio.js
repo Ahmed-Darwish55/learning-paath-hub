@@ -53,7 +53,7 @@ export function offlineSection(sec, si) {
     const sentences = String(l.text || '').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => words(s) > 5)
     const pick = sentences.filter((_, i) => i % Math.max(1, Math.floor(sentences.length / 5)) === 0).slice(0, 5)
     const cmds = [...new Set((String(l.text || '').match(CMD_RX) || []).map(tidyCmd).filter(c => c.includes(' ')))].slice(0, 6).map(c => ({ c, ar: '', en: '' }))
-    return { lec: String(l.id), title: l.title, ar: l.title, min: l.min || Math.max(1, Math.round(words(l.text) / 140)), summary: { ar: pick.length ? pick : ['(مفيش نص للمحاضرة دي)'], en: pick.length ? pick : ['(no transcript)'] }, points: { ar: [], en: [] }, cmds }
+    return { lec: String(l.id), title: l.title, ar: l.title, min: l.min || Math.max(1, Math.round(words(l.text) / 140)), summary: { ar: pick.length ? pick : ['(لا يوجد نص لهذه المحاضرة)'], en: pick.length ? pick : ['(no transcript)'] }, points: { ar: [], en: [] }, cmds }
   })
   return { title: { ar: sec.title, en: sec.title }, summary: { ar: '', en: '' }, lessons, quiz: [] }
 }
@@ -110,7 +110,7 @@ export function offlineLesson(lec) {
 
 /** A lecture with no captions (or a quiz/resource): a lesson that sends you to the video. */
 export function emptyLesson(lec) {
-  return { ar: lec.title, nocap: true, summary: { ar: ['المحاضرة دي مفيهاش نص مكتوب (captions).', 'اتفرج عليها على Udemy من زرار الفيديو.'], en: ['This lecture has no captions.', 'Watch it on Udemy with the video button.'] }, points: { ar: [], en: [] }, cmds: [] }
+  return { ar: lec.title, nocap: true, summary: { ar: ['لا يوجد نص مكتوب (captions) لهذه المحاضرة.', 'شاهدها على Udemy من زر الفيديو.'], en: ['This lecture has no captions.', 'Watch it on Udemy with the video button.'] }, points: { ar: [], en: [] }, cmds: [] }
 }
 
 /** Clean up what /api/lesson returns so it matches the hand-written lessons exactly. */

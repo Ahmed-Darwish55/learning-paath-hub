@@ -12,34 +12,34 @@ import { today, streak, daysBetween } from '../lib/store.js'
 const S = {
   owner: { ar: 'صاحب التقرير', en: 'Owner' },
   path: { ar: 'المسار', en: 'Path' },
-  deadline: { ar: 'آخر ميعاد', en: 'Deadline' },
-  generated: { ar: 'اتعمل يوم', en: 'Generated' },
+  deadline: { ar: 'الموعد النهائي', en: 'Deadline' },
+  generated: { ar: 'أُنشئ يوم', en: 'Generated' },
   overall: { ar: 'التقدّم الكلي', en: 'Overall progress' },
   of: { ar: 'من', en: 'of' },
   days: { ar: 'يوم', en: 'days' },
-  elapsed: { ar: 'عدّى من المسار', en: 'of the path elapsed' },
-  noQuiz: { ar: 'لسه مفيش أسئلة', en: 'No quiz yet' },
+  elapsed: { ar: 'المُنجز من المسار', en: 'of the path elapsed' },
+  noQuiz: { ar: 'لا توجد أسئلة بعد', en: 'No quiz yet' },
   sectionsChart: { ar: 'الدروس في كل قسم', en: 'Lessons per section' },
-  sectionsHint: { ar: 'خلصان مقابل فاضل', en: 'Done versus remaining' },
-  radarChart: { ar: 'أحسن نتيجة أسئلة لكل قسم', en: 'Best quiz score per section' },
+  sectionsHint: { ar: 'المكتمل مقابل المتبقي', en: 'Done versus remaining' },
+  radarChart: { ar: 'أفضل نتيجة أسئلة لكل قسم', en: 'Best quiz score per section' },
   radarHint: { ar: 'نسبة مئوية من 100', en: 'Percent out of 100' },
-  minutesChart: { ar: 'دقايق المذاكرة في اليوم', en: 'Minutes studied per day' },
+  minutesChart: { ar: 'دقائق المذاكرة يوميًا', en: 'Minutes studied per day' },
   minutesHint: { ar: 'الخط المتقطع هو الهدف: 45 دقيقة', en: 'Dashed line is the target: 45 minutes' },
-  gaugeChart: { ar: 'الأيام الفاضلة', en: 'Days left' },
-  gaugeHint: { ar: 'من أول المسار لآخر ميعاد', en: 'From path start to deadline' },
+  gaugeChart: { ar: 'الأيام المتبقية', en: 'Days left' },
+  gaugeHint: { ar: 'من بداية المسار حتى الموعد النهائي', en: 'From path start to deadline' },
   calendarChart: { ar: 'نشاطك يوم بيوم', en: 'Daily activity' },
-  calendarHint: { ar: 'عدد الدروس اللي خلصتها في كل يوم', en: 'Lessons finished each day' },
+  calendarHint: { ar: 'عدد الدروس التي أنهيتها كل يوم', en: 'Lessons finished each day' },
   timelineChart: { ar: 'خطوات المسار على الوقت', en: 'Path steps on the calendar' },
-  timelineHint: { ar: 'الخط الذهبي هو النهاردة', en: 'The gold line is today' },
+  timelineHint: { ar: 'الخط الذهبي هو اليوم', en: 'The gold line is today' },
   table: { ar: 'تفاصيل الكورس', en: 'Course details' },
-  bestQuiz: { ar: 'أحسن أسئلة', en: 'Best quiz' },
-  minutesCol: { ar: 'الدقايق', en: 'Minutes' },
+  bestQuiz: { ar: 'أفضل نتيجة أسئلة', en: 'Best quiz' },
+  minutesCol: { ar: 'الدقائق', en: 'Minutes' },
   total: { ar: 'الإجمالي', en: 'Total' },
   tasksTitle: { ar: 'حالة مهمة التسليم', en: 'Hand-in task status' },
   export: { ar: 'نسخة نصية للتقرير', en: 'Text version of the report' },
   exportHint: { ar: 'Markdown جاهز. انسخه أو اطبعه.', en: 'Ready Markdown. Copy it or print it.' },
   print: { ar: 'اطبع', en: 'Print' },
-  noData: { ar: 'مفيش كورس جاهز لسه.', en: 'No course is ready yet.' }
+  noData: { ar: 'لا يوجد كورس جاهز بعد.', en: 'No course is ready yet.' }
 }
 
 export default function Report({ data, store }) {
@@ -67,7 +67,7 @@ export default function Report({ data, store }) {
   lines.push('')
   lines.push(`- ${L('التقدّم الكلي', 'Overall')}: ${Math.round(all.ratio * 100)}% (${all.done}/${all.total})`)
   lines.push(`- ${L('الخطوة الحالية', 'Current step')}: ${step.n} – ${p(step.title)}`)
-  lines.push(`- ${L('آخر ميعاد', 'Deadline')}: ${hub.path.deadline} (${left} ${t('daysLeft')})`)
+  lines.push(`- ${L('الموعد النهائي', 'Deadline')}: ${hub.path.deadline} (${left} ${t('daysLeft')})`)
   lines.push(`- ${L('أيام متتالية', 'Streak')}: ${stk}`)
   ready.forEach(c => {
     const s = courseStats(c, st)
@@ -79,7 +79,7 @@ export default function Report({ data, store }) {
     })
   })
   if (task) { lines.push('', `## ${p(task.title)}`); task.items.forEach(i => lines.push(`- [${st.tasks[i.id] ? 'x' : ' '}] ${p(i.title)}`)) }
-  lines.push('', `---`, L('اتعمل بـ Learning Hub: كل المحتوى في ملفات JSON، تقدر الفريق كله يستخدمه بكورساته.', 'Made with Learning Hub: all content is JSON, so any team can reuse it with their own courses.'))
+  lines.push('', `---`, L('أُنشئ بـ Learning Hub: كل المحتوى في ملفات JSON، ويمكن للفريق كله استخدامه مع كورساته.', 'Made with Learning Hub: all content is JSON, so any team can reuse it with their own courses.'))
   const text = lines.join('\n')
 
   /* ---------------- chart options (memoised per theme/lang/state) ---------------- */
@@ -134,7 +134,7 @@ export default function Report({ data, store }) {
       <div className="kpi card col-3" style={card}>
         <span className="l">{t('quizAvg')}</span>
         {qa == null
-          ? <><span className="kpi-empty-t"><b>{p(S.noQuiz)}</b><small className="muted">{p({ ar: 'حل أول اختبار عشان يظهر هنا.', en: 'Take a quiz to fill this in.' })}</small></span>
+          ? <><span className="kpi-empty-t"><b>{p(S.noQuiz)}</b><small className="muted">{p({ ar: 'حُلّ أول اختبار كي يظهر هنا.', en: 'Take a quiz to fill this in.' })}</small></span>
               <a className="kpi-cta" href={fq?.href || '#courses'}>{p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })}<Icon name="chevron" size={14} className="ic-flip" /></a></>
           : <><span className="v"><Count to={qa} suffix="%" /></span><span className="muted">{`${Object.keys(st.quiz).length} ${t('sections')}`}</span></>}
       </div>
@@ -154,7 +154,7 @@ export default function Report({ data, store }) {
       <div className="card col-6" style={card}>
         <Head title={p(S.radarChart)} hint={p(S.radarHint)} />
         {qa == null
-          ? <EmptyState icon="quiz" title={p({ ar: 'الرسم ده بيتملى من نتايج الاختبارات', en: 'This chart fills from your quiz results' })} lines={[p({ ar: 'كل قسم ليه اختبار صغير.', en: 'Every section has a short quiz.' }), p({ ar: 'نتيجتك هتظهر هنا كشكل.', en: 'Your score shows up here as a shape.' })]} href={fq?.href} cta={p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })} />
+          ? <EmptyState icon="quiz" title={p({ ar: 'يمتلئ هذا الرسم من نتائج الاختبارات', en: 'This chart fills from your quiz results' })} lines={[p({ ar: 'لكل قسم اختبار قصير.', en: 'Every section has a short quiz.' }), p({ ar: 'ستظهر نتيجتك هنا في صورة رسم.', en: 'Your score shows up here as a shape.' })]} href={fq?.href} cta={p({ ar: 'ابدأ أول اختبار', en: 'Start first quiz' })} />
           : optRadar && <Chart option={optRadar} height={240} ariaLabel={p(S.radarChart)} />}
       </div>
       <div className="card col-8" style={card}>

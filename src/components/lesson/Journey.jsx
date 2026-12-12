@@ -35,9 +35,9 @@ function Shots({ shots }) {
       <figcaption><span className="shot-n num">{i + 1}/{shots.length}</span>{s.cap && <Rich text={p(s.cap)} />}</figcaption>
     </figure>
     <div className="shot-nav">
-      <button className="ibtn round" onClick={() => go(i - 1)} aria-label={p({ ar: 'اللي قبلها', en: 'Previous' })}><Icon name="chevron" size={16} className="ic-prev" /></button>
+      <button className="ibtn round" onClick={() => go(i - 1)} aria-label={p({ ar: 'السابقة', en: 'Previous' })}><Icon name="chevron" size={16} className="ic-prev" /></button>
       <div className="shot-thumbs">{shots.map((x, k) => <button key={k} className={'shot-th' + (k === i ? ' on' : '')} onClick={() => go(k)} aria-label={String(k + 1)}><img src={BASE + x.img} alt="" loading="lazy" /><b className="num">{k + 1}</b></button>)}</div>
-      <button className="ibtn round" onClick={() => go(i + 1)} aria-label={p({ ar: 'اللي بعدها', en: 'Next' })}><Icon name="chevron" size={16} className="ic-next" /></button>
+      <button className="ibtn round" onClick={() => go(i + 1)} aria-label={p({ ar: 'التالية', en: 'Next' })}><Icon name="chevron" size={16} className="ic-next" /></button>
     </div>
   </div>
 }
@@ -123,7 +123,7 @@ function Checkpoint({ ch, state, onPass }) {
       else { sfx.rattle(); setTries(n => n + 1); shake(box.current) }
     }
     return <div ref={box} className={'jcheck' + (right ? ' ok' : '')}>
-      <div className="jcheck-h"><span className="jcheck-ic"><Icon name="quiz" size={18} /></span><b>{p({ ar: 'سؤال سريع قبل ما تكمل', en: 'Quick check before you move on' })}</b></div>
+      <div className="jcheck-h"><span className="jcheck-ic"><Icon name="quiz" size={18} /></span><b>{p({ ar: 'سؤال سريع قبل أن تتابع', en: 'Quick check before you move on' })}</b></div>
       <p className="jcheck-q"><Rich text={p(q.q)} /></p>
       <div className="jopts">{opts.map((o, k) => {
         const cls = (right && k === q.a) ? ' ok' : (pick === k && k !== q.a) ? ' no' : ''
@@ -132,22 +132,22 @@ function Checkpoint({ ch, state, onPass }) {
           {cls === ' ok' && <Icon name="check-circle" size={18} />}
         </button>
       })}</div>
-      {pick != null && pick !== q.a && !right && <p className="jwhy no"><Icon name="info" size={16} />{p({ ar: 'مش دي. ارجع اقرا المحطة تاني وجرّب.', en: 'Not that one. Re-read the stop and try again.' })}{tries >= 2 && q.hint && <> <Rich text={p(q.hint)} /></>}</p>}
+      {pick != null && pick !== q.a && !right && <p className="jwhy no"><Icon name="info" size={16} />{p({ ar: 'ليست هذه. عد واقرأ المحطة مرة أخرى ثم حاول.', en: 'Not that one. Re-read the stop and try again.' })}{tries >= 2 && q.hint && <> <Rich text={p(q.hint)} /></>}</p>}
       {right && q.why && <p className="jwhy ok"><Icon name="check-circle" size={16} /><span><Rich text={p(q.why)} /></span></p>}
     </div>
   }
   if (ch.do) {
     return <div ref={box} className={'jcheck do' + (passed ? ' ok' : '')}>
-      <div className="jcheck-h"><span className="jcheck-ic"><Icon name="terminal" size={18} /></span><b>{p({ ar: 'جرّبها بإيدك', en: 'Try it yourself' })}</b></div>
+      <div className="jcheck-h"><span className="jcheck-ic"><Icon name="terminal" size={18} /></span><b>{p({ ar: 'جرّبها بنفسك', en: 'Try it yourself' })}</b></div>
       <p className="jcheck-q"><Rich text={p(ch.do.task || ch.do)} /></p>
       <JellyCollapse open={sol}><div className="jsol">{ch.do.sol && <Blocks items={p(ch.do.sol)} />}{ch.do.cmd && <code className="c block ltr">{ch.do.cmd}</code>}</div></JellyCollapse>
       <div className="row jdo-acts">
-        <button type="button" className={'btn sm' + (passed ? ' ok' : ' lime')} onClick={e => { if (!passed) { sfx.chime(); droplets(e.currentTarget) } setTimeout(() => onPass('ok'), passed ? 0 : 700) }}><Icon name="check" size={16} />{passed ? p({ ar: 'عملتها', en: 'Done it' }) : p({ ar: 'عملتها، كمّل', en: 'I did it, continue' })}</button>
-        {(ch.do.sol || ch.do.cmd) && !sol && <button type="button" className="btn sm ghost" onClick={() => setSol(true)}><Icon name="bulb" size={16} />{p({ ar: 'وريني الحل', en: 'Show me how' })}</button>}
+        <button type="button" className={'btn sm' + (passed ? ' ok' : ' lime')} onClick={e => { if (!passed) { sfx.chime(); droplets(e.currentTarget) } setTimeout(() => onPass('ok'), passed ? 0 : 700) }}><Icon name="check" size={16} />{passed ? p({ ar: 'نفّذتها', en: 'Done it' }) : p({ ar: 'نفّذتها، تابع', en: 'I did it, continue' })}</button>
+        {(ch.do.sol || ch.do.cmd) && !sol && <button type="button" className="btn sm ghost" onClick={() => setSol(true)}><Icon name="bulb" size={16} />{p({ ar: 'اعرض الحل', en: 'Show me how' })}</button>}
       </div>
     </div>
   }
-  return <div className="row jdo-acts"><button type="button" className="btn sm lime" onClick={() => onPass('ok')}><Icon name="check" size={16} />{p({ ar: 'فهمت، المحطة اللي بعدها', en: 'Got it, next stop' })}</button></div>
+  return <div className="row jdo-acts"><button type="button" className="btn sm lime" onClick={() => onPass('ok')}><Icon name="check" size={16} />{p({ ar: 'فهمت، المحطة التالية', en: 'Got it, next stop' })}</button></div>
 }
 
 /* ------------------------------------------------------------------ one chapter ("stop") */
@@ -158,23 +158,23 @@ export function Chapter({ ch, i, n, status, open, onToggle, onPass, videoUrl, re
     <button type="button" className="jstop-h" onClick={onToggle} aria-expanded={open}>
       <span className="jstop-n">{status === 'done' ? <Icon name="check" size={16} /> : status === 'locked' ? <Icon name="lock" size={15} /> : <span className="num">{i + 1}</span>}</span>
       <span className="jstop-t">
-        <small className="muted">{p({ ar: `المحطة ${i + 1} من ${n}`, en: `Stop ${i + 1} of ${n}` })}{status === 'locked' && <> · {p({ ar: 'خلّص اللي قبلها الأول', en: 'finish the one before first' })}</>}</small>
+        <small className="muted">{p({ ar: `المحطة ${i + 1} من ${n}`, en: `Stop ${i + 1} of ${n}` })}{status === 'locked' && <> · {p({ ar: 'أنهِ ما قبلها أولًا', en: 'finish the one before first' })}</>}</small>
         <b>{p(ch.t)}</b>
       </span>
-      {ch.at && <a className="jat chip" href={videoUrl} onClick={play} title={p({ ar: 'شغّل الفيديو من الدقيقة دي', en: 'Play the video from here' })}><Icon name="play" size={13} /><span className="num ltr">{ch.at}</span></a>}
+      {ch.at && <a className="jat chip" href={videoUrl} onClick={play} title={p({ ar: 'شغّل الفيديو من هذه الدقيقة', en: 'Play the video from here' })}><Icon name="play" size={13} /><span className="num ltr">{ch.at}</span></a>}
       <Icon name="chevron" size={18} className="jstop-chev" />
     </button>
     <JellyCollapse open={open}>
       <div className="jstop-body prose">
-        {status === 'locked' && <p className="jpeek"><Icon name="info" size={16} />{p({ ar: 'بتتفرج على محطة لسه ماوصلتلهاش. ممكن تقراها، بس الأحسن تمشي بالترتيب.', en: 'You are peeking ahead. Fine to read, but going in order works best.' })}</p>}
+        {status === 'locked' && <p className="jpeek"><Icon name="info" size={16} />{p({ ar: 'أنت تشاهد محطة لم تصل إليها بعد. يمكنك قراءتها، لكن الأفضل أن تسير بالترتيب.', en: 'You are peeking ahead. Fine to read, but going in order works best.' })}</p>}
         {ch.body && <Blocks items={p(ch.body)} />}
         {ch.img && <figure className="step-img"><img src={BASE + ch.img} alt={ch.cap ? p(ch.cap) : ''} loading="lazy" />{ch.cap && <figcaption>{p(ch.cap)}</figcaption>}</figure>}
         {ch.shots?.length > 0 && <Shots shots={ch.shots} />}
-        {ch.embed === 'rootfs' && <div className="j-embed"><RootMap compact start="etc" /><a className="btn ghost sm" href="#rootfs">{p({ ar: 'افتح الخريطة كاملة مع أسئلة «تدوّر فين؟»', en: 'Open the full map with the where-to-look quiz' })}</a></div>}
+        {ch.embed === 'rootfs' && <div className="j-embed"><RootMap compact start="etc" /><a className="btn ghost sm" href="#rootfs">{p({ ar: 'افتح الخريطة كاملة مع أسئلة «أين تبحث؟»', en: 'Open the full map with the where-to-look quiz' })}</a></div>}
         {ch.cmds?.length > 0 && <Terminal cmds={ch.cmds} typing={false} />}
         {ch.tip && <div className="jnote tip"><Icon name="bulb" size={18} /><div><b>{p({ ar: 'نصيحة', en: 'Tip' })}</b><span><Rich text={p(ch.tip)} /></span></div></div>}
-        {ch.warn && <div className="jnote warn"><Icon name="warning" size={18} /><div><b>{p({ ar: 'خلّي بالك', en: 'Watch out' })}</b><span><Rich text={p(ch.warn)} /></span></div></div>}
-        {ch.work && <div className="jnote work"><Icon name="briefcase" size={18} /><div><b>{p({ ar: 'في الشغل', en: 'At work' })}</b><span><Rich text={p(ch.work)} /></span></div></div>}
+        {ch.warn && <div className="jnote warn"><Icon name="warning" size={18} /><div><b>{p({ ar: 'انتبه', en: 'Watch out' })}</b><span><Rich text={p(ch.warn)} /></span></div></div>}
+        {ch.work && <div className="jnote work"><Icon name="briefcase" size={18} /><div><b>{p({ ar: 'في العمل', en: 'At work' })}</b><span><Rich text={p(ch.work)} /></span></div></div>}
         <Checkpoint key={ch.id} ch={ch} state={status === 'done' ? 'ok' : null} onPass={onPass} />
       </div>
     </JellyCollapse>
@@ -211,6 +211,6 @@ export function Journey({ chapters, marks, onMark, onAllDone, urlAt }) {
           onPass={v => pass(i, v)} videoUrl={urlAt(c.at)} refEl={el => { refs.current[c.id] = el }} />
       })}
     </div>
-    {js.all && <p className="jdone"><Icon name="trophy" size={20} />{p({ ar: 'خلّصت كل محطات الدرس. الدرس اتعلّم إنه خلص.', en: 'You finished every stop. The lesson is marked done.' })}</p>}
+    {js.all && <p className="jdone"><Icon name="trophy" size={20} />{p({ ar: 'أنهيت كل محطات الدرس، وحُدّد الدرس كمنجز.', en: 'You finished every stop. The lesson is marked done.' })}</p>}
   </div>
 }

@@ -4,7 +4,7 @@
   if (window.__lhPill) return
   window.__lhPill = true
   const T = {
-    send: 'ابعت الكورس للمنصة', sub: 'Learning Hub · ضغطة واحدة', open: 'بنفتح المنصة…', reading: 'بنقرا المحاضرات', done: 'وصل للمنصة', again: 'ابعته تاني', err: 'حصلت مشكلة، جرّب تاني', cached: 'اتبعت قبل كده · ابعته تاني'
+    send: 'أرسل الكورس إلى المنصة', sub: 'Learning Hub · بضغطة واحدة', open: 'جارٍ فتح المنصة…', reading: 'جارٍ قراءة المحاضرات', done: 'وصل إلى المنصة', again: 'أرسله مرة أخرى', err: 'حدثت مشكلة، حاول مرة أخرى', cached: 'أُرسل من قبل · أرسله مرة أخرى'
   }
   const host = document.createElement('div')
   host.id = 'lh-pill-host'
@@ -34,7 +34,7 @@
     @keyframes spin{to{transform:rotate(360deg)}}
     @media (prefers-reduced-motion:reduce){.fill::after,.busy .orb svg{animation:none}}
   </style>
-  <div class="wrap"><button class="pill" type="button" aria-live="polite"><span class="fill"></span><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span class="txt"><b></b><small></small></span></button><button class="x" type="button" aria-label="اخفي">✕</button></div>`
+  <div class="wrap"><button class="pill" type="button" aria-live="polite"><span class="fill"></span><span class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span class="txt"><b></b><small></small></span></button><button class="x" type="button" aria-label="إخفاء">✕</button></div>`
   const pill = root.querySelector('.pill'), b = root.querySelector('b'), small = root.querySelector('small'), fill = root.querySelector('.fill')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const jelly = (k = 1) => !reduce && pill.animate([{ transform: 'scale(1,1)' }, { transform: `scale(${1 + 0.12 * k},${1 - 0.1 * k})` }, { transform: `scale(${1 - 0.05 * k},${1 + 0.06 * k})` }, { transform: 'scale(1.02,.99)' }, { transform: 'scale(1,1)' }], { duration: 650, easing: 'cubic-bezier(.2,.9,.3,1.2)' })

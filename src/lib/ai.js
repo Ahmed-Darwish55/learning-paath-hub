@@ -7,7 +7,7 @@ import { lessonsOf } from './data.js'
 
 const AR_DIAC = /[ً-ْـ]/g
 export const norm = s => String(s || '').toLowerCase().replace(AR_DIAC, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}\s./-]/gu, ' ')
-const STOP = new Set(['في', 'من', 'على', 'عن', 'ده', 'دي', 'ايه', 'هو', 'هي', 'يعني', 'ازاي', 'اللي', 'الي', 'او', 'و', 'ال', 'مع', 'لو', 'كده', 'the', 'a', 'an', 'is', 'of', 'to', 'and', 'in', 'what', 'how', 'why', 'do', 'i', 'it', 'for'])
+const STOP = new Set(['في', 'من', 'على', 'عن', 'ده', 'دي', 'ايه', 'هو', 'هي', 'أي', 'ازاي', 'اللي', 'الي', 'او', 'و', 'ال', 'مع', 'لو', 'كده', 'the', 'a', 'an', 'is', 'of', 'to', 'and', 'in', 'what', 'how', 'why', 'do', 'i', 'it', 'for'])
 const toks = s => norm(s).split(/\s+/).map(w => w.replace(/^ال(?=\p{L}{3,})/u, '')).filter(w => w.length > 1 && !STOP.has(w))
 
 const flat = v => {

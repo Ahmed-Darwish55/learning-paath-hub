@@ -67,7 +67,7 @@ export function BuddyArt() {
       <circle className="bl" cx="144" cy="114" r="6" fill="var(--lime)" /><circle className="bl" cx="176" cy="114" r="6" fill="var(--lime)" style={{ animationDelay: '.15s' }} />
       <path d="M160 70V54" {...S} /><circle cx="160" cy="50" r="6" fill="var(--gold-hi)" {...S} /></g>
     <g className="fl" style={{ '--d': '.5s' }}><path d="M22 60h76a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12H48l-12 10v-10h-14a12 12 0 0 1-12-12V72a12 12 0 0 1 12-12z" fill="var(--glass-bg-strong)" {...S} />
-      <text x="56" y="86" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--accent)">إزيك؟</text></g>
+      <text x="56" y="86" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--accent)">كيف حالك؟</text></g>
     <g className="fl" style={{ '--d': '1s' }}><path d="M226 120h76a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-14v10l-12-10h-50a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12z" fill="var(--lime)" {...S} />
       <text x="264" y="146" textAnchor="middle" fontSize="12" fontWeight="700" fill="#1c2a26" fontFamily="var(--mono)">chmod 600</text></g>
   </svg>

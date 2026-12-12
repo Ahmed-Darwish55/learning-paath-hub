@@ -74,22 +74,22 @@ function SceneSudoGate() {
   const lines = sudo
     ? [{ t: 'sudo apt update', kind: 'cmd' }, { t: expired ? '[sudo] password for ahmed: _' : '[sudo] password for ahmed: ••••••••', kind: 'out' }, ...(open ? [{ t: 'Reading package lists... Done', kind: 'ok' }] : [])]
     : [{ t: 'apt update', kind: 'cmd' }, { t: 'E: Could not open lock file', kind: 'err' }, { t: '   (13: Permission denied)', kind: 'err' }]
-  return <Scene title={p(L('sudo: بوابة الـ root', 'sudo: the gate to root'))} desc={p(L('الأمر بيعدّي من يوزرك لـ root بس لما تفتح البوابة بباسوردك.', 'Your command reaches root only when you open the gate with your own password.'))}
+  return <Scene title={p(L('sudo: بوابة الـ root', 'sudo: the gate to root'))} desc={p(L('ينتقل الأمر من مستخدمك إلى root فقط عندما تفتح البوابة بكلمة مرورك.', 'Your command reaches root only when you open the gate with your own password.'))}
     controls={<>
       <Seg ariaLabel="command" value={sudo ? 'sudo' : 'plain'} onChange={run} items={[{ v: 'plain', label: 'apt update' }, { v: 'sudo', label: 'sudo apt update' }]} />
       <Btn onClick={() => { setLeft(0) }} title="forget the cached password">sudo -k</Btn>
-      <Btn pressed={asRoot} onClick={() => setAsRoot(v => !v)} isMono={false}>{p(L('أدخل كـ root؟', 'log in as root?'))}</Btn>
+      <Btn pressed={asRoot} onClick={() => setAsRoot(v => !v)} isMono={false}>{p(L('هل أدخل بصلاحية root؟', 'log in as root?'))}</Btn>
     </>}
     legend={<Note tone={asRoot ? 'bad' : open ? 'ok' : expired ? 'gold' : 'warn'}>
-      {asRoot ? p(L('القاعدة الذهبية: متدخلش أبدًا كـ root. في Ubuntu الـ root مقفول ومالوش باسورد أصلًا؛ أي هاكر عارف إن فيه root، فمتدّيهوش نص الطريق.', 'Golden rule: never log in as root. On Ubuntu root is locked with no password; every attacker knows root exists, so don’t hand them half the puzzle.'))
-        : open ? p(L(`اشتغل: كتبت باسوردك انت (مش باسورد root)، والبوابة فاضلة مفتوحة ${left} دقيقة من غير ما يسألك تاني.`, `It worked: you typed your own password (not root’s). The gate stays open for ${left} more minutes without asking again.`))
-          : expired ? p(L('عدّت 15 دقيقة (أو عملت sudo -k): البوابة قفلت، وأول sudo جاي هيطلب الباسورد تاني.', '15 minutes passed (or you ran sudo -k): the gate is closed and the next sudo asks for the password again.'))
-            : p(L('من غير sudo الأمر بيرتد: Permission denied. وده كويس، غلطة منك مش هتبوّظ السيستم.', 'Without sudo the command bounces: Permission denied. That is good: a typo cannot wreck the system.'))}
+      {asRoot ? p(L('القاعدة الذهبية: لا تدخل أبدًا بصلاحية root. في Ubuntu حساب root مُعطَّل وليس له كلمة مرور أصلًا؛ فكل مخترق يعرف أن هناك root، فلا تمنحه نصف الطريق.', 'Golden rule: never log in as root. On Ubuntu root is locked with no password; every attacker knows root exists, so don’t hand them half the puzzle.'))
+        : open ? p(L(`نجح: كتبت كلمة مرورك أنت (وليس كلمة مرور root)، وستبقى البوابة مفتوحة ${left} دقيقة دون أن يسألك مرة أخرى.`, `It worked: you typed your own password (not root’s). The gate stays open for ${left} more minutes without asking again.`))
+          : expired ? p(L('مرّت 15 دقيقة (أو نفّذت sudo -k): أُغلقت البوابة، وأول sudo قادم سيطلب كلمة المرور مجددًا.', '15 minutes passed (or you ran sudo -k): the gate is closed and the next sudo asks for the password again.'))
+            : p(L('بدون sudo يُرفض الأمر: Permission denied. وهذا جيد، فخطؤك لن يُتلف النظام.', 'Without sudo the command bounces: Permission denied. That is good: a typo cannot wreck the system.'))}
     </Note>}>
     <TermWin x={20} y={22} w={250} h={94} lines={lines} cursor={!sudo || open} />
     <ClockFace x={332} y={64} r={26} h={10} m={open ? 60 - left * 4 : 0} running={open} />
     <Tag x={332} y={112} text={open ? `${left} min` : expired ? '0 min' : '15 min'} tone={open ? 'gold' : 'neutral'} mono />
-    {asRoot && <><ShieldMark x={450} y={56} state="bad" size={40} /><Tag x={450} y={102} text={p(L('متدخلش أبدًا كـ root', 'never log in as root'))} tone="red" /></>}
+    {asRoot && <><ShieldMark x={450} y={56} state="bad" size={40} /><Tag x={450} y={102} text={p(L('لا تدخل أبدًا بصلاحية root', 'never log in as root'))} tone="red" /></>}
 
     <Person x={70} y={200} name="ahmed" active={!asRoot} />
     <Packet key={`a${sudo}${open}`} from={[98, 200]} to={[252, 200]} ok={open} color={expired ? C.gold : undefined} stopAt={0.86} />
@@ -102,7 +102,7 @@ function SceneSudoGate() {
     </g>
     <Link from={[296, 200]} to={[404, 200]} kind="plain" color={open ? 'gold' : 'muted'} packets={open ? 1 : 0} dashed={!open} />
     <Person x={430} y={200} name="root" role="root" />
-    {asRoot && <Tag x={430} y={268} text={p(L('مقفول · من غير باسورد', 'locked · no password'))} tone="red" />}
+    {asRoot && <Tag x={430} y={268} text={p(L('مُعطَّل · بلا كلمة مرور', 'locked · no password'))} tone="red" />}
     <Arrow from={[458, 200]} to={[514, 200]} tone={open ? 'gold' : 'neutral'} />
     <Server x={520} y={130} w={90} h={120} state={asRoot ? 'danger' : 'on'} label="testserv" leds={3} bays={2} />
   </Scene>
@@ -110,12 +110,12 @@ function SceneSudoGate() {
 
 /* ───────────────────────── l-2-2  Getting around (filesystem tree) ───────────────────────── */
 const FS = {
-  '/': { x: 296, y: 14, name: '/', ar: 'أول الشجرة (root directory)', en: 'top of the tree' },
+  '/': { x: 296, y: 14, name: '/', ar: 'جذر الشجرة (root directory)', en: 'top of the tree' },
   '/etc': { x: 80, y: 92, parent: '/', name: 'etc', ar: 'ملفات الإعدادات', en: 'configuration files' },
-  '/home': { x: 200, y: 92, parent: '/', name: 'home', ar: 'بيوت اليوزرز', en: 'users’ homes' },
+  '/home': { x: 200, y: 92, parent: '/', name: 'home', ar: 'منازل المستخدمين', en: 'users’ homes' },
   '/var': { x: 330, y: 92, parent: '/', name: 'var', ar: 'بيانات متغيّرة (logs…)', en: 'variable data (logs…)' },
-  '/mnt': { x: 460, y: 92, parent: '/', name: 'mnt', ar: 'أماكن تركيب الهاردات', en: 'mount points' },
-  '/home/ahmed': { x: 200, y: 168, parent: '/home', name: 'ahmed', ar: 'بيتك (~)', en: 'your home (~)' },
+  '/mnt': { x: 460, y: 92, parent: '/', name: 'mnt', ar: 'أماكن تركيب الأقراص', en: 'mount points' },
+  '/home/ahmed': { x: 200, y: 168, parent: '/home', name: 'ahmed', ar: 'منزلك (~)', en: 'your home (~)' },
   '/var/log': { x: 330, y: 168, parent: '/var', name: 'log', ar: 'الـ logs (syslog…)', en: 'log files (syslog…)' }
 }
 const NEWDIR = { x: 132, y: 168, parent: '/home/ahmed', name: 'newdir' }
@@ -132,17 +132,17 @@ const LS = {
 }
 /* One short card per command: what it does, one idea per line. */
 const EX = {
-  'pwd': L(['pwd اختصار print working directory', 'بيطبع انت واقف فين دلوقتي، بالمسار الكامل.'], ['pwd = print working directory.', 'Prints where you are, as a full path.']),
-  'ls': L(['ls اختصار list', 'بيعرض اللي جوه الفولدر اللي انت فيه.', 'الفولدر الفاضي = ls مابيطبعش حاجة.'], ['ls = list.', 'Shows what is inside the current folder.', 'An empty folder prints nothing.']),
-  'cd /': L(['cd اختصار change directory', '/ لوحدها = أول الشجرة (الجذر).'], ['cd = change directory.', '/ alone = the top of the tree (root).']),
-  'cd /etc': L(['بيروح لـ /etc على طول من أي مكان.', 'بيبدأ بـ / يبقى مسار كامل، اسمه absolute path'], ['Jumps to /etc from anywhere.', 'Starts with / so it is an absolute path.']),
-  'cd ..': L(['.. = الفولدر اللي فوقك.', 'خطوة واحدة لورا.', 'في / مفيش فوق، فبتفضل مكانك.'], ['.. = the folder above you.', 'One level up.', 'At / there is no "up", so you stay.']),
-  'cd ~': L(['~ يعني بيتك، اللي هو /home/ahmed', 'cd لوحدها بتعمل نفس الحاجة.'], ['~ = your home: /home/ahmed.', 'Plain cd does the same.']),
-  'mkdir newdir': L(['mkdir اختصار make directory', 'بيعمل فولدر جديد جوه المكان اللي انت فيه.', 'لازم يكون عندك صلاحية كتابة هناك (بيتك عندك).'], ['mkdir = make directory.', 'Creates a folder inside where you are.', 'You need write permission there (your home has it).']),
-  'touch newdir/a.txt': L(['touch بيعمل ملف فاضي.', 'هنا بنحط ملف جوه newdir علشان نشوف rmdir هيعمل إيه مع فولدر مش فاضي.'], ['touch = create an empty file.', 'We drop a file in newdir to see what rmdir does with a non-empty folder.']),
-  'rmdir newdir': L(['rmdir اختصار remove directory', 'بيمسح الفولدر بس لو فاضي.', 'آمن: مستحيل يمسح ملفات بالغلط.'], ['rmdir = remove directory.', 'Deletes the folder only if it is empty.', 'Safe: it can never delete files by accident.']),
-  'rm newdir': L(['rm اختصار remove', 'بيمسح ملفات بس، مش فولدرات.', 'على فولدر بيرفض وبيقول Is a directory'], ['rm = remove.', 'Deletes files only, not folders.', 'On a folder it refuses: Is a directory.']),
-  'rm -R newdir': L(['-R اختصار recursive', 'بيمسح الفولدر بكل اللي جواه.', 'مفيش سلة محذوفات: اللي بيتمسح بيروح.'], ['-R = recursive.', 'Deletes the folder and everything inside.', 'No recycle bin: what goes is gone.'])
+  'pwd': L(['pwd اختصار print working directory', 'يطبع مكانك الحالي بالمسار الكامل.'], ['pwd = print working directory.', 'Prints where you are, as a full path.']),
+  'ls': L(['ls اختصار list', 'يعرض محتويات المجلد الذي أنت فيه.', 'المجلد الفارغ = لا يطبع ls شيئًا.'], ['ls = list.', 'Shows what is inside the current folder.', 'An empty folder prints nothing.']),
+  'cd /': L(['cd اختصار change directory', '/ وحدها = جذر الشجرة.'], ['cd = change directory.', '/ alone = the top of the tree (root).']),
+  'cd /etc': L(['ينتقل إلى /etc مباشرة من أي مكان.', 'إذا بدأ بـ / فهو مسار كامل، ويُسمّى absolute path'], ['Jumps to /etc from anywhere.', 'Starts with / so it is an absolute path.']),
+  'cd ..': L(['.. = المجلد الأعلى منك.', 'خطوة واحدة للخلف.', 'لا يوجد أعلى من /، فتبقى في مكانك.'], ['.. = the folder above you.', 'One level up.', 'At / there is no "up", so you stay.']),
+  'cd ~': L(['~ تعني منزلك، أي /home/ahmed', 'cd وحدها تفعل الشيء نفسه.'], ['~ = your home: /home/ahmed.', 'Plain cd does the same.']),
+  'mkdir newdir': L(['mkdir اختصار make directory', 'ينشئ مجلدًا جديدًا داخل المكان الذي أنت فيه.', 'يجب أن تكون لديك صلاحية الكتابة هناك (ولديك في منزلك).'], ['mkdir = make directory.', 'Creates a folder inside where you are.', 'You need write permission there (your home has it).']),
+  'touch newdir/a.txt': L(['touch ينشئ ملفًا فارغًا.', 'نضع هنا ملفًا داخل newdir لنرى ماذا سيفعل rmdir مع مجلد غير فارغ.'], ['touch = create an empty file.', 'We drop a file in newdir to see what rmdir does with a non-empty folder.']),
+  'rmdir newdir': L(['rmdir اختصار remove directory', 'يحذف المجلد فقط إذا كان فارغًا.', 'آمن: لا يمكن أن يحذف ملفات بالخطأ.'], ['rmdir = remove directory.', 'Deletes the folder only if it is empty.', 'Safe: it can never delete files by accident.']),
+  'rm newdir': L(['rm اختصار remove', 'يحذف الملفات فقط، وليس المجلدات.', 'على المجلد يرفض ويقول Is a directory'], ['rm = remove.', 'Deletes files only, not folders.', 'On a folder it refuses: Is a directory.']),
+  'rm -R newdir': L(['-R اختصار recursive', 'يحذف المجلد بكل ما بداخله.', 'لا توجد سلة محذوفات: ما يُحذف يذهب نهائيًا.'], ['-R = recursive.', 'Deletes the folder and everything inside.', 'No recycle bin: what goes is gone.'])
 }
 function SceneFsTree() {
   const { p } = useT()
@@ -166,7 +166,7 @@ function SceneFsTree() {
   useEffect(() => { if (out.err) shake(term.current) }, [out])
   const listing = d => [LS[d] || '', d === '/home/ahmed' && nd ? 'newdir' : ''].filter(Boolean).join('  ')
   const here = home && nd // newdir only exists inside ~
-  const notHere = L(['مفيش فولدر اسمه newdir في المكان ده.', home ? 'اعمله الأول بالأمر mkdir newdir' : 'newdir موجود في بيتك بس، فاعمل cd ~ الأول'], ['There is no newdir here.', home ? 'Create it first with mkdir newdir.' : 'newdir lives in your home: cd ~ first.'])
+  const notHere = L(['لا يوجد مجلد اسمه newdir في هذا المكان.', home ? 'أنشئه أولًا بالأمر mkdir newdir' : 'newdir موجود في منزلك فقط، فنفّذ cd ~ أولًا'], ['There is no newdir here.', home ? 'Create it first with mkdir newdir.' : 'newdir lives in your home: cd ~ first.'])
   const act = c => {
     const ok = (res = '', w = null) => { setOut({ cmd: c, res, err: false }); setWhy(w) }
     const bad = (res, w) => { setOut({ cmd: c, res, err: true }); setWhy(w) }
@@ -174,42 +174,42 @@ function SceneFsTree() {
     else if (c === 'cd /etc') { setCwd('/etc'); ok() }
     else if (c === 'cd ~') { setCwd('/home/ahmed'); ok() }
     else if (c === 'cd ..') { setCwd(node.parent || '/'); ok() }
-    else if (c === 'ls') ok(listing(cwd), listing(cwd) ? null : L(['الفولدر ده فاضي.'], ['This folder is empty.']))
+    else if (c === 'ls') ok(listing(cwd), listing(cwd) ? null : L(['هذا المجلد فارغ.'], ['This folder is empty.']))
     else if (c === 'pwd') ok(cwd)
     else if (c === 'mkdir newdir') {
-      if (!home) bad('mkdir: cannot create directory ‘newdir’: Permission denied', L([`${cwd} مش بتاعك، فمش مسموحلك تكتب فيه.`, 'جرّب في بيتك: اعمل cd ~ وبعدين mkdir newdir'], [`${cwd} is not yours, so you can't write there.`, 'Try in your home: cd ~ then mkdir newdir.']))
-      else if (nd) bad('mkdir: cannot create directory ‘newdir’: File exists', L(['الفولدر newdir موجود فعلًا.'], ['newdir already exists.']))
-      else { setNd('empty'); ok('', L(['اتعمل: شوف الفولدر الأخضر جنب ahmed.', 'جرّب الأمر ls'], ['Created: see the green folder next to ahmed.', 'Try ls.'])) }
+      if (!home) bad('mkdir: cannot create directory ‘newdir’: Permission denied', L([`${cwd} لا يخصّك، لذلك لا يُسمح لك بالكتابة فيه.`, 'جرّب في منزلك: نفّذ cd ~ ثم mkdir newdir'], [`${cwd} is not yours, so you can't write there.`, 'Try in your home: cd ~ then mkdir newdir.']))
+      else if (nd) bad('mkdir: cannot create directory ‘newdir’: File exists', L(['المجلد newdir موجود بالفعل.'], ['newdir already exists.']))
+      else { setNd('empty'); ok('', L(['أُنشئ: انظر إلى المجلد الأخضر بجوار ahmed.', 'جرّب الأمر ls'], ['Created: see the green folder next to ahmed.', 'Try ls.'])) }
     }
     else if (c === 'touch newdir/a.txt') {
       if (!here) bad('touch: cannot touch ‘newdir/a.txt’: No such file or directory', notHere)
-      else { setNd('full'); ok('', L(['الفولدر newdir دلوقتي فيه ملف اسمه a.txt', 'جرّب الأمر rmdir newdir وشوف هيقول إيه'], ['newdir now holds a.txt.', 'Try rmdir newdir and see.'])) }
+      else { setNd('full'); ok('', L(['المجلد newdir يحتوي الآن على ملف اسمه a.txt', 'جرّب الأمر rmdir newdir وانظر ماذا سيقول'], ['newdir now holds a.txt.', 'Try rmdir newdir and see.'])) }
     }
     else if (c === 'rmdir newdir') {
       if (!here) bad('rmdir: failed to remove ‘newdir’: No such file or directory', notHere)
-      else if (nd === 'full') { bad('rmdir: failed to remove ‘newdir’: Directory not empty', L(['الفولدر newdir فيه ملف، والأمر rmdir بيمسح الفاضي بس.', 'الحل هو rm -R newdir'], ['newdir has a file; rmdir only removes empty folders.', 'Use rm -R newdir.'])); shake(newRef.current) }
-      else { setNd(null); ok('', L(['اتمسح لأنه كان فاضي.'], ['Removed because it was empty.'])) }
+      else if (nd === 'full') { bad('rmdir: failed to remove ‘newdir’: Directory not empty', L(['المجلد newdir يحتوي على ملف، والأمر rmdir يحذف المجلد الفارغ فقط.', 'الحل هو rm -R newdir'], ['newdir has a file; rmdir only removes empty folders.', 'Use rm -R newdir.'])); shake(newRef.current) }
+      else { setNd(null); ok('', L(['حُذف لأنه كان فارغًا.'], ['Removed because it was empty.'])) }
     }
     else if (c === 'rm newdir') {
       if (!here) bad('rm: cannot remove ‘newdir’: No such file or directory', notHere)
-      else { bad('rm: cannot remove ‘newdir’: Is a directory', L(['ده مش error في المشهد، ده Linux بيرفض فعلًا.', 'الفولدر الفاضي بيتمسح بـ rmdir، واللي فيه حاجة بـ rm -R'], ['Not a bug: Linux really refuses.', 'Empty? rmdir. Not empty? rm -R.'])); shake(newRef.current) }
+      else { bad('rm: cannot remove ‘newdir’: Is a directory', L(['هذا ليس error في المشهد، بل رفض حقيقي من Linux.', 'المجلد الفارغ يُحذف بـ rmdir، والمجلد الذي فيه محتوى بـ rm -R'], ['Not a bug: Linux really refuses.', 'Empty? rmdir. Not empty? rm -R.'])); shake(newRef.current) }
     }
     else if (c === 'rm -R newdir') {
       if (!here) bad('rm: cannot remove ‘newdir’: No such file or directory', notHere)
-      else { setNd(null); ok('', L(['اتمسح بكل اللي جواه، من غير ما يسألك.'], ['Gone with everything inside, no questions asked.'])) }
+      else { setNd(null); ok('', L(['حُذف بكل ما بداخله، دون أن يسألك.'], ['Gone with everything inside, no questions asked.'])) }
     }
   }
   const cmds = ['pwd', 'ls', 'cd /', 'cd /etc', 'cd ..', 'cd ~', 'mkdir newdir', 'touch newdir/a.txt', 'rmdir newdir', 'rm newdir', 'rm -R newdir']
   const m = pos(node)
   const ex = EX[out.cmd]
-  return <Scene title={p(L('شجرة الملفات: انت واقف فين؟', 'The directory tree: where are you?'))} desc={p(L('دوس على أي أمر: هتشوف هو بيعمل إيه، والنتيجة في الترمنال والشجرة.', 'Press any command: see what it does, and the result in the terminal and the tree.'))}
+  return <Scene title={p(L('شجرة الملفات: أين تقف؟', 'The directory tree: where are you?'))} desc={p(L('اضغط على أي أمر: سترى ماذا يفعل، والنتيجة في الطرفية والشجرة.', 'Press any command: see what it does, and the result in the terminal and the tree.'))}
     controls={cmds.map(c => <Btn key={c} onClick={() => act(c)} kind={c.startsWith('rm -R') ? 'danger' : undefined} title={c}>{c}</Btn>)}
     legend={<Note tone={out.err ? 'bad' : out.cmd === 'rm -R newdir' ? 'warn' : 'info'}>
       <div className="cmd-ex">
-        <div className="cmd-ex-h"><code dir="ltr">{out.cmd}</code><span className={'cmd-ex-r ' + (out.err ? 'bad' : 'ok')}>{out.err ? p(L('اترفض', 'refused')) : p(L('اتنفّذ', 'done'))}</span></div>
+        <div className="cmd-ex-h"><code dir="ltr">{out.cmd}</code><span className={'cmd-ex-r ' + (out.err ? 'bad' : 'ok')}>{out.err ? p(L('مرفوض', 'refused')) : p(L('نُفّذ', 'done'))}</span></div>
         <ul>{p(ex).map((t, i) => <li key={i}><Rich text={t} /></li>)}</ul>
         {why && <ul className="cmd-ex-why">{p(why).map((t, i) => <li key={i}><Rich text={t} /></li>)}</ul>}
-        <p className="cmd-ex-where"><span>{p(L('انت في', 'You are in'))}</span><code dir="ltr">{cwd}</code><span>{p(node)}</span></p>
+        <p className="cmd-ex-where"><span>{p(L('أنت في', 'You are in'))}</span><code dir="ltr">{cwd}</code><span>{p(node)}</span></p>
       </div>
     </Note>}>
     {/* connectors */}
@@ -236,23 +236,23 @@ const TIPS = [
     { lines: [{ t: 'cd pos⇥', kind: 'cmd' }, { t: 'postinst   postrm', kind: 'out' }], press: 1, both: true },
     { lines: [{ t: 'cd pos⇥', kind: 'cmd' }, { t: 'postinst   postrm', kind: 'out' }, { t: 'cd posti', kind: 'cmd' }], both: true },
     { lines: [{ t: 'cd pos⇥', kind: 'cmd' }, { t: 'postinst   postrm', kind: 'out' }, { t: 'cd postinst.d/', kind: 'cmd' }, { t: 'ahmed@testserv:/etc/apt/postinst.d$', kind: 'ok' }], press: 2, pick: 'postinst' }
-  ], note: L('TAB بيكمّل الاسم. لو فيه احتمالين (postinst وpostrm) بيوريك الاتنين؛ اكتب حرف زيادة واضغط TAB تاني.', 'TAB completes the name. If two match (postinst, postrm) it lists both; type one more letter and press TAB again.') },
+  ], note: L('TAB يُكمل الاسم. إذا وُجد احتمالان (postinst وpostrm) يعرض لك الاثنين؛ اكتب حرفًا إضافيًا واضغط TAB مرة أخرى.', 'TAB completes the name. If two match (postinst, postrm) it lists both; type one more letter and press TAB again.') },
   { k: 'hist', label: '↑ history', frames: [
     { lines: [{ t: 'ls -l', kind: 'cmd' }, { t: 'cd /etc', kind: 'cmd' }, { t: 'cat test.txt', kind: 'cmd' }, { t: '', kind: 'cmd' }], hi: -1 },
     { lines: [{ t: 'ls -l', kind: 'cmd' }, { t: 'cd /etc', kind: 'cmd' }, { t: 'cat test.txt', kind: 'cmd' }, { t: 'cat test.txt', kind: 'ok' }], hi: 2, press: 1 },
     { lines: [{ t: 'ls -l', kind: 'cmd' }, { t: 'cd /etc', kind: 'cmd' }, { t: 'cat test.txt', kind: 'cmd' }, { t: 'cd /etc', kind: 'ok' }], hi: 1, press: 2 }
-  ], note: L('سهم فوق بيرجّع آخر أمر، وتاني ضغطة اللي قبله (command history). cd ../.. بيرجعك خطوتين مرة واحدة.', 'Up arrow recalls the last command, press again for the one before (command history). cd ../.. climbs two levels at once.') },
+  ], note: L('السهم للأعلى يعيد آخر أمر، والضغطة الثانية تعيد الأمر الذي قبله (command history). cd ../.. يرجعك خطوتين دفعة واحدة.', 'Up arrow recalls the last command, press again for the one before (command history). cd ../.. climbs two levels at once.') },
   { k: 'and', label: '&&', frames: [
     { lines: [{ t: 'cat test.txt && cd /', kind: 'cmd' }], step: 0 },
     { lines: [{ t: 'cat test.txt && cd /', kind: 'cmd' }, { t: 'hello from test.txt', kind: 'out' }], step: 1 },
     { lines: [{ t: 'cat test.txt && cd /', kind: 'cmd' }, { t: 'hello from test.txt', kind: 'out' }, { t: 'ahmed@testserv:/$', kind: 'ok' }], step: 2 }
-  ], note: L('&& بيشغّل أمرين ورا بعض في سطر واحد: الأول يخلص، بعدين التاني. cat بيعرض الملف للقراية بس، أأمن من nano لو مش ناوي تعدّل.', '&& runs two commands in sequence on one line: first finishes, then the second. cat shows a file read-only, safer than nano when you only want to read.') },
+  ], note: L('&& يشغّل أمرين متتاليين في سطر واحد: ينتهي الأول ثم يبدأ الثاني. cat يعرض الملف للقراءة فقط، وهو أكثر أمانًا من nano إن لم تكن تنوي التعديل.', '&& runs two commands in sequence on one line: first finishes, then the second. cat shows a file read-only, safer than nano when you only want to read.') },
   { k: 'quote', label: '"quotes"', frames: [
     { lines: [{ t: 'cd New folder (2)', kind: 'cmd' }, { t: 'bash: syntax error near unexpected token `(\'', kind: 'err' }], err: true },
     { lines: [{ t: 'cd "New folder (2)"', kind: 'cmd' }, { t: 'ahmed@testserv:~/New folder (2)$', kind: 'ok' }], ok: true },
     { lines: [{ t: 'cd New\\ folder\\ \\(2\\)', kind: 'cmd' }, { t: 'ahmed@testserv:~/New folder (2)$', kind: 'ok' }], ok: true },
     { lines: [{ t: 'cd New⇥', kind: 'cmd' }, { t: 'cd New\\ folder\\ \\(2\\)/', kind: 'cmd' }], press: 1, ok: true }
-  ], note: L('المسافات بتقطّع الأمر لكلمات. حط الاسم بين "" أو \\ قبل كل مسافة، أو سيب TAB يكتبها لك. الأفضل: متحطش مسافات في الأسماء أصلًا.', 'Spaces split the command into words. Quote the name, escape each space with \\, or let TAB type it for you. Best practice: avoid spaces in names.') }
+  ], note: L('المسافات تقسّم الأمر إلى كلمات. ضع الاسم بين "" أو \\ قبل كل مسافة، أو اترك TAB يكتبها لك. والأفضل: لا تضع مسافات في الأسماء أصلًا.', 'Spaces split the command into words. Quote the name, escape each space with \\, or let TAB type it for you. Best practice: avoid spaces in names.') }
 ]
 function SceneShellTips() {
   const { p } = useT()
@@ -262,7 +262,7 @@ function SceneShellTips() {
   const folder = useRef()
   useEffect(() => { if (f.err) shake(folder.current) }, [demo, step])
   const pick = v => { setDemo(TIPS.findIndex(t => t.k === v)); setStep(0) }
-  return <Scene title={p(L('حيل الـ shell اللي بتوفّر عليك كتابة', 'Shell tricks that save typing'))} desc={p(L('أربع عادات صغيرة: TAB، السهم لفوق، &&، والأسماء اللي فيها مسافات.', 'Four small habits: TAB, the Up arrow, &&, and names with spaces.'))}
+  return <Scene title={p(L('حيل الـ shell التي توفّر عليك الكتابة', 'Shell tricks that save typing'))} desc={p(L('أربع عادات صغيرة: TAB، والسهم للأعلى، و&&، والأسماء التي تحتوي على مسافات.', 'Four small habits: TAB, the Up arrow, &&, and names with spaces.'))}
     controls={<><Seg ariaLabel="demo" value={d.k} onChange={pick} items={TIPS.map(t => ({ v: t.k, label: t.label }))} /><Stepper step={Math.min(step, d.frames.length - 1)} total={d.frames.length} onStep={setStep} /></>}
     legend={<Note tone={f.err ? 'bad' : f.ok ? 'ok' : 'info'}>{p(d.note)}</Note>}>
     <TermWin x={20} y={30} w={380} h={180} lines={f.lines} fontSize={11} />
@@ -283,7 +283,7 @@ function SceneShellTips() {
       <Link from={[515, 104]} to={[515, 166]} kind="plain" color={f.step >= 1 ? 'gold' : 'muted'} packets={f.step === 1 ? 1 : 0} curve="straight" dur={1} />
       <Tag x={560} y={135} text="&&" tone={f.step >= 1 ? 'gold' : 'neutral'} mono />
       <Slab x={430} y={170} w={170} h={38} label="cd /" selected={f.step >= 2} accent={f.step === 2} />
-      <Tag x={515} y={250} text={f.step === 2 ? p(L('الاتنين خلصوا', 'both done')) : f.step === 1 ? p(L('الأول شغّال…', 'first runs…')) : p(L('سطر واحد، أمرين', 'one line, two commands'))} tone={f.step === 2 ? 'green' : 'neutral'} />
+      <Tag x={515} y={250} text={f.step === 2 ? p(L('انتهى الاثنان', 'both done')) : f.step === 1 ? p(L('الأول يعمل…', 'first runs…')) : p(L('سطر واحد، وأمران', 'one line, two commands'))} tone={f.step === 2 ? 'green' : 'neutral'} />
     </>}
     {d.k === 'quote' && <>
       <g ref={folder}><Folder x={485} y={60} w={60} name="New·folder·(2)" tone={f.err ? 'red' : f.ok ? 'green' : 'neutral'} accent={f.ok} open={f.ok} /></g>
@@ -323,16 +323,16 @@ function ScenePipe() {
   }, [mode])
   const cmd = mode === 'cat' ? 'cat /var/log/syslog' : `cat /var/log/syslog | grep ${ci ? '-i ' : ''}${term || '""'} | less`
   const hl = (l, i) => { if (!term || mode === 'cat') return <text key={i} x={462} y={94 + i * 14} fontSize="10" fontFamily="var(--mono)" fill="#8fbcae" style={{ direction: 'ltr' }}>{l.slice(0, 26)}</text>; const src = ci ? l.toLowerCase() : l, at = src.indexOf(ci ? term.toLowerCase() : term); const s = l.slice(0, 26); return <text key={i} x={462} y={94 + i * 14} fontSize="10" fontFamily="var(--mono)" style={{ direction: 'ltr' }}><tspan fill="#8fbcae">{s.slice(0, at)}</tspan><tspan fill="#e3c64a" fontWeight="700">{s.slice(at, at + term.length)}</tspan><tspan fill="#8fbcae">{s.slice(at + term.length)}</tspan></text> }
-  return <Scene title={p(L('الـ pipe: ناتج أمر يدخل في اللي بعده', 'The pipe: one command’s output feeds the next'))} desc={p(L('السطور بتخرج من الملف، grep بيعدّي اللي فيه الكلمة بس، وless بيعرضها صفحة صفحة.', 'Lines leave the file, grep lets only matching lines through, less shows them one page at a time.'))}
+  return <Scene title={p(L('الـ pipe: مخرجات أمر تدخل إلى الأمر التالي', 'The pipe: one command’s output feeds the next'))} desc={p(L('تخرج الأسطر من الملف، فيمرّر grep ما يحتوي على الكلمة فقط، ويعرضها less صفحةً صفحة.', 'Lines leave the file, grep lets only matching lines through, less shows them one page at a time.'))}
     controls={<>
       <Seg ariaLabel="pager" value={mode} onChange={setMode} items={[{ v: 'less', label: '| grep | less' }, { v: 'cat', label: 'cat only' }]} />
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="muted" style={mono}>grep</span><input type="text" value={term} onChange={e => setTerm(e.target.value.slice(0, 12))} aria-label="grep pattern" style={{ ...mono, width: 110 }} disabled={mode === 'cat'} /></label>
       <Btn pressed={ci} onClick={() => setCi(v => !v)} title="ignore case">-i</Btn>
     </>}
     legend={<Note tone={mode === 'cat' ? 'bad' : hits.length ? 'ok' : 'warn'}>
-      {mode === 'cat' ? p(L('cat لوحده بيرمي الملف كله على الشاشة: الأول بيطلع من فوق وانت فاكر إنك شفت كل حاجة. استخدم less (q للخروج)، مش more لأنه مش بيرجع لفوق.', 'cat alone dumps the whole file: the start scrolls off the top while you think you saw it all. Use less (q to quit), not more, which cannot scroll back.'))
-        : hits.length ? p(L(`grep عدّى ${hits.length} من ${LOG.length} سطور. ${ci ? '-i بيتجاهل الكابيتال والسمول، فـ error وError الاتنين بيعدّوا.' : 'من غير -i الكلمة لازم تطابق بالظبط: Error بحرف كبير مش هتعدّي.'} الفرق عن &&: الـ | بيمرّر الناتج، && بيشغّل أمرين منفصلين ورا بعض.`, `grep passed ${hits.length} of ${LOG.length} lines. ${ci ? '-i ignores case, so error and Error both pass.' : 'Without -i the match is exact: a capital Error is dropped.'} Unlike &&, | hands the output over; && just runs two separate commands in a row.`))
-          : p(L('ولا سطر فيه الكلمة دي. جرّب كلمة تانية أو -i.', 'No line contains that word. Try another term or -i.'))}
+      {mode === 'cat' ? p(L('cat وحده يُلقي الملف كاملًا على الشاشة: فيختفي أوله من الأعلى وأنت تظن أنك رأيت كل شيء. استخدم less (q للخروج)، وليس more لأنه لا يعود إلى الأعلى.', 'cat alone dumps the whole file: the start scrolls off the top while you think you saw it all. Use less (q to quit), not more, which cannot scroll back.'))
+        : hits.length ? p(L(`مرّر grep ‏${hits.length} من ${LOG.length} سطرًا. ${ci ? '-i يتجاهل حالة الأحرف، فتمر error وError كلتاهما.' : 'دون -i يجب أن تتطابق الكلمة تمامًا: Error بحرف كبير لن تمر.'} الفرق عن &&: الرمز | يمرّر المخرجات، و&& يشغّل أمرين منفصلين متتاليين.`, `grep passed ${hits.length} of ${LOG.length} lines. ${ci ? '-i ignores case, so error and Error both pass.' : 'Without -i the match is exact: a capital Error is dropped.'} Unlike &&, | hands the output over; && just runs two separate commands in a row.`))
+          : p(L('لا يوجد سطر يحتوي على هذه الكلمة. جرّب كلمة أخرى أو -i.', 'No line contains that word. Try another term or -i.'))}
     </Note>}>
     <FileDoc x={52} y={84} w={64} lines={6} name="/var/log/syslog" />
     {/* pipe 1 */}
@@ -345,7 +345,7 @@ function ScenePipe() {
         <text x={286} y={134} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="var(--mono)" fill={C.text} style={{ direction: 'ltr' }} data-fill="">grep {ci ? '-i' : ''}</text>
         <text x={286} y={156} textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--mono)" fill="var(--gold-ink)" style={{ direction: 'ltr' }} data-fill="">{term ? `"${term}"` : '""'}</text>
       </Box3>
-      <Tag x={286} y={214} text={p(L('اللي مش مطابق بيتشال', 'non-matching dropped'))} tone="neutral" size={11} />
+      <Tag x={286} y={214} text={p(L('غير المطابق يُستبعد', 'non-matching dropped'))} tone="neutral" size={11} />
     </g>
     {/* pipe 2 */}
     <rect x={342} y={131} width={112} height={18} rx={9} fill={C.slot} opacity=".35" /><rect x={342} y={134} width={112} height={4} rx={2} fill="#fff" opacity=".25" />
@@ -396,37 +396,37 @@ function SceneCpMv() {
     const [cmd, a, b] = c.split(' ')
     if (c === 'reset') { setItems(ITEMS0); setDst([]); setLast(''); return }
     if (c === 'mv old.txt new.txt') {
-      if (!find('old.txt')) return say(['mv: cannot stat ‘old.txt’: No such file or directory', 'الملف old.txt اتغيّر اسمه لـ new.txt خلاص', 'دوس ↺ علشان تبدأ من الأول'], ['mv: cannot stat ‘old.txt’: No such file or directory', 'old.txt was already renamed to new.txt', 'Press ↺ to start over'], 'bad')
+      if (!find('old.txt')) return say(['mv: cannot stat ‘old.txt’: No such file or directory', 'تغيّر اسم الملف old.txt إلى new.txt', 'اضغط ↺ لتبدأ من جديد'], ['mv: cannot stat ‘old.txt’: No such file or directory', 'old.txt was already renamed to new.txt', 'Press ↺ to start over'], 'bad')
       setItems(s => s.map(i => i.id === 'old.txt' ? { ...i, id: 'new.txt' } : i))
-      return say(['الملف ما اتحركش، اسمه بس اتغيّر لـ new.txt'], ['The file did not move; only its name changed to new.txt'], 'ok')
+      return say(['الملف لم يتحرك، بل تغيّر اسمه فقط إلى new.txt'], ['The file did not move; only its name changed to new.txt'], 'ok')
     }
     const name = a && a.startsWith('-') ? b : a
     const it = find(name)
-    if (!it) return say([`${cmd}: cannot stat ‘${name}’: No such file or directory`, `الملف ${name} مش في الفولدر new تاني، لأن mv نقله`, 'دوس ↺ علشان تبدأ من الأول'], [`${cmd}: cannot stat ‘${name}’: No such file or directory`, `${name} is no longer in ~/new because mv moved it`, 'Press ↺ to start over'], 'bad')
-    if (cmd === 'cp' && it.kind === 'dir' && a !== '-R') { shake(copyRef.current); return say(["cp: -r not specified; omitting directory ‘copyme’", 'الفولدر copyme ما اتنسخش', 'الفولدرات محتاجة -R، زي rm بالظبط'], ["cp: -r not specified; omitting directory ‘copyme’", 'The folder copyme was not copied', 'Folders need -R, exactly like rm'], 'bad') }
-    if (cmd === 'rsync' && dst.some(d => d.id === name)) return say(['النسخة موجودة هناك، فـ rsync بعت الفروق بس', 'ولو النقل وقف في النص، بيكمّل من مكان ما وقف'], ['The copy is already there, so rsync sent only the differences', 'If a transfer stops halfway, it resumes'], 'ok')
-    if (cmd !== 'mv' && dst.some(d => d.id === name)) say(['الملف كان موجود هناك، و cp كتب فوقه من غير ما يسأل'], ['It was already there; cp overwrote it without asking'], 'warn')
+    if (!it) return say([`${cmd}: cannot stat ‘${name}’: No such file or directory`, `الملف ${name} لم يعد في المجلد new، لأن mv نقله`, 'اضغط ↺ لتبدأ من جديد'], [`${cmd}: cannot stat ‘${name}’: No such file or directory`, `${name} is no longer in ~/new because mv moved it`, 'Press ↺ to start over'], 'bad')
+    if (cmd === 'cp' && it.kind === 'dir' && a !== '-R') { shake(copyRef.current); return say(["cp: -r not specified; omitting directory ‘copyme’", 'المجلد copyme لم يُنسخ', 'المجلدات تحتاج إلى -R، تمامًا مثل rm'], ["cp: -r not specified; omitting directory ‘copyme’", 'The folder copyme was not copied', 'Folders need -R, exactly like rm'], 'bad') }
+    if (cmd === 'rsync' && dst.some(d => d.id === name)) return say(['النسخة موجودة هناك، فأرسل rsync الفروق فقط', 'وإذا توقّف النقل في المنتصف، يُكمل من حيث توقّف'], ['The copy is already there, so rsync sent only the differences', 'If a transfer stops halfway, it resumes'], 'ok')
+    if (cmd !== 'mv' && dst.some(d => d.id === name)) say(['الملف كان موجودًا هناك، فكتب cp فوقه دون أن يسأل'], ['It was already there; cp overwrote it without asking'], 'warn')
     setAnim({ it, op: cmd })
   }
   const CMDS = ['mv test1 ~', 'cp test1 ~', 'cp copyme ~', 'cp -R copyme ~', 'rsync -avzP copyme ~', 'mv old.txt new.txt']
   const EX2 = {
-    'mv test1 ~': L(['mv اختصار move', 'بينقل test1 من الفولدر new لبيتك ~', 'بعدها الملف مش موجود في المصدر'], ['mv = move', 'Moves test1 from ~/new to ~', 'Afterwards it is gone from the source']),
-    'cp test1 ~': L(['cp اختصار copy', 'بينسخ test1 لـ ~ والأصل بيفضل مكانه'], ['cp = copy', 'Copies test1 to ~; the original stays']),
-    'cp copyme ~': L(['cp من غير -R على فولدر', 'بيرفض، لأن الفولدر محتاج نسخ لكل اللي جواه'], ['cp without -R on a folder', 'Refuses: a folder needs everything inside copied']),
-    'cp -R copyme ~': L(['-R اختصار recursive', 'بينسخ الفولدر بكل اللي جواه'], ['-R = recursive', 'Copies the folder and everything inside']),
-    'rsync -avzP copyme ~': L(['rsync بينسخ ويوريك التقدّم', '-a يحافظ على الصلاحيات والتواريخ', '-v يكتب بيعمل إيه، و -z يضغط', '-P يوريك النسبة ويكمّل لو وقف'], ['rsync copies and shows progress', '-a keeps permissions and dates', '-v says what it does, -z compresses', '-P shows progress and resumes']),
-    'mv old.txt new.txt': L(['mv لنفس الفولدر', 'يعني إعادة تسمية مش نقل'], ['mv inside the same folder', 'Means rename, not move'])
+    'mv test1 ~': L(['mv اختصار move', 'ينقل test1 من المجلد new إلى منزلك ~', 'بعدها لا يبقى الملف في المصدر'], ['mv = move', 'Moves test1 from ~/new to ~', 'Afterwards it is gone from the source']),
+    'cp test1 ~': L(['cp اختصار copy', 'ينسخ test1 إلى ~ ويبقى الأصل في مكانه'], ['cp = copy', 'Copies test1 to ~; the original stays']),
+    'cp copyme ~': L(['cp دون -R على مجلد', 'يرفض، لأن المجلد يحتاج إلى نسخ كل ما بداخله'], ['cp without -R on a folder', 'Refuses: a folder needs everything inside copied']),
+    'cp -R copyme ~': L(['-R اختصار recursive', 'ينسخ المجلد بكل ما بداخله'], ['-R = recursive', 'Copies the folder and everything inside']),
+    'rsync -avzP copyme ~': L(['rsync ينسخ ويعرض لك التقدّم', '-a يحافظ على الصلاحيات والتواريخ', '-v يكتب ما يفعله، و-z يضغط البيانات', '-P يعرض النسبة ويُكمل إذا توقّف'], ['rsync copies and shows progress', '-a keeps permissions and dates', '-v says what it does, -z compresses', '-P shows progress and resumes']),
+    'mv old.txt new.txt': L(['mv إلى المجلد نفسه', 'أي إعادة تسمية وليس نقلًا'], ['mv inside the same folder', 'Means rename, not move'])
   }
   const dstHas = id => dst.some(d => d.id === id)
-  return <Scene title={p(L('mv بينقل، cp بينسخ، rsync بيوريك التقدّم', 'mv moves, cp copies, rsync shows progress'))} desc={p(L('من ~/new إلى ~. دوس على أي أمر وراقب المصدر: الملف فضل ولا راح؟', 'From ~/new to ~. Press a command and watch the source: does the file stay or leave?'))}
+  return <Scene title={p(L('mv ينقل، وcp ينسخ، وrsync يعرض لك التقدّم', 'mv moves, cp copies, rsync shows progress'))} desc={p(L('من ~/new إلى ~. اضغط على أي أمر وراقب المصدر: هل بقي الملف أم ذهب؟', 'From ~/new to ~. Press a command and watch the source: does the file stay or leave?'))}
     controls={<>{CMDS.map(c => <Btn key={c} onClick={() => act(c)} pressed={last === c}>{c}</Btn>)}<Btn onClick={() => act('reset')} isMono={false} title="reset">↺</Btn></>}
     legend={<Note tone={msg?.tone === 'bad' ? 'bad' : msg?.tone === 'warn' ? 'warn' : 'info'}>{last && EX2[last]
       ? <div className="cmd-ex">
-        <div className="cmd-ex-h"><code dir="ltr">{last}</code>{<span className={'cmd-ex-r ' + (msg?.tone === 'bad' ? 'bad' : 'ok')}>{msg?.tone === 'bad' ? p(L('اترفض', 'refused')) : p(L('اتنفّذ', 'done'))}</span>}</div>
+        <div className="cmd-ex-h"><code dir="ltr">{last}</code>{<span className={'cmd-ex-r ' + (msg?.tone === 'bad' ? 'bad' : 'ok')}>{msg?.tone === 'bad' ? p(L('مرفوض', 'refused')) : p(L('نُفّذ', 'done'))}</span>}</div>
         <ul>{p(EX2[last]).map((t, i) => <li key={i}><Rich text={t} /></li>)}</ul>
         {msg && <ul className="cmd-ex-why">{p(msg.text).map((t, i) => <li key={i}>{/^[a-z]+: /.test(t) ? <code dir="ltr" className="cmd-ex-err">{t}</code> : <Rich text={t} />}</li>)}</ul>}
       </div>
-      : <div className="cmd-ex"><ul>{p(L(['دوس على أي أمر فوق', 'هتشوف بيعمل إيه، والملفات بتتحرّك قدامك'], ['Press any command above', 'See what it does as the files move'])).map((t, i) => <li key={i}><Rich text={t} /></li>)}</ul></div>}</Note>}>
+      : <div className="cmd-ex"><ul>{p(L(['اضغط على أي أمر في الأعلى', 'سترى ماذا يفعل، والملفات تتحرك أمامك'], ['Press any command above', 'See what it does as the files move'])).map((t, i) => <li key={i}><Rich text={t} /></li>)}</ul></div>}</Note>}>
     <Folder x={48} y={176} w={150} name="~/new" open nameInside tone={anim ? 'gold' : 'neutral'} />
     <Folder x={414} y={176} w={150} name="~" open nameInside tone={dst.length ? 'green' : 'neutral'} />
     <Arrow from={[236, 150]} to={[398, 150]} tone={anim ? 'gold' : 'neutral'} label={last || 'source → destination'} dashed={!anim} />
@@ -441,8 +441,8 @@ function SceneCpMv() {
       </g>}
     </g>}
     {anim?.op === 'rsync' && <Tag x={318} y={48} text="-P: progress · resumes" tone="gold" mono />}
-    {anim?.op === 'cp' && <Tag x={318} y={48} text={p(L('الأصل فضل مكانه', 'original stays'))} tone="green" />}
-    {anim?.op === 'mv' && <Tag x={318} y={48} text={p(L('المصدر بيفضى', 'source empties'))} tone="gold" />}
+    {anim?.op === 'cp' && <Tag x={318} y={48} text={p(L('بقي الأصل في مكانه', 'original stays'))} tone="green" />}
+    {anim?.op === 'mv' && <Tag x={318} y={48} text={p(L('يفرغ المصدر', 'source empties'))} tone="gold" />}
   </Scene>
 }
 
@@ -470,9 +470,9 @@ function SceneShutdown() {
   const halt = reboot => { setPhase('halting'); fadeLeds(() => { setPhase('off'); if (reboot) { later(() => setPhase('booting'), 900); later(() => setPhase('on'), 2300) } }) }
   const [warn, setWarn] = useState(null)
   const run = c => {
-    if (phase === 'halting' || phase === 'booting') { setWarn(L('استنى ثانية: السيرفر لسه بيقفل أو بيقوم', 'Wait a second: the server is still going down or booting')); return }
-    if (phase === 'off' && c !== 'power') { setCmd(c); setWarn(L('السيرفر مطفي، فمفيش terminal تكتب فيه أصلًا. دوس «شغّل تاني» الأول', 'The server is off, so there is no terminal to type in. Press power on first')); return }
-    if (c === '-c' && phase !== 'scheduled') { setCmd(c); setWarn(L('مفيش إطفاء متجدول دلوقتي، فـ -c ملهوش حاجة يلغيها. جرّب +10 الأول', 'Nothing is scheduled, so -c has nothing to cancel. Try +10 first')); return }
+    if (phase === 'halting' || phase === 'booting') { setWarn(L('انتظر لحظة: السيرفر ما زال يتوقّف أو يُقلع', 'Wait a second: the server is still going down or booting')); return }
+    if (phase === 'off' && c !== 'power') { setCmd(c); setWarn(L('السيرفر مُطفأ، فلا توجد terminal تكتب فيها أصلًا. اضغط «شغّل مجددًا» أولًا', 'The server is off, so there is no terminal to type in. Press power on first')); return }
+    if (c === '-c' && phase !== 'scheduled') { setCmd(c); setWarn(L('لا يوجد إطفاء مجدول الآن، فلا شيء يلغيه -c. جرّب +10 أولًا', 'Nothing is scheduled, so -c has nothing to cancel. Try +10 first')); return }
     setWarn(null)
     setCmd(c)
     if (c === '-h') { setMins(null); halt(false) }
@@ -490,19 +490,19 @@ function SceneShutdown() {
     if (phase === 'booting') return [{ t: 'reconnecting…', kind: 'out' }]
     return [{ t: 'ls -l', kind: 'cmd' }, { t: 'total 12', kind: 'out' }]
   }
-  const FLAG = { '-h': L('-h = halt: اطفي فعلًا. من غيرها بعض الأنظمة بتنزل لـ single user بس.', '-h = halt: really power off. Without it some systems only drop to single-user mode.'), '-r': L('-r = reboot. sudo reboot بيعمل نفس الحاجة، بس shutdown فيه وقت ورسالة.', '-r = reboot. sudo reboot does the same, but shutdown gives you time and a message.'), '+10': L('+10 = بعد 10 دقايق (أو وقت زي 17:00). الرسالة بتوصل لكل اللي داخلين.', '+10 = in 10 minutes (or a time like 17:00). The message reaches every logged-in user.'), '-c': L('-c بيلغي الإطفاء المجدول. Ctrl+C بيعمل نفس الحاجة لو لسه في نفس الـ terminal.', '-c cancels a scheduled shutdown. Ctrl+C does the same if you are still in that terminal.'), power: L('السيرفر بيقوم من الزرار أو الـ BMC، مش من الأمر.', 'The server comes back from the power button or BMC, not from a command.') }
+  const FLAG = { '-h': L('-h = halt: أطفئ فعلًا. دونها تنتقل بعض الأنظمة إلى single user فقط.', '-h = halt: really power off. Without it some systems only drop to single-user mode.'), '-r': L('-r = reboot. الأمر sudo reboot يفعل الشيء نفسه، لكن shutdown يتيح وقتًا ورسالة.', '-r = reboot. sudo reboot does the same, but shutdown gives you time and a message.'), '+10': L('+10 = بعد 10 دقائق (أو وقت مثل 17:00). تصل الرسالة إلى كل المتصلين.', '+10 = in 10 minutes (or a time like 17:00). The message reaches every logged-in user.'), '-c': L('-c يلغي الإطفاء المجدول. وCtrl+C يفعل الشيء نفسه إن كنت ما زلت في الـ terminal نفسها.', '-c cancels a scheduled shutdown. Ctrl+C does the same if you are still in that terminal.'), power: L('يُقلع السيرفر من الزر أو من الـ BMC، وليس من الأمر.', 'The server comes back from the power button or BMC, not from a command.') }
   const need = phase === 'off'
-  return <Scene title={p(L('shutdown: اطفي صح، وبلّغ الناس', 'shutdown: power off cleanly, and tell people'))} desc={p(L('الإطفاء محتاج sudo. اللمبات بتطفي واحدة واحدة، والرسالة بتظهر عند كل يوزر داخل.', 'Shutting down needs sudo. LEDs fade one by one and the broadcast appears on every logged-in terminal.'))}
+  return <Scene title={p(L('shutdown: أطفئ بالطريقة الصحيحة، وأبلغ المستخدمين', 'shutdown: power off cleanly, and tell people'))} desc={p(L('الإطفاء يحتاج sudo. تنطفئ المصابيح واحدًا تلو الآخر، وتظهر الرسالة لكل مستخدم متصل.', 'Shutting down needs sudo. LEDs fade one by one and the broadcast appears on every logged-in terminal.'))}
     controls={<>
       <Seg ariaLabel="shutdown command" value={cmd} onChange={run} items={[{ v: '-h', label: 'shutdown -h now' }, { v: '-r', label: 'shutdown -r now' }, { v: '+10', label: <span dir="ltr">shutdown -h +10 "Maintenance"</span> }, { v: '-c', label: 'shutdown -c' }]} />
-      {need && <Btn onClick={() => run('power')} kind="ok" isMono={false}>{p(L('⏻ شغّل تاني', '⏻ power on'))}</Btn>}
+      {need && <Btn onClick={() => run('power')} kind="ok" isMono={false}>{p(L('⏻ شغّل مجددًا', '⏻ power on'))}</Btn>}
     </>}
-    legend={<Note tone={warn ? 'warn' : cmd === '-c' ? 'ok' : cmd === '+10' ? 'gold' : cmd ? 'warn' : 'info'}>{warn ? <>{cmd && cmd !== 'power' && <>{p(FLAG[cmd])}<br /></>}<b>{p(warn)}</b></> : cmd ? p(FLAG[cmd]) : p(L('اختار أمر. كلها بتبدأ بـ sudo لأن الإطفاء صلاحية root.', 'Pick a command. All of them start with sudo because powering off is a root privilege.'))}</Note>}>
+    legend={<Note tone={warn ? 'warn' : cmd === '-c' ? 'ok' : cmd === '+10' ? 'gold' : cmd ? 'warn' : 'info'}>{warn ? <>{cmd && cmd !== 'power' && <>{p(FLAG[cmd])}<br /></>}<b>{p(warn)}</b></> : cmd ? p(FLAG[cmd]) : p(L('اختر أمرًا. كلها تبدأ بـ sudo لأن الإطفاء صلاحية root.', 'Pick a command. All of them start with sudo because powering off is a root privilege.'))}</Note>}>
     <g ref={srv}><Server x={60} y={56} w={120} h={160} state={srvState} label="testserv" /></g>
-    <Tag x={120} y={290} text={phase === 'off' ? p(L('مطفي', 'powered off')) : phase === 'halting' ? p(L('بيقفل البرامج…', 'closing programs…')) : phase === 'booting' ? p(L('بيقوم…', 'booting…')) : phase === 'scheduled' ? p(L('هيطفي بعد شوية', 'shutdown scheduled')) : p(L('شغّال', 'running'))} tone={phase === 'off' ? 'red' : phase === 'halting' || phase === 'booting' || phase === 'scheduled' ? 'gold' : 'green'} />
+    <Tag x={120} y={290} text={phase === 'off' ? p(L('مُطفأ', 'powered off')) : phase === 'halting' ? p(L('يغلق البرامج…', 'closing programs…')) : phase === 'booting' ? p(L('يُقلع…', 'booting…')) : phase === 'scheduled' ? p(L('سينطفئ بعد قليل', 'shutdown scheduled')) : p(L('يعمل', 'running'))} tone={phase === 'off' ? 'red' : phase === 'halting' || phase === 'booting' || phase === 'scheduled' ? 'gold' : 'green'} />
 
     <ClockFace x={320} y={110} r={34} h={17} m={mins != null ? 60 - mins * 6 : 0} running={phase === 'scheduled'} />
-    <Tag x={320} y={168} text={phase === 'scheduled' ? `${mins} min` : phase === 'cancelled' ? p(L('اتلغى', 'cancelled')) : cmd && cmd !== '+10' && cmd !== '-c' ? 'now' : '—'} tone={phase === 'scheduled' ? 'gold' : phase === 'cancelled' ? 'green' : 'neutral'} mono />
+    <Tag x={320} y={168} text={phase === 'scheduled' ? `${mins} min` : phase === 'cancelled' ? p(L('أُلغي', 'cancelled')) : cmd && cmd !== '+10' && cmd !== '-c' ? 'now' : '—'} tone={phase === 'scheduled' ? 'gold' : phase === 'cancelled' ? 'green' : 'neutral'} mono />
     {cmd && cmd !== 'power' && <Tag x={cmd === '+10' ? 345 : 320} y={cmd === '+10' ? 300 : 230} text={`sudo shutdown ${cmd === '+10' ? '-h +10 "Maintenance"' : cmd === '-c' ? '-c' : cmd + ' now'}`} tone="dark" mono size={11} />}
     {phase === 'scheduled' && <Arrow from={[362, 110]} to={[428, 110]} tone="gold" label="wall" />}
 
@@ -513,12 +513,12 @@ function SceneShutdown() {
 
 /* ───────────────────────── l-2-7  Runlevels / systemd targets ───────────────────────── */
 const RL = [
-  { n: 0, ar: 'مطفي (halt)', en: 'halt (power off)', sys: 'poweroff.target', tone: 'red' },
-  { n: 1, ar: 'single user: الأدمن بس (زي Safe Mode)', en: 'single user: admin only (like Safe Mode)', sys: 'rescue.target', tone: 'gold' },
+  { n: 0, ar: 'مُطفأ (halt)', en: 'halt (power off)', sys: 'poweroff.target', tone: 'red' },
+  { n: 1, ar: 'single user: المسؤول فقط (مثل Safe Mode)', en: 'single user: admin only (like Safe Mode)', sys: 'rescue.target', tone: 'gold' },
   { n: 2, ar: 'الوضع العادي في Ubuntu', en: 'normal mode on Ubuntu', sys: 'multi-user.target', tone: 'green' },
-  { n: 3, ar: 'في Ubuntu زي 2 بالظبط', en: 'same as 2 on Ubuntu', sys: 'multi-user.target', tone: 'green' },
-  { n: 4, ar: 'في Ubuntu زي 2 بالظبط', en: 'same as 2 on Ubuntu', sys: 'multi-user.target', tone: 'green' },
-  { n: 5, ar: 'زي 2 (في توزيعات تانية: GUI)', en: 'same as 2 (GUI on other distros)', sys: 'graphical.target', tone: 'green' },
+  { n: 3, ar: 'في Ubuntu مثل 2 تمامًا', en: 'same as 2 on Ubuntu', sys: 'multi-user.target', tone: 'green' },
+  { n: 4, ar: 'في Ubuntu مثل 2 تمامًا', en: 'same as 2 on Ubuntu', sys: 'multi-user.target', tone: 'green' },
+  { n: 5, ar: 'مثل 2 (في توزيعات أخرى: GUI)', en: 'same as 2 (GUI on other distros)', sys: 'graphical.target', tone: 'green' },
   { n: 6, ar: 'reboot', en: 'reboot', sys: 'reboot.target', tone: 'red' }
 ]
 const DIAL = { cx: 320, cy: 196, r: 118 }
@@ -537,17 +537,17 @@ function SceneRunlevels() {
     return () => tw.kill()
   }, [lvl])
   const srvState = lvl === 0 ? 'off' : lvl === 6 ? 'busy' : 'on'
-  return <Scene title={p(L('الـ runlevels: «وضع» النظام من 0 لـ 6', 'Runlevels: the system’s mode, 0 to 6'))} desc={p(L('لفّ المؤشر. Ubuntu بيشتغل عادي على 2؛ systemd النهاردة بيسمّيها targets.', 'Turn the dial. Ubuntu runs normally at 2; today systemd calls these targets.'))}
+  return <Scene title={p(L('الـ runlevels: «وضع» النظام من 0 إلى 6', 'Runlevels: the system’s mode, 0 to 6'))} desc={p(L('أدِر المؤشر. يعمل Ubuntu عادةً على 2؛ ويسمّيها systemd اليوم targets.', 'Turn the dial. Ubuntu runs normally at 2; today systemd calls these targets.'))}
     controls={<>
       <Seg ariaLabel="runlevel" value={lvl} onChange={setLvl} items={RL.map(r => ({ v: r.n, label: String(r.n) }))} />
       <Seg ariaLabel="naming" value={sys ? 'sys' : 'rl'} onChange={v => setSys(v === 'sys')} items={[{ v: 'rl', label: 'runlevel' }, { v: 'sys', label: 'systemd target' }]} />
     </>}
     legend={<Note tone={lvl === 0 || lvl === 6 ? 'bad' : lvl === 1 ? 'warn' : 'ok'}>
-      {lvl === 1 ? p(L('المدرّس جرّب telinit 1 فاتقفل اتصال SSH بتاعه، ولما رجع لـ 2 السيرفر علّق. لو مش قدام الجهاز، متلعبش في الـ runlevel.', 'The instructor ran telinit 1 and lost his SSH session; going back to 2 froze the box. If you are not at the console, don’t play with runlevels.'))
-        : lvl === 0 ? p(L('متستخدمش telinit 0 للإطفاء: shutdown -h now بيقفل البرامج صح الأول.', 'Don’t use telinit 0 to power off: shutdown -h now closes programs cleanly first.'))
+      {lvl === 1 ? p(L('جرّب المدرّس telinit 1 فانقطع اتصال SSH الخاص به، ولما عاد إلى 2 تجمّد السيرفر. إن لم تكن أمام الجهاز، فلا تعبث بالـ runlevel.', 'The instructor ran telinit 1 and lost his SSH session; going back to 2 froze the box. If you are not at the console, don’t play with runlevels.'))
+        : lvl === 0 ? p(L('لا تستخدم telinit 0 للإطفاء: الأمر shutdown -h now يغلق البرامج بشكل صحيح أولًا.', 'Don’t use telinit 0 to power off: shutdown -h now closes programs cleanly first.'))
           : lvl === 6 ? p(L('6 = reboot. الأمر الآمن: sudo shutdown -r now.', '6 = reboot. The safe command: sudo shutdown -r now.'))
-            : sys ? p(L(`systemctl get-default بيطبع الـ target اللي السيستم بيقوم عليه: ${cur.sys}. ده الاسم الحديث لـ runlevel ${lvl}.`, `systemctl get-default prints the target the system boots into: ${cur.sys}. That is the modern name for runlevel ${lvl}.`))
-              : p(L(`runlevel بيطبع «N ${lvl}»: N يعني مفيش وضع قبله، و ${lvl} هو الوضع الحالي. ${lvl === 2 ? 'ده العادي في Ubuntu.' : 'في Ubuntu ده زي 2 بالظبط.'}`, `runlevel prints "N ${lvl}": N = no previous level, ${lvl} = current. ${lvl === 2 ? 'That is the Ubuntu default.' : 'On Ubuntu it behaves exactly like 2.'}`))}
+            : sys ? p(L(`systemctl get-default يطبع الـ target الذي يُقلع عليه النظام: ${cur.sys}. وهذا الاسم الحديث لـ runlevel ${lvl}.`, `systemctl get-default prints the target the system boots into: ${cur.sys}. That is the modern name for runlevel ${lvl}.`))
+              : p(L(`runlevel يطبع «N ${lvl}»: N تعني عدم وجود وضع سابق، و${lvl} هو الوضع الحالي. ${lvl === 2 ? 'وهذا هو الوضع العادي في Ubuntu.' : 'وهذا في Ubuntu مثل 2 تمامًا.'}`, `runlevel prints "N ${lvl}": N = no previous level, ${lvl} = current. ${lvl === 2 ? 'That is the Ubuntu default.' : 'On Ubuntu it behaves exactly like 2.'}`))}
     </Note>}>
     <TermWin x={20} y={28} w={186} h={76} lines={[{ t: sys ? 'systemctl get-default' : 'runlevel', kind: 'cmd' }, { t: sys ? cur.sys : `N ${lvl}`, kind: 'ok' }]} cursor={false} />
     {/* dial */}
@@ -562,21 +562,21 @@ function SceneRunlevels() {
     <Tag x={DIAL.cx} y={DIAL.cy + 72} text={sys ? cur.sys : `runlevel ${lvl}${lvl === 2 ? ' · Ubuntu default' : ''}`} tone={sys ? 'blue' : 'neutral'} mono />
     {/* server reacts */}
     <Server x={512} y={70} w={90} h={120} state={srvState} label="testserv" leds={3} bays={2} />
-    {lvl === 1 && <Tag x={557} y={40} text={p(L('SSH اتقطع', 'SSH dropped')) } tone="red" />}
+    {lvl === 1 && <Tag x={557} y={40} text={p(L('انقطع SSH', 'SSH dropped')) } tone="red" />}
     {lvl === 0 && <Tag x={557} y={40} text="telinit 0 ≠ shutdown" tone="red" mono size={11} />}
-    {lvl === 6 && <Tag x={557} y={40} text={p(L('بيعمل restart', 'rebooting'))} tone="gold" />}
+    {lvl === 6 && <Tag x={557} y={40} text={p(L('يعيد التشغيل', 'rebooting'))} tone="gold" />}
   </Scene>
 }
 
 /* ───────────────────────── l-2-8  sudo · su · /etc/sudoers ───────────────────────── */
 const SUDO_EX = {
-  su: L('su test1: بتبدّل لليوزر test1 بباسورد test1 نفسه', 'su test1: switch to user test1 with test1’s own password'),
-  me: L('رجعت تشتغل باليوزر بتاعك ahmed', 'Back to your own user, ahmed'),
-  exit: L('exit: بيقفل جلسة test1 ويرجعك لـ ahmed', 'exit: closes the test1 session and returns you to ahmed'),
-  exit0: L('انت أصلًا ahmed. exit هنا هيقفل الـ terminal نفسه', 'You are already ahmed. exit here would close the terminal itself'),
-  add: L('usermod -aG sudo test1: الـ -a يعني ضيف، والـ -G يعني للجروب. test1 محتاج يعمل logout وlogin علشان تشتغل', 'usermod -aG sudo test1: -a = append, -G = to the group. test1 must log out and in for it to apply'),
-  del: L('deluser test1 sudo: بيشيل test1 من جروب sudo بس، اليوزر نفسه بيفضل موجود', 'deluser test1 sudo: removes test1 from group sudo only; the user stays'),
-  visudo: L('sudo visudo: بيفتح /etc/sudoers بأمان', 'sudo visudo: opens /etc/sudoers safely')
+  su: L('su test1: تنتقل إلى المستخدم test1 بكلمة مرور test1 نفسه', 'su test1: switch to user test1 with test1’s own password'),
+  me: L('عدت للعمل بمستخدمك ahmed', 'Back to your own user, ahmed'),
+  exit: L('exit: يغلق جلسة test1 ويعيدك إلى ahmed', 'exit: closes the test1 session and returns you to ahmed'),
+  exit0: L('أنت ahmed أصلًا. الأمر exit هنا سيغلق الـ terminal نفسها', 'You are already ahmed. exit here would close the terminal itself'),
+  add: L('usermod -aG sudo test1: الخيار -a يعني أضِف، و-G يعني إلى المجموعة. يحتاج test1 إلى logout ثم login كي تسري', 'usermod -aG sudo test1: -a = append, -G = to the group. test1 must log out and in for it to apply'),
+  del: L('deluser test1 sudo: يزيل test1 من مجموعة sudo فقط، ويبقى المستخدم نفسه موجودًا', 'deluser test1 sudo: removes test1 from group sudo only; the user stays'),
+  visudo: L('sudo visudo: يفتح /etc/sudoers بأمان', 'sudo visudo: opens /etc/sudoers safely')
 }
 function SceneSudoers() {
   const { p } = useT()
@@ -599,7 +599,7 @@ function SceneSudoers() {
   useEffect(() => { if (!allowed) shake(lock.current) }, [allowed, active])
   const from = active === 'ahmed' ? [AH[0] + 24, AH[1]] : [T1[0] + 24, T1[1]]
   const to = [470, 228]
-  return <Scene title={p(L('مين يقدر يستخدم sudo؟ جروب sudo وملف sudoers', 'Who may use sudo? The sudo group and /etc/sudoers'))} desc={p(L('sudo بيشتغل لأن يوزرك جوّه جروب sudo، وسطر في /etc/sudoers بيدّي الجروب ده كل حاجة.', 'sudo works because your user sits inside group sudo, and one line in /etc/sudoers grants that group everything.'))}
+  return <Scene title={p(L('من يستطيع استخدام sudo؟ مجموعة sudo وملف sudoers', 'Who may use sudo? The sudo group and /etc/sudoers'))} desc={p(L('يعمل sudo لأن مستخدمك داخل مجموعة sudo، وسطر في /etc/sudoers يمنح هذه المجموعة كل الصلاحيات.', 'sudo works because your user sits inside group sudo, and one line in /etc/sudoers grants that group everything.'))}
     controls={<>
       <Seg ariaLabel="active user" value={active} onChange={v => { setActive(v); setLastAct(v === 'test1' ? 'su' : 'me') }} items={[{ v: 'ahmed', label: 'ahmed' }, { v: 'test1', label: 'su test1' }]} />
       <Btn onClick={() => { setLastAct(active === 'ahmed' ? 'exit0' : 'exit'); setActive('ahmed') }} title="back to your user">exit</Btn>
@@ -608,16 +608,16 @@ function SceneSudoers() {
     </>}
     legend={<Note tone={visudo ? 'ok' : allowed ? 'ok' : 'bad'}>
       {SUDO_EX[lastAct] && <><b>{p(SUDO_EX[lastAct])}</b><br /></>}
-      {visudo ? p(L('visudo بيتأكد إن الملف سليم قبل ما يحفظ. متفتحش /etc/sudoers بـ nano أبدًا: غلطة واحدة ممكن تقفلك برّا السيستم.', 'visudo validates the file before saving. Never open /etc/sudoers with nano: one typo can lock you out.'))
-        : !allowed ? p(L('test1 is not in the sudoers file. This incident will be reported. — su بيخلّيك test1 بباسورد test1، لكن الصلاحية بتيجي من الجروب مش من اليوزر.', 'test1 is not in the sudoers file. This incident will be reported. — su makes you test1 with test1’s password, but privilege comes from the group, not the user.'))
-          : active === 'test1' ? p(L('test1 بقى عضو في sudo فالبوابة فتحت. افتكر least privilege: ادّي كل يوزر اللي شغله محتاجه بس.', 'test1 is now in sudo, so the gate opens. Remember least privilege: give each user only what the job needs.'))
-            : p(L('ahmed جوّه الجروب: السطر %sudo ALL=(ALL:ALL) ALL هو اللي بيفتح البوابة. والطريف إنك محتاج sudo علشان تقرا الملف ده أصلًا.', 'ahmed is inside the group: the line %sudo ALL=(ALL:ALL) ALL opens the gate. Ironically you need sudo just to read that file.'))}
+      {visudo ? p(L('يتحقّق visudo من سلامة الملف قبل الحفظ. لا تفتح /etc/sudoers بـ nano أبدًا: خطأ واحد قد يمنعك من دخول النظام.', 'visudo validates the file before saving. Never open /etc/sudoers with nano: one typo can lock you out.'))
+        : !allowed ? p(L('test1 is not in the sudoers file. This incident will be reported. — الأمر su يجعلك test1 بكلمة مرور test1، لكن الصلاحية تأتي من المجموعة لا من المستخدم.', 'test1 is not in the sudoers file. This incident will be reported. — su makes you test1 with test1’s password, but privilege comes from the group, not the user.'))
+          : active === 'test1' ? p(L('أصبح test1 عضوًا في sudo ففُتحت البوابة. تذكّر least privilege: امنح كل مستخدم ما يحتاجه عمله فقط.', 'test1 is now in sudo, so the gate opens. Remember least privilege: give each user only what the job needs.'))
+            : p(L('ahmed داخل المجموعة: السطر %sudo ALL=(ALL:ALL) ALL هو الذي يفتح البوابة. والطريف أنك تحتاج sudo لقراءة هذا الملف أصلًا.', 'ahmed is inside the group: the line %sudo ALL=(ALL:ALL) ALL opens the gate. Ironically you need sudo just to read that file.'))}
     </Note>}>
     <circle cx={RING.x} cy={RING.y} r={RING.r} fill="var(--accent-soft)" opacity=".5" stroke={C.green} strokeWidth="2" strokeDasharray="7 5" data-draw="" />
     <Tag x={RING.x} y={54} text="group: sudo" tone="green" mono />
     <Person x={AH[0]} y={AH[1]} name="ahmed" active={active === 'ahmed'} />
     <g ref={t1}><Person x={T1[0]} y={T1[1]} name="test1" active={active === 'test1'} /></g>
-    {!member && <Tag x={320} y={42} text={p(L('برّه الجروب', 'outside the group'))} tone="neutral" size={11} />}
+    {!member && <Tag x={320} y={42} text={p(L('خارج المجموعة', 'outside the group'))} tone="neutral" size={11} />}
 
     <Link key={`${active}${member}`} from={from} to={to} kind="plain" color={allowed ? 'gold' : 'red'} packets={allowed ? 1 : 0} dashed={!allowed} />
     {!allowed && <><Packet key={active + from.join()} from={from} to={to} ok={false} stopAt={0.8} /><Tag x={330} y={200} text="not in the sudoers file" tone="red" mono /></>}
@@ -636,14 +636,14 @@ const PAGES = {
   cat: { title: 'man cat', foot: 'Manual page cat(1)  (press q to quit)', lines: [
     { t: 'CAT(1)                 User Commands', k: 'h' }, { t: 'NAME', k: 's' }, { t: '    cat - concatenate files and print on standard output' }, { t: 'SYNOPSIS', k: 's' }, { t: '    cat [OPTION]... [FILE]...' }, { t: 'DESCRIPTION', k: 's' },
     { t: '    -A, --show-all         show all characters', o: '-A' }, { t: '    -n, --number           number all output lines', o: '-n' }, { t: '    -s, --squeeze-blank    squeeze repeated empty lines', o: '-s' }],
-    opts: { '-A': L('اعرض الرموز الخفية (tab، نهاية السطر)', 'show hidden characters (tabs, line ends)'), '-n': L('رقّم كل سطر', 'number every output line'), '-s': L('اضغط السطور الفاضية المتكررة', 'squeeze repeated blank lines') } },
+    opts: { '-A': L('اعرض الرموز الخفية (tab، نهاية السطر)', 'show hidden characters (tabs, line ends)'), '-n': L('رقّم كل سطر', 'number every output line'), '-s': L('ادمج الأسطر الفارغة المتكررة', 'squeeze repeated blank lines') } },
   df: { title: 'man df', foot: 'Manual page df(1)  (press q to quit)', lines: [
     { t: 'DF(1)                  User Commands', k: 'h' }, { t: 'NAME', k: 's' }, { t: '    df - report file system disk space usage' }, { t: 'SYNOPSIS', k: 's' }, { t: '    df [OPTION]... [FILE]...' }, { t: 'DESCRIPTION', k: 's' },
     { t: '    -h, --human-readable   sizes like 1K 234M 2G', o: '-h' }, { t: '    -T, --print-type       print file system type', o: '-T' }, { t: '    -a, --all              include pseudo file systems', o: '-a' }],
-    opts: { '-h': L('أرقام مفهومة: GB وMB بدل bytes طويلة', 'human-readable: GB and MB instead of long byte counts'), '-T': L('اعرض نوع الـ file system (ext4…)', 'show the file system type (ext4…)'), '-a': L('اعرض حتى الأنظمة الوهمية', 'include pseudo file systems') } },
+    opts: { '-h': L('أرقام مقروءة: GB وMB بدلًا من bytes طويلة', 'human-readable: GB and MB instead of long byte counts'), '-T': L('اعرض نوع الـ file system (ext4…)', 'show the file system type (ext4…)'), '-a': L('اعرض حتى الأنظمة الوهمية', 'include pseudo file systems') } },
   help: { title: 'cat --help', foot: '$ ', lines: [
     { t: 'Usage: cat [OPTION]... [FILE]...', k: 'h' }, { t: 'Concatenate FILE(s) to standard output.' }, { t: '' }, { t: '  -A, --show-all         equivalent to -vET', o: '-A' }, { t: '  -n, --number           number all output lines', o: '-n' }, { t: '  -s, --squeeze-blank    suppress repeated empty output lines', o: '-s' }, { t: '      --help             display this help and exit', o: '--help' }, { t: '' }, { t: "Try 'cat --help' for more information.", k: 'm' }],
-    opts: { '-A': L('اعرض الرموز الخفية', 'show hidden characters'), '-n': L('رقّم كل سطر', 'number every line'), '-s': L('اضغط السطور الفاضية', 'squeeze blank lines'), '--help': L('ملخص سريع من غير ما تفتح man. rsync بيقبل -help بشرطة واحدة.', 'a quick summary without opening man. rsync accepts -help with one dash.') } }
+    opts: { '-A': L('اعرض الرموز الخفية', 'show hidden characters'), '-n': L('رقّم كل سطر', 'number every line'), '-s': L('ادمج الأسطر الفارغة', 'squeeze blank lines'), '--help': L('ملخص سريع دون فتح man. يقبل rsync الخيار -help بشرطة واحدة.', 'a quick summary without opening man. rsync accepts -help with one dash.') } }
 }
 function SceneMan() {
   const { p } = useT()
@@ -660,7 +660,7 @@ function SceneMan() {
   }, [page, closed])
   const open = v => { setPage(v); setHl(null); setClosed(false) }
   const quit = () => { setPress(n => n + 1); setTimeout(() => setClosed(true), 180) }
-  return <Scene title={p(L('مش لازم تحفظ: اعرف تدوّر', 'You don’t memorise, you look it up'))} desc={p(L('man بيفتح الكتالوج (q للخروج)، و--help بيدّيك ملخص سريع. مرّر على الخيار علشان تعرف معناه.', 'man opens the manual (q quits), --help gives a quick summary. Hover an option to see what it means.'))}
+  return <Scene title={p(L('لا يلزم الحفظ: تعلّم كيف تبحث', 'You don’t memorise, you look it up'))} desc={p(L('man يفتح الدليل (q للخروج)، و--help يعطيك ملخصًا سريعًا. مرّر المؤشر على الخيار لتعرف معناه.', 'man opens the manual (q quits), --help gives a quick summary. Hover an option to see what it means.'))}
     controls={<>
       <Seg ariaLabel="page" value={page} onChange={open} items={[{ v: 'cat', label: 'man cat' }, { v: 'df', label: 'man df' }, { v: 'help', label: 'cat --help' }]} />
       <span className="muted" style={{ fontSize: 'var(--fs-xs)' }}>{p(L('الخيارات:', 'options:'))}</span>
@@ -669,11 +669,11 @@ function SceneMan() {
     </>}
     legend={<Note tone={hl ? 'gold' : closed ? 'info' : 'ok'}>
       {hl ? <><code style={mono}>{hl}</code> — {p(pg.opts[hl])}</>
-        : closed ? p(L('قفلت الصفحة بـ q ورجعت للـ prompt. man بيستخدم less من جوّه: Page Up/Down للتنقّل.', 'You quit with q and are back at the prompt. man uses less under the hood: Page Up/Down to move.'))
-          : page === 'help' ? p(L('--help بيختلف من برنامج للتاني: cat محتاج شرطتين، rsync بيقبل -help، ولو غلطت cat نفسه بيقولك جرّب cat --help.', '--help varies: cat needs two dashes, rsync accepts -help, and on a bad option cat itself tells you to try cat --help.'))
-            : p(L('كل صفحة man فيها NAME (بيعمل إيه)، SYNOPSIS (شكل الأمر)، DESCRIPTION (الخيارات واحدة واحدة). man rsync فيه أمثلة جاهزة كمان.', 'Every man page has NAME (what it does), SYNOPSIS (the command shape) and DESCRIPTION (options one by one). man rsync even has ready examples.'))}
+        : closed ? p(L('أغلقت الصفحة بـ q وعدت إلى الـ prompt. يستخدم man الأداة less داخليًا: Page Up/Down للتنقّل.', 'You quit with q and are back at the prompt. man uses less under the hood: Page Up/Down to move.'))
+          : page === 'help' ? p(L('--help يختلف من برنامج لآخر: cat يحتاج إلى شرطتين، وrsync يقبل -help، وإذا أخطأت فإن cat نفسه يقترح عليك cat --help.', '--help varies: cat needs two dashes, rsync accepts -help, and on a bad option cat itself tells you to try cat --help.'))
+            : p(L('كل صفحة man تحتوي على NAME (ماذا يفعل)، وSYNOPSIS (صيغة الأمر)، وDESCRIPTION (الخيارات واحدًا تلو الآخر). وفي man rsync أمثلة جاهزة أيضًا.', 'Every man page has NAME (what it does), SYNOPSIS (the command shape) and DESCRIPTION (options one by one). man rsync even has ready examples.'))}
     </Note>}>
-    <TermWin x={20} y={28} w={410} h={250} title={closed ? 'ahmed@testserv' : pg.title} lines={closed ? [{ t: page === 'help' ? 'cat --help' : `man ${page}`, kind: 'cmd' }, { t: p(L('(الصفحة اتقفلت)', '(page closed)')), kind: 'out' }] : []} cursor={closed} fontSize={11} />
+    <TermWin x={20} y={28} w={410} h={250} title={closed ? 'ahmed@testserv' : pg.title} lines={closed ? [{ t: page === 'help' ? 'cat --help' : `man ${page}`, kind: 'cmd' }, { t: p(L('(أُغلقت الصفحة)', '(page closed)')), kind: 'out' }] : []} cursor={closed} fontSize={11} />
     {!closed && <g ref={body} fontFamily="var(--mono)" fontSize="10.5" style={{ direction: 'ltr' }}>
       {pg.lines.map((l, i) => { const on = l.o && l.o === hl; const fill = on ? '#e3c64a' : l.k === 's' ? '#e9efec' : l.k === 'h' || l.k === 'm' ? '#cdd6d1' : '#8fbcae'; return <g key={i}>
         {on && <rect x={28} y={48 + i * 15} width={394} height={15} rx={3} fill="#e3c64a" opacity=".16" />}

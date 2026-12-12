@@ -25,10 +25,10 @@ const SCHEMA = {
   }
 }
 
-const SYSTEM = `You turn ONE video-lecture transcript into an interactive lesson for an onboarding hub used by an Egyptian engineer.
+const SYSTEM = `You turn ONE video-lecture transcript into an interactive lesson for an onboarding hub used by an Arabic-speaking engineer.
 The transcript has [m:ss] time markers. Output only the JSON the schema asks for.
 
-- "ar": short Egyptian-Arabic lesson title (2–6 words; English tech terms allowed). "sectionAr": the section title in Egyptian Arabic.
+- "ar": short Modern Standard Arabic (فصحى) lesson title (2–6 words; English tech terms allowed). "sectionAr": the section title in Modern Standard Arabic.
 - "learn": 3–5 "you will learn" lines per language.
 - "chapters" = stops. Make one stop for every topic shift in the video, in order, covering EVERY point the instructor makes (not a 15% summary). Typical: 1 stop per 2–4 minutes, at least 2 for any lecture longer than 3 minutes.
   - "at": the m:ss marker where that topic starts (copy from the transcript markers).
@@ -39,7 +39,7 @@ The transcript has [m:ss] time markers. Output only the JSON the schema asks for
   - "check": one quick multiple-choice question on that stop (2–4 options; "a" = index of the right one; "why" one line). Practical, not trivia.
 - "summary": 3–5 items per language (short). "points": 3–5 takeaways (≤ 8 words each). "cmds": all commands of the lesson.
 - "quiz": 1–2 harder questions for the end-of-section quiz ("o" = plain option strings).
-Arabic rules: simple Egyptian Arabic. Never a long sentence that mixes Arabic with several English terms; keep each English term in its own item with its own short meaning. Start Arabic lines with an Arabic word, not an English term or a path. Put commands in backticks inside text.
+Arabic rules: clear, simple Modern Standard Arabic (العربية الفصحى), never dialect. Never a long sentence that mixes Arabic with several English terms; keep each English term in its own item with its own short meaning. Start Arabic lines with an Arabic word, not an English term or a path. Put commands in backticks inside text.
 Add a short modern note in "tip" when the video is clearly outdated (old versions, deprecated tools).
 Use only what the transcript says, fix obvious speech-to-text errors in commands, never include passwords/tokens.`
 

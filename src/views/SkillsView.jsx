@@ -12,14 +12,14 @@ import { useLabs } from './LabView.jsx'
 import { useGisLabs } from './GisView.jsx'
 
 export const LEVEL = {
-  strong: { cls: 'ok', ar: 'قوي', en: 'Strong' },
+  strong: { cls: 'ok', ar: 'قوية', en: 'Strong' },
   mid: { cls: 'info', ar: 'متوسط', en: 'Getting there' },
-  weak: { cls: 'bad', ar: 'ضعيف', en: 'Weak' },
-  none: { cls: '', ar: 'لسه مبدأتش', en: 'Not started' },
+  weak: { cls: 'bad', ar: 'ضعيفة', en: 'Weak' },
+  none: { cls: '', ar: 'لم تبدأ بعد', en: 'Not started' },
 }
 const NEXT = {
-  lesson: { icon: 'lesson', ar: 'كمّل الدروس', en: 'Continue lessons' },
-  quiz: { icon: 'quiz', ar: 'حل الأسئلة', en: 'Take the quiz' },
+  lesson: { icon: 'lesson', ar: 'تابع الدروس', en: 'Continue lessons' },
+  quiz: { icon: 'quiz', ar: 'حُلّ الأسئلة', en: 'Take the quiz' },
   lab: { icon: 'terminal', ar: 'افتح الـ Lab', en: 'Open the lab' },
   gis: { icon: 'map', ar: 'افتح GIS Lab', en: 'Open GIS lab' },
 }
@@ -50,16 +50,16 @@ export default function SkillsView({ data, store }) {
   const weak = weakest(skills), top = strongest(skills), coming = comingSkills(data)
   const avg = skills.length ? Math.round(skills.reduce((a, s) => a + s.score, 0) / skills.length) : 0
   return <Reveal className="view">
-    <FeatureHero art="review" icon="dashboard" eyebrow={p({ ar: 'خريطة المهارات', en: 'Skills map' })} title={p({ ar: 'إنت قوي في إيه، ومحتاج تشتغل على إيه', en: 'Where you are strong, and what needs work' })}
-      lead={p({ ar: 'كل مهارة بتتحسب من الدروس اللي خلصتها، نتيجة الأسئلة، والـ Lab.', en: 'Each skill is scored from finished lessons, quiz results and the lab.' })} badge={avg + '%'}>
-      {weak?.next && <LiquidButton color="lime" icon="play" label={p({ ar: 'اشتغل على أضعف مهارة', en: 'Work on the weakest skill' })} href={weak.next.href} />}
+    <FeatureHero art="review" icon="dashboard" eyebrow={p({ ar: 'خريطة المهارات', en: 'Skills map' })} title={p({ ar: 'فيمَ أنت قوي، وعلامَ تحتاج إلى العمل', en: 'Where you are strong, and what needs work' })}
+      lead={p({ ar: 'تُحسب كل مهارة من الدروس التي أنهيتها، ونتائج الأسئلة، والـ Lab.', en: 'Each skill is scored from finished lessons, quiz results and the lab.' })} badge={avg + '%'}>
+      {weak?.next && <LiquidButton color="lime" icon="play" label={p({ ar: 'اعمل على أضعف مهارة', en: 'Work on the weakest skill' })} href={weak.next.href} />}
     </FeatureHero>
     <div className="sk-grid">
       <div className="card sk-radar">
         <Chart option={skillRadar(skills, { tokens, lang })} height={360} ariaLabel="skills radar" />
         <div className="sk-callouts">
           {top && <span className="sk-call ok"><Icon name="trophy" size={18} /><span><small>{p({ ar: 'أقوى مهارة', en: 'Strongest' })}</small><b>{p(top.title)}</b></span><b className="num">{top.score}%</b></span>}
-          {weak && <span className="sk-call bad"><Icon name="flag" size={18} /><span><small>{p({ ar: 'محتاجة شغل', en: 'Needs work' })}</small><b>{p(weak.title)}</b></span><b className="num">{weak.score}%</b></span>}
+          {weak && <span className="sk-call bad"><Icon name="flag" size={18} /><span><small>{p({ ar: 'تحتاج إلى عمل', en: 'Needs work' })}</small><b>{p(weak.title)}</b></span><b className="num">{weak.score}%</b></span>}
         </div>
       </div>
       <div className="sk-list">
@@ -76,7 +76,7 @@ export default function SkillsView({ data, store }) {
       </div>
     </div>
     {coming.length > 0 && <div className="card sk-coming">
-      <b>{p({ ar: 'مهارات جاية مع باقي الكورسات', en: 'Skills coming with the next courses' })}</b>
+      <b>{p({ ar: 'مهارات قادمة مع بقية الكورسات', en: 'Skills coming with the next courses' })}</b>
       <div className="sk-chips">{coming.map((c, i) => <span key={i} className="chip sm"><Icon name="lock" size={12} />{p(c)}</span>)}</div>
     </div>}
   </Reveal>

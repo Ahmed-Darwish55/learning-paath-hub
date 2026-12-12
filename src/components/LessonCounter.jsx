@@ -155,13 +155,13 @@ export default function LessonCounter({ lessons, index, label, onGo, sec }) {
   }) // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div ref={root} className={'lc' + (open ? ' is-open' : '')} role="group" aria-label={label}>
-    <button type="button" className="lc-nav prev" onClick={e => move(-1, e)} disabled={index <= 0} aria-label={p({ ar: 'الدرس اللي قبله', en: 'Previous lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
-    <button ref={pillRef} type="button" className={'lc-pill' + (mounted ? ' away' : '')} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close(true) : show())} title={p({ ar: 'اختار درس بالرقم', en: 'Pick a lesson by number' })}>
+    <button type="button" className="lc-nav prev" onClick={e => move(-1, e)} disabled={index <= 0} aria-label={p({ ar: 'الدرس السابق', en: 'Previous lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
+    <button ref={pillRef} type="button" className={'lc-pill' + (mounted ? ' away' : '')} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close(true) : show())} title={p({ ar: 'اختر درسًا بالرقم', en: 'Pick a lesson by number' })}>
       <PillFace index={index} n={n} label={label} sec={sec} />
     </button>
-    <button type="button" className="lc-nav next" onClick={e => move(1, e)} disabled={index >= n - 1} aria-label={p({ ar: 'الدرس اللي بعده', en: 'Next lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
-    {mounted && <div ref={panel} className="lc-pop" role="dialog" aria-label={p({ ar: 'اختار الدرس', en: 'Pick a lesson' })}>
-      <button type="button" className="lc-pop-head" aria-expanded="true" onClick={() => close(true)} title={p({ ar: 'اقفل', en: 'Close' })}><PillFace index={index} n={n} label={label} sec={sec} /><i className="lc-x" aria-hidden="true"><Icon name="close" size={14} /></i></button>
+    <button type="button" className="lc-nav next" onClick={e => move(1, e)} disabled={index >= n - 1} aria-label={p({ ar: 'الدرس التالي', en: 'Next lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
+    {mounted && <div ref={panel} className="lc-pop" role="dialog" aria-label={p({ ar: 'اختر الدرس', en: 'Pick a lesson' })}>
+      <button type="button" className="lc-pop-head" aria-expanded="true" onClick={() => close(true)} title={p({ ar: 'أغلق', en: 'Close' })}><PillFace index={index} n={n} label={label} sec={sec} /><i className="lc-x" aria-hidden="true"><Icon name="close" size={14} /></i></button>
       <div className="lc-pop-body"><Panel lessons={lessons} index={index} label={label} onGo={onGo} close={close} sec={sec} /></div>
     </div>}
   </div>
