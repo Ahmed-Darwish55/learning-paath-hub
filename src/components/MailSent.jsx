@@ -81,14 +81,14 @@ export default function MailSent({ email, onBack, onResend }) {
         </svg>
       </div>
 
-      <div className="lk-h ms-h ms-in"><b>{p({ ar: 'الرسالة في الطريق لبريدك', en: 'Your mail is on its way' })}</b><small>{p({ ar: 'آخر خطوة: أكّد إيميلك علشان القفل يفتح.', en: 'Last step: confirm your email to unlock.' })}</small></div>
+      <div className="lk-h ms-h ms-in"><b>{p({ ar: 'الرسالة في طريقها إلى بريدك', en: 'Your mail is on its way' })}</b><small>{p({ ar: 'الخطوة الأخيرة: أكّد بريدك الإلكتروني كي يُفتح القفل.', en: 'Last step: confirm your email to unlock.' })}</small></div>
 
-      <div className="ms-to ms-in"><Icon name="envelope" size={16} /><bdi dir="ltr">{email}</bdi><button type="button" onClick={onBack}>{p({ ar: 'غيّره', en: 'Change' })}</button></div>
+      <div className="ms-to ms-in"><Icon name="envelope" size={16} /><bdi dir="ltr">{email}</bdi><button type="button" onClick={onBack}>{p({ ar: 'تغيير', en: 'Change' })}</button></div>
 
       <ol className="ms-steps ms-in">
         <li><i>1</i><span>{p({ ar: 'افتح بريدك', en: 'Open your inbox' })}</span></li>
-        <li><i>2</i><span>{p({ ar: 'دوس على زر التأكيد', en: 'Press the confirm button' })}</span></li>
-        <li><i>3</i><span>{p({ ar: 'هترجع هنا والقفل مفتوح', en: 'You land back here, unlocked' })}</span></li>
+        <li><i>2</i><span>{p({ ar: 'اضغط زر التأكيد', en: 'Press the confirm button' })}</span></li>
+        <li><i>3</i><span>{p({ ar: 'ستعود إلى هنا والقفل مفتوح', en: 'You land back here, unlocked' })}</span></li>
       </ol>
 
       <div className="ms-open ms-in">
@@ -98,13 +98,13 @@ export default function MailSent({ email, onBack, onResend }) {
       </div>
 
       <div className="ms-foot ms-in">
-        <span className="ms-wait"><i /><i /><i />{p({ ar: 'مستنيين تأكيدك', en: 'Waiting for you to confirm' })}</span>
+        <span className="ms-wait"><i /><i /><i />{p({ ar: 'بانتظار تأكيدك', en: 'Waiting for you to confirm' })}</span>
         <button type="button" className="ms-again" disabled={left > 0 || state === 'sending'} onClick={again}>
-          {left > 0 ? <><svg className="ms-ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" /><circle cx="10" cy="10" r="8" style={{ strokeDashoffset: 50.3 * (1 - left / WAIT) }} /></svg>{state === 'sent' ? p({ ar: 'اتبعتت تاني', en: 'Sent again' }) : p({ ar: 'ابعتها تاني', en: 'Resend' })} <span className="num">{left}</span></>
-            : state === 'sending' ? p({ ar: 'بنبعت…', en: 'Sending…' }) : <><Icon name="reply" size={14} />{p({ ar: 'ابعتها تاني', en: 'Resend' })}</>}
+          {left > 0 ? <><svg className="ms-ring" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" /><circle cx="10" cy="10" r="8" style={{ strokeDashoffset: 50.3 * (1 - left / WAIT) }} /></svg>{state === 'sent' ? p({ ar: 'أُرسلت مرة أخرى', en: 'Sent again' }) : p({ ar: 'أرسلها مرة أخرى', en: 'Resend' })} <span className="num">{left}</span></>
+            : state === 'sending' ? p({ ar: 'جارٍ الإرسال…', en: 'Sending…' }) : <><Icon name="reply" size={14} />{p({ ar: 'أرسلها مرة أخرى', en: 'Resend' })}</>}
         </button>
       </div>
-      <small className={'ms-note ms-in' + (state === 'error' ? ' bad' : '')}>{state === 'error' ? (err || p({ ar: 'ماقدرناش نبعت. جرّب بعد شوية.', en: 'Could not send. Try again shortly.' })) : p({ ar: 'مش لاقيها؟ بص في Spam. الرسالة اسمها "Confirm Your Signup".', en: 'Can’t find it? Check Spam. The subject is “Confirm Your Signup”.' })}</small>
+      <small className={'ms-note ms-in' + (state === 'error' ? ' bad' : '')}>{state === 'error' ? (err || p({ ar: 'تعذّر الإرسال. حاول بعد قليل.', en: 'Could not send. Try again shortly.' })) : p({ ar: 'لم تجدها؟ تحقّق من مجلد Spam. عنوان الرسالة "Confirm Your Signup".', en: 'Can’t find it? Check Spam. The subject is “Confirm Your Signup”.' })}</small>
     </section>
   </div>
 }

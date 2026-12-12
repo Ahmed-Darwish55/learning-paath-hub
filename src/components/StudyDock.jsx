@@ -30,16 +30,16 @@ function SheetBody({ url, lessonKey }) {
   const { close } = useJelly()
   const steps = [
     { ar: 'افتح الدرس وشغّل الفيديو.', en: 'Open the lecture and play it.' },
-    { ar: 'دوس على زرار الشاشة الكاملة.', en: 'Tap full screen.' },
-    { ar: 'اسحب لفوق للـ Home: الفيديو هيفضل عايم.', en: 'Swipe up to Home: the video keeps floating.' },
-    { ar: 'ارجع هنا واقرا الملخص وانت بتتفرج.', en: 'Come back here and read along.' }
+    { ar: 'اضغط زر ملء الشاشة.', en: 'Tap full screen.' },
+    { ar: 'اسحب لأعلى إلى الـ Home: سيبقى الفيديو عائمًا.', en: 'Swipe up to Home: the video keeps floating.' },
+    { ar: 'عد إلى هنا واقرأ الملخص أثناء المشاهدة.', en: 'Come back here and read along.' }
   ]
   return <div className="sd-sheet">
     <PipArt />
-    <b className="sd-title">{p({ ar: 'الفيديو والملخص مع بعض', en: 'Video and summary together' })}</b>
+    <b className="sd-title">{p({ ar: 'الفيديو والملخص معًا', en: 'Video and summary together' })}</b>
     <ol className="sd-steps">{steps.map((s, i) => <li key={i}><span className="sd-k num">{i + 1}</span><span>{p(s)}</span></li>)}</ol>
     <button type="button" className="btn primary sd-go" onClick={() => { close(); startMobile(url, lessonKey) }}><Icon name="play" size={18} />{p({ ar: 'افتح الدرس على Udemy', en: 'Open the lecture on Udemy' })}</button>
-    <small className="muted sd-note">{p({ ar: 'لو تطبيق Udemy متسطّب، اللينك هيفتح فيه.', en: 'If the Udemy app is installed, the link opens in it.' })}</small>
+    <small className="muted sd-note">{p({ ar: 'إذا كان تطبيق Udemy مثبّتًا، فسيُفتح الرابط فيه.', en: 'If the Udemy app is installed, the link opens in it.' })}</small>
   </div>
 }
 
@@ -69,10 +69,10 @@ export function StudyDock({ lessonKey, title, minutes, done, onDone }) {
   const hide = after => { if (reduce() || !ref.current) { after(); return } gsap.to(ref.current, { y: 60, scaleX: 0.5, opacity: 0, duration: 0.35, ease: 'back.in(1.6)', onComplete: after }) }
   return <div ref={ref} className="study-dock glass-3" role="status" aria-live="polite">
     <span className="sd-ring" style={{ '--r': ratio }} aria-hidden="true"><Icon name="play" size={14} /></span>
-    <span className="sd-txt"><b>{p({ ar: 'بتتفرج دلوقتي', en: 'Now watching' })}</b><small className="num" dir="ltr">{mmss(el)} / {minutes}:00</small></span>
-    <a className="ibtn round" href={s.url} target="_blank" rel="noopener" aria-label={p({ ar: 'ارجع للفيديو', en: 'Back to video' })} title={p({ ar: 'ارجع للفيديو', en: 'Back to video' })}><Icon name="external" size={17} /></a>
-    {!done && <button type="button" className="btn sm primary" onClick={() => hide(() => { onDone(); endMobile() })}><Icon name="check" size={15} />{p({ ar: 'خلصته', en: 'Done' })}</button>}
-    <button type="button" className="ibtn round" aria-label={p({ ar: 'اقفل', en: 'Close' })} onClick={() => hide(endMobile)}><Icon name="close" size={16} /></button>
+    <span className="sd-txt"><b>{p({ ar: 'تشاهد الآن', en: 'Now watching' })}</b><small className="num" dir="ltr">{mmss(el)} / {minutes}:00</small></span>
+    <a className="ibtn round" href={s.url} target="_blank" rel="noopener" aria-label={p({ ar: 'عد إلى الفيديو', en: 'Back to video' })} title={p({ ar: 'عد إلى الفيديو', en: 'Back to video' })}><Icon name="external" size={17} /></a>
+    {!done && <button type="button" className="btn sm primary" onClick={() => hide(() => { onDone(); endMobile() })}><Icon name="check" size={15} />{p({ ar: 'أنهيته', en: 'Done' })}</button>}
+    <button type="button" className="ibtn round" aria-label={p({ ar: 'أغلق', en: 'Close' })} onClick={() => hide(endMobile)}><Icon name="close" size={16} /></button>
     <span className="sr-only">{title}</span>
   </div>
 }

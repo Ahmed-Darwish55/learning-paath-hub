@@ -72,7 +72,7 @@ export default function App() {
         const here = location.hash.replace(/^#/, '')
         if (where && where !== '#' + here && (!here || here === 'home' || here === 'account')) {
           location.hash = where
-          toast(lang === 'ar' ? 'كمّلنا من آخر مكان كنت فيه' : 'Back to where you left off')
+          toast(lang === 'ar' ? 'تابعنا من آخر مكان كنت فيه' : 'Back to where you left off')
         }
       }
       store.absorb(remote, uid)
@@ -140,7 +140,7 @@ export default function App() {
       <ImportDock store={store} route={route} />
       <Buddy data={full} route={route} />
       {WRONG_LINK && <a className="wrong-link" href={OFFICIAL} role="alert">
-        <b>{lang === 'ar' ? 'ده رابط تجريبي: مفيش حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>
+        <b>{lang === 'ar' ? 'هذا رابط تجريبي: لا توجد حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>
         <span>{lang === 'ar' ? 'افتح الرابط الرسمي ←' : 'Open the official link →'}</span>
       </a>}
       {acct.user && MODE === 'cloud' && <IdleGuard minutes={store.state.idle || 30} signedAt={acct.user.signedAt} />}

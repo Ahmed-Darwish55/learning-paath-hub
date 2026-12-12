@@ -17,22 +17,22 @@ export default function ToolsFab({ isActive }) {
   const groups = [
     { id: 'study', title: p({ ar: 'مذاكرة', en: 'Study' }), items: [
       { v: 'plan', ic: 'calendar', label: p({ ar: 'الجدول', en: 'Planner' }), d: p({ ar: 'مواعيد المذاكرة والتنبيهات', en: 'Study times and reminders' }) },
-      { v: 'notes', ic: 'edit', label: p({ ar: 'ملاحظاتي', en: 'My notes' }), d: p({ ar: 'كل اللي كتبته في الدروس', en: 'Everything you wrote in lessons' }) },
-      { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقايق', en: '5-min review' }), d: p({ ar: 'كروت سريعة تثبّت المعلومة', en: 'Quick cards that make it stick' }) },
-      { v: 'rootfs', ic: 'folder', label: p({ ar: 'فولدرات Linux', en: 'Linux folders' }), d: p({ ar: 'شجرة الـ root وشرح كل فولدر', en: 'The root tree, every folder explained' }) },
+      { v: 'notes', ic: 'edit', label: p({ ar: 'ملاحظاتي', en: 'My notes' }), d: p({ ar: 'كل ما كتبته في الدروس', en: 'Everything you wrote in lessons' }) },
+      { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقائق', en: '5-min review' }), d: p({ ar: 'بطاقات سريعة تثبّت المعلومة', en: 'Quick cards that make it stick' }) },
+      { v: 'rootfs', ic: 'folder', label: p({ ar: 'مجلدات Linux', en: 'Linux folders' }), d: p({ ar: 'شجرة الـ root وشرح كل مجلد', en: 'The root tree, every folder explained' }) },
       { v: 'glossary', ic: 'glossary', label: p({ ar: 'القاموس', en: 'Glossary' }), d: p({ ar: 'معنى كل مصطلح', en: 'What every term means' }) },
     ] },
     { id: 'practice', title: p({ ar: 'تطبيق', en: 'Practice' }), items: [
       { v: 'lab', ic: 'terminal', label: 'Linux Lab', d: p({ ar: 'جرّب الأوامر على terminal', en: 'Try commands in a terminal' }) },
       { v: 'gis', ic: 'map', label: 'GIS Lab', d: p({ ar: 'تمارين SQL و PostGIS', en: 'SQL and PostGIS exercises' }) },
-      { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), d: p({ ar: 'حوّل أي كورس لملخص', en: 'Turn any course into a summary' }) },
+      { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), d: p({ ar: 'حوّل أي كورس إلى ملخص', en: 'Turn any course into a summary' }) },
     ] },
     { id: 'track', title: p({ ar: 'متابعة', en: 'Track' }), items: [
-      { v: 'path', ic: 'path', label: p({ ar: 'المسار', en: 'Path' }), d: p({ ar: 'الخطوات السبعة كلها', en: 'All seven steps' }) },
-      { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), d: p({ ar: 'إيه اللي اتقنته وإيه لسه', en: 'What you know, what is left' }) },
+      { v: 'path', ic: 'path', label: p({ ar: 'المسار', en: 'Path' }), d: p({ ar: 'الخطوات السبع كاملة', en: 'All seven steps' }) },
+      { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), d: p({ ar: 'ما أتقنته وما بقي', en: 'What you know, what is left' }) },
       { v: 'report', ic: 'report', label: p({ ar: 'التقرير', en: 'Report' }), d: p({ ar: 'تقدّمك بالأرقام', en: 'Your progress in numbers' }) },
-      { v: 'team', ic: 'group', label: mgr ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), d: mgr ? p({ ar: 'تابع الفريق والتسليمات', en: 'Follow the team and hand-ins' }) : p({ ar: 'زمايلك في نفس المسار', en: 'Colleagues on the same path' }) },
-      { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), d: p({ ar: 'بتتفتح لما تخلّص', en: 'Unlocks when you finish' }) },
+      { v: 'team', ic: 'group', label: mgr ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), d: mgr ? p({ ar: 'تابع الفريق والتسليمات', en: 'Follow the team and hand-ins' }) : p({ ar: 'زملاؤك في المسار نفسه', en: 'Colleagues on the same path' }) },
+      { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), d: p({ ar: 'تُفتح عند الإنهاء', en: 'Unlocks when you finish' }) },
     ] },
   ]
   /* magnet: when the pointer comes near, the button leans toward it (and its icon a little further), then springs back */
@@ -62,7 +62,7 @@ export default function ToolsFab({ isActive }) {
     trigger={({ ref, props, toggle, open }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" title={t('sb.tools')} className={'tf-fab' + (here ? ' here' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <Icon name="toolbox" size={24} />
     </button>}>
-    <header className="tf-head"><span className="tf-head-ic"><Icon name="toolbox" size={18} /></span><span className="stack" style={{ gap: 0 }}><b>{t('sb.tools')}</b><small>{p({ ar: 'كل اللي تحتاجه في مكان واحد', en: 'Everything you need in one place' })}</small></span><TfClose label={p({ ar: 'اقفل', en: 'Close' })} /></header>
+    <header className="tf-head"><span className="tf-head-ic"><Icon name="toolbox" size={18} /></span><span className="stack" style={{ gap: 0 }}><b>{t('sb.tools')}</b><small>{p({ ar: 'كل ما تحتاجه في مكان واحد', en: 'Everything you need in one place' })}</small></span><TfClose label={p({ ar: 'أغلق', en: 'Close' })} /></header>
     {groups.map(g => <section key={g.id} className={'tf-group g-' + g.id}>
       <h3 className="tf-gt">{g.title}</h3>
       <div className="tf-grid">

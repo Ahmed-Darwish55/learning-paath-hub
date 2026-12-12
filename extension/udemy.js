@@ -4,7 +4,7 @@
   if (window.__lhPill) return
   window.__lhPill = true
   const T = {
-    send: 'ابعت الكورس للمنصة', sub: 'Learning Hub · ضغطة واحدة', open: 'بنفتح المنصة…', reading: 'بنقرا المحاضرات', done: 'وصل للمنصة', again: 'ابعته تاني', err: 'حصلت مشكلة، جرّب تاني', cached: 'اتبعت قبل كده · ابعته تاني'
+    send: 'أرسل الكورس إلى المنصة', sub: 'Learning Hub · بضغطة واحدة', open: 'جارٍ فتح المنصة…', reading: 'جارٍ قراءة المحاضرات', done: 'وصل إلى المنصة', again: 'أرسله مرة أخرى', err: 'حدثت مشكلة، حاول مرة أخرى', cached: 'أُرسل من قبل · أرسله مرة أخرى'
   }
   const host = document.createElement('div')
   host.id = 'lh-pill-host'

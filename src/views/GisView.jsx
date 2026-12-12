@@ -94,7 +94,7 @@ function GisCard({ lab, state, p }) {
     <h3>{p(lab.title)}</h3>
     <p className="muted">{p(lab.story)}</p>
     <div className="gis-thumb" aria-hidden><TownMap mini /></div>
-    <span className="row lab-meta"><span className="chip sm"><Icon name="clock" size={13} />{lab.minutes} {p({ ar: 'دقيقة', en: 'min' })}</span><span className="chip sm">{lab.tasks.length} {p({ ar: 'مهام', en: 'tasks' })}</span>{pr.ratio === 1 && <span className="chip sm ok"><Icon name="check" size={13} />{p({ ar: 'خلصت', en: 'Done' })}</span>}</span>
+    <span className="row lab-meta"><span className="chip sm"><Icon name="clock" size={13} />{lab.minutes} {p({ ar: 'دقيقة', en: 'min' })}</span><span className="chip sm">{lab.tasks.length} {p({ ar: 'مهام', en: 'tasks' })}</span>{pr.ratio === 1 && <span className="chip sm ok"><Icon name="check" size={13} />{p({ ar: 'منجزة', en: 'Done' })}</span>}</span>
   </a>
 }
 
@@ -103,16 +103,16 @@ function GisList({ labs, store }) {
   const total = labs.reduce((a, l) => a + l.tasks.length, 0), done = labs.reduce((a, l) => a + labProgress(l, store.state).n, 0)
   const next = labs.find(l => labProgress(l, store.state).ratio < 1) || labs[0]
   return <Reveal className="view">
-    <FeatureHero art="lab" icon="map" eyebrow="GIS Lab" title={p({ ar: 'اسأل الخريطة بـ SQL، وشوف الإجابة عليها', en: 'Ask the map in SQL and watch it answer' })}
-      lead={p({ ar: 'مدينة صغيرة فيها أحياء وطرق ومدارس ومستشفيات. اكتب استعلام PostGIS، والنتيجة تنوّر على الخريطة.', en: 'A small town with districts, roads, schools and hospitals. Write a PostGIS query and the result lights up on the map.' })}
+    <FeatureHero art="lab" icon="map" eyebrow="GIS Lab" title={p({ ar: 'اسأل الخريطة بـ SQL، وشاهد الإجابة عليها', en: 'Ask the map in SQL and watch it answer' })}
+      lead={p({ ar: 'مدينة صغيرة فيها أحياء وطرق ومدارس ومستشفيات. اكتب استعلام PostGIS، فتُضيء النتيجة على الخريطة.', en: 'A small town with districts, roads, schools and hospitals. Write a PostGIS query and the result lights up on the map.' })}
       badge={`${done}/${total}`}>
       {next && <LiquidButton color="lime" icon="play" label={p({ ar: 'ابدأ ', en: 'Start ' }) + p(next.title).split(':')[0]} href={'#gis-' + next.id} />}
     </FeatureHero>
     <div className="lab-explain">
-      <span><b>{p({ ar: 'بيحصل إيه؟', en: 'How it works' })}</b></span>
+      <span><b>{p({ ar: 'ماذا يحدث؟', en: 'How it works' })}</b></span>
       <span><i className="ldot lime" />{p({ ar: 'تكتب SELECT بدوال ST_.', en: 'Write a SELECT with ST_ functions.' })}</span>
-      <span><i className="ldot sky" />{p({ ar: 'النتيجة تظهر في جدول وعلى الخريطة.', en: 'Results show in a table and on the map.' })}</span>
-      <span><i className="ldot violet" />{p({ ar: 'المهمة تتعلّم لوحدها لما الإجابة تبقى صح.', en: 'The task ticks itself when the answer is right.' })}</span>
+      <span><i className="ldot sky" />{p({ ar: 'تظهر النتيجة في جدول وعلى الخريطة.', en: 'Results show in a table and on the map.' })}</span>
+      <span><i className="ldot violet" />{p({ ar: 'تُحدَّد المهمة كمنجزة تلقائيًا عندما تصبح الإجابة صحيحة.', en: 'The task ticks itself when the answer is right.' })}</span>
     </div>
     <div className="grid lab-grid">{labs.map(l => <GisCard key={l.id} lab={l} state={store.state} p={p} />)}</div>
   </Reveal>
@@ -146,7 +146,7 @@ function GisRoom({ lab, labs, store }) {
       store.labDone(lab.id, t.id)
       const el = taskRefs.current[t.id]
       if (el && !reduce()) { gsap.fromTo(el.querySelector('.lab-fill'), { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: 'power3.inOut' }); gsap.fromTo(el, { scale: 1 }, { scale: 1.035, duration: 0.18, yoyo: true, repeat: 1, ease: 'power2.out' }); droplets(el, 'var(--lime)', 4) }
-      toast(p({ ar: 'تمام! ', en: 'Nice! ' }) + p(t.title))
+      toast(p({ ar: 'أحسنت! ', en: 'Nice! ' }) + p(t.title))
     }, i * 350))
     if (newly.length && lab.tasks.every(t => doneMap[t.id] || newly.includes(t))) setTimeout(() => setCelebrate(true), 900 + newly.length * 350)
   }
@@ -169,7 +169,7 @@ function GisRoom({ lab, labs, store }) {
         <div ref={mapCard} className="card gis-map">
           <div className="gis-bar">
             <div className="gis-layers" role="group" aria-label="layers">{LAYERS.map(l => <button key={l.id} type="button" className={'gis-layer tone-' + l.tone + (layers[l.id] === false ? ' off' : '')} aria-pressed={layers[l.id] !== false} onClick={() => setLayers(s => ({ ...s, [l.id]: s[l.id] === false }))}><i />{p(l)}</button>)}</div>
-            <span className="gis-xy" dir="ltr">{probe ? `x ${probe[0]} · y ${probe[1]}` : p({ ar: 'حرّك الماوس للإحداثيات', en: 'Hover for coordinates' })}</span>
+            <span className="gis-xy" dir="ltr">{probe ? `x ${probe[0]} · y ${probe[1]}` : p({ ar: 'حرّك الفأرة لرؤية الإحداثيات', en: 'Hover for coordinates' })}</span>
           </div>
           <TownMap result={res} layers={layers} onProbe={setProbe} />
         </div>
@@ -177,14 +177,14 @@ function GisRoom({ lab, labs, store }) {
           <div className="gis-sql-head"><span className="lab-live"><i />SQL</span><span className="muted gis-tip">{p({ ar: 'Ctrl + Enter للتشغيل', en: 'Ctrl + Enter to run' })}</span></div>
           <textarea ref={ta} dir="ltr" className="gis-ta" value={sql} onChange={e => setSql(e.target.value)} onKeyDown={onKey} spellCheck={false} autoCapitalize="off" autoCorrect="off" rows={Math.min(9, Math.max(4, sql.split('\n').length + 1))} aria-label="SQL" />
           <div className="gis-snips" dir="ltr">{SNIPS.map(s => <button key={s} type="button" onClick={() => insert(s)}>{s}</button>)}</div>
-          <div className="row gis-run"><LiquidButton color="lime" icon="play" label={p({ ar: 'شغّل الاستعلام', en: 'Run query' })} onAction={run} revert={600} doneLabel={p({ ar: 'اتنفّذ', en: 'Ran' })} />
+          <div className="row gis-run"><LiquidButton color="lime" icon="play" label={p({ ar: 'شغّل الاستعلام', en: 'Run query' })} onAction={run} revert={600} doneLabel={p({ ar: 'نُفّذ', en: 'Ran' })} />
             {res && <span className="chip sm ok" dir="ltr">{res.rows.length} rows · {res.ms} ms</span>}</div>
           <div ref={out} className="gis-out" aria-live="polite">
             {err && <div className="gis-err" dir="ltr"><Icon name="alert" size={16} /><span>{err}</span></div>}
             {res && (res.rows.length ? <div className="gis-table-wrap" dir="ltr"><table className="gis-table" key={runs}>
               <thead><tr>{res.cols.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
               <tbody>{res.rows.slice(0, 40).map((r, i) => <tr key={i} style={{ animationDelay: Math.min(i, 12) * 30 + 'ms' }}>{r.values.map((v, j) => <td key={j} className={isGeom(v) ? 'g' : typeof v === 'number' ? 'n' : ''}>{fmt(v)}</td>)}</tr>)}</tbody>
-            </table></div> : <p className="muted gis-none">{p({ ar: 'الاستعلام اشتغل، بس مفيش صفوف.', en: 'The query ran, but returned no rows.' })}</p>)}
+            </table></div> : <p className="muted gis-none">{p({ ar: 'نُفّذ الاستعلام، لكن لا توجد صفوف.', en: 'The query ran, but returned no rows.' })}</p>)}
           </div>
         </div>
       </div>
@@ -196,12 +196,12 @@ function GisRoom({ lab, labs, store }) {
               <i className="lab-fill" aria-hidden style={ok ? { transform: 'scaleX(1)' } : undefined} />
               <span className="lab-n">{ok ? <Icon name="check" size={14} /> : i + 1}</span>
               <span className="lab-t"><b>{p(t.title)}</b>
-                {hints[t.id] ? <><code className="lab-hint" dir="ltr">{t.hint.split('\n').map((h, j) => <span key={j}>{h}</span>)}</code><button type="button" className="lab-hint-btn" onClick={() => { setSql(t.hint); ta.current?.focus() }}><Icon name="copy" size={13} />{p({ ar: 'حطّه في المحرر', en: 'Put it in the editor' })}</button></>
+                {hints[t.id] ? <><code className="lab-hint" dir="ltr">{t.hint.split('\n').map((h, j) => <span key={j}>{h}</span>)}</code><button type="button" className="lab-hint-btn" onClick={() => { setSql(t.hint); ta.current?.focus() }}><Icon name="copy" size={13} />{p({ ar: 'ضعه في المحرر', en: 'Put it in the editor' })}</button></>
                   : !ok && <button type="button" className="lab-hint-btn" onClick={() => setHints(h => ({ ...h, [t.id]: true }))}><Icon name="bulb" size={13} />{p({ ar: 'تلميح', en: 'Hint' })}</button>}
               </span>
             </li> })}
           </ol>
-          <div className="row lab-foot"><LiquidButton size="sm" color="danger" icon="undo" hold={900} label={p({ ar: 'ابدأ من الأول (اضغط مطوّل)', en: 'Start over (hold)' })} doneLabel={p({ ar: 'اتعمل', en: 'Reset' })} onAction={reset} revert={1400} /></div>
+          <div className="row lab-foot"><LiquidButton size="sm" color="danger" icon="undo" hold={900} label={p({ ar: 'ابدأ من جديد (اضغط مطوّلًا)', en: 'Start over (hold)' })} doneLabel={p({ ar: 'مُنجزة', en: 'Reset' })} onAction={reset} revert={1400} /></div>
         </div>
         <div className="card gis-schema">
           <b>{p({ ar: 'الجداول', en: 'Tables' })}</b>
@@ -209,7 +209,7 @@ function GisRoom({ lab, labs, store }) {
             <span className="gis-tn">{name}<small>{t.rows.length} rows · {t.geom}</small></span>
             <span className="gis-cols">{t.cols.map(c => <code key={c} className={c === 'geom' ? 'g' : ''}>{c}</code>)}</span>
           </button>)}
-          <p className="muted gis-note">{p({ ar: 'الإحداثيات بالمتر. دوس على جدول عشان تشوف بياناته.', en: 'Coordinates are in metres. Click a table to see its data.' })}</p>
+          <p className="muted gis-note">{p({ ar: 'الإحداثيات بالمتر. اضغط على جدول لرؤية بياناته.', en: 'Coordinates are in metres. Click a table to see its data.' })}</p>
         </div>
       </aside>
     </div>

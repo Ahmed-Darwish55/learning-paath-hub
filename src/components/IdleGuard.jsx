@@ -77,11 +77,11 @@ export default function IdleGuard({ minutes = 30, signedAt = 0 }) {
         <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r={R} className="idle-track" /><circle cx="40" cy="40" r={R} className="idle-arc" strokeDasharray={C} strokeDashoffset={C * (1 - left / WARN)} transform="rotate(-90 40 40)" /></svg>
         <b className="num">{left}</b>
       </div>
-      <h2 id="idle-t" className="h2">{p({ ar: 'لسه موجود؟', en: 'Still there?' })}</h2>
-      <p className="muted">{p({ ar: 'بقالك شوية مش بتستخدم المنصة. هنقفل الحساب علشان الأمان.', en: 'You have been away for a while. We will lock your account to keep it safe.' })}</p>
+      <h2 id="idle-t" className="h2">{p({ ar: 'هل ما زلت هنا؟', en: 'Still there?' })}</h2>
+      <p className="muted">{p({ ar: 'لم تستخدم المنصة منذ مدة. سيتم إغلاق الجلسة حفاظًا على أمان حسابك.', en: 'You have been away for a while. We will lock your account to keep it safe.' })}</p>
       <div className="idle-acts">
-        <button type="button" className="btn primary" autoFocus onClick={stay}><Icon name="check" size={16} />{p({ ar: 'أنا هنا، كمّل', en: 'I am here, continue' })}</button>
-        <button type="button" className="btn ghost" onClick={() => signOut()}><Icon name="shutdown" size={16} />{p({ ar: 'خروج', en: 'Sign out' })}</button>
+        <button type="button" className="btn primary" autoFocus onClick={stay}><Icon name="check" size={16} />{p({ ar: 'أنا هنا، تابع', en: 'I am here, continue' })}</button>
+        <button type="button" className="btn ghost" onClick={() => signOut()}><Icon name="shutdown" size={16} />{p({ ar: 'تسجيل الخروج', en: 'Sign out' })}</button>
       </div>
       <small className="muted">{p({ ar: 'تقدّمك محفوظ في حسابك.', en: 'Your progress is saved to your account.' })}</small>
     </div>

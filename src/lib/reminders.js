@@ -55,8 +55,8 @@ export function useReminders(plan, deadline, lang) {
         const lead = s.start.getTime() - (plan.lead || 10) * 60000 - now
         const start = s.start.getTime() - now
         const end = s.end.getTime() - now
-        if (plan.notify && lead > 0) timers.push(setTimeout(() => notify(lang === 'ar' ? `المذاكرة كمان ${plan.lead} دقايق` : `Study in ${plan.lead} minutes`, lang === 'ar' ? 'جهّز نفسك. الدرس الجاي مستنيك في الـ Hub.' : 'Get ready. Your next lesson is waiting in the hub.', { tag: 'lead-' + s.id }), lead))
-        if (start > 0) timers.push(setTimeout(() => { setLive(s); if (plan.notify) notify(lang === 'ar' ? 'يلا نبدأ المذاكرة' : 'Time to study', lang === 'ar' ? `جلسة ${s.min} دقيقة بتبدأ دلوقتي.` : `A ${s.min}-minute session starts now.`, { tag: 'start-' + s.id }) }, start))
+        if (plan.notify && lead > 0) timers.push(setTimeout(() => notify(lang === 'ar' ? `المذاكرة بعد ${plan.lead} دقائق` : `Study in ${plan.lead} minutes`, lang === 'ar' ? 'جهّز نفسك. الدرس التالي بانتظارك في الـ Hub.' : 'Get ready. Your next lesson is waiting in the hub.', { tag: 'lead-' + s.id }), lead))
+        if (start > 0) timers.push(setTimeout(() => { setLive(s); if (plan.notify) notify(lang === 'ar' ? 'هيا نبدأ المذاكرة' : 'Time to study', lang === 'ar' ? `جلسة مدتها ${s.min} دقيقة تبدأ الآن.` : `A ${s.min}-minute session starts now.`, { tag: 'start-' + s.id }) }, start))
         if (end > 0) timers.push(setTimeout(() => setLive(null), end))
       }
     }

@@ -13,7 +13,7 @@
       "en": "Search lessons"
     },
     "noResults": {
-      "ar": "مفيش درس بالاسم ده",
+      "ar": "لا يوجد درس بهذا الاسم",
       "en": "No lesson matches"
     },
     "journey": {
@@ -25,15 +25,15 @@
       "en": "TOOLS"
     },
     "back": {
-      "ar": "رجوع للرحلة",
+      "ar": "العودة إلى الرحلة",
       "en": "Back to journey"
     },
     "continue": {
-      "ar": "كمّل الدرس الجاي",
+      "ar": "تابع الدرس التالي",
       "en": "Continue next lesson"
     },
     "allDone": {
-      "ar": "خلّصت الكورس كله",
+      "ar": "أنهيت الكورس كاملًا",
       "en": "Course complete"
     },
     "night": {
@@ -45,11 +45,11 @@
       "en": "العربية"
     },
     "expand": {
-      "ar": "وسّع",
+      "ar": "توسيع",
       "en": "Expand"
     },
     "collapse": {
-      "ar": "صغّر",
+      "ar": "تصغير",
       "en": "Collapse"
     },
     "courses": {
@@ -96,11 +96,11 @@
     }
   },
   "daysLeft": {
-    "ar": "يوم فاضل",
+    "ar": "يوم متبقٍ",
     "en": "days left"
   },
   "deadline": {
-    "ar": "آخر ميعاد",
+    "ar": "الموعد النهائي",
     "en": "Deadline"
   },
   "overall": {
@@ -108,15 +108,15 @@
     "en": "Overall progress"
   },
   "today": {
-    "ar": "خطة النهاردة",
+    "ar": "خطة اليوم",
     "en": "Today’s plan"
   },
   "todayHint": {
-    "ar": "الدروس الجاية بالترتيب. خلّص دول النهاردة.",
+    "ar": "الدروس التالية بالترتيب. أنجزها اليوم.",
     "en": "Your next lessons in order. Finish these today."
   },
   "resume": {
-    "ar": "كمّل من آخر درس",
+    "ar": "تابع من آخر درس",
     "en": "Resume last lesson"
   },
   "streak": {
@@ -124,11 +124,11 @@
     "en": "day streak"
   },
   "lessonsDone": {
-    "ar": "درس خلصان",
+    "ar": "درس مكتمل",
     "en": "lessons done"
   },
   "quizAvg": {
-    "ar": "متوسط الأسئلة",
+    "ar": "متوسط درجات الأسئلة",
     "en": "Quiz average"
   },
   "minutes": {
@@ -164,11 +164,11 @@
     "en": "Ready"
   },
   "markDone": {
-    "ar": "خلصت الدرس",
+    "ar": "أنهيت الدرس",
     "en": "Mark as done"
   },
   "done": {
-    "ar": "خلصان",
+    "ar": "مكتمل",
     "en": "Done"
   },
   "summary": {
@@ -184,11 +184,11 @@
     "en": "Commands"
   },
   "story": {
-    "ar": "من تجربة المدرّس",
+    "ar": "من خبرة المدرّس",
     "en": "From the instructor’s experience"
   },
   "work": {
-    "ar": "في الشغل النهاردة",
+    "ar": "في العمل اليوم",
     "en": "Today at work"
   },
   "tryIt": {
@@ -196,7 +196,7 @@
     "en": "Try it yourself"
   },
   "visual": {
-    "ar": "بالرسم",
+    "ar": "بالرسم التوضيحي",
     "en": "Visual"
   },
   "notes": {
@@ -204,7 +204,7 @@
     "en": "My notes"
   },
   "notesHint": {
-    "ar": "اكتب أي حاجة عايز تفتكرها. بتتحفظ لوحدها على جهازك.",
+    "ar": "اكتب أي شيء تريد تذكّره. يُحفظ تلقائيًا على جهازك.",
     "en": "Anything to remember. Saved automatically on this device."
   },
   "prev": {
@@ -220,7 +220,7 @@
     "en": "Quiz"
   },
   "quizIntro": {
-    "ar": "أسئلة الـ Review اللي في الكورس نفسه، مترجمة ومشروحة.",
+    "ar": "أسئلة الـ Review الموجودة في الكورس نفسه، مترجمة ومشروحة.",
     "en": "The course’s own review questions, explained."
   },
   "score": {
@@ -232,7 +232,7 @@
     "en": "Retry"
   },
   "best": {
-    "ar": "أحسن نتيجة",
+    "ar": "أفضل نتيجة",
     "en": "Best"
   },
   "section": {
@@ -248,11 +248,11 @@
     "en": "Copy"
   },
   "copied": {
-    "ar": "اتنسخ",
+    "ar": "نُسخ",
     "en": "Copied"
   },
   "clipboardReady": {
-    "ar": "اتنسخ في الـ clipboard",
+    "ar": "نُسخ إلى الـ clipboard",
     "en": "Clipboard ready"
   },
   "matches": {
@@ -264,23 +264,23 @@
     "en": "Slide to confirm hand-in"
   },
   "releaseToConfirm": {
-    "ar": "سيب عشان تأكد",
+    "ar": "أفلِت للتأكيد",
     "en": "Release to confirm"
   },
   "handedIn": {
-    "ar": "اتأكد التسليم",
+    "ar": "تأكّد التسليم",
     "en": "Hand-in confirmed"
   },
   "holdToReset": {
-    "ar": "دوس مطوّل عشان تمسح",
+    "ar": "اضغط مطوّلًا للحذف",
     "en": "Hold to reset"
   },
   "resetDone": {
-    "ar": "اتمسح",
+    "ar": "حُذف",
     "en": "Reset"
   },
   "lessonDone": {
-    "ar": "خلصان",
+    "ar": "مكتمل",
     "en": "Done"
   },
   "share": {
@@ -288,15 +288,15 @@
     "en": "Share"
   },
   "close": {
-    "ar": "اقفل",
+    "ar": "أغلق",
     "en": "Close"
   },
   "copyLink": {
-    "ar": "انسخ لينك الدرس",
+    "ar": "انسخ رابط الدرس",
     "en": "Copy lesson link"
   },
   "linkCopied": {
-    "ar": "اللينك اتنسخ",
+    "ar": "نُسخ الرابط",
     "en": "Link copied"
   },
   "solar": {
@@ -308,11 +308,11 @@
     "en": "Lunar"
   },
   "danger": {
-    "ar": "خطر: فكّر قبل ما تنفذه",
+    "ar": "خطر: فكّر قبل تنفيذه",
     "en": "Dangerous: think before running"
   },
   "search": {
-    "ar": "ابحث بالعربي أو بالإنجليزي",
+    "ar": "ابحث بالعربية أو بالإنجليزية",
     "en": "Search in Arabic or English"
   },
   "terms": {
@@ -324,7 +324,7 @@
     "en": "Command sheet"
   },
   "noResults": {
-    "ar": "مفيش نتايج",
+    "ar": "لا توجد نتائج",
     "en": "No results"
   },
   "envCard": {
@@ -332,11 +332,11 @@
     "en": "Environment card"
   },
   "envCardHint": {
-    "ar": "املاها من السيرفر الحقيقي. الأمر اللي تحت كل خانة بيجيبلك المعلومة.",
+    "ar": "املأها من السيرفر الحقيقي. الأمر الموجود أسفل كل خانة يجلب لك المعلومة.",
     "en": "Fill from the real server. The command under each field fetches it."
   },
   "secretWarn": {
-    "ar": "شكلها فيها باسورد أو token أو key. شيلها قبل التسليم.",
+    "ar": "يبدو أنها تحتوي على كلمة مرور أو token أو key. احذفها قبل التسليم.",
     "en": "Looks like a password, token or key. Remove it before submitting."
   },
   "preview": {
@@ -348,7 +348,7 @@
     "en": "Progress report"
   },
   "reportHint": {
-    "ar": "تقرير جاهز تنسخه وتبعته أو ترفعه. بيتعمل من تقدّمك وملاحظاتك.",
+    "ar": "تقرير جاهز تنسخه وترسله أو ترفعه. يُنشأ من تقدّمك وملاحظاتك.",
     "en": "A ready report built from your progress and notes. Copy and share it."
   },
   "theme": {
@@ -372,7 +372,7 @@
     "en": "Export progress"
   },
   "exportHint": {
-    "ar": "انسخ النص ده واحفظه. تقدر ترجّعه على أي جهاز.",
+    "ar": "انسخ هذا النص واحفظه. يمكنك استرجاعه على أي جهاز.",
     "en": "Copy and keep this text. Restore it on any device."
   },
   "import": {
@@ -384,23 +384,23 @@
     "en": "Import"
   },
   "imported": {
-    "ar": "اترجع التقدّم",
+    "ar": "استُرجع التقدّم",
     "en": "Progress restored"
   },
   "badJson": {
-    "ar": "النص ده مش ملف تقدّم صحيح",
+    "ar": "هذا النص ليس ملف تقدّم صالحًا",
     "en": "That is not valid progress data"
   },
   "reset": {
-    "ar": "امسح كل التقدّم",
+    "ar": "احذف كل التقدّم",
     "en": "Reset all progress"
   },
   "resetSure": {
-    "ar": "متأكد؟ مش هينفع ترجّعه إلا لو عامل تصدير.",
+    "ar": "هل أنت متأكد؟ لا يمكن التراجع إلا إذا كنت قد صدّرت نسخة.",
     "en": "Sure? Can’t be undone unless you exported."
   },
   "yes": {
-    "ar": "أيوه امسح",
+    "ar": "نعم، احذف",
     "en": "Yes, reset"
   },
   "cancel": {
@@ -408,7 +408,7 @@
     "en": "Cancel"
   },
   "storageOff": {
-    "ar": "المتصفح هنا مش بيحفظ. استخدم «تصدير التقدّم» علشان متضيعش شغلك.",
+    "ar": "هذا المتصفح لا يحفظ البيانات. استخدم «تصدير التقدّم» كي لا يضيع عملك.",
     "en": "This browser isn’t saving. Use Export so you don’t lose progress."
   },
   "steps": {
@@ -416,11 +416,11 @@
     "en": "Steps"
   },
   "now": {
-    "ar": "دلوقتي",
+    "ar": "الآن",
     "en": "Now"
   },
   "locked": {
-    "ar": "بتتفتح بعد الخطوات اللي قبلها",
+    "ar": "تُفتح بعد إنهاء الخطوات السابقة",
     "en": "Unlocks after previous steps"
   },
   "buffer": {
@@ -436,7 +436,7 @@
     "en": "Reviewer"
   },
   "noExam": {
-    "ar": "مفيش امتحان مكتوب: كل خطوة بتخلص بمهمة عملية.",
+    "ar": "لا يوجد امتحان مكتوب: كل خطوة تنتهي بمهمة عملية.",
     "en": "No written exam: every step ends with a hands-on task."
   },
   "lessons": {
@@ -448,11 +448,11 @@
     "en": "sections"
   },
   "dataNote": {
-    "ar": "كل المحتوى في ملفات JSON جوه data/. ضيف كورس = ضيف ملف JSON وسطر في hub.json.",
+    "ar": "كل المحتوى في ملفات JSON داخل data/. لإضافة كورس: أضف ملف JSON وسطرًا في hub.json.",
     "en": "All content lives in JSON under data/. New course = one JSON file + one line in hub.json."
   },
   "loading": {
-    "ar": "بنحضّر المحتوى…",
+    "ar": "جارٍ تجهيز المحتوى…",
     "en": "Preparing content…"
   }
 }

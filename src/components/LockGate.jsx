@@ -25,11 +25,11 @@ export function strength(pw) {
 }
 
 const HINTS = {
-  empty: { ar: '15 حرف أو أكتر. كام كلمة ورا بعض بيشتغلوا كويس.', en: '15+ characters. A few words work well.' },
-  short: { ar: n => `ضعيف. زوّد ${n === 1 ? 'كلمة' : n + ' كلمات'} كمان.`, en: n => `Weak. Add ${n} more word${n > 1 ? 's' : ''}.` },
-  common: { ar: 'نمط مشهور. الطول أهم من الرموز.', en: 'Common pattern. Length beats symbols.' },
-  ok: { ar: 'كويس. كلمة كمان وتبقى قوي.', en: 'Good. One more word for strong.' },
-  strong: { ar: 'قوي. الطول بيكسب.', en: 'Strong. Length beats clever.' },
+  empty: { ar: '15 حرفًا أو أكثر. عدة كلمات متتالية تعمل جيدًا.', en: '15+ characters. A few words work well.' },
+  short: { ar: n => `ضعيفة. أضف ${n === 1 ? 'كلمة' : n + ' كلمات'} أخرى.`, en: n => `Weak. Add ${n} more word${n > 1 ? 's' : ''}.` },
+  common: { ar: 'نمط شائع. الطول أهم من الرموز.', en: 'Common pattern. Length beats symbols.' },
+  ok: { ar: 'جيدة. كلمة أخرى وتصبح قوية.', en: 'Good. One more word for strong.' },
+  strong: { ar: 'قوية. الطول هو الأهم.', en: 'Strong. Length beats clever.' },
 }
 
 export default function LockGate({ title, sub, label, submitLabel, needStrong = false, guard, onSubmit, onUnlocked, children, extra }) {
@@ -197,13 +197,13 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
     e?.preventDefault()
     if (phase === 'checking' || phase === 'ok' || phase === 'unlocked') return
     if (guard && !guard()) return
-    if (!pw) { breakField(p({ ar: 'اكتب الباسورد الأول.', en: 'Type your password first.' })); return }
+    if (!pw) { breakField(p({ ar: 'اكتب كلمة المرور أولًا.', en: 'Type your password first.' })); return }
     if (needStrong && st.lvl < 2) { breakField(); return }
     unlock()
   }
 
-  const titleNow = phase === 'unlocked' ? p({ ar: 'اتفتح', en: 'Unlocked' }) : title
-  const subNow = phase === 'unlocked' ? p({ ar: 'أهلًا بيك تاني.', en: 'Welcome back.' }) : sub
+  const titleNow = phase === 'unlocked' ? p({ ar: 'فُتح', en: 'Unlocked' }) : title
+  const subNow = phase === 'unlocked' ? p({ ar: 'مرحبًا بعودتك.', en: 'Welcome back.' }) : sub
 
   return <div ref={stage} className={'lk-stage is-' + phase}>
 
@@ -239,10 +239,10 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
         <div className="lk-h"><b>{titleNow}</b><small>{subNow}</small></div>
         {children}
         <label className={'lk-field' + (needStrong && st.lvl ? ' s' + st.lvl : '')}>
-          <span className="lk-lab">{label || p({ ar: 'الباسورد', en: 'Password' })}</span>
+          <span className="lk-lab">{label || p({ ar: 'كلمة المرور', en: 'Password' })}</span>
           <span ref={box} className={'lk-box' + (pw ? ' has' : '')} dir="ltr">
             <span className="lk-lead" aria-hidden="true"><Icon name="key" size={16} /></span>
-            <span className="lk-ph" aria-hidden="true">{label || p({ ar: 'الباسورد', en: 'Password' })}</span>
+            <span className="lk-ph" aria-hidden="true">{label || p({ ar: 'كلمة المرور', en: 'Password' })}</span>
             <svg className="lk-frame" aria-hidden="true"><path ref={fill} className="lk-well" /><path ref={frame} className="lk-edge" /></svg>
             <input ref={inp} className="lk-input" type="password" value={pw} onChange={onChange} onFocus={() => { if (guard && !guard()) inp.current?.blur() }} autoComplete={needStrong ? 'new-password' : 'current-password'} aria-describedby="lk-hint" spellCheck={false} />
             <span ref={dots} className={'lk-dots' + (ids.length > 26 ? ' many lots' : ids.length > 15 ? ' many' : '')} aria-hidden="true">
@@ -255,8 +255,8 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
         </label>
         {extra}
         <button type="submit" className="lk-go" disabled={phase === 'checking' || phase === 'ok' || phase === 'unlocked'}>
-          {phase === 'checking' ? <><span className="lk-spin" />{p({ ar: 'بنتأكد…', en: 'Checking…' })}</>
-            : phase === 'unlocked' || phase === 'ok' ? <><Icon name="check" size={16} />{p({ ar: 'تمام', en: 'Code accepted' })}</>
+          {phase === 'checking' ? <><span className="lk-spin" />{p({ ar: 'جارٍ التحقق…', en: 'Checking…' })}</>
+            : phase === 'unlocked' || phase === 'ok' ? <><Icon name="check" size={16} />{p({ ar: 'تم', en: 'Code accepted' })}</>
             : <><Icon name="key" size={16} />{submitLabel}</>}
         </button>
       </div>

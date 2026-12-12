@@ -46,8 +46,8 @@ export default function Buddy({ data, route }) {
   const lesson = course && route.lesson ? lessonsOf(course).find(l => l.id === route.lesson) : null
   const lessonTitle = lesson ? p({ ar: lesson.ar, en: lesson.title }) : null
   const suggestions = lesson
-    ? [p({ ar: 'لخّصلي الدرس ده في 5 نقط', en: 'Summarise this lesson in 5 points' }), p({ ar: 'إيه أهم أمر هنا وبيعمل إيه؟', en: 'What is the key command here?' }), p({ ar: 'اديني مثال من الشغل', en: 'Give me a real work example' })]
-    : [p({ ar: 'الفرق بين sudo و su', en: 'sudo vs su' }), p({ ar: 'إزاي أعمل chmod 600 وليه؟', en: 'How and why chmod 600?' }), p({ ar: 'يعني إيه pipe؟', en: 'What is a pipe?' })]
+    ? [p({ ar: 'لخّص لي هذا الدرس في 5 نقاط', en: 'Summarise this lesson in 5 points' }), p({ ar: 'ما أهم أمر هنا، وماذا يفعل؟', en: 'What is the key command here?' }), p({ ar: 'أعطني مثالًا من العمل', en: 'Give me a real work example' })]
+    : [p({ ar: 'الفرق بين sudo و su', en: 'sudo vs su' }), p({ ar: 'كيف أستخدم chmod 600، ولماذا؟', en: 'How and why chmod 600?' }), p({ ar: 'ما معنى pipe؟', en: 'What is a pipe?' })]
 
   useLayoutEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight }, [msgs])
   const push = m => setMsgs(ms => [...ms, { id: Date.now() + Math.random(), ...m }])
@@ -57,7 +57,7 @@ export default function Buddy({ data, route }) {
   const offlineAnswer = question => {
     const { cmds, terms } = lookup(index, question)
     const hits = search(index, question, 3, route.lesson).filter(h => h.kind === 'lesson').slice(0, cmds.length || terms.length ? 1 : 2)
-    if (!hits.length && !cmds.length && !terms.length) return { text: p({ ar: '- **ملقيتش حاجة:** مفيش جزء في الملخصات بيتكلم عن ده.\n- **جرّب:** اسم الأمر نفسه، زي `chmod` أو `ssh`.', en: '- **Nothing found** in the summaries.\n- **Try** the command name itself, like `chmod` or `ssh`.' }), refs: [] }
+    if (!hits.length && !cmds.length && !terms.length) return { text: p({ ar: '- **لم أجد شيئًا:** لا يوجد جزء في الملخصات يتناول هذا.\n- **جرّب:** اسم الأمر نفسه، مثل `chmod` أو `ssh`.', en: '- **Nothing found** in the summaries.\n- **Try** the command name itself, like `chmod` or `ssh`.' }), refs: [] }
     const out = []
     const named = new Set()
     for (const t of terms.slice(0, 3)) { named.add(t.term.toLowerCase().split(/[\s(]/)[0]); out.push(`- **${t.term}:** ${p({ ar: t.ar, en: t.en })}`) }
@@ -78,17 +78,17 @@ export default function Buddy({ data, route }) {
   const send = async (text, forceMode) => {
     const m = forceMode || mode
     const image = forceMode ? null : shot
-    const question = (text ?? q).trim() || (image ? p({ ar: 'إيه الغلط في الشاشة دي وأصلّحه إزاي؟', en: 'What is wrong on this screen and how do I fix it?' }) : '')
+    const question = (text ?? q).trim() || (image ? p({ ar: 'ما الخطأ في هذه الشاشة، وكيف أُصلحه؟', en: 'What is wrong on this screen and how do I fix it?' }) : '')
     if (!question && m !== 'quiz') return
     setQ(''); setShot(null)
     if (question) push({ role: 'user', text: question, img: image?.url })
-    if (image && !status.ai) { push({ role: 'assistant', text: p({ ar: '- **محتاج AI:** قراية الـ screenshot بتشتغل لما مفتاح Claude يتحط على الموقع.\n- **دلوقتي:** اكتبلي نص الـ error وأنا أدوّر عليه في ملخصاتك.', en: '- **Needs AI:** reading a screenshot works once the Claude key is set on the site.\n- **For now:** type the error text and I will search your summaries.' }) }); return }
+    if (image && !status.ai) { push({ role: 'assistant', text: p({ ar: '- **يلزم AI:** قراءة الـ screenshot تعمل عند إضافة مفتاح Claude إلى الموقع.\n- **الآن:** اكتب لي نص الـ error وسأبحث عنه في ملخصاتك.', en: '- **Needs AI:** reading a screenshot works once the Claude key is set on the site.\n- **For now:** type the error text and I will search your summaries.' }) }); return }
     // offline quiz answer
     if (quiz && !status.ai) {
       const n = Number(question) - 1, opt = quiz.x.o.findIndex(o => o.toLowerCase() === question.toLowerCase())
       const pickd = Number.isInteger(n) && n >= 0 ? n : opt
       const ok = pickd === quiz.x.a
-      push({ role: 'assistant', text: (ok ? p({ ar: '- **صح!** ', en: '- **Correct!** ' }) : p({ ar: '- **لأ.** الإجابة: ', en: '- **Not quite.** Answer: ' }) + `**${quiz.x.o[quiz.x.a]}**\n- `) + p(quiz.x.why), tone: ok ? 'ok' : 'bad' })
+      push({ role: 'assistant', text: (ok ? p({ ar: '- **صحيح!** ', en: '- **Correct!** ' }) : p({ ar: '- **لا.** الإجابة: ', en: '- **Not quite.** Answer: ' }) + `**${quiz.x.o[quiz.x.a]}**\n- `) + p(quiz.x.why), tone: ok ? 'ok' : 'bad' })
       setQuiz(null); return
     }
     const ctx = search(index, question || lessonTitle || '', 5, route.lesson)
@@ -105,14 +105,14 @@ export default function Buddy({ data, route }) {
       if (speakOn) say(full)
     } catch (e) {
       const a = offlineAnswer(question || lessonTitle || '')
-      patchLast(p({ ar: '- **الـ AI مش متاح دلوقتي.**\n\n', en: '- **AI is unavailable right now.**\n\n' }) + a.text)
+      patchLast(p({ ar: '- **الـ AI غير متاح الآن.**\n\n', en: '- **AI is unavailable right now.**\n\n' }) + a.text)
     } finally { setBusy(false); setMsgs(ms => ms.map(x => ({ ...x, pending: false }))) }
     if (m === 'quiz') setMode('check')
   }
 
   /* ------------ screenshot ("ask the screen") ------------ */
   const attach = async file => {
-    try { setShot(await prepareImage(file)) } catch { toast(p({ ar: 'الملف لازم يكون صورة (PNG أو JPG)', en: 'The file must be an image (PNG or JPG)' })) }
+    try { setShot(await prepareImage(file)) } catch { toast(p({ ar: 'يجب أن يكون الملف صورة (PNG أو JPG)', en: 'The file must be an image (PNG or JPG)' })) }
   }
   const onPaste = e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); attach(f) } }
 
@@ -264,12 +264,12 @@ export default function Buddy({ data, route }) {
         {m.refs?.length > 0 && !m.pending && <div className="bd-refs">{m.refs.filter(r => r.kind === 'lesson').map(r => <a key={r.course + r.lesson} className="chip sm" href={`#lesson-${r.course}-${r.lesson}`}><Icon name="lesson" size={12} />{p(r.title)}</a>)}</div>}
       </div>)}
     </div>
-    {shot && <div className="bd-attach"><img src={shot.url} alt="" /><span><b>{p({ ar: 'Screenshot جاهزة', en: 'Screenshot ready' })}</b><small>{p({ ar: 'اكتب سؤالك أو ابعت على طول', en: 'Add a question or just send' })}</small></span><button type="button" className="ibtn round sm" onClick={() => setShot(null)} aria-label="remove"><Icon name="close" size={14} /></button></div>}
+    {shot && <div className="bd-attach"><img src={shot.url} alt="" /><span><b>{p({ ar: 'الـ Screenshot جاهزة', en: 'Screenshot ready' })}</b><small>{p({ ar: 'اكتب سؤالك أو أرسل مباشرةً', en: 'Add a question or just send' })}</small></span><button type="button" className="ibtn round sm" onClick={() => setShot(null)} aria-label="remove"><Icon name="close" size={14} /></button></div>}
     <form className={'bd-form' + (listening ? ' rec' : '')} onSubmit={e => { e.preventDefault(); send() }}>
       <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) attach(f) }} />
-      <button type="button" className="bd-tool" onClick={() => fileIn.current?.click()} aria-label={p({ ar: 'اسأل الشاشة: ابعت screenshot', en: 'Ask the screen: send a screenshot' })} title={p({ ar: 'اسأل الشاشة: ابعت screenshot', en: 'Ask the screen: send a screenshot' })}><Icon name="laptop" size={18} /></button>
-      <input value={q} onChange={e => setQ(e.target.value)} onPaste={onPaste} placeholder={listening ? p({ ar: 'بسمعك…', en: 'Listening…' }) : mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك أو الصق صورة…', en: 'Ask, or paste a screenshot…' })} aria-label="message" dir="auto" />
-      <button type="button" className={'bd-tool bd-mic' + (listening ? ' on' : '')} onClick={listen} aria-pressed={listening} aria-label={p({ ar: 'اتكلم', en: 'Speak' })} title={p({ ar: 'اتكلم', en: 'Speak' })}><Icon name="mic" size={18} /></button>
+      <button type="button" className="bd-tool" onClick={() => fileIn.current?.click()} aria-label={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })} title={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })}><Icon name="laptop" size={18} /></button>
+      <input value={q} onChange={e => setQ(e.target.value)} onPaste={onPaste} placeholder={listening ? p({ ar: 'أستمع إليك…', en: 'Listening…' }) : mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك أو الصق صورة…', en: 'Ask, or paste a screenshot…' })} aria-label="message" dir="auto" />
+      <button type="button" className={'bd-tool bd-mic' + (listening ? ' on' : '')} onClick={listen} aria-pressed={listening} aria-label={p({ ar: 'تحدّث', en: 'Speak' })} title={p({ ar: 'تحدّث', en: 'Speak' })}><Icon name="mic" size={18} /></button>
       <button type="submit" className="bd-send" disabled={busy || (!q.trim() && !shot)} aria-label="send"><Icon name="play" size={18} accent="none" /></button>
     </form>
   </JellyPopover>

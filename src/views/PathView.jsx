@@ -57,7 +57,7 @@ export default function PathView({ data, store }) {
         <i className="pr-elbow" aria-hidden />
         <article className="pr-card">
           <div className="pr-head">
-            <span className="pr-eyebrow">{p({ ar: 'الأسبوع', en: 'Week' })} <b className="num">{s.n}</b>{s.now && <em className="pr-here"><i />{p({ ar: 'إنت هنا', en: 'You are here' })}</em>}{s.done && <em className="pr-ok">{p({ ar: 'خلصت', en: 'Done' })}</em>}</span>
+            <span className="pr-eyebrow">{p({ ar: 'الأسبوع', en: 'Week' })} <b className="num">{s.n}</b>{s.now && <em className="pr-here"><i />{p({ ar: 'أنت هنا', en: 'You are here' })}</em>}{s.done && <em className="pr-ok">{p({ ar: 'منجزة', en: 'Done' })}</em>}</span>
             <span className="pr-date num" dir="ltr"><Icon name="calendar" size={13} />{fmt(s.start)} – {fmt(s.end)}</span>
           </div>
           <h3 className="pr-title">{p(s.title)}</h3>

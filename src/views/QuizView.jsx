@@ -34,10 +34,10 @@ export default function QuizView({ data, store, route }) {
     <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} sec={sec} extra={{ icon: 'quiz', label: t('quiz') }} /></div>
     <div className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
       <Ring value={shown.t ? shown.r / shown.t : 0} label={`${shown.r}/${shown.t}`} />
-      <div className="stack" style={{ gap: 4, flex: 1 }}><h1 className="h1">{t('quiz')}: {p(sec.title)}</h1><p className="muted">{t('quizIntro')}</p>{best && <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="pill ok"><Icon name="check-circle" size={14} />{p({ ar: 'اتعمل واتحفظ', en: 'Done and saved' })}</span><span className="pill ok">{t('best')}: {best.best}/{best.total}</span></span>}</div>
+      <div className="stack" style={{ gap: 4, flex: 1 }}><h1 className="h1">{t('quiz')}: {p(sec.title)}</h1><p className="muted">{t('quizIntro')}</p>{best && <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="pill ok"><Icon name="check-circle" size={14} />{p({ ar: 'أُنجز وحُفظ', en: 'Done and saved' })}</span><span className="pill ok">{t('best')}: {best.best}/{best.total}</span></span>}</div>
       {(answered === total || summary) && <LiquidButton color="violet" icon="undo" label={t('retry')} revert={600} onAction={again} />}
     </div>
-    {summary && <div className="callout ok"><Icon name="check-circle" size={22} /><div><b>{p({ ar: 'خلّصت الاختبار ده قبل كده.', en: 'You already finished this quiz.' })}</b><div>{p({ ar: `نتيجتك ${saved.best} من ${saved.total} محفوظة في حسابك. مش محتاج تعيده، ولو حابب تحسّنها دوس "${t('retry')}".`, en: `Your score ${saved.best} of ${saved.total} is saved to your account. No need to redo it; press "${t('retry')}" if you want a better score.` })}</div></div></div>}
+    {summary && <div className="callout ok"><Icon name="check-circle" size={22} /><div><b>{p({ ar: 'أنهيت هذا الاختبار من قبل.', en: 'You already finished this quiz.' })}</b><div>{p({ ar: `نتيجتك ${saved.best} من ${saved.total} محفوظة في حسابك. لا تحتاج إلى إعادته، وإن أردت تحسينها فاضغط "${t('retry')}".`, en: `Your score ${saved.best} of ${saved.total} is saved to your account. No need to redo it; press "${t('retry')}" if you want a better score.` })}</div></div></div>}
     <Reveal k={round} className="stack">
       {!summary && sec.quiz.map((q, i) => { const a = ans[i]; return <div className="q" key={round + '-' + i}>
         <span className="muted">{i + 1} / {total}</span>

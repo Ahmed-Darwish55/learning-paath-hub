@@ -52,14 +52,14 @@ export function SceneRaid() {
     const tw = countUp(pctEl.current, usable, { suffix: ' TB' }); return () => tw?.kill?.()
   }, [usable])
   useEffect(() => { if (lost) shake(g.current) }, [lost])
-  const title = { 0: L('RAID 0 · striping: السرعة', 'RAID 0 · striping: speed'), 1: L('RAID 1 · mirror: الحماية', 'RAID 1 · mirror: safety'), 10: L('RAID 10 · مرايتين متقسّمين', 'RAID 10 · striped mirrors') }[lvl]
-  const verdict = !failed ? (lvl === 0 ? L('هارد يقع = كل الداتا تروح', 'One disk dies = all data gone') : L('هارد يقع والداتا سليمة', 'A disk can die, data survives'))
-    : lost ? L('راحت: نص كل ملف كان هنا', 'Lost: half of every file was here') : L('سليمة · غيّر الهارد ويتزامن', 'Intact · swap the disk, it resyncs')
-  return <Scene title={p(L('RAID: الهاردات بتتقسّم ولا بتتعكس؟', 'RAID: striped or mirrored?'))} desc={p(L('اختار المستوى، وقّع هارد، وشوف المساحة المتاحة.', 'Pick a level, fail a disk, watch usable space.'))}
+  const title = { 0: L('RAID 0 · striping: السرعة', 'RAID 0 · striping: speed'), 1: L('RAID 1 · mirror: الحماية', 'RAID 1 · mirror: safety'), 10: L('RAID 10 · مرآتان موزّعتان', 'RAID 10 · striped mirrors') }[lvl]
+  const verdict = !failed ? (lvl === 0 ? L('يتعطّل قرص = تضيع كل البيانات', 'One disk dies = all data gone') : L('يتعطّل قرص والبيانات سليمة', 'A disk can die, data survives'))
+    : lost ? L('ضاعت: نصف كل ملف كان هنا', 'Lost: half of every file was here') : L('سليمة · استبدل القرص فتتم المزامنة', 'Intact · swap the disk, it resyncs')
+  return <Scene title={p(L('RAID: هل تُوزَّع الأقراص أم تُعكَس؟', 'RAID: striped or mirrored?'))} desc={p(L('اختر المستوى، وعطّل قرصًا، وانظر إلى المساحة المتاحة.', 'Pick a level, fail a disk, watch usable space.'))}
     controls={<>
       <Seg ariaLabel="RAID level" value={lvl} onChange={v => { setLvl(v); setFailed(false) }} items={[{ v: 0, label: 'RAID 0' }, { v: 1, label: 'RAID 1' }, { v: 10, label: 'RAID 10' }]} />
-      <Chip on={failed} onClick={() => setFailed(f => !f)} tone={failed ? 'bad' : ''}>{failed ? p(L('رجّع الهارد', 'restore disk')) : p(L(`وقّع /dev/${names[deadIdx]}`, `fail /dev/${names[deadIdx]}`))}</Chip>
-      <label className="row muted" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>{p(L('كل هارد', 'each disk'))}<select value={size} onChange={e => setSize(+e.target.value)} style={{ width: 'auto', minHeight: 34, padding: '4px 10px' }}>{[1, 2, 4].map(v => <option key={v} value={v}>{v} TB</option>)}</select></label>
+      <Chip on={failed} onClick={() => setFailed(f => !f)} tone={failed ? 'bad' : ''}>{failed ? p(L('أعِد القرص', 'restore disk')) : p(L(`عطّل /dev/${names[deadIdx]}`, `fail /dev/${names[deadIdx]}`))}</Chip>
+      <label className="row muted" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>{p(L('كل قرص', 'each disk'))}<select value={size} onChange={e => setSize(+e.target.value)} style={{ width: 'auto', minHeight: 34, padding: '4px 10px' }}>{[1, 2, 4].map(v => <option key={v} value={v}>{v} TB</option>)}</select></label>
     </>}
     legend={<Note tone={lost ? 'bad' : failed ? 'ok' : 'info'}><b>{p(verdict)}</b> · {p(L(`المساحة: ${usable} TB من ${raw} TB`, `usable ${usable} TB of ${raw} TB raw`))}</Note>}>
     <g ref={g}>
@@ -91,12 +91,12 @@ export function SceneRaid() {
 
 /* ───────────────────────── l-4-2 RAID 1 with mdadm (build) ───────────────────────── */
 const BUILD = [
-  { k: 'install', cmd: 'sudo apt-get install mdadm', out: ['Setting up mdadm (4.2) ...'], t: L('سطّب mdadm', 'install mdadm') },
-  { k: 'create', cmd: 'sudo mdadm --create /dev/md0 --level=1 \\', cmd2: '  --raid-devices=2 /dev/sdb1 /dev/sdc1', out: ['mdadm: array /dev/md0 started.'], t: L('اعمل الـ array', 'create the array') },
-  { k: 'mkfs', cmd: 'sudo mkfs.ext4 /dev/md0', out: ['Creating filesystem ... done'], t: L('file system على md0 مش على الهاردات', 'filesystem on md0, not the disks') },
-  { k: 'detail', cmd: 'sudo mdadm --detail /dev/md0', out: null, t: L('اتأكد من الحالة', 'check the state') },
-  { k: 'conf', cmd: 'sudo mdadm --detail --scan | sudo tee -a \\', cmd2: '  /etc/mdadm/mdadm.conf', out: ['ARRAY /dev/md0 metadata=1.2 UUID=3f1c...'], t: L('احفظ الإعداد (tee مش >>)', 'save config (tee, not >>)') },
-  { k: 'initramfs', cmd: 'sudo update-initramfs -u', out: ['Generating /boot/initrd.img-5.15 ...'], t: L('علشان يتعرف وهو بيقوم', 'so it assembles at boot') },
+  { k: 'install', cmd: 'sudo apt-get install mdadm', out: ['Setting up mdadm (4.2) ...'], t: L('ثبّت mdadm', 'install mdadm') },
+  { k: 'create', cmd: 'sudo mdadm --create /dev/md0 --level=1 \\', cmd2: '  --raid-devices=2 /dev/sdb1 /dev/sdc1', out: ['mdadm: array /dev/md0 started.'], t: L('أنشئ الـ array', 'create the array') },
+  { k: 'mkfs', cmd: 'sudo mkfs.ext4 /dev/md0', out: ['Creating filesystem ... done'], t: L('file system على md0 وليس على الأقراص', 'filesystem on md0, not the disks') },
+  { k: 'detail', cmd: 'sudo mdadm --detail /dev/md0', out: null, t: L('تحقّق من الحالة', 'check the state') },
+  { k: 'conf', cmd: 'sudo mdadm --detail --scan | sudo tee -a \\', cmd2: '  /etc/mdadm/mdadm.conf', out: ['ARRAY /dev/md0 metadata=1.2 UUID=3f1c...'], t: L('احفظ الإعداد (tee وليس >>)', 'save config (tee, not >>)') },
+  { k: 'initramfs', cmd: 'sudo update-initramfs -u', out: ['Generating /boot/initrd.img-5.15 ...'], t: L('كي يُتعرَّف عليه عند الإقلاع', 'so it assembles at boot') },
 ]
 export function SceneMdadmBuild() {
   const { p } = useT()
@@ -115,13 +115,13 @@ export function SceneMdadmBuild() {
   const termLines = [{ t: S.cmd, kind: 'cmd' }, ...(S.cmd2 ? [{ t: S.cmd2, kind: 'cmd' }] : []),
     ...(S.out ? S.out.map(t => ({ t, kind: 'out' })) : [{ t: `      State : clean${degraded ? ', degraded' : step === 3 && !synced ? ', resyncing' : ''}`, kind: degraded ? 'err' : 'ok' }, { t: `Active Devices : ${degraded ? 1 : 2}`, kind: 'out' }, { t: degraded ? '  0  8  17  active sync  /dev/sdb1' : 'Resync Status : 100% complete', kind: 'out' }])]
   const dx = [60, 200], dy = 205, dw = 80, dh = dw * 0.72, mx = 130, my = 60
-  return <Scene title={p(L('RAID 1 بـ mdadm: خطوة خطوة', 'RAID 1 with mdadm, step by step'))} desc={p(L('هاردين → /dev/md0 واحد. امشي بالترتيب.', 'Two disks become one /dev/md0. Follow the order.'))}
+  return <Scene title={p(L('RAID 1 باستخدام mdadm: خطوة بخطوة', 'RAID 1 with mdadm, step by step'))} desc={p(L('قرصان → ‏/dev/md0 واحد. اتبع الترتيب.', 'Two disks become one /dev/md0. Follow the order.'))}
     controls={<>
       <Stepper step={step} total={BUILD.length} onStep={setStep} />
       <span className="chip mono ltr" title={S.cmd}>{step + 1}. {S.k}</span>
-      <Chip on={pulled} onClick={() => setPulled(v => !v)} tone={pulled ? 'bad' : ''} disabled={!created}>{pulled ? p(L('رجّع sdc1', 'reinsert sdc1')) : p(L('اسحب هارد', 'pull a disk'))}</Chip>
+      <Chip on={pulled} onClick={() => setPulled(v => !v)} tone={pulled ? 'bad' : ''} disabled={!created}>{pulled ? p(L('أعِد sdc1', 'reinsert sdc1')) : p(L('انزع قرصًا', 'pull a disk'))}</Chip>
     </>}
-    legend={<Note tone={degraded ? 'bad' : 'info'}><b>{p(S.t)}</b>{step === 4 && ' · ' + p(L('>> بتتنفذ بصلاحياتك انت، علشان كده permission denied: استخدم sudo tee -a', '>> runs with your permissions, hence permission denied: use sudo tee -a'))}{degraded && ' · ' + p(L('[U_] = عضو ناقص، الداتا لسه شغالة من sdb1', '[U_] = one member missing, data still served from sdb1'))}</Note>}>
+    legend={<Note tone={degraded ? 'bad' : 'info'}><b>{p(S.t)}</b>{step === 4 && ' · ' + p(L('>> يُنفَّذ بصلاحياتك أنت، لذلك يظهر permission denied: استخدم sudo tee -a', '>> runs with your permissions, hence permission denied: use sudo tee -a'))}{degraded && ' · ' + p(L('[U_] = عضو ناقص، والبيانات ما زالت تعمل من sdb1', '[U_] = one member missing, data still served from sdb1'))}</Note>}>
     {/* virtual md0 */}
     <Disk x={mx} y={my} w={dw} dashed={!created} accent={created} />
     <Tag x={mx + dw / 2} y={my - 16} text="/dev/md0" mono tone={created ? 'gold' : 'neutral'} />
@@ -151,11 +151,11 @@ export function SceneMdadmBuild() {
 
 /* ───────────────────────── l-4-3 Removing a RAID array ───────────────────────── */
 const REMOVE = [
-  { k: 'umount', cmd: 'sudo umount /dev/md0', t: L('فُك الربط من الفولدر (اتأكد بـ df)', 'unmount it from the folder (check with df)') },
-  { k: 'stop', cmd: 'sudo mdadm --stop /dev/md0', t: L('وقّف الـ array', 'stop the array') },
-  { k: 'remove', cmd: 'sudo mdadm --remove /dev/md0', t: L('امسح md0 من النظام', 'remove md0 from the system') },
-  { k: 'zero', cmd: 'sudo mdadm --zero-superblock /dev/sdb1 /dev/sdc1', t: L('امسح بصمة RAID من كل هارد', 'wipe the RAID signature from each disk') },
-  { k: 'conf', cmd: 'sudo nano /etc/mdadm/mdadm.conf  /etc/fstab', t: L('شيل سطره من mdadm.conf و fstab', 'delete its lines from mdadm.conf and fstab') },
+  { k: 'umount', cmd: 'sudo umount /dev/md0', t: L('افصل الربط عن المجلد (تأكد بـ df)', 'unmount it from the folder (check with df)') },
+  { k: 'stop', cmd: 'sudo mdadm --stop /dev/md0', t: L('أوقف الـ array', 'stop the array') },
+  { k: 'remove', cmd: 'sudo mdadm --remove /dev/md0', t: L('احذف md0 من النظام', 'remove md0 from the system') },
+  { k: 'zero', cmd: 'sudo mdadm --zero-superblock /dev/sdb1 /dev/sdc1', t: L('امسح بصمة RAID من كل قرص', 'wipe the RAID signature from each disk') },
+  { k: 'conf', cmd: 'sudo nano /etc/mdadm/mdadm.conf  /etc/fstab', t: L('احذف سطره من mdadm.conf وfstab', 'delete its lines from mdadm.conf and fstab') },
 ]
 export function SceneMdadmRemove() {
   const { p } = useT()
@@ -171,12 +171,12 @@ export function SceneMdadmRemove() {
   const termLines = err ? [{ t: err.tried.cmd, kind: 'cmd' }, { t: done === 0 ? 'mdadm: Cannot get exclusive access to /dev/md0' : `mdadm: ${err.need.k} /dev/md0 first`, kind: 'err' }]
     : last ? [{ t: last.cmd, kind: 'cmd' }, { t: last.k === 'umount' ? 'df -h | grep md0   (nothing)' : last.k === 'stop' ? 'mdadm: stopped /dev/md0' : last.k === 'zero' ? 'superblock zeroed on sdb1, sdc1' : last.k === 'conf' ? 'ARRAY /dev/md0 ... line deleted' : 'ok', kind: 'ok' }]
       : [{ t: 'df -h | grep md0', kind: 'cmd' }, { t: '/dev/md0  931G  12G  872G  /mnt/raid', kind: 'out' }]
-  return <Scene title={p(L('مسح RAID: بالترتيب وإلا هيرفض', 'Removing RAID: in order, or it refuses'))} desc={p(L('دوس على الأوامر بترتيبها الصح. الخطوة الغلط بتترفض.', 'Click the commands in the right order. A wrong step is refused.'))}
+  return <Scene title={p(L('حذف RAID: بالترتيب وإلا فسيُرفض', 'Removing RAID: in order, or it refuses'))} desc={p(L('اضغط على الأوامر بترتيبها الصحيح. الخطوة الخاطئة تُرفض.', 'Click the commands in the right order. A wrong step is refused.'))}
     controls={<>
       {REMOVE.map((s, i) => <Chip key={s.k} on={i < done} tone={i === done ? 'gold' : i < done ? 'ok' : ''} onClick={() => tryStep(i)} title={s.cmd}>{i + 1}. {s.k}</Chip>)}
-      <button type="button" className="btn ghost sm" onClick={() => { setDone(0); setErr(null) }}>{p(L('من الأول', 'reset'))}</button>
+      <button type="button" className="btn ghost sm" onClick={() => { setDone(0); setErr(null) }}>{p(L('من البداية', 'reset'))}</button>
     </>}
-    legend={<Note tone={err ? 'bad' : done === REMOVE.length ? 'ok' : 'info'}><b>{err ? p(L(`لازم الأول: ${err.need.cmd}`, `first: ${err.need.cmd}`)) : done === REMOVE.length ? p(L('خلاص: الهاردين فاضيين وجاهزين لاستخدام تاني', 'Done: both disks are clean and reusable')) : p(L(`الخطوة الجاية: ${REMOVE[done].k} — `, `next: ${REMOVE[done].k} — `)) + p(REMOVE[done].t)}</b></Note>}>
+    legend={<Note tone={err ? 'bad' : done === REMOVE.length ? 'ok' : 'info'}><b>{err ? p(L(`يلزم أولًا: ${err.need.cmd}`, `first: ${err.need.cmd}`)) : done === REMOVE.length ? p(L('انتهى: القرصان فارغان وجاهزان لاستخدام آخر', 'Done: both disks are clean and reusable')) : p(L(`الخطوة التالية: ${REMOVE[done].k} — `, `next: ${REMOVE[done].k} — `)) + p(REMOVE[done].t)}</b></Note>}>
     <g ref={g}>
       {/* md0 fades after remove */}
       <g opacity={done >= 3 ? 0.18 : 1} style={{ transition: 'opacity .5s' }}>
@@ -193,7 +193,7 @@ export function SceneMdadmRemove() {
         <Link from={[dx[i] + dw / 2, dy - 2]} to={[mx + (i ? dw - 16 : 16), my + dh + 4]} kind="sata" curve="straight" off={done >= 2} width={2} />
         <Disk x={dx[i]} y={dy} w={dw} label={`/dev/${nm}`} />
         <g style={{ transition: 'opacity .5s', opacity: done >= 4 ? 0 : 1 }}><Tag x={dx[i] + dw + 8} y={dy - 16} text="md sb" mono tone="dark" size={10} /></g>
-        {done >= 4 && <g data-pop=""><Tag x={dx[i] + dw + 8} y={dy - 16} text={p(L('نضيف', 'clean'))} tone="green" size={10} /></g>}
+        {done >= 4 && <g data-pop=""><Tag x={dx[i] + dw + 8} y={dy - 16} text={p(L('نظيف', 'clean'))} tone="green" size={10} /></g>}
       </g>)}
       <TermWin x={380} y={28} w={246} h={86} fontSize={9} lines={termLines} title="ahmed@testserv" />
       <FileDoc x={420} y={170} w={42} name="mdadm.conf" lines={done >= 5 ? 1 : 3} tone={done >= 5 ? 'green' : 'neutral'} accent={done === 4} />
@@ -214,14 +214,14 @@ export function SceneSamba() {
   const dirty = JSON.stringify(o) !== JSON.stringify(applied) || bob !== bobApplied
   const lx = 446, ly = 146, lw = 170, sx = lx + 8, sy = ly + 6, sw = lw - 16
   const A = applied
-  return <Scene title={p(L('Samba: الفولدر بيظهر على ويندوز إزاي', 'Samba: how a folder shows up on Windows'))} desc={p(L('غيّر إعدادات الـ share وبعدين اعمل restart علشان ويندوز يشوف التغيير.', 'Change the share options, then restart so Windows sees them.'))}
+  return <Scene title={p(L('Samba: كيف يظهر المجلد على Windows', 'Samba: how a folder shows up on Windows'))} desc={p(L('غيّر إعدادات الـ share ثم نفّذ restart كي يرى Windows التغيير.', 'Change the share options, then restart so Windows sees them.'))}
     controls={<>
       {OPTS.map(([k, n]) => <Chip key={k} on={o[k]} onClick={() => setO(s => ({ ...s, [k]: !s[k] }))}>{n}</Chip>)}
       <Chip on={bob} onClick={() => setBob(v => !v)}>smbpasswd -a bob</Chip>
       <Chip on={false} tone={dirty ? 'gold' : ''} onClick={() => { setApplied(o); setBobApplied(bob) }} disabled={!dirty}>sudo service smbd restart</Chip>
     </>}
-    legend={<Note tone={dirty ? 'warn' : 'ok'}>{dirty ? p(L('الملف اتعدّل بس smbd لسه شغال بالإعداد القديم: اعمل restart.', 'The file changed but smbd still runs the old config: restart it.')) :
-      [A.browseable ? L('يظهر في Network', 'Visible in Network') : L('مخفي، بس \\\\testserv\\hello شغال', 'Hidden, but \\\\testserv\\hello works'), A.guest ? L('من غير باسورد', 'No password') : bobApplied ? L('بيطلب يوزر Samba (bob)', 'Asks for a Samba user (bob)') : L('بيطلب يوزر Samba — bob مش متضاف لسه!', 'Asks for a Samba user — bob not added yet!'), A.writeable ? L('يقدر يحفظ', 'Can save') : L('قراية بس', 'Read-only'), A.hide ? L('الممنوع مش بيظهر', 'Unreadable files hidden') : L('كل الملفات بتظهر', 'All files listed')].map(x => p(x)).join(' · ')}</Note>}>
+    legend={<Note tone={dirty ? 'warn' : 'ok'}>{dirty ? p(L('عُدّل الملف لكن smbd ما زال يعمل بالإعداد القديم: نفّذ restart.', 'The file changed but smbd still runs the old config: restart it.')) :
+      [A.browseable ? L('يظهر في Network', 'Visible in Network') : L('مخفي، لكن \\\\testserv\\hello يعمل', 'Hidden, but \\\\testserv\\hello works'), A.guest ? L('بدون كلمة مرور', 'No password') : bobApplied ? L('يطلب مستخدم Samba (bob)', 'Asks for a Samba user (bob)') : L('يطلب مستخدم Samba — bob لم يُضَف بعد!', 'Asks for a Samba user — bob not added yet!'), A.writeable ? L('يستطيع الحفظ', 'Can save') : L('قراءة فقط', 'Read-only'), A.hide ? L('الممنوع لا يظهر', 'Unreadable files hidden') : L('كل الملفات تظهر', 'All files listed')].map(x => p(x)).join(' · ')}</Note>}>
     {/* server + share */}
     <Server x={44} y={70} w={96} h={126} label="testserv" state="on" bays={2} />
     <Tag x={92} y={48} text="smbd · nmbd" tone="green" mono size={10} />
@@ -260,8 +260,8 @@ export function SceneSamba() {
 }
 
 /* ───────────────────────────── l-4-5 cron ───────────────────────────── */
-const DOW = { ar: ['أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة', 'سبت'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] }
-const DOWF = { ar: ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] }
+const DOW = { ar: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] }
+const DOWF = { ar: ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] }
 function match(field, v, max) {
   if (field === '*') return true
   return field.split(',').some(part => {
@@ -304,7 +304,7 @@ export function SceneCron() {
     return () => ctx.revert()
   }, [expr, mode])
   const sentence = () => {
-    if (!valid) return p(L('الصيغة مش صح: 5 خانات مفصولة بمسافة', 'Invalid: five space-separated fields'))
+    if (!valid) return p(L('الصيغة غير صحيحة: 5 خانات مفصولة بمسافات', 'Invalid: five space-separated fields'))
     const [m, h, dom, mon, dow] = f
     const time = m === '*' && h === '*' ? p(L('كل دقيقة', 'every minute')) : m.startsWith('*/') ? p(L(`كل ${m.slice(2)} دقيقة`, `every ${m.slice(2)} minutes`)) : h === '*' ? p(L(`الدقيقة ${m} من كل ساعة`, `at minute ${m} of every hour`)) : p(L(`الساعة ${h.padStart(2, '0')}:${m.padStart(2, '0')}`, `at ${h.padStart(2, '0')}:${m.padStart(2, '0')}`))
     const day = dow !== '*' && /^\d$/.test(dow) ? p(L(`كل ${DOWF.ar[+dow]}`, `every ${DOWF.en[+dow]}`)) : dom !== '*' ? p(L(`يوم ${dom} من الشهر`, `on day ${dom} of the month`)) : p(L('كل يوم', 'every day'))
@@ -314,7 +314,7 @@ export function SceneCron() {
   const names = [L('دقيقة', 'min'), L('ساعة', 'hour'), L('يوم/شهر', 'dom'), L('شهر', 'mon'), L('يوم/أسبوع', 'dow')]
   const gx = 62, gy = 96, cw = 17, ch = 17
   const script = mode === 'crontab' ? 'backup.sh' : 'backup'
-  return <Scene title={p(L('cron: مين بيشغّل السكريبت وإمتى', 'cron: who runs the script, and when'))} desc={p(L('5 خانات = مواعيد. الخلايا الدهبي هي الساعات اللي المهمة هتشتغل فيها.', 'Five fields = a schedule. Gold cells are the hours the job fires.'))}
+  return <Scene title={p(L('cron: من يشغّل السكريبت ومتى', 'cron: who runs the script, and when'))} desc={p(L('5 خانات = مواعيد. الخلايا الذهبية هي الساعات التي ستعمل فيها المهمة.', 'Five fields = a schedule. Gold cells are the hours the job fires.'))}
     controls={<>
       <Seg ariaLabel="route" value={mode} onChange={setMode} items={[{ v: 'crontab', label: 'crontab -e' }, { v: 'daily', label: '/etc/cron.daily' }]} />
       {mode === 'crontab' && <>
@@ -323,8 +323,8 @@ export function SceneCron() {
       </>}
       <Chip on={root} onClick={() => setRoot(v => !v)}>sudo crontab</Chip>
     </>}
-    legend={<Note tone={mode === 'daily' ? 'ok' : valid ? 'ok' : 'bad'}>{mode === 'daily' ? p(L('أي سكريبت تحطه في cron.hourly/daily/weekly/monthly بيشتغل لوحده، وبيشتغل كـ root. أسهل طريق لو الموعد مش دقيق.', 'Any script dropped in cron.hourly/daily/weekly/monthly runs on its own, as root. The easy route when timing needn’t be exact.'))
-      : <><b>{sentence()}</b>{next.length > 0 && <span className="muted"> · {p(L('المرات الجاية: ', 'next: '))}{next.map(d => d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).join(' · ')}</span>}</>}</Note>}>
+    legend={<Note tone={mode === 'daily' ? 'ok' : valid ? 'ok' : 'bad'}>{mode === 'daily' ? p(L('أي سكريبت تضعه في cron.hourly/daily/weekly/monthly يعمل تلقائيًا وبصلاحية root. أسهل طريق إن لم يكن الموعد دقيقًا.', 'Any script dropped in cron.hourly/daily/weekly/monthly runs on its own, as root. The easy route when timing needn’t be exact.'))
+      : <><b>{sentence()}</b>{next.length > 0 && <span className="muted"> · {p(L('المرات القادمة: ', 'next: '))}{next.map(d => d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).join(' · ')}</span>}</>}</Note>}>
     {mode === 'crontab' ? <g ref={grid}>
       {/* 5-field decoder */}
       {names.map((n, i) => { const ok = valid || (f[i] && FIELD_RE.test(f[i])); return <g key={i}>
@@ -343,7 +343,7 @@ export function SceneCron() {
       <Tag x={560} y={176} text="cron" mono size={10} tone={valid ? 'gold' : 'neutral'} />
       <Link from={[560, 188]} to={[560, 206]} kind="plain" curve="straight" packets={valid && cells.length ? 1 : 0} dur={1.2} width={2} off={!valid} />
       <FileDoc x={540} y={208} w={40} name={script} tone="green" />
-      <Tag x={gx + 12 * cw} y={gy + 7 * ch + 34} text={valid ? `${cells.length} ${p(L('ساعة في الأسبوع', 'hour slots / week'))}` : p(L('5 خانات لازم', '5 fields required'))} tone={valid ? 'gold' : 'red'} size={11} />
+      <Tag x={gx + 12 * cw} y={gy + 7 * ch + 34} text={valid ? `${cells.length} ${p(L('ساعة في الأسبوع', 'hour slots / week'))}` : p(L('5 خانات إلزامية', '5 fields required'))} tone={valid ? 'gold' : 'red'} size={11} />
     </g> : <g ref={grid}>
       {['hourly', 'daily', 'weekly', 'monthly'].map((k, i) => <g key={k}>
         <FolderBox x={60 + i * 120} y={104} w={64} accent={k === 'daily'} tone={k === 'daily' ? 'gold' : 'neutral'} />
@@ -352,9 +352,9 @@ export function SceneCron() {
       </g>)}
       <Tag x={330} y={40} text="/etc/" mono tone="neutral" />
       <Person x={560} y={110} size={38} name="root" role="root" />
-      <Tag x={560} y={170} text={p(L('بيشتغل كـ root', 'runs as root'))} tone="gold" size={10} />
+      <Tag x={560} y={170} text={p(L('يعمل بصلاحية root', 'runs as root'))} tone="gold" size={10} />
       <ClockFace x={120} y={240} r={22} h={6} m={25} running />
-      <Tag x={262} y={240} anchor="start" text={p(L('كل يوم 06:25 · من غير crontab', 'every day 06:25 · no crontab needed'))} tone="green" />
+      <Tag x={262} y={240} anchor="start" text={p(L('كل يوم 06:25 · دون crontab', 'every day 06:25 · no crontab needed'))} tone="green" />
       <Link from={[146, 240]} to={[252, 240]} kind="plain" curve="straight" packets={1} width={2} />
     </g>}
   </Scene>
@@ -369,18 +369,18 @@ export function SceneSsh() {
   useEffect(() => { if (!glass.current || reduce()) return; const tw = gsap.to(glass.current, { y: -3, duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' }); return () => tw.kill() }, [])
   const lines = first && ssh ? ['Host authenticity', "can't be established.", 'ECDSA SHA256:Kf3q..9aZ', 'Continue (yes/no)?'] : ssh ? ['$ ssh ahmed@10.0.0.15', copied ? 'key accepted, no pass' : 'password: ********', 'Welcome to Ubuntu 22.04'] : ['$ telnet 10.0.0.15 23', 'login: ahmed', 'Password: pass123']
   const tx1 = 196, tx2 = 452, ty = 136
-  return <Scene title={p(L('SSH: نفق مقفول ولا كلام مكشوف؟', 'SSH: a locked tunnel or words in the open?'))} desc={p(L('بدّل بين SSH و telnet وشوف اللي واقف في النص بيقرأ إيه.', 'Switch SSH ↔ telnet and see what the man in the middle can read.'))}
+  return <Scene title={p(L('SSH: نفق مغلق أم كلام مكشوف؟', 'SSH: a locked tunnel or words in the open?'))} desc={p(L('بدّل بين SSH وtelnet وانظر ماذا يقرأ من يقف في المنتصف.', 'Switch SSH ↔ telnet and see what the man in the middle can read.'))}
     controls={<>
       <Seg ariaLabel="protocol" value={proto} onChange={setProto} items={[{ v: 'ssh', label: 'SSH · 22' }, { v: 'telnet', label: 'telnet · 23' }]} />
       <Chip on={first} onClick={() => setFirst(v => !v)} disabled={!ssh}>{p(L('أول اتصال', 'first connection'))}</Chip>
       <Chip on={keygen} onClick={() => { setKeygen(v => !v); if (keygen) setCopied(false) }} disabled={!ssh}>ssh-keygen</Chip>
       <Chip on={copied} onClick={() => setCopied(v => !v)} disabled={!ssh || !keygen}>ssh-copy-id</Chip>
     </>}
-    legend={<Note tone={!ssh ? 'bad' : first ? 'warn' : 'ok'}>{!ssh ? p(L('telnet بيبعت اليوزر والباسورد نص عادي: أي حد على الشبكة يقرأهم.', 'telnet sends user and password as plain text: anyone on the network reads them.'))
-      : first ? p(L('أول مرة SSH بيعرض بصمة السيرفر ويحفظها في known_hosts. لو اتغيّرت بعدين: Cancel وبلّغ.', 'On first contact SSH shows the server fingerprint and saves it in known_hosts. If it ever changes later: cancel and report.'))
-        : copied ? p(L('المفتاح العام اتحط في authorized_keys على السيرفر: دخول من غير باسورد.', 'Your public key sits in authorized_keys on the server: login without a password.'))
-          : p(L('كل اللي في النفق مشفّر. اللي بيتنصّت بيشوف حروف ملهاش معنى.', 'Everything inside the tunnel is encrypted. The eavesdropper sees gibberish.'))}</Note>}>
-    <Laptop x={40} y={82} w={140} label={p(L('انت · PuTTY', 'you · PuTTY'))} lines={lines} />
+    legend={<Note tone={!ssh ? 'bad' : first ? 'warn' : 'ok'}>{!ssh ? p(L('يرسل telnet اسم المستخدم وكلمة المرور نصًا عاديًا: يستطيع أي شخص على الشبكة قراءتهما.', 'telnet sends user and password as plain text: anyone on the network reads them.'))
+      : first ? p(L('في المرة الأولى يعرض SSH بصمة السيرفر ويحفظها في known_hosts. إذا تغيّرت لاحقًا: اضغط Cancel وأبلغ.', 'On first contact SSH shows the server fingerprint and saves it in known_hosts. If it ever changes later: cancel and report.'))
+        : copied ? p(L('وُضع المفتاح العام في authorized_keys على السيرفر: دخول دون كلمة مرور.', 'Your public key sits in authorized_keys on the server: login without a password.'))
+          : p(L('كل ما في النفق مشفّر. ومن يتنصّت يرى حروفًا بلا معنى.', 'Everything inside the tunnel is encrypted. The eavesdropper sees gibberish.'))}</Note>}>
+    <Laptop x={40} y={82} w={140} label={p(L('أنت · PuTTY', 'you · PuTTY'))} lines={lines} />
     {keygen && <g data-pop=""><KeyIcon x={152} y={62} size={24} /><Tag x={100} y={58} text="id_rsa" mono size={10} tone="gold" /></g>}
     {/* tunnel */}
     {ssh ? <g>
@@ -419,14 +419,14 @@ export function SceneApache() {
   const lx = 40, ly = 70, lw = 160, sx = lx + 8, sy = ly + 6, sw = lw - 16
   const term = curl ? (running ? [{ t: 'curl -I http://10.0.0.15', kind: 'cmd' }, { t: 'HTTP/1.1 200 OK', kind: 'ok' }, { t: 'Server: Apache/2.4.52 (Ubuntu)', kind: 'out' }, { t: 'Content-Type: text/html', kind: 'out' }] : [{ t: 'curl -I http://10.0.0.15', kind: 'cmd' }, { t: 'curl: (7) Failed to connect to 10.0.0.15 port 80', kind: 'err' }])
     : [{ t: 'sudo service apache2 status', kind: 'cmd' }, { t: running ? '● apache2.service - active (running)' : '○ apache2.service - inactive (dead)', kind: running ? 'ok' : 'err' }, ...(dirty ? [{ t: 'index.html edited - not reloaded yet', kind: 'out' }] : [])]
-  return <Scene title={p(L('Apache: الطلب بيوصل للصفحة إزاي', 'Apache: how a request reaches the page'))} desc={p(L('المتصفح بيطلب، Apache بيقرأ index.html ويرجّعها على port 80.', 'The browser asks, Apache reads index.html and serves it on port 80.'))}
+  return <Scene title={p(L('Apache: كيف يصل الطلب إلى الصفحة', 'Apache: how a request reaches the page'))} desc={p(L('يطلب المتصفح، فيقرأ Apache الملف index.html ويعيده على port 80.', 'The browser asks, Apache reads index.html and serves it on port 80.'))}
     controls={<>
       <input type="text" className="ltr" value={html} onChange={e => setHtml(e.target.value.slice(0, 28))} aria-label="index.html body" style={{ width: 200, fontFamily: MONO, minHeight: 34, padding: '4px 10px' }} />
       <Chip on={false} tone={dirty ? 'gold' : ''} onClick={() => { setApplied(html); setRunning(true) }} disabled={!dirty && running}>sudo service apache2 restart</Chip>
       <Chip on={!running} tone={!running ? 'bad' : ''} onClick={() => setRunning(r => !r)}>{running ? 'sudo service apache2 stop' : 'sudo service apache2 start'}</Chip>
       <Chip on={curl} onClick={() => setCurl(v => !v)}>curl -I</Chip>
     </>}
-    legend={<Note tone={!running ? 'bad' : dirty ? 'warn' : 'ok'}>{!running ? p(L('الخدمة واقفة: المتصفح بيقول Unable to connect. شغّلها تاني.', 'Service stopped: the browser says Unable to connect. Start it again.')) : dirty ? p(L('عدّلت الملف بـ nano؛ اعمل restart (أو reload) علشان المتصفح يشوفه.', 'You edited the file in nano; restart (or reload) so the browser sees it.')) : p(L('الصفحة في /var/www/html/index.html — الفولدر ده بيظهر بعد تسطيب apache2 بس.', 'The page lives in /var/www/html/index.html — that folder only appears after installing apache2.'))}</Note>}>
+    legend={<Note tone={!running ? 'bad' : dirty ? 'warn' : 'ok'}>{!running ? p(L('الخدمة متوقفة: يقول المتصفح Unable to connect. شغّلها مجددًا.', 'Service stopped: the browser says Unable to connect. Start it again.')) : dirty ? p(L('عدّلت الملف بـ nano؛ نفّذ restart (أو reload) كي يراه المتصفح.', 'You edited the file in nano; restart (or reload) so the browser sees it.')) : p(L('الصفحة في /var/www/html/index.html — هذا المجلد يظهر بعد تثبيت apache2 فقط.', 'The page lives in /var/www/html/index.html — that folder only appears after installing apache2.'))}</Note>}>
     <Laptop x={lx} y={ly} w={lw} screen="blank" label={p(L('متصفح', 'browser'))} tone="blue">
       <g data-fill="">
         <rect x={sx + 4} y={sy + 4} width={sw - 8} height={12} rx={3} fill="#e9efec" />

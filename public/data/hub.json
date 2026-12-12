@@ -17,7 +17,7 @@
       "en": "Solution Engineer onboarding"
     },
     "about": {
-      "ar": "مسار إلزامي من مدير التسليم: 6 أسابيع ومشروع عملي. مفيش امتحان مكتوب، كل خطوة بتخلص بمهمة عملية بيراجعها مدير التسليم.",
+      "ar": "مسار إلزامي من مدير التسليم: 6 أسابيع ومشروع عملي. لا يوجد امتحان مكتوب، وكل خطوة تنتهي بمهمة عملية يراجعها مدير التسليم.",
       "en": "Mandatory path assigned by the Delivery Manager: six weeks plus a practice case. No written exam; every step ends with a hands-on task reviewed by the Delivery Manager."
     },
     "start": "2026-12-10",
@@ -35,7 +35,7 @@
         "start": "2026-12-10",
         "end": "2026-12-15",
         "title": {
-          "ar": "الأساسيات والشغل بأمان",
+          "ar": "الأساسيات والعمل بأمان",
           "en": "Foundations, our platform, working safely"
         },
         "topics": {
@@ -110,7 +110,7 @@
         "start": "2027-01-06",
         "end": "2027-01-11",
         "title": {
-          "ar": "Maps & Apps Admin والـ office apps",
+          "ar": "Maps & Apps Admin وتطبيقات الـ office",
           "en": "Maps & Apps Admin and the office apps"
         },
         "topics": {
@@ -128,11 +128,11 @@
         "start": "2027-01-12",
         "end": "2027-01-18",
         "title": {
-          "ar": "الميدان والمراجعة والطباعة والتسليم",
+          "ar": "العمل الميداني والمراجعة والطباعة والتسليم",
           "en": "The field, review, print and handover"
         },
         "topics": {
-          "ar": "من الميدان للتسليم للعميل",
+          "ar": "من الميدان إلى التسليم للعميل",
           "en": "From field to client handover"
         },
         "courses": [
@@ -152,7 +152,7 @@
           "en": "Practice case: a client solution in 3 days"
         },
         "topics": {
-          "ar": "بيتفتح بعد ما تخلّص الـ 6 خطوات",
+          "ar": "يُفتح بعد إنهاء الخطوات الست",
           "en": "Unlocks after steps 1–6"
         },
         "courses": [
@@ -212,7 +212,7 @@
         "en": "Docker for the Absolute Beginner"
       },
       "scope": {
-        "ar": "الأقسام 1–3 و5–8 ومحاضرات Swarm في 10 (التشغيل والفحص بس)",
+        "ar": "الأقسام 1–3 و5–8 ومحاضرات Swarm في القسم 10 (التشغيل والفحص فقط)",
         "en": "Sections 1–3, 5–8 and Swarm lectures of 10 (running and checking only)"
       },
       "url": "https://www.udemy.com/course/learn-docker/",
@@ -225,7 +225,7 @@
       "provider": "Poula Mories",
       "hours": 2.5,
       "title": {
-        "ar": "Buddy demo: منصتنا والشغل بأمان",
+        "ar": "Buddy demo: منصتنا والعمل بأمان",
         "en": "Buddy demo: our platform and working safely"
       },
       "scope": {
@@ -261,7 +261,7 @@
         "en": "QGIS basics"
       },
       "scope": {
-        "ar": "فتح الطبقات، الرموز، التحرير، الطباعة",
+        "ar": "فتح الطبقات، والرموز، والتحرير، والطباعة",
         "en": "Layers, symbology, editing, print layouts"
       },
       "icon": "map"
@@ -277,7 +277,7 @@
         "en": "PostGIS and spatial data"
       },
       "scope": {
-        "ar": "الجداول المكانية، الـ geometry، الاستعلامات المكانية",
+        "ar": "الجداول المكانية، والـ geometry، والاستعلامات المكانية",
         "en": "Spatial tables, geometry, spatial queries"
       },
       "icon": "globe"
@@ -293,7 +293,7 @@
         "en": "Data modelling"
       },
       "scope": {
-        "ar": "تصميم الـ schema والعلاقات للمشروع",
+        "ar": "تصميم الـ schema والعلاقات الخاصة بالمشروع",
         "en": "Designing the schema and relations for a project"
       },
       "icon": "rack"
@@ -325,7 +325,7 @@
         "en": "GeoServer"
       },
       "scope": {
-        "ar": "نشر الخرائط كخدمات WMS/WFS وربطها بالقاعدة",
+        "ar": "نشر الخرائط كخدمات WMS/WFS وربطها بقاعدة البيانات",
         "en": "Publishing WMS/WFS services from the database"
       },
       "icon": "server"
@@ -357,7 +357,7 @@
         "en": "The office apps"
       },
       "scope": {
-        "ar": "تطبيقات المكتب اللي بيشتغل بيها الفريق",
+        "ar": "تطبيقات المكتب التي يعمل بها الفريق",
         "en": "The office applications the team uses"
       },
       "icon": "laptop"
@@ -437,7 +437,7 @@
         "en": "Practice case"
       },
       "scope": {
-        "ar": "حل كامل لعميل في 2.5 يوم عملي",
+        "ar": "حل متكامل لعميل في يومين ونصف من العمل",
         "en": "A full client solution in 2.5 hands-on days"
       },
       "icon": "trophy"
