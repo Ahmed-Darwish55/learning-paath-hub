@@ -1,0 +1,160 @@
+{
+  "_doc": "Tools a lesson can ask the learner to install. Lessons list them in `setup: [id]`. Status is global (installed once = installed everywhere). steps: [{t, d?, cmd?, img?, cap?, warn?}], verify + verifyCmd = the final 'does it work?' check, fix = troubleshooting list, optional = learner may answer 'not needed'.",
+  "tools": {
+    "ubuntu-iso": {
+      "name": "Ubuntu Server ISO",
+      "icon": "disk",
+      "what": { "ar": "ملف الـ installer بتاع Ubuntu Server.", "en": "The Ubuntu Server installer file." },
+      "why": { "ar": "من غير الملف ده مفيش تسطيب. هو اللي بنحطه على فلاشة أو بنشغّله في VirtualBox.", "en": "No install without it. We write it to a USB stick or boot it in VirtualBox." },
+      "links": [
+        { "label": { "ar": "صفحة تحميل Ubuntu Server", "en": "Ubuntu Server download page" }, "url": "https://ubuntu.com/download/server", "kind": "download" }
+      ],
+      "steps": [
+        { "t": { "ar": "افتح صفحة التحميل من الزرار اللي فوق.", "en": "Open the download page with the button above." },
+          "d": { "ar": ["الصفحة: ubuntu.com/download/server.", "فيها زرار أخضر أو برتقاني مكتوب عليه Download."], "en": ["The page: ubuntu.com/download/server.", "It has a big Download button."] },
+          "img": "img/linux/download/01-ubuntu-download-page.webp", "cap": { "ar": "صفحة Download Ubuntu Server في الفيديو.", "en": "The Download Ubuntu Server page in the video." } },
+        { "t": { "ar": "اختار نسخة LTS.", "en": "Pick the LTS version." },
+          "d": { "ar": ["LTS: يعني Long Term Support.", "الدعم: تحديثات أمان لمدة 5 سنين على الأقل.", "في الشغل: دايمًا LTS على السيرفرات."], "en": ["LTS: Long Term Support.", "Support: security updates for at least 5 years.", "At work: servers always run LTS."] } },
+        { "t": { "ar": "اتأكد إن جهازك 64-bit.", "en": "Make sure your machine is 64-bit." },
+          "d": { "ar": ["64-bit: كل الأجهزة الجديدة كده.", "النسخ الجديدة من Ubuntu Server: 64-bit بس.", "تتأكد في Windows: Settings ثم System ثم About، وشوف System type."], "en": ["64-bit: every modern machine.", "Current Ubuntu Server releases: 64-bit only.", "Check on Windows: Settings → System → About → System type."] } },
+        { "t": { "ar": "اضغط Download واستنى الملف ينزل.", "en": "Click Download and wait for the file." },
+          "d": { "ar": ["اسم الملف بيخلص بـ .iso.", "الحجم: حوالي 2 إلى 3 GB."], "en": ["The file name ends in .iso.", "Size: about 2–3 GB."] },
+          "img": "img/linux/download/02-iso-downloading.webp", "cap": { "ar": "الملف بينزل في قايمة التحميلات.", "en": "The ISO downloading." } },
+        { "t": { "ar": "حط الـ ISO في فولدر واضح.", "en": "Keep the ISO in a clear folder." },
+          "d": { "ar": ["مثال: Downloads\\iso.", "هتحتاجه في الخطوة الجاية."], "en": ["Example: Downloads\\iso.", "You need it in the next tool."] },
+          "img": "img/linux/download/04-iso-folder.webp", "cap": { "ar": "المدرّس عامل فولدر لكل نسخة.", "en": "The instructor keeps one folder per version." } }
+      ],
+      "verify": { "ar": "افتح الفولدر. لازم تلاقي ملف اسمه زي ubuntu-24.04-live-server-amd64.iso وحجمه أكبر من 2 GB.", "en": "Open the folder. You should see a file like ubuntu-24.04-live-server-amd64.iso, larger than 2 GB." },
+      "fix": { "ar": ["الملف حجمه صغير: التحميل اتقطع. نزّله تاني.", "النت بطيء: جرّب Alternative downloads ثم BitTorrent."], "en": ["File is small: the download broke. Download again.", "Slow internet: try Alternative downloads → BitTorrent."] }
+    },
+    "virtualbox": {
+      "name": "VirtualBox",
+      "icon": "laptop",
+      "optional": true,
+      "what": { "ar": "برنامج بيعمل جهاز وهمي جوه جهازك.", "en": "Runs a virtual computer inside your computer." },
+      "why": { "ar": "الفيديو بيسطّب على لابتوب قديم وبيمسح الهارد كله. VirtualBox بيخليك تعمل نفس الخطوات بأمان من غير ما تمسح أي حاجة على جهازك.", "en": "The video installs on a spare laptop and wipes its disk. VirtualBox lets you do the exact same steps safely, without touching your own disk." },
+      "links": [
+        { "label": { "ar": "تحميل VirtualBox", "en": "Download VirtualBox" }, "url": "https://www.virtualbox.org/wiki/Downloads", "kind": "download" },
+        { "label": { "ar": "شرح Ubuntu الرسمي لـ VirtualBox", "en": "Ubuntu's official VirtualBox guide" }, "url": "https://ubuntu.com/tutorials/how-to-run-ubuntu-desktop-on-a-virtual-machine-using-virtualbox", "kind": "doc" }
+      ],
+      "steps": [
+        { "t": { "ar": "نزّل VirtualBox لـ Windows.", "en": "Download VirtualBox for Windows." },
+          "d": { "ar": ["من الزرار اللي فوق.", "اختار Windows hosts."], "en": ["Use the button above.", "Pick Windows hosts."] } },
+        { "t": { "ar": "سطّبه بالإعدادات الافتراضية.", "en": "Install it with the default options." },
+          "d": { "ar": ["Next لحد Install.", "لو سألك عن Network interfaces: وافق. النت هيقطع ثانية وبيرجع."], "en": ["Next until Install.", "If it warns about network interfaces: accept. The network blinks for a second."] } },
+        { "t": { "ar": "اعمل جهاز جديد: New.", "en": "Create a new machine: New." },
+          "d": { "ar": ["Name: testserv.", "ISO Image: اختار ملف Ubuntu Server ISO.", "علّم Skip Unattended Installation علشان تعمل التسطيب بإيدك زي الفيديو."], "en": ["Name: testserv.", "ISO Image: pick the Ubuntu Server ISO.", "Tick Skip Unattended Installation so you install by hand like the video."] } },
+        { "t": { "ar": "حدد الموارد.", "en": "Set the resources." },
+          "d": { "ar": ["Memory: 2048 MB.", "Processors: 2.", "Hard disk: 25 GB."], "en": ["Memory: 2048 MB.", "Processors: 2.", "Hard disk: 25 GB."] } },
+        { "t": { "ar": "اضغط Finish وبعدين Start.", "en": "Click Finish, then Start." },
+          "d": { "ar": ["الجهاز هيقوم من الـ ISO.", "هتشوف نفس شاشة التسطيب اللي في الدرس الجاي."], "en": ["The VM boots from the ISO.", "You see the same installer as in the next lesson."] } }
+      ],
+      "verify": { "ar": "اضغط Start على الجهاز testserv. لازم تظهر شاشة Ubuntu installer فيها اختيار اللغة.", "en": "Start the testserv VM. The Ubuntu installer with the language menu must appear." },
+      "fix": { "ar": ["رسالة VT-x is disabled: فعّل Virtualization من الـ BIOS.", "شاشة سودا: اتأكد إن الـ ISO متركّب في Settings ثم Storage.", "الجهاز بطيء: زوّد Memory لـ 4096 MB."], "en": ["VT-x is disabled: enable virtualization in the BIOS.", "Black screen: check the ISO is attached in Settings → Storage.", "Slow VM: raise memory to 4096 MB."] }
+    },
+    "boot-usb": {
+      "name": "Rufus / Universal USB Installer",
+      "icon": "usb",
+      "optional": true,
+      "what": { "ar": "بيكتب الـ ISO على فلاشة تقدر تشغّل منها الجهاز.", "en": "Writes the ISO to a USB stick you can boot from." },
+      "why": { "ar": "محتاجها بس لو هتسطّب على جهاز حقيقي زي الفيديو. لو هتستخدم VirtualBox اختار \"مش محتاجها\".", "en": "Only needed to install on a real machine like the video. Using VirtualBox? Choose \"Not needed\"." },
+      "links": [
+        { "label": { "ar": "Rufus (الأسهل النهارده)", "en": "Rufus (easiest today)" }, "url": "https://rufus.ie/", "kind": "download" },
+        { "label": { "ar": "Universal USB Installer (اللي في الفيديو)", "en": "Universal USB Installer (used in the video)" }, "url": "https://pendrivelinux.com/universal-usb-installer-easy-as-1-2-3/", "kind": "download" }
+      ],
+      "steps": [
+        { "t": { "ar": "هات فلاشة 4 GB أو أكبر.", "en": "Get a USB stick of 4 GB or more." },
+          "warn": { "ar": "كل اللي على الفلاشة هيتمسح.", "en": "Everything on the stick will be erased." } },
+        { "t": { "ar": "نزّل الأداة من الزرار وشغّلها.", "en": "Download the tool and run it." },
+          "img": "img/linux/download/06-pendrivelinux-site.webp", "cap": { "ar": "صفحة Universal USB Installer في الفيديو.", "en": "The Universal USB Installer page in the video." } },
+        { "t": { "ar": "اختار التوزيعة، وبعدين ملف الـ ISO، وبعدين الفلاشة.", "en": "Pick the distro, then the ISO, then the USB drive." },
+          "d": { "ar": ["Step 1: Ubuntu Server Installer.", "Step 2: Browse واختار الـ ISO.", "Step 3: حرف الفلاشة (في الفيديو F:)."], "en": ["Step 1: Ubuntu Server Installer.", "Step 2: Browse to the ISO.", "Step 3: the USB drive letter (F: in the video)."] },
+          "img": "img/linux/download/09-uui-select-drive.webp", "cap": { "ar": "خلّي بالك في Step 3: الفلاشة مش الهارد.", "en": "Careful at step 3: the stick, not your disk." },
+          "warn": { "ar": "ماتعلّمش Show all drives إلا لو متأكد. ممكن تمسح هارد بالغلط.", "en": "Do not tick Show all drives unless you are sure. You could wipe a disk by mistake." } },
+        { "t": { "ar": "علّم Format (مستحسن) واضغط Create.", "en": "Tick Format (recommended) and click Create." },
+          "d": { "ar": ["Format: بيمسح الفلاشة ويبدأ نضيف.", "هيسألك تأكيد أخير: Yes."], "en": ["Format: wipes the stick for a clean start.", "A final confirmation appears: Yes."] } },
+        { "t": { "ar": "استنى لحد Installation Done.", "en": "Wait for Installation Done." },
+          "img": "img/linux/download/10-uui-complete.webp", "cap": { "ar": "الفلاشة بقت جاهزة.", "en": "The stick is ready." } }
+      ],
+      "verify": { "ar": "افتح الفلاشة في File Explorer. لازم تلاقي فولدرات زي boot و casper.", "en": "Open the stick in File Explorer. You should see folders like boot and casper." },
+      "fix": { "ar": ["الجهاز مش شايف الفلاشة: جرّب Rufus بدل UUI.", "الجهاز بيقوم على Windows: افتح الـ Boot Menu (غالبًا F12) واختار USB."], "en": ["The PC ignores the stick: try Rufus instead of UUI.", "The PC boots Windows: open the boot menu (often F12) and pick USB."] }
+    },
+    "ssh-client": {
+      "name": "SSH client",
+      "icon": "ssh",
+      "what": { "ar": "البرنامج اللي بيوصلك بالسيرفر من جهازك.", "en": "The program that connects you to the server from your PC." },
+      "why": { "ar": "في الشغل مش هتقعد قدام السيرفر. هتدخل عليه من جهازك بـ ssh.", "en": "At work you never sit at the server. You reach it from your PC with ssh." },
+      "links": [
+        { "label": { "ar": "OpenSSH في Windows (شرح Microsoft)", "en": "OpenSSH on Windows (Microsoft guide)" }, "url": "https://learn.microsoft.com/windows-server/administration/openssh/openssh_install_firstuse", "kind": "doc" },
+        { "label": { "ar": "PuTTY (بديل بواجهة)", "en": "PuTTY (GUI alternative)" }, "url": "https://www.putty.org/", "kind": "download" }
+      ],
+      "steps": [
+        { "t": { "ar": "افتح Terminal أو PowerShell على Windows.", "en": "Open Terminal or PowerShell on Windows." },
+          "d": { "ar": ["Windows 10 و 11 فيهم ssh جاهز.", "دوّر في Start على Terminal."], "en": ["Windows 10 and 11 ship ssh already.", "Search Start for Terminal."] } },
+        { "t": { "ar": "اكتب الأمر ده واضغط Enter.", "en": "Type this command and press Enter." }, "cmd": "ssh -V" },
+        { "t": { "ar": "لو ظهر OpenSSH_for_Windows يبقى جاهز.", "en": "If OpenSSH_for_Windows appears, you are set." },
+          "d": { "ar": ["لو ظهر \"not recognized\": Settings ثم Apps ثم Optional features ثم Add ثم OpenSSH Client."], "en": ["If \"not recognized\": Settings → Apps → Optional features → Add → OpenSSH Client."] } }
+      ],
+      "verify": { "ar": "الأمر ssh -V بيطبع رقم نسخة OpenSSH.", "en": "ssh -V prints an OpenSSH version." },
+      "verifyCmd": "ssh -V",
+      "fix": { "ar": ["لسه مش شغال: سطّب PuTTY من الزرار فوق، وحط الـ IP في Host Name."], "en": ["Still nothing: install PuTTY from the button above and put the IP in Host Name."] }
+    },
+    "openssh-server": {
+      "name": "openssh-server",
+      "icon": "server",
+      "what": { "ar": "خدمة SSH على السيرفر نفسه.", "en": "The SSH service on the server itself." },
+      "why": { "ar": "لو مش متثبتة، محدش يقدر يدخل على السيرفر من بعيد. في التسطيب احنا علّمناها، بس اتأكد.", "en": "Without it nobody can log in remotely. We ticked it during install; check anyway." },
+      "steps": [
+        { "t": { "ar": "على السيرفر: سطّب الخدمة.", "en": "On the server: install the service." }, "cmd": "sudo apt-get install openssh-server" },
+        { "t": { "ar": "اتأكد إنها شغالة.", "en": "Check it is running." }, "cmd": "systemctl status ssh", "d": { "ar": ["لازم تشوف active (running) باللون الأخضر.", "اخرج من الشاشة بـ q."], "en": ["You should see active (running) in green.", "Leave the screen with q."] } },
+        { "t": { "ar": "اعرف الـ IP بتاع السيرفر.", "en": "Find the server IP." }, "cmd": "ip a", "d": { "ar": ["دوّر على inet جنب eth0 أو enp0s3.", "مثال: 192.168.1.20."], "en": ["Look for inet next to eth0 or enp0s3.", "Example: 192.168.1.20."] } }
+      ],
+      "verify": { "ar": "systemctl status ssh بيقول active (running).", "en": "systemctl status ssh says active (running)." },
+      "verifyCmd": "systemctl status ssh"
+    },
+    "samba": {
+      "name": "samba",
+      "icon": "samba",
+      "what": { "ar": "خدمة مشاركة الملفات مع أجهزة Windows.", "en": "File sharing with Windows machines." },
+      "why": { "ar": "الدرس بيعمل file server. Samba هي اللي بتخلّي Windows يشوف فولدر السيرفر.", "en": "The lesson builds a file server. Samba lets Windows see the server folder." },
+      "steps": [
+        { "t": { "ar": "سطّب Samba على السيرفر.", "en": "Install Samba on the server." }, "cmd": "sudo apt-get install samba" },
+        { "t": { "ar": "اتأكد من النسخة.", "en": "Check the version." }, "cmd": "smbd --version" }
+      ],
+      "verify": { "ar": "smbd --version بيطبع Version 4.x.", "en": "smbd --version prints Version 4.x." },
+      "verifyCmd": "smbd --version"
+    },
+    "apache2": {
+      "name": "apache2",
+      "icon": "apache",
+      "what": { "ar": "Web server بيعرض صفحات للمتصفح.", "en": "A web server that serves pages to browsers." },
+      "steps": [
+        { "t": { "ar": "سطّب Apache.", "en": "Install Apache." }, "cmd": "sudo apt-get install apache2" },
+        { "t": { "ar": "افتح IP السيرفر في المتصفح من جهازك.", "en": "Open the server IP in a browser on your PC." }, "d": { "ar": ["مثال: http://192.168.1.20", "لازم تظهر صفحة Apache2 Ubuntu Default Page."], "en": ["Example: http://192.168.1.20", "The Apache2 Ubuntu Default Page must appear."] } }
+      ],
+      "verify": { "ar": "صفحة Apache2 Default Page ظهرت في المتصفح.", "en": "The Apache2 Default Page shows in the browser." },
+      "verifyCmd": "systemctl status apache2"
+    },
+    "mdadm": {
+      "name": "mdadm",
+      "icon": "raid",
+      "what": { "ar": "أداة بتعمل RAID من كذا هارد.", "en": "The tool that builds RAID arrays." },
+      "steps": [
+        { "t": { "ar": "سطّب mdadm.", "en": "Install mdadm." }, "cmd": "sudo apt-get install mdadm" },
+        { "t": { "ar": "اتأكد إن السيرفر شايف هاردين فاضيين.", "en": "Check the server sees two empty disks." }, "cmd": "sudo fdisk -l", "d": { "ar": ["في VirtualBox: Settings ثم Storage ثم Add hard disk مرتين، كل واحد 1 GB."], "en": ["In VirtualBox: Settings → Storage → add two 1 GB disks."] } }
+      ],
+      "verify": { "ar": "mdadm --version بيطبع رقم النسخة.", "en": "mdadm --version prints a version." },
+      "verifyCmd": "mdadm --version"
+    },
+    "acl": {
+      "name": "acl",
+      "icon": "permissions",
+      "what": { "ar": "الأدوات getfacl و setfacl.", "en": "The getfacl and setfacl tools." },
+      "steps": [
+        { "t": { "ar": "سطّب الحزمة.", "en": "Install the package." }, "cmd": "sudo apt-get install acl" }
+      ],
+      "verify": { "ar": "getfacl --version بيطبع رقم النسخة.", "en": "getfacl --version prints a version." },
+      "verifyCmd": "getfacl --version"
+    }
+  }
+}
