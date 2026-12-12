@@ -256,3 +256,6 @@ html[data-motion=less] .lc-title { animation: none; }
 .lc-x .ic { --icon-accent: currentColor; }
 .lc-pop-body { border-top: 1px solid var(--line); }
 .lc-pop-body .lc-panel { padding-top: 12px; }
+
+.oops{max-width:520px;margin:10vh auto;text-align:center;align-items:center;gap:12px}
+.oops .row{justify-content:center}

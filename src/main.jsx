@@ -27,6 +27,8 @@ try { const s0 = JSON.parse(localStorage.getItem('learningHub.v1') || '{}'); if 
 import { registerSW } from './lib/reminders.js'
 import { startBidiGuard } from './lib/bidi.js'
 import { MODE, mergeState } from './lib/cloud.js'
+import { watchRelease } from './lib/fresh.js'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 /* One site only. A deployment built without the account keys (a duplicate Vercel project, an old link) does not run
  * a separate demo copy any more: it forwards to the official site and carries this browser's lesson progress along
@@ -53,7 +55,8 @@ function takeCarry() {
 if (!forwardToOfficial()) {
   takeCarry()
   startBidiGuard() // English words, commands and paths stay in their own LTR island inside Arabic text
-  createRoot(document.getElementById('root')).render(<App />)
+  watchRelease() // an open tab moves to the new release instead of asking for files a deploy removed
+  createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>)
 }
 // installable app + offline + reminder taps (skipped in dev and inside iframes)
 if (import.meta.env.PROD) addEventListener('load', () => registerSW())
