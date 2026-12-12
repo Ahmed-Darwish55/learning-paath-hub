@@ -26,9 +26,9 @@ export default function CourseView({ data, store, route }) {
     <div className="card course-head" style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
       {c.generated ? <CourseArt c={c} ratio={s.ratio} /> : <Ring value={s.ratio} />}
       <div className="stack" style={{ flex: 1, gap: 6 }}>
-        <h1 className="h1">{p(c.title)}</h1>
+        <h1 className="h1" dir="auto">{p(c.title)}</h1>
         <div className="row cv-meta"><span className="pill gold">{p(c.scope)}</span><small className="muted">{[c.provider, c.instructor].filter(Boolean).join(' · ')}{c.hours != null && <> · <span className="num">{c.hours}</span> {t('hours')}</>}</small></div>
-        {c.intro && <p className="lead">{p(c.intro)}</p>}
+        {c.intro && <p className="lead" dir="auto">{p(c.intro)}</p>}
         {c.url && <div className="row"><LiquidButton size="sm" color="info" icon="external" label={t('openCourse')} href={c.url} target="_blank" revert={900} />
           {c.auto && c.lang !== 'ar' && canTranslate() && (imp.trJob?.id === c.id ? <span className="chip num"><i className="st-spin" />{p({ ar: 'جارٍ الترجمة', en: 'Translating' })} {imp.trJob.done}/{imp.trJob.total}</span>
             : <LiquidButton size="sm" color="lime" icon="lang" label={p({ ar: 'ترجم المقرر إلى العربية', en: 'Translate to Arabic' })} onAction={() => translateCourse(c.id)} disabled={!!imp.trJob} />)}</div>}
