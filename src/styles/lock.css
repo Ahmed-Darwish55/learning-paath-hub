@@ -199,18 +199,18 @@ html[data-motion=less] .ms-wait i { animation: none; opacity: 1; }
    v3 (12 Dec): the padlock is a full-screen gate, centred over the blurred app.
    Premium metal object: brass keyhole plate, rivets, engraved slots with icons + floating labels.
    ====================================================================== */
-.gate { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.gate-bg { position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(10,16,13,.55), rgba(6,10,8,.88)); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); animation: gate-in .5s ease both; }
-:root[data-theme=light] .gate-bg { background: radial-gradient(120% 90% at 50% 40%, rgba(226,232,230,.55), rgba(190,200,196,.85)); }
+.lkg { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.lkg-bg { position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 40%, rgba(10,16,13,.55), rgba(6,10,8,.88)); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); animation: gate-in .5s ease both; }
+:root[data-theme=light] .lkg-bg { background: radial-gradient(120% 90% at 50% 40%, rgba(226,232,230,.55), rgba(190,200,196,.85)); }
 @keyframes gate-in { from { opacity: 0 } }
-.gate-in { position: relative; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: max(28px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)); }
-.gate-x { position: fixed; z-index: 2; top: max(16px, env(safe-area-inset-top)); inset-inline-end: 16px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #d7ddd9; background: rgba(38,47,43,.75); border: 1px solid #3a4541; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-.gate-x:hover { transform: rotate(90deg) scale(1.06); }
-.gate-x .ic { --icon-accent: currentColor; }
-.gate .lk-stage { min-height: 0; padding: 0; overflow: visible; border-radius: 0; width: 100%; }
-.gate .ms-stage { padding-top: 0; }
-.gate-note { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-2xs); color: #aab3af; }
-:root[data-theme=light] .gate-note { color: #4f5b56; }
+.lkg-in { position: relative; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: max(28px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)); }
+.lkg-x { position: fixed; z-index: 2; top: max(16px, env(safe-area-inset-top)); inset-inline-end: 16px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #d7ddd9; background: rgba(38,47,43,.75); border: 1px solid #3a4541; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.lkg-x:hover { transform: rotate(90deg) scale(1.06); }
+.lkg-x .ic { --icon-accent: currentColor; }
+.lkg .lk-stage { min-height: 0; padding: 0; overflow: visible; border-radius: 0; width: 100%; }
+.lkg .ms-stage { padding-top: 0; }
+.lkg-note { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-2xs); color: #aab3af; }
+:root[data-theme=light] .lkg-note { color: #4f5b56; }
 
 /* the object */
 .lk { width: min(400px, 100%); }
@@ -283,7 +283,7 @@ html[data-motion=less] .ms-wait i { animation: none; opacity: 1; }
 .lk-link .ic { --icon-accent: currentColor; }
 .lk-link:disabled { opacity: .45; cursor: default; }
 .lk-body .lk-link { align-self: center; }
-:root[data-theme=light] .gate-alt { color: #4a4120; background: rgba(255,255,255,.7); border-color: #c9bd86; }
+:root[data-theme=light] .lkg-alt { color: #4a4120; background: rgba(255,255,255,.7); border-color: #c9bd86; }
 .lk-role b { color: #b9c1bd; }
 @media (max-width: 599px) { .lk-body, :root[data-theme=light] .lk-body { padding: 26px 16px 18px; border-radius: 30px; } .lk-shackle { width: 52%; } }
 @media (max-height: 760px) { .lk-plate { width: 42px; height: 42px; } .lk-body { gap: 10px; } }
@@ -296,3 +296,4 @@ html[data-motion=less] .ms-wait i { animation: none; opacity: 1; }
 .lk-dots.many { gap: 3px; } .lk-dots.many .lk-ch:not(.raw) { width: 6px; height: 6px; }
 .lk-dots.lots { gap: 2px; } .lk-dots.lots .lk-ch:not(.raw) { width: 4px; height: 4px; }
 .lk-stage:not(.is-broken) .lk-dots { overflow: hidden; }
+.lkg-idle { width: min(400px, 100%); margin: 0; }

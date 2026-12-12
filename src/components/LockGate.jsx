@@ -157,7 +157,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
     if (r && !r.ok) { gsap.set(ok.current, { scale: 0 }); gsap.set(ds, { clearProps: 'all' }); breakField(r.error); return }
     await new Promise(res => setTimeout(res, reduce() ? 150 : 750))
     setPhase('unlocked')
-    const gate = stage.current?.closest('.gate'), bg = gate?.querySelector('.gate-bg')
+    const gate = stage.current?.closest('.lkg'), bg = gate?.querySelector('.lkg-bg')
     const tl = gsap.timeline({ onComplete: () => onUnlocked?.(r) })
     if (reduce()) { sfx.latch(); tl.add(() => sfx.chime()).to(lock.current, { opacity: 0, duration: 0.3, delay: 0.5 }); if (bg) tl.to(bg, { opacity: 0, duration: 0.3 }, '<'); return }
     const hole = keyh.current?.querySelector('.lk-hole')

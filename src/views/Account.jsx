@@ -12,7 +12,8 @@ import MailSent from '../components/MailSent.jsx'
 import { checkEmail } from '../lib/email.js'
 import { reduce } from '../lib/motion.js'
 import { sfx } from '../lib/sfx.js'
-import { MODE, useAccount, signIn, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo } from '../lib/cloud.js'
+import { MODE, useAccount, signIn, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo, knownDevice } from '../lib/cloud.js'
+import { IDLE_FLAG, IDLE_CHOICES } from '../components/IdleGuard.jsx'
 import { overall } from '../lib/progress.js'
 
 export const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
@@ -26,16 +27,18 @@ export function SyncBadge() {
   return <span className={'chip sm ' + tone} title={a.error || ''}><Icon name={ic} size={13} />{label}</span>
 }
 
-export default function Account({ data, store }) {
+export default function Account({ data, store, gate = false, onBusy }) {
   const { p } = useT()
   const a = useAccount()
-  const [tab, setTab] = useState('in')
+  const [tab, setTab] = useState(() => (gate && !knownDevice() ? 'up' : 'in'))
+  const [idleOut] = useState(() => { try { const v = sessionStorage.getItem(IDLE_FLAG); sessionStorage.removeItem(IDLE_FLAG); return !!v } catch { return false } })
   const [f, setF] = useState({ email: '', password: '', name: '', role: 'learner', team: 'gis-delivery' })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
   const set = (k, v) => setF(o => ({ ...o, [k]: v }))
   const demo = MODE === 'demo'
-  const [opening, setOpening] = useState(false) // keep the padlock on screen while it opens
+  const [opening, setOpeningRaw] = useState(false) // keep the padlock on screen while it opens
+  const setOpening = v => { setOpeningRaw(v); onBusy?.(v) }
   const [gateKey, setGateKey] = useState(0)
   const [sent, setSent] = useState(() => new URLSearchParams(location.search).get('mailsent') || '') // address waiting for confirmation (?mailsent= is the QA hook)
   const [touched, setTouched] = useState(false)
@@ -88,8 +91,11 @@ export default function Account({ data, store }) {
           <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'اسمك', en: 'Your name' })}</b><input defaultValue={a.profile.name} onBlur={e => e.target.value.trim() && e.target.value !== a.profile.name && updateProfile({ name: e.target.value.trim() }).then(() => toast(p({ ar: 'اتحفظ', en: 'Saved' })))} /></label>
           {demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'جرّب كـ', en: 'Try as' })}</b>
             <Seg value={a.profile.role} onChange={v => updateProfile({ role: v })} items={[{ id: 'learner', label: p({ ar: 'متدرّب', en: 'Learner' }) }, { id: 'manager', label: p({ ar: 'مدير', en: 'Manager' }) }]} /></label>}
+          {!demo && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'اقفل الحساب لو سبت المنصة', en: 'Lock when I am away for' })}</b>
+            <Seg value={String(store.state.idle || 30)} onChange={v => store.set('idle', +v)} ariaLabel={p({ ar: 'مدة الخمول', en: 'Idle time' })} items={IDLE_CHOICES.map(m => ({ id: String(m), label: p({ ar: m + ' دقيقة', en: m + ' min' }) }))} />
+            <small className="muted">{p({ ar: 'قبلها بدقيقة هيظهر عداد، وبعدها لازم تدخل بالباسورد.', en: 'A one-minute countdown shows first, then your password is needed.' })}</small></label>}
           <div className="row">
-            <LiquidButton size="sm" color="info" icon="download" label={p({ ar: 'هات آخر نسخة', en: 'Pull latest' })} onAction={async () => { const m = await pull(store.state); if (m) store.replace({ ...store.state, ...m }) }} revert={1200} />
+            <LiquidButton size="sm" color="info" icon="download" label={p({ ar: 'هات آخر نسخة', en: 'Pull latest' })} onAction={async () => { const m = await pull(); if (m) store.absorb(m, a.user.id) }} revert={1200} />
             <button type="button" className="btn ghost sm" onClick={signOut}><Icon name="shutdown" size={16} />{p({ ar: 'خروج', en: 'Sign out' })}</button>
           </div>
         </section>
@@ -107,10 +113,11 @@ export default function Account({ data, store }) {
   }
 
   // Signed out: the padlock IS the page. It hangs in the middle of the screen over the blurred app.
-  return createPortal(<div className="gate" role="dialog" aria-modal="true" aria-label={p({ ar: 'تسجيل الدخول', en: 'Sign in' })}>
-    <div className="gate-bg" aria-hidden="true" />
-    <button type="button" className="gate-x" aria-label={p({ ar: 'رجوع', en: 'Back' })} onClick={() => { location.hash = '#home' }}><Icon name="close" size={18} /></button>
-    <div className="gate-in">
+  return createPortal(<div className="lkg" role="dialog" aria-modal="true" aria-label={p({ ar: 'تسجيل الدخول', en: 'Sign in' })}>
+    <div className="lkg-bg" aria-hidden="true" />
+    {!gate && <button type="button" className="lkg-x" aria-label={p({ ar: 'رجوع', en: 'Back' })} onClick={() => { location.hash = '#home' }}><Icon name="close" size={18} /></button>}
+    <div className="lkg-in">
+    {idleOut && <div className="callout warn lkg-idle" role="status"><Icon name="clock" size={20} /><div>{p({ ar: 'قفلنا الحساب علشان سبت المنصة فترة. تقدّمك محفوظ، ادخل بالباسورد وكمّل.', en: 'We locked your account because you were away. Your progress is saved: sign in to continue.' })}</div></div>}
     {sent ? <MailSent email={sent} onBack={() => { setSent(''); setTab('up') }} onResend={() => resendConfirm(sent)} /> : <LockGate key={gateKey} guard={guard}
       title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'افتح القفل', en: 'Unlock' })}
       sub={demo ? (tab === 'up' ? p({ ar: 'وضع تجريبي: اختار باسورد قوي.', en: 'Demo: pick a strong password.' }) : p({ ar: 'وضع تجريبي: أي باسورد بيفتح.', en: 'Demo: any password unlocks.' })) : tab === 'up' ? p({ ar: 'تقدّمك يتحفظ وتكمّل من أي جهاز.', en: 'Save your progress and continue anywhere.' }) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
@@ -129,7 +136,7 @@ export default function Account({ data, store }) {
       }}
       onUnlocked={async r => {
         if (r?.confirm) { setOpening(false); setGateKey(k => k + 1); setSent(f.email.trim()); return }
-        const merged = await pull(store.state); if (merged) store.replace({ ...store.state, ...merged })
+        if (!gate) { const merged = await pull(); if (merged) store.absorb(merged, a.user?.id) } // behind the gate, App does the first sync
         setOpening(false); toast(p({ ar: 'أهلًا بيك', en: 'Welcome' }))
       }}
       extra={<div className="lk-extra">
@@ -149,8 +156,8 @@ export default function Account({ data, store }) {
         {ck.fix ? <>{p({ ar: 'تقصد', en: 'Did you mean' })} <button type="button" dir="ltr" onClick={() => { set('email', ck.fix); sfx.ping() }}>{ck.fix}</button>{p({ ar: '؟', en: '?' })}</> : touched && !ck.ok ? mailMsg : ''}
       </div>
     </LockGate>}
-    {!demo && tab === 'in' && !sent && <button type="button" className="lk-link gate-alt" disabled={!ck.ok || busy} onClick={link}><Icon name="envelope" size={15} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button>}
-    {demo && <p className="gate-note"><Icon name="info" size={14} />{p({ ar: 'وضع تجريبي: الحساب بيتحفظ في المتصفح ده بس.', en: 'Demo mode: the account lives in this browser only.' })}</p>}
+    {!demo && tab === 'in' && !sent && <button type="button" className="lk-link lkg-alt" disabled={!ck.ok || busy} onClick={link}><Icon name="envelope" size={15} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button>}
+    {demo && <p className="lkg-note"><Icon name="info" size={14} />{p({ ar: 'وضع تجريبي: الحساب بيتحفظ في المتصفح ده بس.', en: 'Demo mode: the account lives in this browser only.' })}</p>}
     </div>
   </div>, document.body)
 }

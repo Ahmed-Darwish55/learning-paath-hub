@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { schedulePush } from './cloud.js'
+import { schedulePush, mergeState } from './cloud.js'
 
 const KEY = 'learningHub.v1'
-const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, last: null, lang: null, theme: null }
+const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, last: null, where: null, owner: null, lang: null, theme: null }
 
 let storageOk = true
 function read() {
@@ -50,6 +50,12 @@ export function useStore() {
     saveCustom: course => update(s => ({ custom: { ...s.custom, [course.id]: { ...course, updated: new Date().toISOString() } } })),
     delCustom: id => update(s => { const c = { ...s.custom }; delete c[id]; return { custom: c } }),
     replace: next => setState(migrate({ ...blank, ...next })),
+    /** Merge the account's server copy into this browser. Always works on the CURRENT state (never a stale copy).
+     *  If the local data belongs to another account, it is dropped first so two people never mix. */
+    absorb: (remote, uid) => setState(s => {
+      const base = s.owner && uid && s.owner !== uid ? { ...blank, lang: s.lang, theme: s.theme, motion: s.motion, palette: s.palette } : s
+      return migrate({ ...blank, ...mergeState(base, remote || {}), owner: uid || base.owner || null })
+    }),
     reset: () => setState({ ...blank, lang: state.lang, theme: state.theme, plan: state.plan })
   }
   return api

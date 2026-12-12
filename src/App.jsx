@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import { reduce } from './lib/motion.js'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadAll } from './lib/data.js'
 import { LangCtx, pick } from './lib/i18n.jsx'
 import { useStore } from './lib/store.js'
@@ -28,7 +28,14 @@ import TeamView from './views/TeamView.jsx'
 import StudioView from './views/StudioView.jsx'
 import ReviewView from './views/ReviewView.jsx'
 import CertView from './views/CertView.jsx'
-import { initAccount, useAccount, pull, teamCourses } from './lib/cloud.js'
+import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState } from './lib/cloud.js'
+import IdleGuard from './components/IdleGuard.jsx'
+import { toast } from './components/ui.jsx'
+
+// A deployment built without the Supabase keys (a second Vercel project, an old preview) looks identical but has no
+// accounts and saves nothing. Say so on screen and point to the real site instead of failing silently.
+const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
+const WRONG_LINK = MODE === 'demo' && typeof location !== 'undefined' && /\.vercel\.app$/.test(location.hostname) && location.hostname !== new URL(OFFICIAL).hostname
 
 const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView }
 
@@ -44,14 +51,42 @@ export default function App() {
   const [shared, setShared] = useState([])
   useEffect(() => { loadAll().then(setData).catch(e => setErr(String(e))); initAccount() }, [])
   // on sign-in (and when the tab comes back), merge the server copy so every device shows the same progress
+  const [unlocking, setUnlocking] = useState(false) // the padlock is still playing its "open" animation
+  const stateRef = useRef(store.state); stateRef.current = store.state
+  const restored = useRef(null)
   useEffect(() => {
-    if (!acct.user) return
-    const sync = () => pull(store.state).then(m => m && store.replace({ ...store.state, ...m }))
+    const uid = acct.user?.id
+    if (!uid) return
+    const sync = async () => {
+      const remote = await pull()
+      if (!remote) return
+      // first sync of this sign-in: reopen the page they were on last (any device)
+      if (restored.current !== uid) {
+        restored.current = uid
+        const cur = stateRef.current
+        const mine = cur.owner && cur.owner !== uid ? {} : cur
+        const where = mergeState(mine, remote).where?.h
+        const here = location.hash.replace(/^#/, '')
+        if (where && where !== '#' + here && (!here || here === 'home' || here === 'account')) {
+          location.hash = where
+          toast(lang === 'ar' ? 'كمّلنا من آخر مكان كنت فيه' : 'Back to where you left off')
+        }
+      }
+      store.absorb(remote, uid)
+    }
     sync(); teamCourses().then(setShared).catch(() => {})
-    const vis = () => document.visibilityState === 'visible' && sync()
+    const vis = () => (document.visibilityState === 'visible' ? sync() : flush())
     document.addEventListener('visibilitychange', vis)
-    return () => document.removeEventListener('visibilitychange', vis)
+    addEventListener('pagehide', flush)
+    return () => { document.removeEventListener('visibilitychange', vis); removeEventListener('pagehide', flush) }
   }, [acct.user?.id])
+  // remember the page they are on, so the next sign-in (on any device) reopens it
+  useEffect(() => {
+    if (!acct.user || unlocking) return
+    const h = location.hash
+    if (!h || h === '#home' || route.view === 'account') return
+    if (store.state.where?.h !== h) store.set('where', { h, at: new Date().toISOString() })
+  }, [route, acct.user?.id, unlocking])
   // courses made in Course Studio (mine + shared with my team) join the catalogue
   const full = useMemo(() => {
     if (!data) return null
@@ -72,7 +107,7 @@ export default function App() {
   // boot splash (lives in index.html so it animates before any JS): fill the bar, then lift it off like a sheet
   useEffect(() => {
     const sp = document.getElementById('splash'); if (!sp) return
-    if (!data) { document.documentElement.style.setProperty('--boot', '.62'); return }
+    if (!data || !acct.ready) { document.documentElement.style.setProperty('--boot', '.62'); return }
     document.documentElement.style.setProperty('--boot', '1')
     sp.setAttribute('aria-busy', 'false')
     const t = setTimeout(() => {
@@ -81,11 +116,17 @@ export default function App() {
       gsap.to(sp, { opacity: 0, duration: 0.5, delay: 0.2, ease: 'power2.inOut', onComplete: () => sp.remove() })
     }, 420)
     return () => clearTimeout(t)
-  }, [data])
+  }, [data, acct.ready])
 
   const ctx = useMemo(() => ({ lang, ui: data?.ui || {} }), [lang, data])
   if (err) return <div className="wrap" style={{ padding: 40 }}><h2>Could not load data</h2><pre>{err}</pre></div>
-  if (!full) return null
+  if (!full || !acct.ready) return null
+  // real accounts: nothing opens before sign-in (first visit lands on "create account")
+  if (MODE === 'cloud' && (!acct.user || unlocking)) return (
+    <LangCtx.Provider value={ctx}>
+      <main className="gate"><Account gate data={full} store={store} route={route} onBusy={setUnlocking} /></main>
+    </LangCtx.Provider>
+  )
   const View = VIEWS[route.view] || Home
   return (
     <LangCtx.Provider value={ctx}>
@@ -94,6 +135,11 @@ export default function App() {
       </AppShell>
       <LivePill data={full} store={store} route={route} />
       <Buddy data={full} route={route} />
+      {WRONG_LINK && <a className="wrong-link" href={OFFICIAL} role="alert">
+        <b>{lang === 'ar' ? 'ده رابط تجريبي: مفيش حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>
+        <span>{lang === 'ar' ? 'افتح الرابط الرسمي ←' : 'Open the official link →'}</span>
+      </a>}
+      {acct.user && MODE === 'cloud' && <IdleGuard minutes={store.state.idle || 30} />}
     </LangCtx.Provider>
   )
 }
