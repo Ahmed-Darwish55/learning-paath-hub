@@ -61,6 +61,8 @@ export default function IdleGuard({ minutes = 30, signedAt = 0 }) {
     if (reduce()) return
     gsap.set(el, { opacity: 0 })
     ghostMorph(null, el, { fromRect: { top: 14, left: innerWidth / 2 - 22, width: 44, height: 44 }, toRect: to })
+    gsap.fromTo(el.querySelectorAll('.idle-tick'), { opacity: 0 }, { opacity: 1, duration: 0.25, stagger: 0.008, delay: 0.3, clearProps: 'opacity' })
+    gsap.fromTo(el.querySelector('.idle-num'), { scale: 0.6 }, { scale: 1, duration: 0.9, delay: 0.25, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' })
   }, [shown])
   if (!shown) return null
 
@@ -70,20 +72,31 @@ export default function IdleGuard({ minutes = 30, signedAt = 0 }) {
     if (!el || reduce()) return done()
     ghostMorph(null, el, { reverse: true, fromRect: { top: 14, left: innerWidth / 2 - 22, width: 44, height: 44 }, toRect: el.getBoundingClientRect(), onComplete: done })
   }
-  const R = 34, C = 2 * Math.PI * R
-  return <div className="idle-veil" role="alertdialog" aria-modal="true" aria-labelledby="idle-t">
-    <div ref={box} className="idle-card">
-      <div className="idle-ring" aria-hidden="true">
-        <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r={R} className="idle-track" /><circle cx="40" cy="40" r={R} className="idle-arc" strokeDasharray={C} strokeDashoffset={C * (1 - left / WARN)} transform="rotate(-90 40 40)" /></svg>
-        <b className="num">{left}</b>
+  // vault dial (Ahmed picked design B): 60 brass ticks, an arc that drains clockwise, a bead on its tip,
+  // turns ember-orange for the last 10 seconds
+  const S = 188, c = S / 2, R = 74, C = 2 * Math.PI * R, f = Math.max(0, Math.min(1, left / WARN)), urgent = left <= 10
+  const a = f * 2 * Math.PI, mm = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
+  return <div className="idle-veil" role="alertdialog" aria-modal="true" aria-labelledby="idle-t" aria-describedby="idle-d">
+    <div ref={box} className={'idle-card' + (urgent ? ' urgent' : '')}>
+      <div className="idle-in">
+        <div className="idle-dial" aria-hidden="true">
+          <svg viewBox={`0 0 ${S} ${S}`}>
+            <defs><linearGradient id="idle-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" className="idle-g0" /><stop offset="1" className="idle-g1" /></linearGradient></defs>
+            {Array.from({ length: 60 }, (_, i) => <line key={i} x1={c} y1={c - R - 7} x2={c} y2={c - R - (i % 5 ? 11 : 16)} className={'idle-tick' + (i % 5 ? '' : ' major') + (i < left ? ' on' : '')} transform={`rotate(${i * 6} ${c} ${c})`} />)}
+            <circle cx={c} cy={c} r={R} className="idle-track" />
+            <circle cx={c} cy={c} r={R} className="idle-arc" strokeDasharray={C} strokeDashoffset={C * (1 - f)} transform={`rotate(-90 ${c} ${c})`} />
+            <circle cx={c + R * Math.sin(a)} cy={c - R * Math.cos(a)} r="5.5" className="idle-bead" />
+          </svg>
+          <div className="idle-num"><b key={left} className="num">{mm}</b><small>{p({ ar: 'ثانية متبقية', en: 'seconds left' })}</small></div>
+        </div>
+        <h2 id="idle-t" className="idle-h">{p({ ar: 'هل ما زلت هنا؟', en: 'Still there?' })}</h2>
+        <p id="idle-d" className="idle-p">{p({ ar: <>سيتم إغلاق الجلسة خلال <b className="num">{left}</b> ثانية لعدم وجود نشاط، حفاظًا على أمان حسابك.</>, en: <>Your session will close in <b className="num">{left}</b> seconds because there was no activity, to keep your account safe.</> })}</p>
+        <div className="idle-acts">
+          <button type="button" className="idle-go" autoFocus onClick={stay}><Icon name="check" size={17} />{p({ ar: 'متابعة الجلسة', en: 'Stay signed in' })}</button>
+          <button type="button" className="idle-out" onClick={() => signOut()}><Icon name="shutdown" size={16} />{p({ ar: 'تسجيل الخروج الآن', en: 'Sign out now' })}</button>
+        </div>
+        <small className="idle-foot"><i />{p({ ar: 'تقدّمك محفوظ في حسابك', en: 'Your progress is saved to your account' })}</small>
       </div>
-      <h2 id="idle-t" className="h2">{p({ ar: 'هل ما زلت هنا؟', en: 'Still there?' })}</h2>
-      <p className="muted">{p({ ar: 'لم تستخدم المنصة منذ مدة. سيتم إغلاق الجلسة حفاظًا على أمان حسابك.', en: 'You have been away for a while. We will lock your account to keep it safe.' })}</p>
-      <div className="idle-acts">
-        <button type="button" className="btn primary" autoFocus onClick={stay}><Icon name="check" size={16} />{p({ ar: 'أنا هنا، تابع', en: 'I am here, continue' })}</button>
-        <button type="button" className="btn ghost" onClick={() => signOut()}><Icon name="shutdown" size={16} />{p({ ar: 'تسجيل الخروج', en: 'Sign out' })}</button>
-      </div>
-      <small className="muted">{p({ ar: 'تقدّمك محفوظ في حسابك.', en: 'Your progress is saved to your account.' })}</small>
     </div>
   </div>
 }
