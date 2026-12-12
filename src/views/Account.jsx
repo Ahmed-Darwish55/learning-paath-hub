@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Notice, toast } from '../components/ui.jsx'
 import { Icon } from '../icons/index.jsx'
@@ -6,7 +7,11 @@ import Seg from '../components/Seg.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import FeatureHero from '../components/FeatureHero.jsx'
 import LockGate from '../components/LockGate.jsx'
-import { MODE, useAccount, signIn, signOut, magicLink, updateProfile, pull, resetDemo } from '../lib/cloud.js'
+import MailSent from '../components/MailSent.jsx'
+import { checkEmail } from '../lib/email.js'
+import { reduce } from '../lib/motion.js'
+import { sfx } from '../lib/sfx.js'
+import { MODE, useAccount, signIn, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo } from '../lib/cloud.js'
 import { overall } from '../lib/progress.js'
 
 export const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()
@@ -31,6 +36,24 @@ export default function Account({ data, store }) {
   const demo = MODE === 'demo'
   const [opening, setOpening] = useState(false) // keep the padlock on screen while it opens
   const [gateKey, setGateKey] = useState(0)
+  const [sent, setSent] = useState(() => new URLSearchParams(location.search).get('mailsent') || '') // address waiting for confirmation (?mailsent= is the QA hook)
+  const [touched, setTouched] = useState(false)
+  const mailRef = useRef(), nameRef = useRef()
+  const ck = checkEmail(f.email)
+  const mailMsg = {
+    empty: p({ ar: 'اكتب الإيميل الأول.', en: 'Enter your email first.' }),
+    space: p({ ar: 'الإيميل مفيهوش مسافات.', en: 'An email has no spaces.' }),
+    at: p({ ar: 'ناقص علامة @.', en: 'The @ sign is missing.' }),
+    domain: p({ ar: 'كمّل اللي بعد @ زي gmail.com.', en: 'Finish the part after @, like gmail.com.' }),
+    shape: p({ ar: 'شكل الإيميل مش مظبوط.', en: 'That email does not look right.' }),
+  }[ck.code]
+  const nudge = el => { if (!el) return; sfx.thud(); el.focus({ preventScroll: false }); if (!reduce()) gsap.fromTo(el.closest('label'), { x: 0 }, { keyframes: { x: [-7, 7, -5, 5, 0] }, duration: 0.42, ease: 'power1.inOut' }) }
+  // the password only opens once the fields above it are right
+  const guard = () => {
+    if (tab === 'up' && !f.name.trim()) { setTimeout(() => nudge(nameRef.current), 0); return false }
+    if (!ck.ok) { setTouched(true); setTimeout(() => nudge(mailRef.current), 0); return false }
+    return true
+  }
 
   const link = async () => { setBusy(true); const r = await magicLink(f.email); setBusy(false); setMsg(r.ok ? { kind: 'ok', text: p({ ar: 'بعتنالك لينك دخول على الإيميل.', en: 'We emailed you a sign-in link.' }) } : { kind: 'bad', text: r.error }) }
 
@@ -75,21 +98,20 @@ export default function Account({ data, store }) {
     <FeatureHero art="team" icon="user" eyebrow={p({ ar: 'الحسابات', en: 'Accounts' })} badge={demo ? 'Demo' : null}
       title={p({ ar: 'تقدّمك معاك على أي جهاز', en: 'Your progress, on every device' })}
       lead={p({ ar: 'ادخل بحسابك علشان التقدم يتحفظ، والمدير يشوف الفريق ويراجع التسليمات.', en: 'Sign in so progress is saved, and your manager can see the team and review hand-ins.' })} />
-    <LockGate key={gateKey}
+    {sent ? <MailSent email={sent} onBack={() => { setSent(''); setTab('up') }} onResend={() => resendConfirm(sent)} /> : <LockGate key={gateKey} guard={guard}
       title={tab === 'up' ? p({ ar: 'اعمل حسابك', en: 'Create your account' }) : p({ ar: 'سجّل دخولك علشان تفتح', en: 'Sign in to unlock' })}
       sub={demo ? (tab === 'up' ? p({ ar: 'وضع تجريبي: اختار باسورد قوي.', en: 'Demo: pick a strong password.' }) : p({ ar: 'وضع تجريبي: أي باسورد بيفتح.', en: 'Demo: any password unlocks.' })) : p({ ar: 'تقدّمك محفوظ ورا القفل ده.', en: 'Your progress is behind this lock.' })}
       submitLabel={tab === 'up' ? p({ ar: 'اعمل الحساب', en: 'Create account' }) : p({ ar: 'افتح', en: 'Unlock' })}
       needStrong={tab === 'up'}
       onSubmit={async password => {
         setMsg(null)
-        if (!f.email || tab === 'up' && !f.name) return { ok: false, error: tab === 'up' ? p({ ar: 'اكتب الاسم والإيميل الأول.', en: 'Fill in your name and email first.' }) : p({ ar: 'اكتب الإيميل الأول.', en: 'Enter your email first.' }) }
         setOpening(true)
         const r = await signIn({ ...f, password, create: tab === 'up' })
         if (!r.ok) { setOpening(false); return { ok: false, error: r.error } }
         return r
       }}
       onUnlocked={async r => {
-        if (r?.confirm) { setOpening(false); setGateKey(k => k + 1); setMsg({ kind: 'ok', text: p({ ar: 'بعتنالك إيميل تأكيد. افتحه وارجع هنا.', en: 'Check your email to confirm, then come back.' }) }); return }
+        if (r?.confirm) { setOpening(false); setGateKey(k => k + 1); setSent(f.email.trim()); return }
         const merged = await pull(store.state); if (merged) store.replace({ ...store.state, ...merged })
         setOpening(false); toast(p({ ar: 'أهلًا بيك', en: 'Welcome' }))
       }}
@@ -100,11 +122,17 @@ export default function Account({ data, store }) {
       </div>}>
       <Seg size="sm" className="lk-tabs" value={tab} onChange={setTab} items={[{ id: 'in', label: p({ ar: 'دخول', en: 'Sign in' }) }, { id: 'up', label: p({ ar: 'حساب جديد', en: 'Create account' }) }]} />
       <div className={'lk-pair' + (tab === 'up' ? '' : ' one')}>
-        {tab === 'up' && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الاسم', en: 'Name' })}</b><input required value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" /></label>}
-        <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الإيميل', en: 'Email' })}</b><input required type="email" dir="ltr" value={f.email} onChange={e => set('email', e.target.value)} autoComplete="email" /></label>
+        {tab === 'up' && <label className="stack" style={{ gap: 4 }}><b>{p({ ar: 'الاسم', en: 'Name' })}</b><input ref={nameRef} required value={f.name} onChange={e => set('name', e.target.value)} autoComplete="name" /></label>}
+        <label className={'stack lk-mail' + (ck.ok ? (ck.fix ? ' warn' : ' ok') : touched ? ' bad' : '')} style={{ gap: 4 }}><b>{p({ ar: 'الإيميل', en: 'Email' })}</b>
+          <span className="lk-mail-in"><input ref={mailRef} required type="email" inputMode="email" dir="ltr" value={f.email} onChange={e => set('email', e.target.value)} onBlur={() => f.email && setTouched(true)} autoComplete="email" autoCapitalize="none" spellCheck={false} aria-invalid={touched && !ck.ok} aria-describedby="lk-mail-hint" />
+            <i className="lk-mail-st" aria-hidden="true"><Icon name={ck.ok ? 'check' : 'warning'} size={14} /></i></span>
+        </label>
       </div>
-    </LockGate>
-    {!demo && tab === 'in' && <div className="lk-alt"><button type="button" className="btn ghost" disabled={!f.email || busy} onClick={link}><Icon name="envelope" size={16} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button></div>}
+      <div id="lk-mail-hint" className={'lk-mail-hint' + (ck.fix ? ' warn' : touched && !ck.ok ? ' bad' : '')} aria-live="polite">
+        {ck.fix ? <>{p({ ar: 'تقصد', en: 'Did you mean' })} <button type="button" dir="ltr" onClick={() => { set('email', ck.fix); sfx.ping() }}>{ck.fix}</button>{p({ ar: '؟', en: '?' })}</> : touched && !ck.ok ? mailMsg : ''}
+      </div>
+    </LockGate>}
+    {!demo && tab === 'in' && !sent && <div className="lk-alt"><button type="button" className="btn ghost" disabled={!ck.ok || busy} onClick={link}><Icon name="envelope" size={16} />{p({ ar: 'ابعتلي لينك دخول بدل الباسورد', en: 'Email me a link instead' })}</button></div>}
     {demo && <Notice id="demo-mode-in" kind="warn" title={p({ ar: 'وضع تجريبي', en: 'Demo mode' })}>{p({ ar: 'لسه مفيش Supabase متوصل. الدخول هنا بيتحفظ في المتصفح ده بس، وفيه فريق تجريبي علشان تشوف لوحة المدير.', en: 'Supabase is not connected yet. Sign-in is kept in this browser, with a demo team so you can see the manager dashboard.' })}</Notice>}
   </Reveal>
 }

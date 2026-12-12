@@ -10,7 +10,7 @@ import FeatureHero from '../components/FeatureHero.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { JellyPopover, useJelly } from '../components/JellyMenu.jsx'
 import { Avatar } from './Account.jsx'
-import { MODE, useAccount, account, teamMembers, teamSubmissions, review } from '../lib/cloud.js'
+import { MODE, useAccount, account, teamMembers, teamSubmissions, review, setRole } from '../lib/cloud.js'
 import { overall, currentStep, courseStats, quizAvg } from '../lib/progress.js'
 import { streak, today, daysBetween } from '../lib/store.js'
 import { download } from '../lib/notebook.js'
@@ -60,11 +60,11 @@ export default function TeamView({ data, store, route }) {
   if (err) return <div className="view"><div className="callout bad"><Icon name="warning" size={20} /><div>{err}</div></div></div>
   if (!members) return <Loader label={p({ ar: 'بنجيب الفريق', en: 'Loading team' })} />
   const stats = members.filter(m => m.role !== 'manager').map((m, i) => ({ ...memberStats(m, data), hue: m.hue || HUES[i % HUES.length] }))
-  return manager ? <Manager data={data} stats={stats} subs={subs} reload={reload} /> : <Cohort data={data} stats={stats} me={a.profile} />
+  return manager ? <Manager managers={members.filter(m => m.role === 'manager')} data={data} stats={stats} subs={subs} reload={reload} /> : <Cohort data={data} stats={stats} me={a.profile} />
 }
 
 /* ======================================================================= manager */
-function Manager({ data, stats, subs, reload }) {
+function Manager({ data, stats, subs, reload, managers = [] }) {
   const { p, lang } = useT()
   const tokens = useChartTheme()
   const [filter, setFilter] = useState('all')
@@ -117,8 +117,9 @@ function Manager({ data, stats, subs, reload }) {
     <section className="card">
       <div className="sec-h"><h2 className="h2">{p({ ar: 'الأعضاء', en: 'Members' })}</h2>
         <Seg value={filter} onChange={setFilter} items={[{ id: 'all', label: p({ ar: 'الكل', en: 'All' }) }, { id: 'behind', label: p({ ar: 'متأخرين', en: 'Behind' }) }, { id: 'ok', label: p({ ar: 'ماشيين', en: 'On track' }) }]} /></div>
+      {managers.length > 0 && <div className="tm-mgrs"><small className="muted">{p({ ar: 'المديرين', en: 'Managers' })}</small>{managers.map(m => <span key={m.id} className="chip sm gold"><Icon name="shield" size={13} />{p(m.name)}{m.me ? p({ ar: ' (إنت)', en: ' (you)' }) : ''}</span>)}</div>}
       <div className="tm-list">
-        {shown.map(s => <MemberRow key={s.id} s={s} data={data} labs={labs} open={open === s.id} onToggle={() => setOpen(o => (o === s.id ? null : s.id))} />)}
+        {shown.map(s => <MemberRow key={s.id} s={s} data={data} labs={labs} open={open === s.id} onToggle={() => setOpen(o => (o === s.id ? null : s.id))} canPromote={!s.me} onPromoted={reload} />)}
         {!shown.length && <EmptyState compact icon="group" title={p({ ar: 'مفيش حد في الفلتر ده', en: 'Nobody in this filter' })} lines={[p({ ar: 'جرّب "الكل".', en: 'Try “All”.' })]} />}
       </div>
     </section>
@@ -137,8 +138,15 @@ function Kpi({ icon, tone, label, value, suffix = '', sub, onClick }) {
   return <Tag type={onClick ? 'button' : undefined} onClick={onClick} className={'card kpi tone-' + tone + (onClick ? ' link' : '')}><span className={'kpi-ic tone-' + tone}><Icon name={icon} size={22} /></span><span className="kpi-v num"><Count to={value} suffix={suffix} /></span><span className="kpi-l">{label}</span>{sub && <small className="muted">{sub}</small>}</Tag>
 }
 
-function MemberRow({ s, data, labs, open, onToggle }) {
+function MemberRow({ s, data, labs, open, onToggle, canPromote, onPromoted }) {
   const { p } = useT()
+  const [ask, setAsk] = useState(false)
+  const promote = async () => {
+    if (!ask) { setAsk(true); setTimeout(() => setAsk(false), 4000); return }
+    const r = await setRole(s.id, 'manager')
+    if (!r.ok) { toast(p({ ar: 'ماقدرناش نغيّر الدور', en: 'Could not change the role' })); setAsk(false); return }
+    toast(p({ ar: `${p(s.name)} بقى مدير`, en: `${p(s.name)} is now a manager` })); onPromoted?.()
+  }
   const skills = useMemo(() => (open && labs ? skillsOf(data, s.state, labs.labs, labs.gis) : []), [open, labs, data, s.state])
   const top = strongest(skills), weak = weakest(skills)
   const det = useRef()
@@ -168,6 +176,8 @@ function MemberRow({ s, data, labs, open, onToggle }) {
         </div>
       </div>}
       <div className="tm-courses">{cs.map(c => { const r = courseStats(c, { done: {}, ...s.state }); return <span key={c.id}><small>{p(c.title)}</small><Bar value={r.ratio} /></span> })}</div>
+      {canPromote && <div className="tm-admin"><small className="muted">{p({ ar: 'المدير بيشوف الفريق كله ويراجع التسليمات.', en: 'A manager sees the whole team and reviews hand-ins.' })}</small>
+        <button type="button" className={'btn sm ' + (ask ? 'gold' : 'ghost')} onClick={promote}><Icon name="shield" size={16} />{ask ? p({ ar: 'متأكد؟ دوس تاني', en: 'Sure? Press again' }) : p({ ar: 'خليه مدير', en: 'Make manager' })}</button></div>}
     </div>}
   </div>
 }
