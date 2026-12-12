@@ -93,3 +93,50 @@
 .sb-mini.on { background: var(--lime); color: var(--on-lime); }
 .sb-mini-t { font-size: 11px; font-weight: 800; }
 .sb-apps { justify-content: center; }
+
+/* ---- Tools: one floating button on the left edge that morphs into the tools panel (components/ToolsFab.jsx) ---- */
+.tf-fab { position: fixed; z-index: var(--z-sidebar); left: 20px; bottom: 22px; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px 0 14px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-weight: 750; font-size: var(--fs-sm); color: var(--on-lime); border: 1px solid color-mix(in srgb, var(--lime-lo) 60%, transparent);
+  background: linear-gradient(180deg, var(--lime-hi), var(--lime) 55%, var(--lime-lo));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 14px 30px -12px color-mix(in srgb, var(--lime) 70%, transparent), 0 4px 10px -4px rgba(0,0,0,.35);
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+.tf-fab .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+.tf-fab:hover { transform: translateY(-3px) scale(1.03); }
+.tf-fab:active { transform: scale(.94, .9); transition-duration: .1s; }
+.tf-fab:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.tf-fab.here::after { content: ''; position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--on-lime); border: 2px solid var(--lime-hi); }
+@media (max-width: 899px) { .tf-fab { left: 12px; bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom)); width: 50px; padding: 0; justify-content: center; } .tf-fab-t { display: none; } }
+html[data-motion=less] .tf-fab { transition: none; }
+
+.tf-panel .jelly-content { display: flex; flex-direction: column; gap: 12px; padding: 14px; max-height: min(76vh, 640px); overflow-y: auto; }
+.tf-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--sb-row-line); }
+.tf-head-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--lime); color: var(--on-lime); flex: none; }
+.tf-head-ic .ic { --icon-accent: var(--on-lime); }
+.tf-head b { font-size: var(--fs-md); font-weight: 800; }
+.tf-head small { font-size: var(--fs-2xs); color: var(--muted); }
+.tf-group { display: flex; flex-direction: column; gap: 6px; }
+.tf-gt { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--muted); padding-inline-start: 2px; }
+.tf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tf-panel .tf-tile { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; border-radius: 14px; text-decoration: none; color: var(--text);
+  background: var(--sb-row-on); border: 1px solid var(--sb-row-line); transition: transform .4s cubic-bezier(.34,1.56,.64,1), border-color .2s, background .2s; }
+.tf-panel .tf-tile .jelly-label { display: contents; }
+.tf-panel .tf-tile:hover, .tf-panel .tf-tile:focus-visible { transform: translateY(-2px); border-color: var(--lime-line); outline: none; }
+.tf-panel .tf-tile:active { transform: scale(.96, .93); transition-duration: .1s; }
+.tf-ic { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 11px; background: var(--glass-bg-3); color: var(--text-2); box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+.tf-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tf-tx b { font-size: var(--fs-xs); font-weight: 750; line-height: 1.3; }
+.tf-tx small { font-size: 10.5px; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tf-panel .tf-tile.on { background: var(--lime-soft); border-color: var(--lime-line); }
+.tf-tile.on .tf-ic { background: var(--lime); color: var(--on-lime); }
+.tf-tile.on .tf-ic .ic { --icon-accent: var(--on-lime); }
+@media (max-width: 420px) { .tf-grid { grid-template-columns: 1fr; } }
+/* the study buddy also rests on the left edge in Arabic: the tools button sits just above it, never under it */
+html[dir=rtl] body:has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.bd-fab[data-side=start]) .tf-fab { bottom: 136px; }
+@media (max-width: 899px) { html[dir=rtl] body:has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.bd-fab[data-side=start]) .tf-fab { bottom: calc(176px + env(safe-area-inset-bottom)); } }
+.tf-panel .jelly-content { gap: 16px; }
+.tf-group { gap: 8px; }
+.tf-tx b, .tf-tx small { white-space: normal; overflow-wrap: anywhere; }
+.tf-grid > .tf-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.tf-gt { padding-top: 2px; }
+/* English (LTR): the sidebar is on the left, so the button clears it */
+@media (min-width: 900px) { html[dir=ltr] body:has(.shell.full) .tf-fab { left: calc(var(--sidebar-w) + 20px); } html[dir=ltr] body:has(.shell.rail) .tf-fab { left: calc(var(--sidebar-w-rail) + 20px); } }

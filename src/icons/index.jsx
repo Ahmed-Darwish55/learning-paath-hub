@@ -74,6 +74,7 @@ const P = {
   gear: '<circle class="ic-fill" cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   laptop: '<rect class="ic-fill" x="4" y="5" width="16" height="10" rx="1.5"/><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 18h20l-1.5 2h-17z"/>',
   tablet: '<rect class="ic-fill" x="5" y="3" width="14" height="18" rx="2"/><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/>',
+  toolbox: '<rect class="ic-fill" x="3" y="9" width="18" height="11" rx="2.5"/><rect x="3" y="9" width="18" height="11" rx="2.5"/><path d="M8.5 9V6.5A1.5 1.5 0 0 1 10 5h4a1.5 1.5 0 0 1 1.5 1.5V9M3 14h7.5M13.5 14H21M10.5 12.5h3v3h-3z"/>',
   dashboard: '<rect class="ic-fill" x="3" y="3" width="8" height="8" rx="2"/><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
   sparkle: '<path class="ic-fill" d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',
   info: '<circle class="ic-fill" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
