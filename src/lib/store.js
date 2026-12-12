@@ -37,7 +37,8 @@ export function useStore() {
     set: (k, v) => update(() => ({ [k]: v })),
     toggleDone: id => update(s => { const d = { ...s.done }; d[id] ? delete d[id] : (d[id] = today()); return { done: d } }),
     setNote: (id, text) => update(s => ({ notes: { ...s.notes, [id]: text } })),
-    setQuiz: (id, score, total) => update(s => { const o = s.quiz[id] || { best: 0, attempts: 0 }; return { quiz: { ...s.quiz, [id]: { best: Math.max(o.best, score), last: score, total, attempts: o.attempts + 1, date: today() } } } }),
+    // `ans` = the answers of the best attempt, so a finished quiz reopens finished (score, right/wrong, explanations)
+    setQuiz: (id, score, total, ans) => update(s => { const o = s.quiz[id] || { best: 0, attempts: 0 }; const keep = ans && (score >= o.best || !o.ans) ? ans : o.ans; return { quiz: { ...s.quiz, [id]: { best: Math.max(o.best, score), last: score, total, attempts: o.attempts + 1, date: today(), ...(keep ? { ans: keep } : {}) } } } }),
     toggleTask: id => update(s => ({ tasks: { ...s.tasks, [id]: !s.tasks[id] } })),
     setCard: (id, v) => update(s => ({ card: { ...s.card, [id]: v } })),
     addEntry: (key, e) => update(s => ({ book: { ...s.book, [key]: [{ id: uid(), at: new Date().toISOString(), ...e }, ...(s.book[key] || [])] } })),
