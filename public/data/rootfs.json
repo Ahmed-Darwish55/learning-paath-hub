@@ -1,0 +1,1557 @@
+{
+ "_doc": "Linux root filesystem map (ls / on Ubuntu 24.04 server). Used by src/components/RootMap.jsx.",
+ "ls": [
+  "bin",
+  "bin.usr-is-merged",
+  "boot",
+  "cdrom",
+  "dev",
+  "etc",
+  "home",
+  "lib",
+  "lib.usr-is-merged",
+  "lib64",
+  "lost+found",
+  "media",
+  "mnt",
+  "opt",
+  "proc",
+  "root",
+  "run",
+  "sbin",
+  "sbin.usr-is-merged",
+  "snap",
+  "srv",
+  "swap.img",
+  "sys",
+  "tmp",
+  "usr",
+  "var"
+ ],
+ "groups": {
+  "prog": {
+   "ar": "البرامج والمكتبات",
+   "en": "Programs & libraries"
+  },
+  "boot": {
+   "ar": "الإقلاع",
+   "en": "Boot"
+  },
+  "conf": {
+   "ar": "الإعدادات",
+   "en": "Settings"
+  },
+  "user": {
+   "ar": "بيانات وأماكن تركيب",
+   "en": "Data & mount points"
+  },
+  "var": {
+   "ar": "بيانات بتتغيّر",
+   "en": "Changing data"
+  },
+  "virt": {
+   "ar": "وهمي: الـ kernel بيعمله",
+   "en": "Virtual: made by the kernel"
+  },
+  "spec": {
+   "ar": "خاص",
+   "en": "Special"
+  }
+ },
+ "merged": {
+  "ar": "bin.usr-is-merged وأخواته علامات بيسيبها Ubuntu 24.04 بعد ما دمج bin وsbin وlib جوّه usr. سيبهم زي ما هم.",
+  "en": "bin.usr-is-merged and friends are markers Ubuntu 24.04 leaves after merging bin, sbin and lib into usr. Leave them alone."
+ },
+ "dirs": [
+  {
+   "id": "bin",
+   "path": "/bin",
+   "g": "prog",
+   "link": "usr/bin",
+   "ic": "terminal",
+   "short": {
+    "ar": "الأوامر اللي بتكتبها كل يوم",
+    "en": "Everyday commands"
+   },
+   "what": {
+    "ar": [
+     "bin اختصار binaries، يعني برامج جاهزة للتشغيل",
+     "هنا الأوامر العادية اللي أي يوزر بيستخدمها",
+     "في Ubuntu الجديد ده مجرد اختصار (link) لـ /usr/bin"
+    ],
+    "en": [
+     "bin = binaries: ready-to-run programs",
+     "The everyday commands any user runs",
+     "On modern Ubuntu it is just a link to /usr/bin"
+    ]
+   },
+   "has": [
+    {
+     "p": "/bin/ls",
+     "ar": "الأمر ls نفسه",
+     "en": "the ls command itself"
+    },
+    {
+     "p": "/bin/cp",
+     "ar": "الأمر cp",
+     "en": "the cp command"
+    },
+    {
+     "p": "/bin/bash",
+     "ar": "الـ shell اللي بتكتب فيه",
+     "en": "the shell you type in"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تحب تعرف الأمر ده متسطّب فين",
+     "نادرًا ما بتعدّل فيه بإيدك، الـ apt هو اللي بيحط فيه"
+    ],
+    "en": [
+     "To find where a command lives",
+     "You rarely touch it by hand: apt fills it"
+    ]
+   },
+   "try": [
+    {
+     "c": "which ls",
+     "ar": "يقولك ls متسطّب فين",
+     "en": "shows where ls lives",
+     "out": "/usr/bin/ls"
+    },
+    {
+     "c": "ls -l /bin",
+     "ar": "هتشوف السهم -> اللي معناه link",
+     "en": "the arrow -> means it is a link",
+     "out": "lrwxrwxrwx 1 root root 7 Apr 22 bin -> usr/bin"
+    }
+   ]
+  },
+  {
+   "id": "sbin",
+   "path": "/sbin",
+   "g": "prog",
+   "link": "usr/sbin",
+   "ic": "key",
+   "short": {
+    "ar": "أوامر الأدمن (sudo)",
+    "en": "Admin commands (sudo)"
+   },
+   "what": {
+    "ar": [
+     "sbin اختصار system binaries",
+     "أوامر إدارة السيستم، أغلبها محتاج sudo",
+     "هو كمان link لـ /usr/sbin"
+    ],
+    "en": [
+     "sbin = system binaries",
+     "System admin commands, mostly need sudo",
+     "Also a link to /usr/sbin"
+    ]
+   },
+   "has": [
+    {
+     "p": "/sbin/reboot",
+     "ar": "إعادة تشغيل",
+     "en": "reboot"
+    },
+    {
+     "p": "/sbin/fdisk",
+     "ar": "تقسيم الهارد",
+     "en": "disk partitioning"
+    },
+    {
+     "p": "/sbin/ip",
+     "ar": "إعدادات الشبكة",
+     "en": "network settings"
+    },
+    {
+     "p": "/sbin/useradd",
+     "ar": "إضافة يوزر",
+     "en": "add a user"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تكتب أمر وترجعلك command not found وانت مش root",
+     "ساعتها جرّب الأمر بـ sudo"
+    ],
+    "en": [
+     "When a command says not found for a normal user",
+     "Try it with sudo"
+    ]
+   },
+   "try": [
+    {
+     "c": "which reboot",
+     "ar": "reboot جوّه sbin",
+     "en": "reboot lives in sbin",
+     "out": "/usr/sbin/reboot"
+    },
+    {
+     "c": "sudo fdisk -l",
+     "ar": "يعرض الهاردات والـ partitions",
+     "en": "lists disks and partitions",
+     "out": "Disk /dev/sda: 40 GiB\n/dev/sda1   2048   4095  1M BIOS boot\n/dev/sda2   4096 ...  40G Linux filesystem"
+    }
+   ]
+  },
+  {
+   "id": "lib",
+   "path": "/lib",
+   "g": "prog",
+   "link": "usr/lib",
+   "ic": "package",
+   "short": {
+    "ar": "مكتبات البرامج",
+    "en": "Shared libraries"
+   },
+   "what": {
+    "ar": [
+     "lib اختصار libraries",
+     "قطع كود مشتركة بتستخدمها البرامج اللي في bin",
+     "زي ملفات الـ .dll في Windows",
+     "فيه كمان الـ kernel modules، يعني drivers",
+     "lib64 نفس الفكرة لمكتبات الـ 64-bit"
+    ],
+    "en": [
+     "lib = libraries",
+     "Shared code that programs in bin use",
+     "Like .dll files on Windows",
+     "Also holds kernel modules (drivers)",
+     "lib64: the same for 64-bit loaders"
+    ]
+   },
+   "has": [
+    {
+     "p": "/lib/modules/",
+     "ar": "الـ drivers لكل kernel",
+     "en": "drivers for each kernel"
+    },
+    {
+     "p": "/lib/x86_64-linux-gnu/",
+     "ar": "مكتبات زي libc",
+     "en": "libraries like libc"
+    },
+    {
+     "p": "/lib/systemd/",
+     "ar": "ملفات systemd",
+     "en": "systemd files"
+    }
+   ],
+   "when": {
+    "ar": [
+     "تقريبًا عمرك ما هتعدّل فيه بإيدك",
+     "لو مسحت حاجة منه، برامج كتير هتقف"
+    ],
+    "en": [
+     "You almost never edit it by hand",
+     "Deleting from it breaks many programs"
+    ]
+   },
+   "warn": {
+    "ar": "متمسحش حاجة من lib أبدًا",
+    "en": "Never delete anything from lib"
+   },
+   "try": [
+    {
+     "c": "ls /lib/modules",
+     "ar": "كل kernel متسطّب ليه فولدر drivers",
+     "en": "one driver folder per installed kernel",
+     "out": "6.8.0-31-generic  6.8.0-45-generic"
+    },
+    {
+     "c": "ldd /bin/ls",
+     "ar": "المكتبات اللي ls محتاجها",
+     "en": "libraries that ls needs",
+     "out": "libselinux.so.1 => /lib/x86_64-linux-gnu/libselinux.so.1\nlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6"
+    }
+   ]
+  },
+  {
+   "id": "usr",
+   "path": "/usr",
+   "g": "prog",
+   "ic": "package",
+   "short": {
+    "ar": "أغلب البرامج المتسطّبة",
+    "en": "Most installed software"
+   },
+   "what": {
+    "ar": [
+     "usr اختصار Unix System Resources، مش user",
+     "أكبر فولدر في السيستم غالبًا",
+     "فيه البرامج والمكتبات والتوثيق اللي apt بيسطّبهم",
+     "bin و sbin و lib بيشاوروا على فولدرات جوّاه"
+    ],
+    "en": [
+     "usr = Unix System Resources, not \"user\"",
+     "Usually the biggest folder",
+     "Programs, libraries and docs that apt installs",
+     "bin, sbin and lib point inside it"
+    ]
+   },
+   "has": [
+    {
+     "p": "/usr/bin",
+     "ar": "الأوامر العادية",
+     "en": "everyday commands"
+    },
+    {
+     "p": "/usr/sbin",
+     "ar": "أوامر الأدمن",
+     "en": "admin commands"
+    },
+    {
+     "p": "/usr/share/doc",
+     "ar": "توثيق البرامج",
+     "en": "program docs"
+    },
+    {
+     "p": "/usr/local",
+     "ar": "برامج سطّبتها بإيدك من source",
+     "en": "software you built yourself"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تسطّب برنامج من source، حطّه في /usr/local",
+     "لما تدوّر على توثيق أو أمثلة لبرنامج"
+    ],
+    "en": [
+     "Install hand-built software into /usr/local",
+     "Look up docs and examples"
+    ]
+   },
+   "try": [
+    {
+     "c": "du -sh /usr",
+     "ar": "حجم الفولدر كله",
+     "en": "total size",
+     "out": "2.1G\t/usr"
+    },
+    {
+     "c": "ls /usr/share/doc | head",
+     "ar": "أول 10 برامج ليها توثيق",
+     "en": "first 10 documented packages",
+     "out": "adduser\napt\nbash\ncoreutils\ncurl\n..."
+    }
+   ]
+  },
+  {
+   "id": "opt",
+   "path": "/opt",
+   "g": "prog",
+   "ic": "briefcase",
+   "short": {
+    "ar": "برامج إضافية من برّه",
+    "en": "Optional third-party apps"
+   },
+   "what": {
+    "ar": [
+     "opt اختصار optional",
+     "برامج مش من Ubuntu نفسه",
+     "كل برنامج بياخد فولدر لوحده بكل ملفاته",
+     "غالبًا بيبقى فاضي في السيرفر الجديد"
+    ],
+    "en": [
+     "opt = optional",
+     "Software that does not come from Ubuntu",
+     "Each app gets its own folder with everything inside",
+     "Usually empty on a fresh server"
+    ]
+   },
+   "has": [
+    {
+     "p": "/opt/google/chrome",
+     "ar": "مثال: Chrome",
+     "en": "example: Chrome"
+    },
+    {
+     "p": "/opt/geoserver",
+     "ar": "مثال: GeoServer لو سطّبته يدوي",
+     "en": "example: a manual GeoServer install"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تسطّب برنامج جاي zip أو tar من موقع الشركة",
+     "زي GeoServer أو Java tools في شغلك"
+    ],
+    "en": [
+     "When you install an app shipped as a zip/tar",
+     "Like GeoServer or Java tools at work"
+    ]
+   },
+   "try": [
+    {
+     "c": "ls /opt",
+     "ar": "على سيرفر جديد هيطلع فاضي",
+     "en": "empty on a fresh server",
+     "out": ""
+    },
+    {
+     "c": "sudo tar -xzf app.tar.gz -C /opt",
+     "ar": "تفك برنامج جوّه opt",
+     "en": "unpack an app into /opt",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "snap",
+   "path": "/snap",
+   "g": "prog",
+   "ic": "package",
+   "short": {
+    "ar": "برامج الـ snap",
+    "en": "Snap packages"
+   },
+   "what": {
+    "ar": [
+     "snap طريقة تانية من Ubuntu لتسطيب البرامج",
+     "كل برنامج بييجي ومعاه كل مكتباته",
+     "علشان كده بيبقى أكبر في الحجم بس مش بيتعارض مع حاجة"
+    ],
+    "en": [
+     "Snap is Ubuntu’s other way to install apps",
+     "Each app ships with all its libraries",
+     "Bigger, but it never conflicts with anything"
+    ]
+   },
+   "has": [
+    {
+     "p": "/snap/bin",
+     "ar": "أوامر البرامج المتسطّبة بـ snap",
+     "en": "commands of snap apps"
+    },
+    {
+     "p": "/snap/core22",
+     "ar": "الأساس اللي البرامج بتشتغل عليه",
+     "en": "the base the apps run on"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تسطّب حاجة بـ snap install",
+     "لو snap list طلّعلك برنامج، ملفاته هنا"
+    ],
+    "en": [
+     "After snap install",
+     "Anything in snap list lives here"
+    ]
+   },
+   "try": [
+    {
+     "c": "snap list",
+     "ar": "البرامج المتسطّبة بـ snap",
+     "en": "installed snaps",
+     "out": "Name    Version  Rev   Tracking\ncore22  20240408 1380  latest/stable\nlxd     5.21.1   28373 5.21/stable"
+    }
+   ]
+  },
+  {
+   "id": "boot",
+   "path": "/boot",
+   "g": "boot",
+   "ic": "shutdown",
+   "short": {
+    "ar": "ملفات تشغيل الجهاز",
+    "en": "Files that start the machine"
+   },
+   "what": {
+    "ar": [
+     "أول حاجة بتتقري لما الجهاز يقوم",
+     "فيه الـ kernel نفسه، قلب Linux",
+     "وفيه GRUB، القايمة اللي بتختار منها السيستم"
+    ],
+    "en": [
+     "The first thing read when the machine starts",
+     "Holds the kernel, the heart of Linux",
+     "And GRUB, the menu that picks the system"
+    ]
+   },
+   "has": [
+    {
+     "p": "/boot/vmlinuz-6.8.0-45-generic",
+     "ar": "الـ kernel",
+     "en": "the kernel"
+    },
+    {
+     "p": "/boot/initrd.img-…",
+     "ar": "نظام صغير بيشغّل الهارد قبل السيستم",
+     "en": "tiny system that mounts the disk first"
+    },
+    {
+     "p": "/boot/grub/grub.cfg",
+     "ar": "إعدادات قايمة GRUB",
+     "en": "GRUB menu config"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تعمل dual boot أو تصلّح GRUB",
+     "لما يتملي من kernels قديمة وapt يشتكي"
+    ],
+    "en": [
+     "Dual boot or GRUB repairs",
+     "When old kernels fill it and apt complains"
+    ]
+   },
+   "warn": {
+    "ar": "متمسحش ملفات من boot بإيدك، الجهاز ممكن ما يقومش",
+    "en": "Never delete files in boot by hand: the machine may not start"
+   },
+   "try": [
+    {
+     "c": "ls /boot",
+     "ar": "الـ kernels المتسطّبة",
+     "en": "installed kernels",
+     "out": "config-6.8.0-45-generic  grub  initrd.img  vmlinuz\ninitrd.img-6.8.0-45-generic  vmlinuz-6.8.0-45-generic"
+    },
+    {
+     "c": "uname -r",
+     "ar": "الـ kernel اللي شغّال دلوقتي",
+     "en": "the running kernel",
+     "out": "6.8.0-45-generic"
+    },
+    {
+     "c": "sudo apt autoremove",
+     "ar": "يمسح الـ kernels القديمة بأمان",
+     "en": "removes old kernels safely",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "etc",
+   "path": "/etc",
+   "g": "conf",
+   "ic": "gear",
+   "short": {
+    "ar": "ملفات الإعدادات",
+    "en": "Configuration files"
+   },
+   "what": {
+    "ar": [
+     "أهم فولدر للأدمن",
+     "كل إعدادات السيستم والبرامج ملفات نص هنا",
+     "مفيش Control Panel: بتعدّل الملف وتعمل restart للخدمة",
+     "بيتنطق «إت-سي»"
+    ],
+    "en": [
+     "The admin’s most important folder",
+     "All system and app settings are text files here",
+     "No control panel: edit the file, restart the service",
+     "Pronounced “et-see”"
+    ]
+   },
+   "has": [
+    {
+     "p": "/etc/hostname",
+     "ar": "اسم السيرفر",
+     "en": "server name"
+    },
+    {
+     "p": "/etc/hosts",
+     "ar": "أسماء أجهزة وعناوينها",
+     "en": "names to IP addresses"
+    },
+    {
+     "p": "/etc/passwd",
+     "ar": "قايمة اليوزرز",
+     "en": "list of users"
+    },
+    {
+     "p": "/etc/fstab",
+     "ar": "الهاردات اللي بتتركّب مع التشغيل",
+     "en": "disks mounted at boot"
+    },
+    {
+     "p": "/etc/ssh/sshd_config",
+     "ar": "إعدادات SSH",
+     "en": "SSH settings"
+    },
+    {
+     "p": "/etc/netplan/",
+     "ar": "إعدادات الشبكة والـ IP",
+     "en": "network and IP settings"
+    },
+    {
+     "p": "/etc/apt/sources.list.d/",
+     "ar": "منين apt بينزّل",
+     "en": "where apt downloads from"
+    }
+   ],
+   "when": {
+    "ar": [
+     "كل ما تغيّر إعداد: IP، SSH، اسم السيرفر، خدمة",
+     "قبل أي تعديل خد نسخة من الملف بـ cp"
+    ],
+    "en": [
+     "Any setting change: IP, SSH, hostname, a service",
+     "Back up first: sudo cp file file.bak"
+    ]
+   },
+   "warn": {
+    "ar": "غلطة في fstab أو sshd_config ممكن تقفلك برّه السيرفر. خد نسخة الأول",
+    "en": "A typo in fstab or sshd_config can lock you out. Back up first"
+   },
+   "try": [
+    {
+     "c": "cat /etc/hostname",
+     "ar": "اسم السيرفر",
+     "en": "server name",
+     "out": "testserv"
+    },
+    {
+     "c": "cat /etc/os-release",
+     "ar": "نسخة Ubuntu",
+     "en": "Ubuntu version",
+     "out": "PRETTY_NAME=\"Ubuntu 24.04.1 LTS\"\nVERSION_ID=\"24.04\""
+    },
+    {
+     "c": "sudo nano /etc/ssh/sshd_config",
+     "ar": "تعدّل إعدادات SSH، وبعدها sudo systemctl restart ssh",
+     "en": "edit SSH, then sudo systemctl restart ssh",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "path": "/home",
+   "g": "user",
+   "ic": "home",
+   "short": {
+    "ar": "فولدرات اليوزرز",
+    "en": "Users’ home folders"
+   },
+   "what": {
+    "ar": [
+     "كل يوزر ليه فولدر هنا باسمه",
+     "ده بيتك، والعلامة ~ بتشاور عليه",
+     "ملفاتك وإعداداتك الشخصية هنا",
+     "يوزر تاني مايقدرش يدخل بيتك من غير صلاحية"
+    ],
+    "en": [
+     "Every user gets a folder named after them",
+     "That is your home; ~ points to it",
+     "Your files and personal settings live here",
+     "Other users cannot enter it without permission"
+    ]
+   },
+   "has": [
+    {
+     "p": "/home/ahmed",
+     "ar": "بيت اليوزر ahmed",
+     "en": "ahmed’s home"
+    },
+    {
+     "p": "/home/ahmed/.bashrc",
+     "ar": "إعدادات الـ shell بتاعتك (ملف مخفي)",
+     "en": "your shell settings (hidden file)"
+    },
+    {
+     "p": "/home/ahmed/.ssh/",
+     "ar": "مفاتيح SSH بتاعتك",
+     "en": "your SSH keys"
+    }
+   ],
+   "when": {
+    "ar": [
+     "طول الوقت: ده مكان شغلك",
+     "الملفات اللي اسمها بيبدأ بنقطة مخفية، شوفها بـ ls -a"
+    ],
+    "en": [
+     "All the time: it is your workspace",
+     "Names starting with a dot are hidden: use ls -a"
+    ]
+   },
+   "try": [
+    {
+     "c": "ls /home",
+     "ar": "كل اليوزرز اللي ليهم بيت",
+     "en": "every user with a home",
+     "out": "ahmed  test1"
+    },
+    {
+     "c": "cd ~ && pwd",
+     "ar": "يرجعك بيتك ويقولك انت فين",
+     "en": "go home and print where you are",
+     "out": "/home/ahmed"
+    },
+    {
+     "c": "ls -a ~",
+     "ar": "يطلّع الملفات المخفية كمان",
+     "en": "shows hidden files too",
+     "out": ".  ..  .bash_history  .bashrc  .profile  .ssh  test.txt"
+    }
+   ]
+  },
+  {
+   "id": "root",
+   "path": "/root",
+   "g": "user",
+   "ic": "lock",
+   "short": {
+    "ar": "بيت اليوزر root",
+    "en": "The root user’s home"
+   },
+   "what": {
+    "ar": [
+     "ده بيت الأدمن الكبير root، مش الـ / نفسه",
+     "متقفل على أي حد غير root",
+     "في Ubuntu الـ root مقفول، فغالبًا الفولدر شبه فاضي"
+    ],
+    "en": [
+     "Home of the root user, not / itself",
+     "Locked to everyone but root",
+     "On Ubuntu root is disabled, so it is nearly empty"
+    ]
+   },
+   "has": [
+    {
+     "p": "/root/.bashrc",
+     "ar": "إعدادات shell بتاعة root",
+     "en": "root’s shell settings"
+    },
+    {
+     "p": "/root/snap",
+     "ar": "ملفات snap اللي اشتغلت كـ root",
+     "en": "snap data run as root"
+    }
+   ],
+   "when": {
+    "ar": [
+     "نادرًا. لو سكريبت اشتغل بـ sudo وساب ملفات، ممكن تلاقيها هنا"
+    ],
+    "en": [
+     "Rarely. Scripts run with sudo may leave files here"
+    ]
+   },
+   "try": [
+    {
+     "c": "ls /root",
+     "ar": "من غير sudo هيترفض",
+     "en": "refused without sudo",
+     "out": "ls: cannot open directory '/root': Permission denied"
+    },
+    {
+     "c": "sudo ls -a /root",
+     "ar": "بـ sudo هيفتح",
+     "en": "works with sudo",
+     "out": ".  ..  .bashrc  .profile  snap"
+    }
+   ]
+  },
+  {
+   "id": "srv",
+   "path": "/srv",
+   "g": "user",
+   "ic": "server",
+   "short": {
+    "ar": "ملفات الخدمات اللي السيرفر بيقدّمها",
+    "en": "Data the server serves"
+   },
+   "what": {
+    "ar": [
+     "srv اختصار service",
+     "مكان مقترح للملفات اللي السيرفر بيقدّمها للناس",
+     "زي موقع ويب أو ملفات FTP أو share",
+     "غالبًا فاضي، وApache بيستخدم /var/www بدله"
+    ],
+    "en": [
+     "srv = service",
+     "Suggested place for data the server serves",
+     "A website, FTP files or a share",
+     "Often empty; Apache uses /var/www instead"
+    ]
+   },
+   "has": [
+    {
+     "p": "/srv/ftp",
+     "ar": "مثال: ملفات FTP",
+     "en": "example: FTP files"
+    },
+    {
+     "p": "/srv/share",
+     "ar": "مثال: فولدر Samba مشترك",
+     "en": "example: a Samba share"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تعمل share أو موقع وعايز مكان منظّم بعيد عن home"
+    ],
+    "en": [
+     "When you set up a share or site and want a tidy place outside home"
+    ]
+   },
+   "try": [
+    {
+     "c": "sudo mkdir -p /srv/share",
+     "ar": "تعمل فولدر للـ share",
+     "en": "make a folder for a share",
+     "out": ""
+    },
+    {
+     "c": "ls /srv",
+     "ar": "على سيرفر جديد فاضي",
+     "en": "empty on a fresh server",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "media",
+   "path": "/media",
+   "g": "user",
+   "ic": "usb",
+   "short": {
+    "ar": "الفلاشات والأقراص اللي بتتركّب لوحدها",
+    "en": "Auto-mounted USB and discs"
+   },
+   "what": {
+    "ar": [
+     "لما تحط فلاشة أو CD، بتظهر هنا لوحدها",
+     "في Ubuntu Desktop بيتعمل فولدر باسم اليوزر"
+    ],
+    "en": [
+     "USB sticks and discs appear here by themselves",
+     "On Desktop, under a folder named after you"
+    ]
+   },
+   "has": [
+    {
+     "p": "/media/ahmed/USB_DISK",
+     "ar": "فلاشة متركّبة",
+     "en": "a mounted USB stick"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تنقل ملفات من فلاشة على Ubuntu Desktop",
+     "على السيرفر غالبًا بتركّب بإيدك في mnt"
+    ],
+    "en": [
+     "Copying from a USB stick on Desktop",
+     "On servers you usually mount by hand in mnt"
+    ]
+   },
+   "try": [
+    {
+     "c": "ls /media/$USER",
+     "ar": "الفلاشات المتركّبة",
+     "en": "mounted sticks",
+     "out": "USB_DISK"
+    },
+    {
+     "c": "lsblk",
+     "ar": "كل الأقراص وفين متركّبة",
+     "en": "every disk and where it is mounted",
+     "out": "sda      40G\n├─sda2   40G /\nsdb      16G\n└─sdb1   16G /media/ahmed/USB_DISK"
+    }
+   ]
+  },
+  {
+   "id": "mnt",
+   "path": "/mnt",
+   "g": "user",
+   "ic": "disk",
+   "short": {
+    "ar": "مكان تركّب فيه هارد بإيدك",
+    "en": "Where you mount a disk by hand"
+   },
+   "what": {
+    "ar": [
+     "mnt اختصار mount",
+     "فولدر فاضي تركّب فيه هارد أو share مؤقتًا",
+     "على عكس media، هنا انت اللي بتركّب"
+    ],
+    "en": [
+     "mnt = mount",
+     "Empty folder to mount a disk or share for a while",
+     "Unlike media, here you do the mounting"
+    ]
+   },
+   "has": [
+    {
+     "p": "/mnt/data",
+     "ar": "مثال: هارد زيادة ركّبته",
+     "en": "example: an extra disk you mounted"
+    },
+    {
+     "p": "/mnt/raid",
+     "ar": "مثال: الـ RAID من درس mdadm",
+     "en": "example: the RAID from the mdadm lesson"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تضيف هارد جديد أو RAID",
+     "لما تفتح share من جهاز تاني"
+    ],
+    "en": [
+     "Adding a new disk or a RAID",
+     "Opening a share from another machine"
+    ]
+   },
+   "try": [
+    {
+     "c": "sudo mount /dev/sdb1 /mnt",
+     "ar": "تركّب الهارد sdb1 هنا",
+     "en": "mount sdb1 here",
+     "out": ""
+    },
+    {
+     "c": "df -h /mnt",
+     "ar": "تتأكد إنه اتركّب ومساحته",
+     "en": "check it is mounted and its size",
+     "out": "Filesystem  Size  Used Avail Use% Mounted on\n/dev/sdb1    16G  1.2G   15G   8% /mnt"
+    },
+    {
+     "c": "sudo umount /mnt",
+     "ar": "تفكّه قبل ما تشيله",
+     "en": "unmount before removing",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "cdrom",
+   "path": "/cdrom",
+   "g": "user",
+   "ic": "disk",
+   "short": {
+    "ar": "مكان قديم للـ CD",
+    "en": "Legacy CD mount point"
+   },
+   "what": {
+    "ar": [
+     "فولدر بيتعمل لما تسطّب Ubuntu من ISO",
+     "كان بيتركّب فيه CD التسطيب",
+     "غالبًا فاضي ومالوش لازمة دلوقتي"
+    ],
+    "en": [
+     "Created when Ubuntu is installed from an ISO",
+     "The install CD used to be mounted here",
+     "Usually empty and unused now"
+    ]
+   },
+   "has": [],
+   "when": {
+    "ar": [
+     "عمليًا مش هتحتاجه، سيبه زي ما هو"
+    ],
+    "en": [
+     "In practice you won’t need it; leave it"
+    ]
+   },
+   "try": [
+    {
+     "c": "ls /cdrom",
+     "ar": "فاضي",
+     "en": "empty",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "var",
+   "path": "/var",
+   "g": "var",
+   "ic": "log",
+   "short": {
+    "ar": "بيانات بتتغيّر: logs ومواقع وقواعد بيانات",
+    "en": "Changing data: logs, sites, databases"
+   },
+   "what": {
+    "ar": [
+     "var اختصار variable، يعني متغيّر",
+     "الملفات اللي بتكبر وتتغيّر وانت شغّال",
+     "أول مكان تدوّر فيه لما حاجة تبوظ: /var/log"
+    ],
+    "en": [
+     "var = variable",
+     "Files that grow and change while the system runs",
+     "First place to look when something breaks: /var/log"
+    ]
+   },
+   "has": [
+    {
+     "p": "/var/log/",
+     "ar": "سجلات كل حاجة بتحصل",
+     "en": "logs of everything"
+    },
+    {
+     "p": "/var/log/syslog",
+     "ar": "السجل العام للسيستم",
+     "en": "the general system log"
+    },
+    {
+     "p": "/var/log/auth.log",
+     "ar": "مين دخل ومين حاول",
+     "en": "who logged in, who tried"
+    },
+    {
+     "p": "/var/www/html",
+     "ar": "ملفات موقع Apache",
+     "en": "Apache website files"
+    },
+    {
+     "p": "/var/lib/postgresql",
+     "ar": "بيانات PostgreSQL",
+     "en": "PostgreSQL data"
+    },
+    {
+     "p": "/var/cache/apt",
+     "ar": "الـ packages اللي apt نزّلها",
+     "en": "packages apt downloaded"
+    }
+   ],
+   "when": {
+    "ar": [
+     "كل ما تدوّر على error: ابدأ بـ /var/log",
+     "لما الهارد يتملي فجأة، غالبًا logs أو cache هنا",
+     "في شغلك: PostgreSQL وGeoServer بيحطوا بياناتهم هنا"
+    ],
+    "en": [
+     "Hunting an error: start in /var/log",
+     "Disk suddenly full: usually logs or cache here",
+     "At work: PostgreSQL and GeoServer keep data here"
+    ]
+   },
+   "try": [
+    {
+     "c": "ls /var/log",
+     "ar": "كل ملفات السجلات",
+     "en": "every log file",
+     "out": "apache2  apt  auth.log  dpkg.log  journal  syslog"
+    },
+    {
+     "c": "tail -f /var/log/syslog",
+     "ar": "تتابع السجل لايف، Ctrl+C للخروج",
+     "en": "follow the log live, Ctrl+C to stop",
+     "out": "Dec 12 13:40:01 testserv CRON[1234]: (root) CMD (backup.sh)"
+    },
+    {
+     "c": "sudo du -sh /var/*",
+     "ar": "مين واكل المساحة",
+     "en": "what is eating space",
+     "out": "1.1G\t/var/cache\n640M\t/var/lib\n210M\t/var/log"
+    }
+   ]
+  },
+  {
+   "id": "tmp",
+   "path": "/tmp",
+   "g": "var",
+   "ic": "clock",
+   "short": {
+    "ar": "ملفات مؤقتة بتتمسح",
+    "en": "Temporary files, wiped"
+   },
+   "what": {
+    "ar": [
+     "tmp اختصار temporary",
+     "أي برنامج أو يوزر يقدر يكتب فيه",
+     "بيتمسح لوحده مع كل restart"
+    ],
+    "en": [
+     "tmp = temporary",
+     "Any program or user can write here",
+     "Wiped automatically on every reboot"
+    ]
+   },
+   "has": [
+    {
+     "p": "/tmp/test.txt",
+     "ar": "مثال: ملف تجربة",
+     "en": "example: a scratch file"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تجرّب حاجة ومش عايز توسّخ بيتك",
+     "متحطش فيه حاجة مهمة، هتضيع مع الـ restart"
+    ],
+    "en": [
+     "Scratch work you don’t want in your home",
+     "Never keep anything important: it is gone after a reboot"
+    ]
+   },
+   "try": [
+    {
+     "c": "cd /tmp && touch test.txt",
+     "ar": "تعمل ملف تجربة",
+     "en": "make a scratch file",
+     "out": ""
+    },
+    {
+     "c": "ls -ld /tmp",
+     "ar": "لاحظ حرف t في الآخر: كل واحد يمسح ملفاته بس",
+     "en": "note the t: users delete only their own files",
+     "out": "drwxrwxrwt 12 root root 4096 Dec 12 13:40 /tmp"
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "path": "/run",
+   "g": "var",
+   "ic": "cpu",
+   "short": {
+    "ar": "معلومات البرامج الشغّالة دلوقتي",
+    "en": "State of running programs"
+   },
+   "what": {
+    "ar": [
+     "ملفات صغيرة البرامج بتعملها وهي شغّالة",
+     "موجود في الـ RAM مش على الهارد",
+     "بيتمسح مع كل restart"
+    ],
+    "en": [
+     "Small files programs create while running",
+     "Lives in RAM, not on disk",
+     "Cleared on every reboot"
+    ]
+   },
+   "has": [
+    {
+     "p": "/run/sshd.pid",
+     "ar": "رقم process بتاع SSH",
+     "en": "SSH’s process id"
+    },
+    {
+     "p": "/run/user/1000",
+     "ar": "ملفات جلستك انت",
+     "en": "your session’s files"
+    }
+   ],
+   "when": {
+    "ar": [
+     "نادرًا، غالبًا وانت بتعمل troubleshooting لخدمة"
+    ],
+    "en": [
+     "Rarely, mostly when troubleshooting a service"
+    ]
+   },
+   "try": [
+    {
+     "c": "cat /run/sshd.pid",
+     "ar": "رقم الـ process",
+     "en": "the process id",
+     "out": "812"
+    },
+    {
+     "c": "df -h /run",
+     "ar": "لاحظ tmpfs: يعني في الـ RAM",
+     "en": "tmpfs means it is in RAM",
+     "out": "tmpfs  392M  1.2M  391M   1% /run"
+    }
+   ]
+  },
+  {
+   "id": "dev",
+   "path": "/dev",
+   "g": "virt",
+   "ic": "usb",
+   "short": {
+    "ar": "الأجهزة كأنها ملفات",
+    "en": "Devices as files"
+   },
+   "what": {
+    "ar": [
+     "dev اختصار devices",
+     "في Linux كل جهاز ليه ملف: الهارد، الفلاشة، الماوس",
+     "مش ملفات حقيقية، الـ kernel بيعملها"
+    ],
+    "en": [
+     "dev = devices",
+     "In Linux every device is a file: disk, USB, mouse",
+     "Not real files: the kernel creates them"
+    ]
+   },
+   "has": [
+    {
+     "p": "/dev/sda",
+     "ar": "الهارد الأول",
+     "en": "the first disk"
+    },
+    {
+     "p": "/dev/sda1",
+     "ar": "أول partition فيه",
+     "en": "its first partition"
+    },
+    {
+     "p": "/dev/sdb",
+     "ar": "الهارد التاني أو الفلاشة",
+     "en": "second disk or USB stick"
+    },
+    {
+     "p": "/dev/null",
+     "ar": "سلة زبالة: أي حاجة تتبعت لها بتختفي",
+     "en": "a black hole: anything sent there vanishes"
+    },
+    {
+     "p": "/dev/md0",
+     "ar": "الـ RAID من درس mdadm",
+     "en": "the RAID from the mdadm lesson"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تعمل partition أو format أو mount",
+     "لما تخفي output أمر: الأمر > /dev/null"
+    ],
+    "en": [
+     "Partitioning, formatting, mounting",
+     "Hiding output: command > /dev/null"
+    ]
+   },
+   "warn": {
+    "ar": "أوامر زي dd أو mkfs على /dev/sda الغلط بتمسح الهارد كله",
+    "en": "dd or mkfs on the wrong /dev/sda wipes the whole disk"
+   },
+   "try": [
+    {
+     "c": "ls /dev/sd*",
+     "ar": "الهاردات والـ partitions",
+     "en": "disks and partitions",
+     "out": "/dev/sda  /dev/sda1  /dev/sda2  /dev/sdb"
+    },
+    {
+     "c": "ls /root 2> /dev/null",
+     "ar": "الـ error اتبعت للزبالة ومش هيظهر",
+     "en": "the error goes to the bin and is hidden",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "proc",
+   "path": "/proc",
+   "g": "virt",
+   "ic": "cpu",
+   "short": {
+    "ar": "شبّاك على الـ kernel والبرامج الشغّالة",
+    "en": "A window into the kernel and processes"
+   },
+   "what": {
+    "ar": [
+     "proc اختصار processes",
+     "مش موجود على الهارد: الـ kernel بيعمله وقت ما تقراه",
+     "كل برنامج شغّال ليه فولدر برقمه",
+     "ومنه تعرف كل حاجة عن الـ CPU والـ RAM"
+    ],
+    "en": [
+     "proc = processes",
+     "Not on disk: the kernel builds it when you read it",
+     "Each running program has a numbered folder",
+     "And it tells you everything about CPU and RAM"
+    ]
+   },
+   "has": [
+    {
+     "p": "/proc/cpuinfo",
+     "ar": "معلومات البروسيسور",
+     "en": "CPU details"
+    },
+    {
+     "p": "/proc/meminfo",
+     "ar": "الرامات",
+     "en": "memory details"
+    },
+    {
+     "p": "/proc/uptime",
+     "ar": "الجهاز شغّال من امتى",
+     "en": "how long it has been up"
+    },
+    {
+     "p": "/proc/1234/",
+     "ar": "فولدر الـ process رقم 1234",
+     "en": "folder of process 1234"
+    }
+   ],
+   "when": {
+    "ar": [
+     "لما تعرف مواصفات سيرفر جديد",
+     "أوامر زي top وfree بتقرا منه"
+    ],
+    "en": [
+     "Checking a new server’s specs",
+     "top and free read from it"
+    ]
+   },
+   "try": [
+    {
+     "c": "cat /proc/cpuinfo | grep \"model name\"",
+     "ar": "اسم البروسيسور",
+     "en": "CPU model",
+     "out": "model name : Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz"
+    },
+    {
+     "c": "grep MemTotal /proc/meminfo",
+     "ar": "الرامات كلها",
+     "en": "total memory",
+     "out": "MemTotal:  4013624 kB"
+    },
+    {
+     "c": "cat /proc/uptime",
+     "ar": "ثواني من آخر تشغيل",
+     "en": "seconds since boot",
+     "out": "86452.31 170311.04"
+    }
+   ]
+  },
+  {
+   "id": "sys",
+   "path": "/sys",
+   "g": "virt",
+   "ic": "kernel",
+   "short": {
+    "ar": "الـ hardware زي ما الـ kernel شايفه",
+    "en": "Hardware as the kernel sees it"
+   },
+   "what": {
+    "ar": [
+     "زي proc، مش على الهارد",
+     "بيعرض الأجهزة والـ drivers بشكل منظّم",
+     "ممكن تغيّر بعض الإعدادات منه وقت التشغيل"
+    ],
+    "en": [
+     "Like proc, not on disk",
+     "Shows devices and drivers in a tidy tree",
+     "Some settings can be changed live from here"
+    ]
+   },
+   "has": [
+    {
+     "p": "/sys/class/net/",
+     "ar": "كروت الشبكة",
+     "en": "network cards"
+    },
+    {
+     "p": "/sys/block/",
+     "ar": "الهاردات",
+     "en": "disks"
+    },
+    {
+     "p": "/sys/class/thermal/",
+     "ar": "الحرارة",
+     "en": "temperatures"
+    }
+   ],
+   "when": {
+    "ar": [
+     "نادرًا، في troubleshooting متقدّم للـ hardware"
+    ],
+    "en": [
+     "Rarely, for advanced hardware troubleshooting"
+    ]
+   },
+   "try": [
+    {
+     "c": "ls /sys/class/net",
+     "ar": "كروت الشبكة اللي عندك",
+     "en": "your network cards",
+     "out": "enp0s3  lo"
+    },
+    {
+     "c": "cat /sys/class/net/enp0s3/address",
+     "ar": "الـ MAC address",
+     "en": "the MAC address",
+     "out": "08:00:27:4e:66:a1"
+    }
+   ]
+  },
+  {
+   "id": "lost+found",
+   "path": "/lost+found",
+   "g": "spec",
+   "ic": "search",
+   "short": {
+    "ar": "ملفات اتلقت بعد عطل",
+    "en": "Files recovered after a crash"
+   },
+   "what": {
+    "ar": [
+     "لو الكهربا قطعت والهارد اتلخبط، الأمر fsck بيصلّحه",
+     "أي قطع ملفات ملهاش مكان بتتحط هنا",
+     "غالبًا فاضي، ومتمسحوش"
+    ],
+    "en": [
+     "If power fails and the disk gets messed up, fsck repairs it",
+     "Orphaned file pieces land here",
+     "Usually empty; don’t delete it"
+    ]
+   },
+   "has": [],
+   "when": {
+    "ar": [
+     "بعد crash لو بتدوّر على ملف ضاع"
+    ],
+    "en": [
+     "After a crash, when a file went missing"
+    ]
+   },
+   "try": [
+    {
+     "c": "sudo ls /lost+found",
+     "ar": "غالبًا فاضي",
+     "en": "usually empty",
+     "out": ""
+    }
+   ]
+  },
+  {
+   "id": "swap.img",
+   "path": "/swap.img",
+   "g": "spec",
+   "ic": "ram",
+   "short": {
+    "ar": "ملف، مش فولدر: رامات احتياطي",
+    "en": "A file, not a folder: spare RAM"
+   },
+   "what": {
+    "ar": [
+     "ده ملف واحد كبير مش فولدر",
+     "لما الرامات تخلص، Linux بيستخدمه كرامات احتياطي",
+     "أبطأ بكتير من الرامات الحقيقية"
+    ],
+    "en": [
+     "One big file, not a folder",
+     "When RAM runs out Linux uses it as spare memory",
+     "Much slower than real RAM"
+    ]
+   },
+   "has": [],
+   "when": {
+    "ar": [
+     "لو السيرفر بطيء والرامات مليانة، شوف الـ swap",
+     "متمسحوش وهو شغّال"
+    ],
+    "en": [
+     "If the server is slow and RAM is full, check swap",
+     "Never delete it while in use"
+    ]
+   },
+   "try": [
+    {
+     "c": "swapon --show",
+     "ar": "الـ swap وحجمه",
+     "en": "swap and its size",
+     "out": "NAME      TYPE SIZE USED PRIO\n/swap.img file   4G   0B   -2"
+    },
+    {
+     "c": "free -h",
+     "ar": "الرامات والـ swap مع بعض",
+     "en": "RAM and swap together",
+     "out": "       total  used  free\nMem:    3.8Gi  1.1Gi 2.1Gi\nSwap:   4.0Gi    0B  4.0Gi"
+    }
+   ]
+  }
+ ],
+ "quiz": [
+  {
+   "q": {
+    "ar": "عايز تغيّر اسم السيرفر",
+    "en": "You want to rename the server"
+   },
+   "a": "etc",
+   "why": {
+    "ar": "الاسم في /etc/hostname، وكل الإعدادات في etc",
+    "en": "It is in /etc/hostname; all settings live in etc"
+   }
+  },
+  {
+   "q": {
+    "ar": "موقع Apache بيطلّع error وعايز تعرف السبب",
+    "en": "Apache shows an error; find out why"
+   },
+   "a": "var",
+   "why": {
+    "ar": "السجلات في /var/log/apache2",
+    "en": "Logs are in /var/log/apache2"
+   }
+  },
+  {
+   "q": {
+    "ar": "حطّيت هارد جديد وعايز تركّبه بإيدك",
+    "en": "You added a disk and want to mount it by hand"
+   },
+   "a": "mnt",
+   "why": {
+    "ar": "mnt هو المكان المتعارف عليه للتركيب اليدوي",
+    "en": "mnt is the usual manual mount point"
+   }
+  },
+  {
+   "q": {
+    "ar": "عايز تعرف الرامات كام من غير أي برنامج",
+    "en": "Find the RAM size without any tool"
+   },
+   "a": "proc",
+   "why": {
+    "ar": "cat /proc/meminfo، الـ kernel بيكتبها لحظتها",
+    "en": "cat /proc/meminfo: the kernel writes it live"
+   }
+  },
+  {
+   "q": {
+    "ar": "نزّلت GeoServer كـ zip من موقعهم",
+    "en": "You downloaded GeoServer as a zip"
+   },
+   "a": "opt",
+   "why": {
+    "ar": "برامج من برّه Ubuntu مكانها opt",
+    "en": "Third-party apps belong in opt"
+   }
+  },
+  {
+   "q": {
+    "ar": "مساحة boot اتملت من kernels قديمة",
+    "en": "boot is full of old kernels"
+   },
+   "a": "boot",
+   "why": {
+    "ar": "وامسحها بـ sudo apt autoremove، مش بإيدك",
+    "en": "Clean it with sudo apt autoremove, not by hand"
+   }
+  },
+  {
+   "q": {
+    "ar": "عايز ملف تجربة يتمسح لوحده بعد الـ restart",
+    "en": "A scratch file that disappears after reboot"
+   },
+   "a": "tmp",
+   "why": {
+    "ar": "tmp بيتمسح مع كل تشغيل",
+    "en": "tmp is wiped on every boot"
+   }
+  },
+  {
+   "q": {
+    "ar": "عايز تشوف مفاتيح SSH بتاعتك",
+    "en": "You want to see your SSH keys"
+   },
+   "a": "home",
+   "why": {
+    "ar": "في ~/.ssh جوّه بيتك",
+    "en": "In ~/.ssh inside your home"
+   }
+  },
+  {
+   "q": {
+    "ar": "عايز تعرف الهارد التاني اسمه إيه قبل ما تعمل format",
+    "en": "Find the second disk’s name before formatting"
+   },
+   "a": "dev",
+   "why": {
+    "ar": "/dev/sdb غالبًا، واتأكد بـ lsblk",
+    "en": "Usually /dev/sdb; confirm with lsblk"
+   }
+  }
+ ]
+}
