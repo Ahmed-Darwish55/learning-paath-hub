@@ -48,7 +48,7 @@ export default function LessonView({ data, store, route }) {
           <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
           <span className="spacer" />
-          <LessonCounter lessons={sec.lessons} index={l.li} label={p({ ar: 'القسم', en: 'Section' }) + ' ' + (c.sections.indexOf(sec) + 1) + ' · ' + p(sec.title)} onGo={i => { const tgt = sec.lessons[i]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
+          <LessonCounter lessons={sec.lessons} index={l.li} sec={c.sections.indexOf(sec) + 1} label={p({ ar: 'القسم', en: 'Section' }) + ' ' + (c.sections.indexOf(sec) + 1) + ' · ' + p(sec.title)} onGo={i => { const tgt = sec.lessons[i]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
         </div>
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
         {lang !== 'en' && <p className="sub-en ltr">{l.title}</p>}
