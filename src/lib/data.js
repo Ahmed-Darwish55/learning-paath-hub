@@ -24,6 +24,14 @@ export async function loadAll() {
 }
 
 /** Flat ordered list of lessons for one course, with section index. */
+/** Lesson number as people say it: section.lesson, e.g. "2.2" = section 2, lesson 2 (counted inside each course). */
+export const lessonNo = (si, li) => `${si + 1}.${li + 1}`
+/** Reads "2.2", "2-2", "2 2" or Arabic digits "٢.٢" → { s: 2, l: 2 }, or null. */
+export function parseLessonNo(q) {
+  const s = String(q || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/^(درس|lesson)\s*/i, '')
+  const m = s.match(/^(\d{1,2})\s*[.\-/,،٫ ]\s*(\d{1,2})$/)
+  return m ? { s: +m[1], l: +m[2] } : null
+}
 export function lessonsOf(course) {
   const out = []
   ;(course.sections || []).forEach((s, si) => s.lessons.forEach((l, li) => out.push({ ...l, section: s, si, li })))
