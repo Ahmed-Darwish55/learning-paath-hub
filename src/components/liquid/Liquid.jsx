@@ -11,6 +11,7 @@ import { useT } from '../../lib/i18n.jsx'
 import { reduce } from '../../lib/motion.js'
 
 export async function copyText(text) {
+  text = String(text ?? '').replace(/[\u2066-\u2069]/g, '') // never copy the invisible bidi marks into a terminal
   try { await navigator.clipboard.writeText(text); return true } catch {
     try { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok } catch { return false }
   }
