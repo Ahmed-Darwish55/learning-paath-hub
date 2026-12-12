@@ -7813,6 +7813,120 @@
        }
       },
       {
+       "id": "c3r",
+       "at": "1:30",
+       "t": {
+        "ar": "خريطة الـ root: كل فولدر بيعمل إيه",
+        "en": "The root map: what every folder does"
+       },
+       "body": {
+        "ar": [
+         {
+          "lead": "لما تكتب cd / وبعدها ls، هتشوف حوالي 20 اسم:",
+          "items": [
+           {
+            "t": "الفكرة",
+            "d": "كل فولدر ليه وظيفة واحدة ثابتة في أي Linux."
+           },
+           {
+            "t": "الفايدة",
+            "d": "لو عرفت الوظيفة، هتعرف تدوّر فين على أي حاجة."
+           }
+          ]
+         },
+         {
+          "lead": "أهم 4 تحفظهم الأول:",
+          "items": [
+           {
+            "t": "/etc",
+            "d": "الإعدادات."
+           },
+           {
+            "t": "/home",
+            "d": "ملفات اليوزرز، وفيه بيتك ~."
+           },
+           {
+            "t": "/var/log",
+            "d": "السجلات، أول مكان تدوّر فيه لما حاجة تبوظ."
+           },
+           {
+            "t": "/usr",
+            "d": "البرامج المتسطّبة."
+           }
+          ]
+         },
+         "دوس على أي اسم تحت، في ls / أو في الشجرة، وشوف شرحه وأوامر تجرّبها."
+        ],
+        "en": [
+         {
+          "lead": "After cd / and ls you see about 20 names:",
+          "items": [
+           {
+            "t": "Idea",
+            "d": "Each folder has one fixed job on every Linux."
+           },
+           {
+            "t": "Payoff",
+            "d": "Know the job and you know where to look."
+           }
+          ]
+         },
+         {
+          "lead": "The first four to remember:",
+          "items": [
+           {
+            "t": "/etc",
+            "d": "Settings."
+           },
+           {
+            "t": "/home",
+            "d": "Users’ files, including your ~."
+           },
+           {
+            "t": "/var/log",
+            "d": "Logs: first stop when something breaks."
+           },
+           {
+            "t": "/usr",
+            "d": "Installed programs."
+           }
+          ]
+         },
+         "Tap any name below, in ls / or in the tree, for its explanation and commands to try."
+        ]
+       },
+       "embed": "rootfs",
+       "check": {
+        "q": {
+         "ar": "عايز تغيّر إعدادات SSH. هتروح فين؟",
+         "en": "You want to change SSH settings. Where do you go?"
+        },
+        "o": {
+         "ar": [
+          "/etc",
+          "/home",
+          "/var",
+          "/usr"
+         ],
+         "en": [
+          "/etc",
+          "/home",
+          "/var",
+          "/usr"
+         ]
+        },
+        "a": 0,
+        "why": {
+         "ar": "كل الإعدادات في /etc، والملف هو /etc/ssh/sshd_config.",
+         "en": "All settings live in /etc; the file is /etc/ssh/sshd_config."
+        },
+        "hint": {
+         "ar": "افتكر: الفولدر اللي بيتنطق «إت-سي».",
+         "en": "Think of the folder pronounced “et-see”."
+        }
+       }
+      },
+      {
        "id": "c4",
        "at": "4:48",
        "t": {

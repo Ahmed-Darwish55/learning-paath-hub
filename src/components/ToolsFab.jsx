@@ -19,6 +19,7 @@ export default function ToolsFab({ isActive }) {
       { v: 'plan', ic: 'calendar', label: p({ ar: 'الجدول', en: 'Planner' }), d: p({ ar: 'مواعيد المذاكرة والتنبيهات', en: 'Study times and reminders' }) },
       { v: 'notes', ic: 'edit', label: p({ ar: 'ملاحظاتي', en: 'My notes' }), d: p({ ar: 'كل اللي كتبته في الدروس', en: 'Everything you wrote in lessons' }) },
       { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقايق', en: '5-min review' }), d: p({ ar: 'كروت سريعة تثبّت المعلومة', en: 'Quick cards that make it stick' }) },
+      { v: 'rootfs', ic: 'folder', label: p({ ar: 'فولدرات Linux', en: 'Linux folders' }), d: p({ ar: 'شجرة الـ root وشرح كل فولدر', en: 'The root tree, every folder explained' }) },
       { v: 'glossary', ic: 'glossary', label: p({ ar: 'القاموس', en: 'Glossary' }), d: p({ ar: 'معنى كل مصطلح', en: 'What every term means' }) },
     ] },
     { id: 'practice', title: p({ ar: 'تطبيق', en: 'Practice' }), items: [

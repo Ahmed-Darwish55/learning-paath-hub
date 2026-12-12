@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import RootMap from '../RootMap.jsx'
 import { useT } from '../../lib/i18n.jsx'
 import { reduce, shake } from '../../lib/motion.js'
 import { sfx } from '../../lib/sfx.js'
@@ -169,6 +170,7 @@ export function Chapter({ ch, i, n, status, open, onToggle, onPass, videoUrl, re
         {ch.body && <Blocks items={p(ch.body)} />}
         {ch.img && <figure className="step-img"><img src={BASE + ch.img} alt={ch.cap ? p(ch.cap) : ''} loading="lazy" />{ch.cap && <figcaption>{p(ch.cap)}</figcaption>}</figure>}
         {ch.shots?.length > 0 && <Shots shots={ch.shots} />}
+        {ch.embed === 'rootfs' && <div className="j-embed"><RootMap compact start="etc" /><a className="btn ghost sm" href="#rootfs">{p({ ar: 'افتح الخريطة كاملة مع أسئلة «تدوّر فين؟»', en: 'Open the full map with the where-to-look quiz' })}</a></div>}
         {ch.cmds?.length > 0 && <Terminal cmds={ch.cmds} typing={false} />}
         {ch.tip && <div className="jnote tip"><Icon name="bulb" size={18} /><div><b>{p({ ar: 'نصيحة', en: 'Tip' })}</b><span><Rich text={p(ch.tip)} /></span></div></div>}
         {ch.warn && <div className="jnote warn"><Icon name="warning" size={18} /><div><b>{p({ ar: 'خلّي بالك', en: 'Watch out' })}</b><span><Rich text={p(ch.warn)} /></span></div></div>}

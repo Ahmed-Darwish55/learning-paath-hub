@@ -44,10 +44,11 @@ export default function LessonView({ data, store, route }) {
       <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} sec={sec} lesson={l} /></div>
       <header className="lesson-head glass">
         <div className="row chips-row">
+          <span className="chip lno-chip" title={p({ ar: `القسم ${c.sections.indexOf(sec) + 1}، الدرس رقم ${l.li + 1} فيه`, en: `Section ${c.sections.indexOf(sec) + 1}, lesson ${l.li + 1}` })}><Icon name="lesson" size={14} />{p({ ar: 'درس', en: 'Lesson' })} <b className="num" dir="ltr">{c.sections.indexOf(sec) + 1}.{l.li + 1}</b></span>
           <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
           <span className="spacer" />
-          <LessonCounter lessons={sec.lessons} index={l.li} label={p(sec.title)} onGo={i => { const tgt = sec.lessons[i]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
+          <LessonCounter lessons={sec.lessons} index={l.li} label={p({ ar: 'القسم', en: 'Section' }) + ' ' + (c.sections.indexOf(sec) + 1) + ' · ' + p(sec.title)} onGo={i => { const tgt = sec.lessons[i]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
         </div>
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
         {lang !== 'en' && <p className="sub-en ltr">{l.title}</p>}

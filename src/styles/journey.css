@@ -238,3 +238,8 @@ html[data-motion=less] .jbar-stop.cur .jbar-dot { animation: none; }
 .cmd-ex-where { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; color: var(--text-2); font-size: var(--fs-sm); }
 .cmd-ex-where code { font-family: var(--mono); unicode-bidi: isolate; color: var(--text); }
 .cmd-ex-err { font-family: var(--mono); font-size: var(--fs-xs); color: var(--bad); unicode-bidi: isolate; display: inline-block; }
+
+/* Lesson numbers (section.lesson) — sidebar rows, search hits, lesson header */
+.lno { display: inline-block; min-width: 2.4em; margin-inline-end: 6px; padding: 0 5px; border-radius: 6px; font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); unicode-bidi: isolate; vertical-align: 1px; }
+.srow.on .lno, [aria-current='page'] .lno { color: var(--on-lime); background: var(--lime); border-color: var(--lime); }
+.lno-chip b { font-family: var(--mono); unicode-bidi: isolate; }

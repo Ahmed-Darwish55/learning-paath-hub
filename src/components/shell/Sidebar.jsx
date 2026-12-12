@@ -10,6 +10,10 @@ import { reduce } from '../../lib/motion.js'
 import { LiquidButton } from '../liquid/Liquid.jsx'
 import { useAccount } from '../../lib/cloud.js'
 import { Avatar } from '../../views/Account.jsx'
+import { lessonNo, parseLessonNo } from '../../lib/data.js'
+
+/** "2.2" for a lesson object inside its course. */
+const numOf = (c, l) => { const si = (c.sections || []).findIndex(s => s.lessons.includes(l)); return si < 0 ? '' : lessonNo(si, c.sections[si].lessons.indexOf(l)) }
 
 const COURSE_ICON = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group' }
 const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold' }
@@ -95,12 +99,18 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const hits = useMemo(() => {
     const s = q.trim().toLowerCase(); if (!s) return null
     const out = []
+    // "2.2" jumps by number: section 2, lesson 2 — the open course first, then the others
+    const no = parseLessonNo(s)
+    if (no) {
+      const order = Object.values(courses).sort((a, b) => (b.id === (panelCourse || route.course)) - (a.id === (panelCourse || route.course)))
+      for (const c of order) { const l = c.sections?.[no.s - 1]?.lessons?.[no.l - 1]; if (l) out.push({ c, l, no: `${no.s}.${no.l}` }) }
+    }
     for (const c of Object.values(courses)) for (const sec of c.sections || []) for (const l of sec.lessons) {
-      if ((l.ar || '').toLowerCase().includes(s) || (l.title || '').toLowerCase().includes(s)) out.push({ c, l })
+      if (!out.some(h => h.l === l) && ((l.ar || '').toLowerCase().includes(s) || (l.title || '').toLowerCase().includes(s))) out.push({ c, l })
       if (out.length >= 30) return out
     }
     return out
-  }, [q, courses])
+  }, [q, courses, panelCourse, route.course])
 
   const pc = panelCourse && courses[panelCourse]
   const pcStats = pc ? courseStats(pc, st) : null
@@ -123,7 +133,8 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
 
     {!rail && <label className="sb-search">
       <Icon name="search" size={16} />
-      <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('sb.search')} aria-label={t('sb.search')} />
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder={p({ ar: 'ابحث أو اكتب رقم درس: 2.2', en: 'Search, or lesson no. 2.2' })} aria-label={t('sb.search')}
+        onKeyDown={e => { if (e.key === 'Enter' && hits?.length) { const h = hits[0]; location.hash = `lesson-${h.c.id}-${h.l.id}`; setQ(''); onNav && onNav() } }} />
       {q ? <button type="button" className="sb-search-x" onClick={() => setQ('')} aria-label="clear"><Icon name="close" size={12} /></button> : <kbd>/</kbd>}
     </label>}
     {rail && <button type="button" className="srow nav" onClick={onToggle} data-tip={t('sb.search')}><span className="sico"><Icon name="search" size={18} /></span></button>}
@@ -138,14 +149,14 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
         <span className="sb-sec">{hits.length} · {t('sb.search')}</span>
         <div ref={hitsRef} className="sb-list">
           {hits.length === 0 && <span className="sb-empty">{t('sb.noResults')}</span>}
-          {hits.map(({ c, l }) => <Row key={c.id + l.id} href={`#lesson-${c.id}-${l.id}`} cls="lesson" icon={<i className={'ldot ' + (isDone(st, c.id, l.id) ? 'done' : COURSE_DOT[c.id] || 'lime')} />} label={p({ ar: l.ar, en: l.title })} sub={p(c.title)} on={route.lesson === l.id} />)}
+          {hits.map(({ c, l }) => { const n = numOf(c, l); return <Row key={c.id + l.id} href={`#lesson-${c.id}-${l.id}`} cls="lesson" icon={<i className={'ldot ' + (isDone(st, c.id, l.id) ? 'done' : COURSE_DOT[c.id] || 'lime')} />} label={<><span className="lno num">{n}</span>{p({ ar: l.ar, en: l.title })}</>} tip={`${n} ${p({ ar: l.ar, en: l.title })}`} sub={p(c.title)} on={route.lesson === l.id} /> })}
         </div>
       </> : level === 'course' && pc && !rail ? <>
         <button type="button" className="sb-back" onClick={() => setLevel('journey')}><span className="sb-back-ic"><Icon name="chevron" size={14} className="back" /></span><span className="slabel"><span className="st">{p(pc.title)}</span><span className="sd">{pcStats.done}/{pcStats.total} {t('lessonsDone')}</span></span></button>
         <div ref={courseRef} className="sb-list">
-          {(pc.sections || []).map(sec => <div key={sec.id} className="ssec">
-            <span className="sb-sec">{p(sec.title)}</span>
-            {sec.lessons.map(l => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={p({ ar: l.ar, en: l.title })} on={lc} end={<Dur min={l.min} className="sd" />} /> })}
+          {(pc.sections || []).map((sec, si) => <div key={sec.id} className="ssec">
+            <span className="sb-sec"><span className="num">{p({ ar: 'القسم', en: 'Section' })} {si + 1}</span> · {p(sec.title)}</span>
+            {sec.lessons.map((l, li) => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={<><span className="lno num">{lessonNo(si, li)}</span>{p({ ar: l.ar, en: l.title })}</>} tip={`${lessonNo(si, li)} ${p({ ar: l.ar, en: l.title })}`} on={lc} end={<Dur min={l.min} className="sd" />} /> })}
             {sec.quiz?.length > 0 && <Row href={`#quiz-${pc.id}-${sec.id}`} cls="lesson quiz" icon={<i className="ldot q"><Icon name="quiz" size={10} accent="none" /></i>} label={t('quiz') + ' · ' + sec.quiz.length} on={route.view === 'quiz' && route.section === sec.id} />}
           </div>)}
         </div>

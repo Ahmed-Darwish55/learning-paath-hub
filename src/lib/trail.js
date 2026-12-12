@@ -49,7 +49,7 @@ export function routeInfo(hash, data, lang) {
     glossary: [ar ? 'القاموس' : 'Glossary', 'courses'], report: [ar ? 'التقرير' : 'Report', 'report'], settings: [ar ? 'الإعدادات' : 'Settings', 'settings'],
     plan: [ar ? 'جدول المذاكرة' : 'Study planner', 'calendar'], notes: [ar ? 'دفتر الملاحظات' : 'Notebook', 'edit'], lab: [ar ? 'المعمل' : 'Lab', 'terminal'],
     review: [ar ? 'المراجعة' : 'Review', 'quiz'], skills: [ar ? 'المهارات' : 'Skills', 'report'], team: [ar ? 'الفريق' : 'Team', 'group'], account: [ar ? 'حسابي' : 'Account', 'user'],
-    gis: ['GIS Lab', 'map'], studio: ['Course Studio', 'sparkle'], cert: [ar ? 'الشهادة' : 'Certificate', 'trophy'], task: [ar ? 'المهمة العملية' : 'Hands-on task', 'task'],
+    gis: ['GIS Lab', 'map'], studio: ['Course Studio', 'sparkle'], cert: [ar ? 'الشهادة' : 'Certificate', 'trophy'], task: [ar ? 'المهمة العملية' : 'Hands-on task', 'task'], rootfs: [ar ? 'خريطة فولدرات Linux' : 'Linux folder map', 'folder'],
   }
   if (r.view === 'lesson' && c) {
     const all = lessonsOf(c), l = all.find(x => x.id === r.lesson)

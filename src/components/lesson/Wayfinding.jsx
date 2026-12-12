@@ -28,7 +28,7 @@ export function WhereAmI({ data, c, sec, lesson, extra }) {
     step && { href: '#path', icon: 'path', label: p({ ar: `الخطوة ${step.n}`, en: `Step ${step.n}` }), sub: p(step.title) },
     { href: '#course-' + c.id, icon: 'courses', label: p(c.title) },
     sec && { href: `#course-${c.id}~${sec.id}`, icon: 'folder', label: p({ ar: `القسم ${si + 1}`, en: `Section ${si + 1}` }), sub: p(sec.title) },
-    lesson && { icon: 'lesson', label: p({ ar: `درس ${lesson.li + 1} من ${sec.lessons.length}`, en: `Lesson ${lesson.li + 1} of ${sec.lessons.length}` }), cur: true },
+    lesson && { icon: 'lesson', label: p({ ar: `درس ${si + 1}.${lesson.li + 1}`, en: `Lesson ${si + 1}.${lesson.li + 1}` }), sub: p({ ar: `${lesson.li + 1} من ${sec.lessons.length} في القسم`, en: `${lesson.li + 1} of ${sec.lessons.length} in the section` }), cur: true },
     extra && { icon: extra.icon, label: extra.label, cur: true },
   ].filter(Boolean)
   return <nav className="whereami" aria-label={p({ ar: 'انت فين', en: 'You are here' })}>
