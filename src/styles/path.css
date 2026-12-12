@@ -1,0 +1,72 @@
+/* Path — progress rail (views/PathView.jsx). Same family as the glossary timeline, different character:
+   thick two-part rail, big numbered nodes, a connector with a bead into each card, a progress bar per week. */
+.pr-view { display: flex; flex-direction: column; gap: var(--sp-6, 28px); }
+.pr-hero { display: flex; flex-direction: column; gap: 10px; }
+.pr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pr-due { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--lime-soft); border: 1px solid var(--lime-line); color: var(--text); font-size: var(--fs-xs); }
+.pr-due .ic { color: var(--lime-ink); --icon-accent: var(--lime-ink); }
+.pr-due b { font-weight: 800; }
+.pr-due em { font-style: normal; font-weight: 800; color: var(--lime-ink); padding-inline-start: 8px; border-inline-start: 1px solid var(--lime-line); }
+
+.pr-rail { --node: 44px; --gut: 76px; position: relative; list-style: none; margin: 0; padding: 0 0 0; padding-inline-start: var(--gut); display: flex; flex-direction: column; gap: 18px; max-width: 920px; }
+/* the rail: dashed track for the whole path + a solid lime fill up to where you are */
+.pr-track, .pr-fill { position: absolute; inset-inline-start: calc(var(--node) / 2 - 2px); top: calc(var(--node) / 2); width: 4px; border-radius: 4px; pointer-events: none; }
+.pr-track { bottom: calc(var(--node) / 2); background: repeating-linear-gradient(180deg, var(--line-strong) 0 6px, transparent 6px 12px); }
+.pr-fill { height: calc((100% - var(--node)) * var(--fill)); background: linear-gradient(180deg, var(--lime), color-mix(in srgb, var(--lime) 70%, var(--lime-lo))); box-shadow: 0 0 14px -2px color-mix(in srgb, var(--lime) 60%, transparent); }
+
+.pr-step { position: relative; }
+.pr-node { position: absolute; inset-inline-start: calc(-1 * var(--gut)); top: 16px; z-index: 1; width: var(--node); height: var(--node); border-radius: 50%; display: grid; place-items: center;
+  background: var(--glass-solid-2, var(--sb-bg)); border: 2px dashed var(--line-strong); color: var(--muted); box-shadow: 0 0 0 6px var(--bg); }
+.pr-node b { font-family: var(--font-display); font-weight: 800; font-size: 17px; }
+.pr-step.done .pr-node { background: var(--lime); border: 2px solid var(--lime); color: var(--on-lime); }
+.pr-step.done .pr-node .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+.pr-step.now .pr-node { border: 2px solid var(--lime); color: var(--lime-ink); box-shadow: 0 0 0 6px var(--bg), 0 0 0 10px var(--lime-soft); }
+.pr-step.now .pr-node::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--lime); opacity: 0; animation: pr-ping 2.2s cubic-bezier(.2,.7,.3,1) infinite; }
+@keyframes pr-ping { 0% { transform: scale(.7); opacity: .7 } 100% { transform: scale(1.35); opacity: 0 } }
+.pr-end .pr-node { border-style: solid; color: var(--text-2); }
+
+/* connector from the node into the card, ending in a bead on the card's edge (the glossary uses a dot on the line + a thin tick) */
+.pr-elbow { position: absolute; pointer-events: none; border-bottom: 2px solid var(--line-strong); height: 0; top: calc(16px + var(--node) / 2 - 1px); width: calc(var(--gut) - var(--node)); inset-inline-start: calc(-1 * var(--gut) + var(--node)); }
+.pr-step.done .pr-elbow, .pr-step.now .pr-elbow { border-bottom-color: color-mix(in srgb, var(--lime) 65%, transparent); }
+.pr-elbow::after { content: ''; position: absolute; inset-inline-end: -5px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.pr-step.done .pr-elbow::after, .pr-step.now .pr-elbow::after { background: var(--lime); }
+
+.pr-card { position: relative; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+  background: var(--lg-fill, var(--glass-solid)); border: 1px solid var(--sb-row-line); box-shadow: var(--shadow-1); transition: transform var(--dur-base, .3s) cubic-bezier(.34,1.56,.64,1), border-color .2s; }
+.pr-card:hover { transform: translateY(-2px); }
+.pr-step.now .pr-card { border-color: var(--lime-line); box-shadow: var(--shadow-1), 0 0 0 4px var(--lime-soft); }
+.pr-step.done .pr-card { opacity: .92; }
+.pr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pr-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-2xs); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.pr-eyebrow b { color: var(--text-2); }
+.pr-here, .pr-ok { font-style: normal; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: var(--fs-2xs); font-weight: 800; letter-spacing: 0; text-transform: none; }
+.pr-here { background: var(--lime); color: var(--on-lime); }
+.pr-here i { width: 6px; height: 6px; border-radius: 50%; background: var(--on-lime); animation: pr-blink 1.4s ease-in-out infinite; }
+@keyframes pr-blink { 50% { opacity: .25 } }
+.pr-ok { background: var(--lime-soft); color: var(--lime-ink); border: 1px solid var(--lime-line); }
+.pr-date { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); color: var(--text-2); font-size: var(--fs-2xs); font-weight: 700; white-space: nowrap; }
+.pr-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--fs-lg); line-height: 1.35; }
+.pr-topics { margin: 0; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.7; }
+.pr-prog { display: flex; align-items: center; gap: 10px; }
+.pr-bar { flex: 1; height: 6px; border-radius: 6px; background: var(--sb-row-on); overflow: hidden; }
+.pr-bar i { display: block; height: 100%; width: calc(var(--v) * 100%); min-width: 0; border-radius: 6px; background: var(--lime); }
+.pr-prog small { font-size: var(--fs-2xs); color: var(--muted); font-weight: 700; }
+.pr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 4px; }
+.pr-course { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; text-decoration: none; font-size: var(--fs-2xs); font-weight: 700;
+  color: var(--text); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); transition: border-color .2s, background .2s; }
+.pr-course:hover { border-color: var(--lime-line); background: var(--lime-soft); }
+.pr-course .num { color: var(--lime-ink); padding-inline-start: 6px; border-inline-start: 1px solid var(--sb-row-line); }
+.pr-course.soon { color: var(--text-2); border-style: dashed; }
+.pr-task { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; text-decoration: none; font-size: var(--fs-2xs); font-weight: 800; color: var(--on-lime); background: var(--lime); margin-inline-start: auto; }
+.pr-task .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+[dir=rtl] .pr-chev { transform: rotate(180deg); }
+.pr-lock { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-2xs); color: var(--muted); }
+.pr-buffer { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; border-style: dashed; background: transparent; box-shadow: none; }
+
+@media (max-width: 599px) {
+  .pr-rail { --node: 36px; --gut: 50px; }
+  .pr-card { padding: 14px; border-radius: 18px; }
+  .pr-task { margin-inline-start: 0; }
+}
+html[data-motion=less] .pr-step.now .pr-node::after, html[data-motion=less] .pr-here i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pr-step.now .pr-node::after, .pr-here i { animation: none; } }
