@@ -7,10 +7,11 @@ import { sfx } from '../lib/sfx.js'
 
 /* Lesson counter, copied from the slide counter of Ahmed's deck (artifact TGuQ5nYRxZ1KbggYsQ4Rtx, `#cnt`, v97/v180):
    round prev / next buttons around a pill "03 / 10" with a progress ring. The digits flip like a split-flap.
-   Pressing the pill: the pill squashes, and a blurred copy of the pill (same shape, no rotation) drops straight down,
-   stretches tall first and wide a moment later with an elastic overshoot, then sharpens. It lands BELOW the whole
-   control, as wide as prev + pill + next, so it never sits under the two round buttons. Closing gathers it back into
-   a tall pill that is drawn up into the counter, and the counter pops. */
+   Ahmed's rule for EVERY menu: the thing you press becomes the menu. Pressing the pill lifts the pill itself out of
+   its slot (the slot stays as a faint dashed outline), it drops straight down below the whole control (no rotation),
+   stretches tall then wide with an elastic overshoot, and the pill's own content (ring, 03 / 10, label) stays as the
+   panel's header while the stepper, title and dots grow in under it. Closing reverses it: the body folds away, the
+   shape shrinks back to the pill and travels up into its slot, and the pill pops. One shape the whole time. */
 const f2 = n => String(n).padStart(2, '0')
 
 /** A value that flips over (rotateX) whenever it changes. */
@@ -60,6 +61,14 @@ function Panel({ lessons, index, label, onGo, close }) {
   </div>
 }
 
+function PillFace({ index, n, label }) {
+  return <>
+    <svg className="lc-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="9" pathLength="1" style={{ strokeDashoffset: 1 - (index + 1) / n }} /></svg>
+    <span className="lc-count num" dir="ltr"><Flip value={f2(index + 1)} /><small>/ {f2(n)}</small></span>
+    <span className="lc-label">{label}</span>
+  </>
+}
+
 export default function LessonCounter({ lessons, index, label, onGo }) {
   const { p } = useT()
   const n = lessons.length
@@ -85,47 +94,53 @@ export default function LessonCounter({ lessons, index, label, onGo }) {
     return { pill: { x: r.left - g.left + r.width / 2, y: r.top - g.top + r.height / 2, w: r.width, h: r.height }, gw: g.width, gh: g.height }
   }
 
-  // open: run after the panel is in the DOM
+  // open: the pill itself leaves its slot and becomes the panel (its face stays as the panel's header)
   useLayoutEffect(() => {
     if (!open || !panel.current) return
-    const P = panel.current, kids = P.children, { pill, gw, gh } = geo()
+    const P = panel.current, head = P.querySelector('.lc-pop-head'), body = P.querySelector('.lc-pop-body'), { pill, gw, gh } = geo()
     tl.current?.kill()
     const PW = Math.max(gw, Math.min(340, window.innerWidth - 24))
     gsap.set(P, { width: PW, height: 'auto', xPercent: -50, yPercent: -50, x: gw / 2, y: 0, visibility: 'hidden' })
     const PH = P.offsetHeight, ty = gh + 12 + PH / 2
-    if (reduce()) { gsap.set(P, { visibility: 'visible', x: gw / 2, y: ty, width: PW, height: PH, borderRadius: 22 }); gsap.set(kids, { opacity: 1 }); P.querySelector('button')?.focus(); return }
-    gsap.set(P, { visibility: 'visible', opacity: 1, x: pill.x, y: pill.y, width: pill.w, height: pill.h, borderRadius: pill.h / 2, rotation: 0, filter: 'blur(7px)' })
-    gsap.set(kids, { opacity: 0, filter: 'blur(6px)' })
+    const focusIn = () => body.querySelector('button')?.focus({ preventScroll: true })
+    if (reduce()) { gsap.set(P, { visibility: 'visible', x: gw / 2, y: ty, width: PW, height: PH, borderRadius: 22 }); gsap.set(body, { opacity: 1 }); focusIn(); return }
+    // start = exactly the pill: same box, same radius, same face, sharp (it IS the pill)
+    gsap.set(P, { visibility: 'visible', opacity: 1, x: pill.x, y: pill.y, width: pill.w, height: pill.h, borderRadius: pill.h / 2, rotation: 0 })
+    gsap.set(head, { height: pill.h })
+    gsap.set(body, { opacity: 0, y: -8, filter: 'blur(6px)' })
+    gsap.set(P.querySelector('.lc-x'), { scale: 0 })
     sfx.ping()
-    tl.current = gsap.timeline({ onComplete: () => P.querySelector('button')?.focus({ preventScroll: true }) })
-      .to(pillRef.current, { scaleX: 1.06, scaleY: 0.92, duration: 0.12, ease: 'power2.out' }, 0)
-      .to(pillRef.current, { scaleX: 1, scaleY: 1, duration: 0.55, ease: 'elastic.out(1.1,.4)' }, 0.12)
-      .to(P, { y: ty, duration: 0.5, ease: 'elastic.out(1,.78)' }, 0)
-      .to(P, { height: PH, duration: 0.58, ease: 'elastic.out(1.05,.62)' }, 0)
-      .to(P, { x: gw / 2, width: PW, duration: 0.62, ease: 'elastic.out(1.05,.6)' }, 0.07)
-      .to(P, { borderRadius: 22, duration: 0.35, ease: 'power2.out' }, 0.05)
-      .to(P, { filter: 'blur(0px)', duration: 0.26, ease: 'power2.out' }, 0.12)
-      .to(kids, { opacity: 1, filter: 'blur(0px)', duration: 0.28, stagger: 0.04, ease: 'power2.out' }, 0.16)
-      .set(P, { clearProps: 'filter' })
-      .set(kids, { clearProps: 'filter' })
+    tl.current = gsap.timeline({ onComplete: focusIn })
+      // lift: a little squash as it lets go of the slot
+      .fromTo(P, { scaleX: 1, scaleY: 1 }, { scaleX: 1.06, scaleY: 0.9, duration: 0.12, ease: 'power2.out' }, 0)
+      .to(P, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1.1,.45)' }, 0.12)
+      // drop straight down below the whole control, then tall first, wide a moment later
+      .to(P, { y: ty, duration: 0.55, ease: 'elastic.out(1,.78)' }, 0.06)
+      .to(P, { height: PH, duration: 0.6, ease: 'elastic.out(1.05,.62)' }, 0.1)
+      .to(P, { x: gw / 2, width: PW, duration: 0.62, ease: 'elastic.out(1.05,.6)' }, 0.16)
+      .to(P, { borderRadius: 22, duration: 0.35, ease: 'power2.out' }, 0.12)
+      .to(body, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.32, ease: 'power2.out' }, 0.3)
+      .to(P.querySelector('.lc-x'), { scale: 1, duration: 0.4, ease: 'back.out(2.4)' }, 0.34)
+      .set(body, { clearProps: 'filter,transform' })
+      .set(P, { scaleX: 1, scaleY: 1 })
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = () => { if (open) return; setMounted(true); setOpen(true) }
   const close = (focusPill = false) => {
     if (!open) return
     setOpen(false)
-    const P = panel.current, done = () => { setMounted(false); if (focusPill) pillRef.current?.focus({ preventScroll: true }) }
+    const P = panel.current, done = () => { setMounted(false); if (focusPill) pillRef.current?.focus({ preventScroll: true }); if (!reduce() && pillRef.current) gsap.fromTo(pillRef.current, { scaleX: 1.06, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, duration: 0.55, ease: 'elastic.out(1.1,.36)', clearProps: 'transform' }) }
     if (!P || reduce()) { done(); return }
-    const { pill } = geo(), kids = P.children
+    const { pill } = geo(), body = P.querySelector('.lc-pop-body')
     tl.current?.kill()
+    // reverse: the body folds away, the shape shrinks back into the pill and travels up into its slot
     tl.current = gsap.timeline({ onComplete: done })
-      .to(kids, { opacity: 0, filter: 'blur(6px)', duration: 0.14, ease: 'power1.in' }, 0)
-      .to(P, { filter: 'blur(6px)', duration: 0.18 }, 0.04)
-      .to(P, { x: pill.x, width: pill.w * 0.72, borderRadius: pill.h / 2, duration: 0.2, ease: 'power2.in' }, 0.04)
-      .to(P, { height: pill.h, y: pill.y, duration: 0.26, ease: 'power3.in' }, 0.1)
-      .to(P, { width: pill.w, duration: 0.12, ease: 'power1.out' }, 0.26)
-      .to(P, { opacity: 0, duration: 0.08 }, 0.32)
-      .fromTo(pillRef.current, { scaleX: 0.94, scaleY: 1.1 }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1.1,.36)', clearProps: 'transform' }, 0.32)
+      .to(body, { opacity: 0, y: -6, filter: 'blur(6px)', duration: 0.14, ease: 'power1.in' }, 0)
+      .to(P.querySelector('.lc-x'), { scale: 0, duration: 0.12, ease: 'power1.in' }, 0)
+      .to(P, { x: pill.x, width: pill.w, borderRadius: pill.h / 2, duration: 0.26, ease: 'power2.inOut' }, 0.06)
+      .to(P, { height: pill.h, duration: 0.24, ease: 'power3.in' }, 0.08)
+      .to(P, { y: pill.y, duration: 0.3, ease: 'back.in(1.2)' }, 0.16)
+      .to(P, { scaleX: 1.06, scaleY: 0.9, duration: 0.08, ease: 'power2.out' }, 0.46)
   }
   // click outside closes
   useEffect(() => {
@@ -136,14 +151,13 @@ export default function LessonCounter({ lessons, index, label, onGo }) {
 
   return <div ref={root} className={'lc' + (open ? ' is-open' : '')} role="group" aria-label={label}>
     <button type="button" className="lc-nav prev" onClick={e => move(-1, e)} disabled={index <= 0} aria-label={p({ ar: 'الدرس اللي قبله', en: 'Previous lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
-    <button ref={pillRef} type="button" className={'lc-pill' + (open ? ' open' : '')} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close(true) : show())} title={p({ ar: 'اختار درس بالرقم', en: 'Pick a lesson by number' })}>
-      <svg className="lc-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="9" pathLength="1" style={{ strokeDashoffset: 1 - (index + 1) / n }} /></svg>
-      <span className="lc-count num" dir="ltr"><Flip value={f2(index + 1)} /><small>/ {f2(n)}</small></span>
-      <span className="lc-label">{label}</span>
+    <button ref={pillRef} type="button" className={'lc-pill' + (mounted ? ' away' : '')} aria-haspopup="dialog" aria-expanded={open} onClick={() => (open ? close(true) : show())} title={p({ ar: 'اختار درس بالرقم', en: 'Pick a lesson by number' })}>
+      <PillFace index={index} n={n} label={label} />
     </button>
     <button type="button" className="lc-nav next" onClick={e => move(1, e)} disabled={index >= n - 1} aria-label={p({ ar: 'الدرس اللي بعده', en: 'Next lesson' })}><Icon name="chevron" size={18} accent="none" /></button>
     {mounted && <div ref={panel} className="lc-pop" role="dialog" aria-label={p({ ar: 'اختار الدرس', en: 'Pick a lesson' })}>
-      <Panel lessons={lessons} index={index} label={label} onGo={onGo} close={close} />
+      <button type="button" className="lc-pop-head" aria-expanded="true" onClick={() => close(true)} title={p({ ar: 'اقفل', en: 'Close' })}><PillFace index={index} n={n} label={label} /><i className="lc-x" aria-hidden="true"><Icon name="close" size={14} /></i></button>
+      <div className="lc-pop-body"><Panel lessons={lessons} index={index} label={label} onGo={onGo} close={close} /></div>
     </div>}
   </div>
 }
