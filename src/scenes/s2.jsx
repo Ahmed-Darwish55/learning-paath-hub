@@ -402,7 +402,7 @@ function SceneCpMv() {
     }
     const name = a && a.startsWith('-') ? b : a
     const it = find(name)
-    if (!it) return say([`${cmd}: cannot stat ‘${name}’: No such file or directory`, `الملف ${name} مش في ~/new تاني، لأن mv نقله`, 'دوس ↺ علشان تبدأ من الأول'], [`${cmd}: cannot stat ‘${name}’: No such file or directory`, `${name} is no longer in ~/new because mv moved it`, 'Press ↺ to start over'], 'bad')
+    if (!it) return say([`${cmd}: cannot stat ‘${name}’: No such file or directory`, `الملف ${name} مش في الفولدر new تاني، لأن mv نقله`, 'دوس ↺ علشان تبدأ من الأول'], [`${cmd}: cannot stat ‘${name}’: No such file or directory`, `${name} is no longer in ~/new because mv moved it`, 'Press ↺ to start over'], 'bad')
     if (cmd === 'cp' && it.kind === 'dir' && a !== '-R') { shake(copyRef.current); return say(["cp: -r not specified; omitting directory ‘copyme’", 'الفولدر copyme ما اتنسخش', 'الفولدرات محتاجة -R، زي rm بالظبط'], ["cp: -r not specified; omitting directory ‘copyme’", 'The folder copyme was not copied', 'Folders need -R, exactly like rm'], 'bad') }
     if (cmd === 'rsync' && dst.some(d => d.id === name)) return say(['النسخة موجودة هناك، فـ rsync بعت الفروق بس', 'ولو النقل وقف في النص، بيكمّل من مكان ما وقف'], ['The copy is already there, so rsync sent only the differences', 'If a transfer stops halfway, it resumes'], 'ok')
     if (cmd !== 'mv' && dst.some(d => d.id === name)) say(['الملف كان موجود هناك، و cp كتب فوقه من غير ما يسأل'], ['It was already there; cp overwrote it without asking'], 'warn')
@@ -410,7 +410,7 @@ function SceneCpMv() {
   }
   const CMDS = ['mv test1 ~', 'cp test1 ~', 'cp copyme ~', 'cp -R copyme ~', 'rsync -avzP copyme ~', 'mv old.txt new.txt']
   const EX2 = {
-    'mv test1 ~': L(['mv اختصار move', 'بينقل test1 من ~/new لـ ~', 'بعدها الملف مش موجود في المصدر'], ['mv = move', 'Moves test1 from ~/new to ~', 'Afterwards it is gone from the source']),
+    'mv test1 ~': L(['mv اختصار move', 'بينقل test1 من الفولدر new لبيتك ~', 'بعدها الملف مش موجود في المصدر'], ['mv = move', 'Moves test1 from ~/new to ~', 'Afterwards it is gone from the source']),
     'cp test1 ~': L(['cp اختصار copy', 'بينسخ test1 لـ ~ والأصل بيفضل مكانه'], ['cp = copy', 'Copies test1 to ~; the original stays']),
     'cp copyme ~': L(['cp من غير -R على فولدر', 'بيرفض، لأن الفولدر محتاج نسخ لكل اللي جواه'], ['cp without -R on a folder', 'Refuses: a folder needs everything inside copied']),
     'cp -R copyme ~': L(['-R اختصار recursive', 'بينسخ الفولدر بكل اللي جواه'], ['-R = recursive', 'Copies the folder and everything inside']),
