@@ -10,6 +10,7 @@ import FeatureHero from '../components/FeatureHero.jsx'
 import LockGate from '../components/LockGate.jsx'
 import VaultBg from '../components/VaultBg.jsx'
 import MailSent from '../components/MailSent.jsx'
+import IdleNotice from '../components/IdleNotice.jsx'
 import { checkEmail, inboxesFor } from '../lib/email.js'
 import { reduce } from '../lib/motion.js'
 import { sfx } from '../lib/sfx.js'
@@ -32,7 +33,7 @@ export default function Account({ data, store, gate = false, onBusy }) {
   const { p } = useT()
   const a = useAccount()
   const [tab, setTab] = useState(() => (gate && !knownDevice() ? 'up' : 'in'))
-  const [idleOut] = useState(() => { try { const v = sessionStorage.getItem(IDLE_FLAG); sessionStorage.removeItem(IDLE_FLAG); return !!v } catch { return false } })
+  const [idleOut] = useState(() => { try { const v = sessionStorage.getItem(IDLE_FLAG); sessionStorage.removeItem(IDLE_FLAG); if (!v) return null; try { return JSON.parse(v) || {} } catch { return {} } } catch { return null } })
   const [f, setF] = useState({ email: '', password: '', name: '', role: 'learner', team: 'gis-delivery' })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
@@ -120,7 +121,7 @@ export default function Account({ data, store, gate = false, onBusy }) {
     <div className="lkg-bg" aria-hidden="true"><VaultBg /></div>
     {!gate && <button type="button" className="lkg-x" aria-label={p({ ar: 'رجوع', en: 'Back' })} onClick={() => { location.hash = '#home' }}><Icon name="close" size={18} /></button>}
     <div className="lkg-in">
-    {idleOut && <div className="callout warn lkg-idle" role="status"><Icon name="clock" size={20} /><div>{p({ ar: 'قفلنا الحساب علشان سبت المنصة فترة. تقدّمك محفوظ، ادخل بالباسورد وكمّل.', en: 'We locked your account because you were away. Your progress is saved: sign in to continue.' })}</div></div>}
+    {idleOut && <IdleNotice info={idleOut} />}
     {recovery ? <LockGate key="reset" needStrong
       title={p({ ar: 'اختار باسورد جديد', en: 'Choose a new password' })}
       sub={a.user?.email ? <span dir="ltr">{a.user.email}</span> : p({ ar: 'اللينك فتحلك القفل مرة واحدة.', en: 'The link opened the lock once.' })}

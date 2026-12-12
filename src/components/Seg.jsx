@@ -12,8 +12,9 @@ export default function Seg({ value, onChange, items = [], size = 'md', classNam
   const track = useRef(), ind = useRef(), prev = useRef(null), first = useRef(true)
   const measure = () => {
     const tr = track.current, a = tr?.querySelector('[data-on="1"]'); if (!tr || !a) return null
-    const r = a.getBoundingClientRect(), b = tr.getBoundingClientRect()
-    return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }
+    // layout offsets, not getBoundingClientRect: a parent that is still dropping in, swinging or scaling
+    // (the padlock, jelly menus) would skew a screen-space measure and leave the pill shifted down
+    return { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight }
   }
   useLayoutEffect(() => {
     const el = ind.current, m = measure(); if (!el) return

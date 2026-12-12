@@ -30,7 +30,8 @@ export default function IdleGuard({ minutes = 30, signedAt = 0 }) {
     const leave = async () => {
       if (out.current) return
       out.current = true
-      try { sessionStorage.setItem(IDLE_FLAG, '1') } catch { /* ignore */ }
+      // what the sign-in screen tells: when the session ended and after how long ("Session ended" notice)
+      try { sessionStorage.setItem(IDLE_FLAG, JSON.stringify({ at: Math.min(Date.now(), (last() || Date.now()) + limit * 1000), min: limit / 60 })) } catch { /* ignore */ }
       await signOut()
     }
     // came back after a long absence: ask for the password right away
