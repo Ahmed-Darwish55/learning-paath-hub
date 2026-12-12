@@ -4,6 +4,7 @@ import Stage from './Stage.jsx'
 import Sidebar, { SideContent } from './Sidebar.jsx'
 import Topbar from './Topbar.jsx'
 import Tabbar from './Tabbar.jsx'
+import ToolsFab from '../ToolsFab.jsx'
 import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
@@ -118,6 +119,7 @@ export default function AppShell({ data, store, route, children }) {
         <footer className="foot muted">{t('dataNote')}</footer>
       </div>
     </div>
+    {!(mobile && drawer) && <ToolsFab isActive={isActive} />}
     {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} />}
     {mobile && drawer && <>
       <div className="scrim" onClick={closeDrawer} />

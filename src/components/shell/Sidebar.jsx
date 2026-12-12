@@ -10,7 +10,6 @@ import { reduce } from '../../lib/motion.js'
 import { LiquidButton } from '../liquid/Liquid.jsx'
 import { useAccount } from '../../lib/cloud.js'
 import { Avatar } from '../../views/Account.jsx'
-import { JellyMenu, JellyItem } from '../JellyMenu.jsx'
 
 const COURSE_ICON = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group' }
 const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold' }
@@ -56,22 +55,6 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const theme = document.documentElement.dataset.theme || 'light'
   const curRef = useRef()
   const inCourse = route.course && courses[route.course]
-  const toolsOpen = st.sbTools !== false
-  // tools grouped study → practice → track; account / theme / language / settings live in the small "me" bar
-  const tools = [
-    { v: 'plan', ic: 'calendar', label: t('nav.plan'), short: p({ ar: 'الجدول', en: 'Plan' }) },
-    { v: 'notes', ic: 'edit', label: t('nav.notes'), short: p({ ar: 'ملاحظاتي', en: 'Notes' }) },
-    { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقايق', en: '5-min review' }), short: p({ ar: 'مراجعة', en: 'Review' }) },
-    { v: 'glossary', ic: 'glossary', label: t('nav.glossary'), short: p({ ar: 'القاموس', en: 'Glossary' }) },
-    { v: 'lab', ic: 'terminal', label: 'Linux Lab', short: 'Linux' },
-    { v: 'gis', ic: 'map', label: 'GIS Lab', short: 'GIS' },
-    { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), short: p({ ar: 'المولّد', en: 'Studio' }) },
-    { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), short: p({ ar: 'المهارات', en: 'Skills' }) },
-    { v: 'path', ic: 'path', label: t('nav.path'), short: p({ ar: 'المسار', en: 'Path' }) },
-    { v: 'report', ic: 'report', label: t('nav.report'), short: p({ ar: 'التقرير', en: 'Report' }) },
-    { v: 'team', ic: 'group', label: acct.profile?.role === 'manager' ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), short: acct.profile?.role === 'manager' ? p({ ar: 'الفريق', en: 'Team' }) : p({ ar: 'الدفعة', en: 'Cohort' }) },
-    { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), short: p({ ar: 'الشهادة', en: 'Certificate' }) }
-  ]
   // stack: 'course' level when inside a course (lessons list), else 'journey'
   const [level, setLevel] = useState(inCourse ? 'course' : 'journey')
   const [panelCourse, setPanelCourse] = useState(inCourse?.id)
@@ -202,17 +185,6 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
 
     <div className="sb-spacer" />
     {!store.storageOk && !rail && <div className="sb-warn"><Icon name="warning" size={16} />{t('storageOff')}</div>}
-    {!rail && <button type="button" className="sb-sec sb-sec-btn" onClick={() => store.set('sbTools', !toolsOpen)} aria-expanded={toolsOpen}><span>{t('sb.tools')}</span><Icon name="chevron" size={12} className={'schev' + (toolsOpen ? ' open' : '')} /></button>}
-    {rail
-      ? <nav className="sb-bottom" aria-label="tools">
-          <JellyMenu align="start" side="top" width={260} label={t('sb.tools')} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="srow nav sb-apps" data-tip={t('sb.tools')} {...props} onClick={toggle}><span className="sic"><Icon name="dashboard" size={18} /></span></button>}>
-            {tools.map(x => <JellyItem key={x.v} icon={x.ic} as="a" href={'#' + x.v} checked={isActive(x.v) || undefined}>{x.label}</JellyItem>)}
-          </JellyMenu>
-        </nav>
-      : toolsOpen && <nav className="sb-tools" aria-label="tools">
-          {tools.map(x => <a key={x.v} href={'#' + x.v} onClick={onNav} className={'sb-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined} title={x.label}>
-            <span className="sb-tile-ic"><Icon name={x.ic} size={18} /></span><span className="sb-tile-t">{x.short}</span></a>)}
-        </nav>}
     <div className={'sb-me' + (rail ? ' rail' : '')}>
       <a href="#account" onClick={onNav} className={'sb-me-who' + (isActive('account') ? ' on' : '')} data-tip={rail ? (acct.profile ? acct.profile.name : p({ ar: 'دخول / حساب', en: 'Sign in' })) : undefined}>
         {acct.profile ? <Avatar name={acct.profile.name} size={30} /> : <span className="sb-me-av"><Icon name="user" size={16} /></span>}

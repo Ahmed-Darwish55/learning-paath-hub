@@ -1,0 +1,75 @@
+/* ToolsFab — every tool of the hub lives behind one round floating button, mid-height on the left edge, magnetic to the pointer.
+   The button itself morphs into the panel (JellyPopover, same Apple-style motion as every menu).
+   Inside: tools grouped study → practice → track, each a tile with its icon, name and one line on what it does. */
+import { useEffect, useRef } from 'react'
+import { gsap } from 'gsap'
+import { useT } from '../lib/i18n.jsx'
+import { reduce } from '../lib/motion.js'
+import { Icon } from '../icons/index.jsx'
+import { JellyPopover, JellyItem } from './JellyMenu.jsx'
+import { useAccount } from '../lib/cloud.js'
+import { sfx } from '../lib/sfx.js'
+
+export default function ToolsFab({ isActive }) {
+  const { p, t } = useT()
+  const acct = useAccount()
+  const mgr = acct.profile?.role === 'manager'
+  const groups = [
+    { id: 'study', title: p({ ar: 'مذاكرة', en: 'Study' }), items: [
+      { v: 'plan', ic: 'calendar', label: p({ ar: 'الجدول', en: 'Planner' }), d: p({ ar: 'مواعيد المذاكرة والتنبيهات', en: 'Study times and reminders' }) },
+      { v: 'notes', ic: 'edit', label: p({ ar: 'ملاحظاتي', en: 'My notes' }), d: p({ ar: 'كل اللي كتبته في الدروس', en: 'Everything you wrote in lessons' }) },
+      { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقايق', en: '5-min review' }), d: p({ ar: 'كروت سريعة تثبّت المعلومة', en: 'Quick cards that make it stick' }) },
+      { v: 'glossary', ic: 'glossary', label: p({ ar: 'القاموس', en: 'Glossary' }), d: p({ ar: 'معنى كل مصطلح', en: 'What every term means' }) },
+    ] },
+    { id: 'practice', title: p({ ar: 'تطبيق', en: 'Practice' }), items: [
+      { v: 'lab', ic: 'terminal', label: 'Linux Lab', d: p({ ar: 'جرّب الأوامر على terminal', en: 'Try commands in a terminal' }) },
+      { v: 'gis', ic: 'map', label: 'GIS Lab', d: p({ ar: 'تمارين SQL و PostGIS', en: 'SQL and PostGIS exercises' }) },
+      { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), d: p({ ar: 'حوّل أي كورس لملخص', en: 'Turn any course into a summary' }) },
+    ] },
+    { id: 'track', title: p({ ar: 'متابعة', en: 'Track' }), items: [
+      { v: 'path', ic: 'path', label: p({ ar: 'المسار', en: 'Path' }), d: p({ ar: 'الخطوات السبعة كلها', en: 'All seven steps' }) },
+      { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), d: p({ ar: 'إيه اللي اتقنته وإيه لسه', en: 'What you know, what is left' }) },
+      { v: 'report', ic: 'report', label: p({ ar: 'التقرير', en: 'Report' }), d: p({ ar: 'تقدّمك بالأرقام', en: 'Your progress in numbers' }) },
+      { v: 'team', ic: 'group', label: mgr ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), d: mgr ? p({ ar: 'تابع الفريق والتسليمات', en: 'Follow the team and hand-ins' }) : p({ ar: 'زمايلك في نفس المسار', en: 'Colleagues on the same path' }) },
+      { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), d: p({ ar: 'بتتفتح لما تخلّص', en: 'Unlocks when you finish' }) },
+    ] },
+  ]
+  /* magnet: when the pointer comes near, the button leans toward it (and its icon a little further), then springs back */
+  const fab = useRef(null), isOpen = useRef(false)
+  useEffect(() => {
+    const el = fab.current
+    if (!el || reduce() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    const ic = el.querySelector('.ic')
+    const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.5)' }), y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'elastic.out(1, 0.5)' })
+    const ix = gsap.quickTo(ic, 'x', { duration: 0.4, ease: 'power3.out' }), iy = gsap.quickTo(ic, 'y', { duration: 0.4, ease: 'power3.out' })
+    let near = false
+    const move = e => {
+      if (isOpen.current) return
+      const r = el.getBoundingClientRect(), tx = gsap.getProperty(el, 'x'), ty = gsap.getProperty(el, 'y')
+      const cx = r.left + r.width / 2 - tx, cy = r.top + r.height / 2 - ty   // resting centre
+      const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy), R = 130
+      if (d < R) { near = true; const k = 0.42 * (1 - d / R * 0.35); x(dx * k); y(dy * k); ix(dx * 0.08); iy(dy * 0.08); el.classList.add('near') }
+      else if (near) { near = false; x(0); y(0); ix(0); iy(0); el.classList.remove('near') }
+    }
+    const leave = () => { near = false; x(0); y(0); ix(0); iy(0); el.classList.remove('near') }
+    window.addEventListener('pointermove', move, { passive: true }); document.addEventListener('pointerleave', leave)
+    return () => { window.removeEventListener('pointermove', move); document.removeEventListener('pointerleave', leave) }
+  }, [])
+  const onOpen = o => { isOpen.current = o; if (o) { sfx.ping(); gsap.to(fab.current, { x: 0, y: 0, duration: 0.2, overwrite: true }); fab.current?.classList.remove('near') } }
+  const here = groups.some(g => g.items.some(x => isActive(x.v)))
+  return <JellyPopover align="start" side="start" width={372} gap={14} label={t('sb.tools')} className="tf-panel" onOpenChange={onOpen}
+    trigger={({ ref, props, toggle, open }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" title={t('sb.tools')} className={'tf-fab' + (here ? ' here' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
+      <Icon name="toolbox" size={24} />
+    </button>}>
+    <header className="tf-head"><span className="tf-head-ic"><Icon name="toolbox" size={18} /></span><span className="stack" style={{ gap: 0 }}><b>{t('sb.tools')}</b><small>{p({ ar: 'كل اللي تحتاجه في مكان واحد', en: 'Everything you need in one place' })}</small></span></header>
+    {groups.map(g => <section key={g.id} className={'tf-group g-' + g.id}>
+      <h3 className="tf-gt">{g.title}</h3>
+      <div className="tf-grid">
+        {g.items.map(x => <JellyItem key={x.v} as="a" href={'#' + x.v} className={'tf-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined}>
+          <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
+          <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
+        </JellyItem>)}
+      </div>
+    </section>)}
+  </JellyPopover>
+}
