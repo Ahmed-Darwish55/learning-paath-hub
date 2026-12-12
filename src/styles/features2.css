@@ -216,3 +216,13 @@ html[data-motion=less] .bd-fab.tuck{translate:calc(var(--bd-out) * 54%) 0;opacit
 html[data-motion=less] .lc-title { animation: none; }
 @media (prefers-reduced-motion: reduce) { .lc-title { animation: none; } }
 @media (max-width: 599px) { .chips-row .lc { width: 100%; justify-content: space-between; } .lc-pill { flex: 1; max-width: none; justify-content: flex-start; } }
+/* the panel lives inside .lc and drops below the whole control (see LessonCounter.jsx) */
+.lc { position: relative; }
+.lc.is-open { z-index: 40; }
+.lc-pill { transform-origin: 50% 50%; }
+.lc-pop { position: absolute; left: 0; top: 0; z-index: 2; overflow: hidden; border-radius: 22px; color: var(--text);
+  background: var(--glass-solid, var(--sb-bg)); border: 1px solid var(--sb-row-line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 50px -22px rgba(0,0,0,.55), 0 4px 14px -8px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+:root[data-theme=light] .lc-pop { background: #fbfcfc; border-color: rgba(15,26,23,.1); box-shadow: inset 0 1px 0 #fff, 0 24px 50px -24px rgba(15,26,23,.35), 0 2px 8px -4px rgba(15,26,23,.15); }
+.lc-pop .lc-panel { min-width: 0; }
