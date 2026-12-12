@@ -6,7 +6,7 @@ import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { reduce } from '../lib/motion.js'
 import { Icon } from '../icons/index.jsx'
-import { Reveal, Count, toast } from '../components/ui.jsx'
+import { Reveal, Count, toast, Dur } from '../components/ui.jsx'
 import Seg from '../components/Seg.jsx'
 import { LiquidButton, LiquidStepper, LiquidToggle, droplets } from '../components/liquid/Liquid.jsx'
 import { CELLS, DAY_NAMES, PRESETS, defaultPlan, cellsFrom, slotsOf, dailyOf, mins, hhmm, projection, buildICS, googleLink, itemTitle, fmtTime, fmtDate, fmtDur, nextSession } from '../lib/schedule.js'
@@ -234,8 +234,8 @@ export default function PlannerView({ data, store }) {
         <div className="pl-tile">
           <div className="pl-tile-h"><span className="pl-tile-ic"><Icon name="clock" size={20} /></span><span className="t"><b>{p({ ar: 'سرعة المذاكرة', en: 'Study pace' })}</b><small className="muted">{p({ ar: 'فيديو + ملاحظات + تجربة', en: 'Video + notes + practice' })}</small></span></div>
           <div className="pl-pace-vis" style={{ '--pace': plan.pace }}>
-            <div className="row1"><span>{p({ ar: 'فيديو', en: 'Video' })}</span><i className="bar v" /><b className="num">1′</b></div>
-            <div className="row1"><span>{p({ ar: 'مذاكرة', en: 'Study' })}</span><i className="bar s" /><b className="num">{plan.pace}′</b></div>
+            <div className="row1"><span>{p({ ar: 'فيديو', en: 'Video' })}</span><i className="bar v" /><Dur min={1} /></div>
+            <div className="row1"><span>{p({ ar: 'مذاكرة', en: 'Study' })}</span><i className="bar s" /><Dur min={plan.pace} /></div>
           </div>
           <Seg size="sm" value={plan.pace} onChange={v => set({ pace: v })} ariaLabel="pace" items={[{ id: 1, label: '1×' }, { id: 1.5, label: '1.5×' }, { id: 2, label: '2×' }]} />
         </div>
