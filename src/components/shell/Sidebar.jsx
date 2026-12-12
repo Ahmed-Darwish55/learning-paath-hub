@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../../lib/i18n.jsx'
 import { Icon } from '../../icons/index.jsx'
-import { Ring } from '../ui.jsx'
+import { Ring, Dur } from '../ui.jsx'
 import { overall, currentStep, stepDone, courseStats, isDone } from '../../lib/progress.js'
 import { streak, today } from '../../lib/store.js'
 import { applyTheme } from './ThemeToggle.jsx'
@@ -145,7 +145,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
         <div ref={courseRef} className="sb-list">
           {(pc.sections || []).map(sec => <div key={sec.id} className="ssec">
             <span className="sb-sec">{p(sec.title)}</span>
-            {sec.lessons.map(l => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={p({ ar: l.ar, en: l.title })} on={lc} end={<span className="sd num">{l.min ? l.min + "'" : ''}</span>} /> })}
+            {sec.lessons.map(l => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={p({ ar: l.ar, en: l.title })} on={lc} end={<Dur min={l.min} className="sd" />} /> })}
             {sec.quiz?.length > 0 && <Row href={`#quiz-${pc.id}-${sec.id}`} cls="lesson quiz" icon={<i className="ldot q"><Icon name="quiz" size={10} accent="none" /></i>} label={t('quiz') + ' · ' + sec.quiz.length} on={route.view === 'quiz' && route.section === sec.id} />}
           </div>)}
         </div>

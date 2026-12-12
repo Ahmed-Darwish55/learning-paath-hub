@@ -162,7 +162,10 @@ function SceneFsTree() {
       {hint === 'rm' ? p(L('rm لوحده بيمسح ملفات بس. الفولدر الفاضي بـ rmdir، والمليان بـ rm -R (recursive).', 'rm alone deletes files only. Empty directory → rmdir; non-empty → rm -R (recursive).'))
         : hint === 'rmR' ? p(L('اتمسح بكل اللي جواه. مفيش سلة محذوفات في Linux: rm -R ممكن يمسح شغل سنين في ثانية.', 'Gone with everything inside. Linux has no recycle bin: rm -R can erase years of work in a second.'))
           : out.err && out.res.includes('Permission') ? p(L('انت مش صاحب /etc، فالنظام رفض. ده نفس درس sudo: الغلط بيترفض بدل ما يخرّب.', 'You don’t own /etc, so the system refused. Same lesson as sudo: mistakes get refused, not executed.'))
-            : <>{p(node)} · <code style={mono}>{cwd}</code> — {p(L('cd / للجذر، cd ~ للبيت، cd .. خطوة لورا.', 'cd / root, cd ~ home, cd .. one level up.'))}</>}
+            : <span className="cdmap">
+                <span className="cdmap-here"><b>{p(L('انت هنا', 'You are here'))}</b><code style={mono}>{cwd}</code><small>{p(node)}</small></span>
+                {[['cd /', L('للجذر', 'to the root')], ['cd ~', L('لبيتك', 'to your home')], ['cd ..', L('خطوة لورا', 'one level up')]].map(([c, d]) => <span key={c} className="cdmap-row"><code style={mono}>{c}</code><span>{p(d)}</span></span>)}
+              </span>}
     </Note>}>
     {/* connectors */}
     {Object.entries(FS).filter(([, n]) => n.parent).map(([k, n]) => { const pa = FS[n.parent]; const x1 = pa.x + FW / 2, y1 = pa.y + FH + 2, x2 = n.x + FW / 2, y2 = n.y + 8; const my = (y1 + y2) / 2; return <path key={k} d={`M${x1},${y1} V${my} H${x2} V${y2}`} fill="none" stroke={C.edge} strokeWidth="1.5" opacity=".55" data-draw="" /> })}

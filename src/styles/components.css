@@ -310,3 +310,9 @@ code:not(.block):not(.cmd){white-space:nowrap}
 .sec-h .report-share{width:auto;margin-top:0}
 
 .ibtn.round{border-radius:50%}
+/* cd cheat rows in the directory-tree scene: one command per line, its meaning beside it */
+.cdmap{display:grid;gap:6px;width:100%}
+.cdmap-here{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cdmap-here small{color:var(--muted)}
+.cdmap-row{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:10px}
+.cdmap-row code{justify-self:start;padding:2px 8px;border-radius:6px;background:var(--code-bg);color:var(--code-ink);font-weight:600}

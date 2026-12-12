@@ -98,6 +98,16 @@ export function Term({ cmds }) {
   )
 }
 
+/** Lesson length: clock icon + number + unit ("6 د" / "6 min"), as one left-to-right-safe chip. */
+export function Dur({ min, className = '' }) {
+  const { lang } = useT()
+  if (!min) return null
+  const ar = lang === 'ar'
+  return <span className={'dur ' + className} title={ar ? `${min} دقيقة` : `${min} minutes`} aria-label={ar ? `${min} دقيقة` : `${min} minutes`}>
+    <Icon name="clock" size={12} accent="none" /><b className="num">{min}</b><small>{ar ? 'د' : 'min'}</small>
+  </span>
+}
+
 /** Renders text, turning `backtick` spans into inline code chips. */
 export function Rich({ text }) {
   if (!text) return null
