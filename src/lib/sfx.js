@@ -56,5 +56,9 @@ export const sfx = {
   chime() { const c = ac(); if (!c) return; tone(c, { f: 659.3, dur: 1.3, gain: 0.12, attack: 0.01 }); tone(c, { f: 987.8, t: 0.12, dur: 1.2, gain: 0.1, attack: 0.01 }); tone(c, { f: 1975, t: 0.12, dur: 0.5, gain: 0.015 }) },
   ping() { const c = ac(); if (!c) return; tone(c, { f: 2481, dur: 0.09, gain: 0.045 }); tone(c, { f: 3261, t: 0.05, dur: 0.08, gain: 0.03 }) },
   whoosh() { const c = ac(); if (!c) return; hiss(c, { dur: 0.55, gain: 0.22, freq: 220, sweep: 60, q: 0.5, type: 'lowpass' }); tone(c, { f: 60, dur: 0.5, gain: 0.18, attack: 0.03 }) },
+  // the key: lifts off the button (airy swish), slides into the keyhole (metal scrape), turns (two detent clicks)
+  lift() { const c = ac(); if (!c) return; hiss(c, { dur: 0.5, gain: 0.08, freq: 900, sweep: 2600, q: 0.7 }); tone(c, { f: 1975, t: 0.05, dur: 0.25, gain: 0.012 }) },
+  insert() { const c = ac(); if (!c) return; hiss(c, { dur: 0.22, gain: 0.14, freq: 3200, sweep: 1500, q: 2.5 }); [0, 0.06, 0.12].forEach((t, i) => tone(c, { f: 2900 - i * 260, t, dur: 0.04, gain: 0.03 })); tone(c, { f: 420, t: 0.2, dur: 0.12, gain: 0.08 }) },
+  turn() { const c = ac(); if (!c) return; [0, 0.11].forEach((t, i) => { hiss(c, { t, dur: 0.03, gain: 0.22, freq: 1800 - i * 400, q: 3 }); tone(c, { f: 1100 - i * 180, t, dur: 0.05, gain: 0.05 }) }) },
   rattle() { const c = ac(); if (!c) return; [0, 0.07, 0.15].forEach((t, i) => hiss(c, { t, dur: 0.05, gain: 0.12 - i * 0.03, freq: 1900, q: 4 })) },
 }
