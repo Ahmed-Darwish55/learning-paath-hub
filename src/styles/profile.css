@@ -1,0 +1,138 @@
+/* ---- profile chip in the top bar + account panel that grows out of it (ProfileMenu.jsx) ---- */
+
+/* room for the chip on the end side, so the breadcrumb island never runs under it */
+.island-wrap { padding-inline: 70px; box-sizing: border-box; }
+@media (min-width: 1400px) { .island-wrap:has(.pm-chip:not(.pm-in)) { padding-inline: 236px; } }
+@media (max-width: 899px) { .island-wrap { padding-inline: 10px 64px; } .island-wrap .island-dock { max-width: 100%; } }
+
+.pm { position: absolute; top: 0; inset-inline-end: 20px; z-index: 3; pointer-events: auto; }
+@media (max-width: 899px) { .pm { inset-inline-end: 10px; } }
+
+/* the chip: same liquid surface as the island */
+.pm-chip { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 5px; padding-inline-end: 5px; border-radius: 999px; border: 1px solid var(--sb-row-line); color: var(--text); text-decoration: none; font: inherit; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 7%, transparent), transparent 55%), var(--island-sil);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent), 0 16px 30px -18px color-mix(in srgb, var(--night) 70%, transparent), 0 2px 6px -3px color-mix(in srgb, var(--night) 35%, transparent);
+  transition: border-color var(--dur-fast), translate .45s var(--ease-spring); will-change: transform; -webkit-tap-highlight-color: transparent; }
+.pm-chip:hover { border-color: var(--accent-line, var(--sb-row-line)); translate: 0 1px; }
+.pm-chip:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.pm-chip.away { visibility: hidden; }
+.pm-chip .pm-who, .pm-chip .pm-chev { display: none; }
+@media (min-width: 1400px) { .pm-chip { padding-inline-end: 14px; } .pm-chip .pm-who, .pm-chip .pm-chev { display: flex; } }
+.pm-chip.pm-in .pm-who { display: none; }
+.pm-chev { display: grid; place-items: center; transform: rotate(90deg); color: var(--muted); flex: none; transition: transform .4s var(--ease-spring); }
+.pm-chip:hover .pm-chev { transform: rotate(90deg) translateX(2px); }
+
+/* name + role next to the orb */
+.pm-who { display: flex; flex-direction: column; min-width: 0; max-width: 150px; line-height: 1.2; text-align: start; }
+.pm-who b { font-size: var(--fs-xs); font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-who small { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the orb: glossy lime ball with a specular highlight and a soft contact shadow (light 3D) */
+.pm-orb { --s: 36px; position: relative; display: grid; place-items: center; width: var(--s); height: var(--s); flex: none; border-radius: 50%; }
+.pm-orb-ball { position: relative; width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: var(--on-lime);
+  background: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--lime) 30%, white) 0 12%, transparent 46%),
+              radial-gradient(circle at 70% 82%, color-mix(in srgb, var(--lime) 60%, var(--night)) 0, transparent 60%),
+              var(--lime);
+  box-shadow: inset 0 -3px 6px color-mix(in srgb, var(--night) 28%, transparent), inset 0 2px 2px color-mix(in srgb, white 55%, transparent), 0 6px 14px -6px color-mix(in srgb, var(--night) 60%, transparent); }
+.pm-orb-ball b { font-size: calc(var(--s) * .36); font-weight: 850; letter-spacing: .02em; text-shadow: 0 1px 0 color-mix(in srgb, white 35%, transparent); }
+.pm-orb-ball.ghost { background: var(--sb-row-on); color: var(--text-2); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent); border: 1px solid var(--sb-row-line); }
+.pm-orb-shine { position: absolute; top: 8%; left: 18%; width: 46%; height: 30%; border-radius: 50%; background: linear-gradient(180deg, color-mix(in srgb, white 70%, transparent), transparent); filter: blur(.5px); transform: rotate(-18deg); pointer-events: none; }
+.pm-dot { position: absolute; bottom: 0; inset-inline-end: 0; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--island-sil); background: var(--ok, var(--lime)); }
+.pm-dot.ok { background: var(--ok, var(--lime)); }
+.pm-dot.wait { background: var(--amber); animation: pm-pulse 1.1s ease-in-out infinite; }
+.pm-dot.bad { background: var(--bad); }
+@keyframes pm-pulse { 50% { transform: scale(.7); opacity: .6; } }
+/* progress ring around the big orb */
+.pm-orb.has-ring { padding: 5px; box-sizing: content-box; }
+.pm-orb.has-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--lime) calc(var(--v) * 360deg), var(--sb-row-line) 0); -webkit-mask: radial-gradient(circle, transparent calc(50% - 4px), #000 calc(50% - 3.5px)); mask: radial-gradient(circle, transparent calc(50% - 4px), #000 calc(50% - 3.5px)); }
+
+/* the panel: starts as the chip (same corner, same size), grows out of it */
+.pm-pop { position: absolute; top: 0; inset-inline-end: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; color: var(--text); transform-origin: 100% 0%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 6%, transparent), transparent 120px), var(--glass-solid, var(--sb-bg));
+  border: 1px solid var(--sb-row-line);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4); backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent), 0 30px 60px -26px color-mix(in srgb, var(--night) 80%, transparent), 0 4px 14px -8px color-mix(in srgb, var(--night) 50%, transparent); }
+[dir=rtl] .pm-pop { transform-origin: 0% 0%; }
+:root[data-theme=light] .pm-pop { background: linear-gradient(180deg, color-mix(in srgb, var(--lime) 8%, transparent), transparent 140px), var(--glass-solid, var(--sb-bg)); }
+.pm-head { display: flex; align-items: center; gap: 10px; flex: none; height: 56px; width: 100%; padding: 0 10px 0 5px; padding-inline: 5px 12px; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; text-align: start; overflow: hidden; }
+.pm-head .pm-who { flex: 1; max-width: none; }
+.pm-head .pm-orb { --s: 36px; }
+.pm-x { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); font-style: normal; transition: transform .35s var(--ease-spring, cubic-bezier(.34,1.56,.64,1)), color var(--dur-fast); }
+.pm-head:hover .pm-x { transform: rotate(90deg); color: var(--text); }
+.pm-x .ic { --icon-accent: currentColor; }
+.pm-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 12px; overflow-y: auto; overscroll-behavior: contain; min-width: 0; perspective: 900px; }
+
+/* identity card: thick glass slab that tilts toward the pointer */
+.pm-card { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; overflow: hidden; transform-style: preserve-3d; --mx: 30%; --my: 20%;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--lime) 16%, transparent), transparent 60%), var(--sb-row-on);
+  border: 1px solid var(--sb-row-line); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent), 0 14px 26px -20px color-mix(in srgb, var(--night) 80%, transparent); }
+.pm-card-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(180px circle at var(--mx) var(--my), color-mix(in srgb, white 14%, transparent), transparent 70%); mix-blend-mode: soft-light; }
+.pm-card .pm-orb { transform: translateZ(26px); }
+.pm-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; transform: translateZ(14px); }
+.pm-name { font-size: var(--fs-md, 17px); font-weight: 800; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-mail { font-size: var(--fs-2xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; unicode-bidi: plaintext; }
+.pm-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.pm-tag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 750; color: var(--text-2); background: var(--sb-row-on); border: 1px solid var(--sb-row-line); }
+.pm-tag.lime { color: var(--on-lime); background: var(--lime); border-color: transparent; }
+.pm-tag.gold { color: var(--night); background: var(--gold-hi, var(--gold)); border-color: transparent; }
+.pm-tag .ic { --icon-accent: currentColor; }
+
+/* three numbers */
+.pm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pm-stat { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 9px 4px; border-radius: 14px; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); text-align: center; }
+.pm-stat b { font-size: 18px; font-weight: 850; line-height: 1.1; font-family: var(--font-display, inherit); }
+.pm-stat b small { font-size: 11px; color: var(--muted); font-weight: 700; }
+.pm-stat > small { font-size: 10.5px; color: var(--muted); }
+
+/* sync line */
+.pm-sync { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-size: var(--fs-2xs); color: var(--text-2); }
+.pm-sync small { margin-inline-start: auto; color: var(--muted); }
+.pm-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lime) 18%, transparent); flex: none; }
+.pm-sync.wait .pm-sync-dot { background: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 18%, transparent); animation: pm-pulse 1.1s ease-in-out infinite; }
+.pm-sync.bad .pm-sync-dot { background: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
+
+/* rows: the sidebar row style */
+.pm-list { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 18px; background: color-mix(in srgb, var(--sb-row-on) 60%, transparent); border: 1px solid var(--sb-row-line); }
+.pm-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 8px; border-radius: 13px; color: var(--text); text-decoration: none; border: 0; background: none; font: inherit; width: 100%; text-align: start; cursor: pointer; transition: background var(--dur-fast), translate .4s var(--ease-spring); }
+.pm-row:hover, .pm-row:focus-visible { background: var(--sb-row-on); outline: none; }
+.pm-row:active { translate: 0 1px; }
+.pm-ic { width: 34px; height: 34px; flex: none; border-radius: 11px; display: grid; place-items: center; color: var(--lime-ink); background: color-mix(in srgb, var(--lime) 14%, transparent); border: 1px solid color-mix(in srgb, var(--lime) 26%, transparent); }
+:root[data-theme=dark] .pm-ic { color: var(--lime); }
+.pm-rt { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
+.pm-rt b { font-size: var(--fs-xs); font-weight: 750; }
+.pm-rt small { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-go { color: var(--muted); flex: none; }
+[dir=rtl] .pm-go { transform: scaleX(-1); }
+.pm-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 0 0; min-height: 0; cursor: default; }
+.pm-quick:hover { background: none; }
+.pm-q { display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; border-radius: 12px; border: 1px solid var(--sb-row-line); background: var(--sb-row-on); color: var(--text-2); font: inherit; font-size: var(--fs-2xs); font-weight: 700; cursor: pointer; transition: color var(--dur-fast), translate .4s var(--ease-spring); }
+.pm-q:hover { color: var(--text); translate: 0 -1px; }
+
+/* sign out: a row that turns into its own confirmation in place */
+.pm-out { border-radius: 16px; border: 1px solid var(--bad-line); background: var(--bad-soft); overflow: hidden; }
+.pm-off .pm-ic { color: var(--bad); background: var(--bad-soft); border-color: var(--bad-line); }
+.pm-off .pm-rt b { color: var(--bad); }
+.pm-off:hover { background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.pm-ask { display: flex; flex-direction: column; gap: 10px; padding: 12px; animation: pm-ask-in .5s var(--ease-spring, cubic-bezier(.34,1.56,.64,1)); }
+@keyframes pm-ask-in { from { opacity: 0; transform: translateY(-6px) scale(.97); filter: blur(4px); } }
+.pm-ask-t { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); font-weight: 750; color: var(--bad); }
+.pm-ask-t .ic { --icon-accent: currentColor; }
+.pm-ask-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pm-btn { height: 40px; border-radius: 12px; font: inherit; font-size: var(--fs-xs); font-weight: 750; cursor: pointer; border: 1px solid var(--sb-row-line); transition: filter var(--dur-fast), translate .4s var(--ease-spring); }
+.pm-btn:active { translate: 0 1px; }
+.pm-btn.ghost { background: var(--sb-row-on); color: var(--text); }
+.pm-btn.bad { background: var(--bad); color: var(--bg); border-color: transparent; box-shadow: inset 0 1px 0 color-mix(in srgb, white 25%, transparent); }
+:root[data-theme=dark] .pm-btn.bad { color: var(--night); }
+.pm-btn.bad:hover { filter: brightness(1.07); }
+.pm-btn:disabled { opacity: .6; cursor: progress; }
+
+/* phones: the panel stays inside the screen; no backdrop blur on big surfaces (perf) */
+@media (max-width: 899px) {
+  .pm-pop { max-width: calc(100vw - 20px); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pm-chip { height: 44px; padding: 3px; }
+  .pm-chip .pm-orb { --s: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .pm-dot.wait, .pm-sync.wait .pm-sync-dot { animation: none; } }
+/* while the panel is open the whole top bar sits above the floating buttons (tools, buddy, terminal) */
+.island-wrap:has(.pm.is-open), .island-wrap:has(.pm-pop) { z-index: calc(var(--z-drawer) + 1); }
