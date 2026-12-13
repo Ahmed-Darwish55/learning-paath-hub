@@ -1,32 +1,45 @@
 /* ---- Floating Linux terminal (components/FloatTerm.jsx): dark button at the bottom that grows into a draggable terminal ---- */
-.ft-dock { position: fixed; z-index: var(--z-sidebar); left: 0; width: 100%; bottom: 22px; display: flex; justify-content: center; pointer-events: none; transition: bottom .5s cubic-bezier(.34,1.56,.64,1); }
-body:has(.study-dock) .ft-dock, body:has(.live-pill) .ft-dock { bottom: 86px; }
-@media (max-width: 899px) {
-  .ft-dock { left: auto !important; width: auto !important; right: 12px; bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom)); }
-  body:has(.study-dock) .ft-dock, body:has(.live-pill) .ft-dock { bottom: calc(var(--tabbar-h) + 82px + env(safe-area-inset-bottom)); }
-}
+/* the launcher: a tiny penguin drawn with one green stroke, on the left edge under the tools button (it is the "dock icon") */
+.ft-peng { position: fixed; z-index: var(--z-sidebar); left: 25px; top: calc(50% + 50px); width: 38px; height: 38px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border-radius: 13px; color: var(--lime); background: color-mix(in srgb, var(--night) 88%, transparent); border: 1px solid color-mix(in srgb, var(--lime) 38%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 22px -10px color-mix(in srgb, var(--night) 90%, transparent), 0 0 0 3px color-mix(in srgb, var(--lime) 8%, transparent);
+  transition: scale .45s cubic-bezier(.34,1.56,.64,1), box-shadow .25s, border-color .25s; }
+.ft-peng:hover { scale: 1.12; border-color: color-mix(in srgb, var(--lime) 70%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 14px 26px -10px color-mix(in srgb, var(--night) 90%, transparent), 0 0 0 5px color-mix(in srgb, var(--lime) 14%, transparent); }
+.ft-peng:active { scale: .9; transition-duration: .1s; }
+.ft-peng:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.ft-peng:hover .ft-tux { animation: tx-waddle .7s ease-in-out; }
+/* running dot, like an open app in the Mac Dock */
+.ft-peng.running::after { content: ''; position: absolute; right: -8px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 6px var(--lime); }
+@media (min-width: 900px) { html[dir=ltr] body:has(.shell.full) .ft-peng { left: calc(var(--sidebar-w) + 30px); } html[dir=ltr] body:has(.shell.rail) .ft-peng { left: calc(var(--sidebar-w-rail) + 30px); } }
+@media (max-width: 899px) { .ft-peng { left: 13px; top: calc(50% + 34px); width: 34px; height: 34px; border-radius: 12px; } }
 
-.ft-fab { pointer-events: auto; position: relative; display: inline-flex; align-items: center; height: 50px; padding: 0 18px 0 8px; border-radius: 999px; cursor: pointer;
-  font: inherit; color: var(--term-ink); border: 1px solid rgba(255,255,255,.14);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--night) 78%, var(--lime) 8%), var(--night) 60%, color-mix(in srgb, var(--night) 85%, black));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 4px color-mix(in srgb, var(--lime) 10%, transparent),
-    0 18px 34px -14px color-mix(in srgb, var(--night) 85%, transparent), 0 6px 12px -6px rgba(0,0,0,.4);
-  transform-style: preserve-3d; transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
-html[dir=rtl] .ft-fab { padding: 0 8px 0 18px; }
-.ft-fab:hover { transform: perspective(600px) translateY(-3px) rotateX(10deg) scale(1.03); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 5px color-mix(in srgb, var(--lime) 16%, transparent), 0 24px 40px -14px color-mix(in srgb, var(--night) 90%, transparent), 0 6px 12px -6px rgba(0,0,0,.4); }
-.ft-fab:active { transform: scale(.94, .9); transition-duration: .1s; }
-.ft-fab:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
-.ft-fab.gone { visibility: hidden; }
-.ft-face { display: inline-flex; align-items: center; gap: 10px; flex: none; }
-.ft-glyph { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--on-lime); flex: none;
-  background: linear-gradient(180deg, var(--lime-hi), var(--lime) 60%, var(--lime-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 4px 10px -4px color-mix(in srgb, var(--lime) 70%, transparent); }
-.ft-glyph .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+.ft-tux { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transform-origin: 50% 90%; }
+.ft-tux .tx-eyes, .ft-tux .tx-beak { fill: currentColor; stroke: none; }
+.ft-tux .tx-belly { stroke-width: 1.3; fill: color-mix(in srgb, currentColor 16%, transparent); }
+.ft-tux .tx-wing { stroke-width: 1.4; opacity: .8; }
+.ft-tux .tx-eyes { transform-origin: 16px 9.3px; animation: tx-blink 4.5s infinite; }
+@keyframes tx-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes tx-waddle { 0%, 100% { rotate: 0deg; } 25% { rotate: -10deg; } 60% { rotate: 8deg; } }
+
+.ft-face { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.ft-glyph { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; color: var(--lime); flex: none; background: rgba(255,255,255,.05); border: 1px solid color-mix(in srgb, var(--lime) 35%, transparent); }
+.ft-glyph .ft-tux { width: 20px; height: 20px; }
 .ft-name { display: inline-flex; align-items: center; gap: 4px; font-weight: 750; font-size: var(--fs-sm); white-space: nowrap; }
 .ft-caret { display: inline-block; width: 7px; height: 14px; border-radius: 1px; background: var(--lime); animation: ft-blink 1.1s steps(2, start) infinite; }
 @keyframes ft-blink { to { visibility: hidden; } }
-@media (max-width: 899px) { .ft-fab, html[dir=rtl] .ft-fab { width: 54px; height: 54px; padding: 0; justify-content: center; } .ft-fab .ft-name { display: none; } }
+
+/* Mac window buttons: close, minimise (both genie into the penguin), zoom */
+.ft-lights { display: inline-flex; gap: 8px; padding-inline: 6px 4px; flex: none; }
+.ft-l { width: 13px; height: 13px; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; border: .5px solid rgba(0,0,0,.25); }
+.ft-l svg { width: 8px; height: 8px; fill: none; stroke: rgba(0,0,0,.6); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
+.ft-l.green svg path { fill: rgba(0,0,0,.6); stroke: none; }
+.ft-lights:hover .ft-l svg, .ft-l:focus-visible svg { opacity: 1; }
+.ft-l.red { background: #ff5f57; } .ft-l.yellow { background: #febc2e; } .ft-l.green { background: #28c840; }
+.ft-l:active { filter: brightness(.8); }
+@media (max-width: 899px) { .ft-l { width: 18px; height: 18px; } .ft-l svg { opacity: 1; width: 10px; height: 10px; } }
 
 /* the window */
+.genie-layer > div > .ft-win { box-shadow: none; }
 .ft-win { position: fixed; top: 0; left: 0; z-index: calc(var(--z-drawer) + 2); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
   background: var(--term-bg); color: var(--term-ink); border: 1px solid rgba(255,255,255,.13); border-radius: 22px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px color-mix(in srgb, var(--lime) 8%, transparent), 0 40px 90px -30px rgba(4,12,10,.75), 0 14px 30px -12px rgba(0,0,0,.45);
@@ -100,7 +113,8 @@ html[dir=rtl] .ft-grip { right: auto; left: 3px; cursor: nesw-resize; transform:
   .ft-body { font-size: 13px; }
   .ft-grip { display: none; }
 }
-html[data-motion=less] .ft-fab, html[data-motion=less] .ft-dock { transition: none; }
+html[data-motion=less] .ft-peng { transition: none; }
+html[data-motion=less] .ft-tux .tx-eyes { animation: none; }
 html[data-motion=less] .ft-caret { animation: none; }
 
 /* ▶ next to each lesson command: runs it in the floating terminal */
