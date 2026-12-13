@@ -1,3 +1,19 @@
 {
-  "crons": [{ "path": "/api/weekly-report", "schedule": "0 6 * * 0" }]
+  "crons": [
+    {
+      "path": "/api/weekly-report",
+      "schedule": "0 6 * * 0"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/linux/v1/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }
