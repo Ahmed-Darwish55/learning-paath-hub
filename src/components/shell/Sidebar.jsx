@@ -133,7 +133,6 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const pcStats = pc ? courseStats(pc, st) : null
   const nextLesson = pc ? (pc.sections || []).flatMap(sec => sec.lessons.map(l => ({ sec, l }))).find(({ l }) => !isDone(st, pc.id, l.id)) : null
 
-  const mineCourses = useMemo(() => hub.courses.filter(c => c.generated).map(c => courses[c.id]).filter(Boolean), [hub.courses, courses])
   // one leaf row for every course, in the path tree and in «مقرراتي»
   const Leaf = ({ c }) => {
     const cst = courseStats(c, st), on = route.course === c.id, rd = c.status === 'ready'
@@ -190,17 +189,8 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
         {nextLesson ? <LiquidButton color="lime" icon="play" label={t('sb.continue')} href={`#lesson-${pc.id}-${nextLesson.l.id}`} className="sb-cta-lq" onAction={onNav} />
           : <span className="sb-cta done"><Icon name="check" size={16} accent="none" /><span>{t('sb.allDone')}</span></span>}
       </> : <>
-        {mineCourses.length > 0 && <>
-          {!rail && <span className="sb-sec">{p({ ar: 'مقرراتي من Udemy', en: 'My Udemy courses' })}</span>}
-          <div className="sb-mine">{mineCourses.map(c => {
-            const cst = courseStats(c, st), on = route.course === c.id
-            return <a key={c.id} href={'#course-' + c.id} className={'srow mine' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined} data-tip={rail ? p(c.title) : undefined}>
-              <span className="sico mine-ic">{c.image ? <img src={c.image} alt="" referrerPolicy="no-referrer" /> : <Icon name="sparkle" size={16} />}</span>
-              {!rail && <span className="slabel"><span className="st" dir="auto">{p(c.title)}</span><span className="sd num">{c.loading && !cst.total ? p({ ar: 'جارٍ التحميل…', en: 'Loading…' }) : `${cst.done}/${cst.total} ${p({ ar: 'درس مكتمل', en: 'lessons done' })}`}</span></span>}
-              {!rail && <Icon name="chevron" size={14} className="schev" />}
-            </a>
-          })}</div>
-        </>}
+        {/* 13 Dec: imported Udemy courses are hidden from the sidebar for now (Ahmed: focus on the path first).
+            Their data stays on the device/account; they come back later as one category at the bottom. */}
         {!rail && <span className="sb-sec">{t('sb.journey')}</span>}
         <nav ref={journeyRef} className="sb-steps" aria-label={t('sb.journey')}>
           {hub.path.steps.map(s => {

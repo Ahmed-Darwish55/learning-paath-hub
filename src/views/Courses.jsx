@@ -12,7 +12,6 @@ import { courseStats, currentStep } from '../lib/progress.js'
 import CourseCard from '../components/CourseCard.jsx'
 import { Icon } from '../icons/index.jsx'
 import LibraryCare from '../components/LibraryCare.jsx'
-import Seg from '../components/Seg.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { StepNode, stepState, fmtDay, countWord } from '../components/shell/Sidebar.jsx'
 import { reduce } from '../lib/motion.js'
@@ -74,8 +73,7 @@ export default function Courses({ data, store, route }) {
         ? p({ ar: 'المقررات التي استوردتها من Udemy. اضغط على أي مقرر لتدخل إليه.', en: 'Courses you imported from Udemy. Open any card to start.' })
         : wk ? p({ ar: 'مقررات هذا الأسبوع جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه وتجد أقسامه ودروسه في الشريط الجانبي.', en: 'This week\'s courses side by side. Open any card to see its sections and lessons in the sidebar.' })
         : p({ ar: 'كل أسبوع في المسار ومقرراته جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه.', en: 'Every week of the path with its courses side by side. Open any card to start.' })}</p>
-      {!wk && <Seg className="cg-seg" ariaLabel={t('nav.courses')} value={tab} onChange={id => { location.hash = id === 'mine' ? '#courses-mine' : '#courses-path' }}
-        items={[{ id: 'path', icon: 'path', label: p({ ar: 'مقررات المسار', en: 'Path courses' }), count: pathList.length }, { id: 'mine', icon: 'sparkle', label: t('sb.mine'), count: mine.length }]} />}
+      {/* the «مقرراتي» tab is hidden for now (13 Dec); #courses-mine still opens the imported courses */}
     </header>
 
     <div ref={root} className="cg-body">
