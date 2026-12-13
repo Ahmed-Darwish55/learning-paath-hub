@@ -20,31 +20,5 @@
 .mine-tree .srow.leaf .st { unicode-bidi: plaintext; }
 [dir=rtl] .mine-tree .srow.leaf .st { text-align: right; }
 
-/* ---------- 13 Dec: main categories only (no course/week tree) ---------- */
-.sb-cats { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
-.sb-cats .sb-sec { padding-top: 14px; }
-.sb-cats .sb-sec:first-child { padding-top: 4px; }
-.srow.cat { grid-template-columns: 34px minmax(0, 1fr) auto; min-height: 52px; padding: 7px 10px; gap: 12px; border-radius: 16px; transform-origin: 50% 50%; }
-.srow.cat .st { font-size: var(--fs-sm); font-weight: 700; color: var(--text-2); }
-.srow.cat .slabel .sd { font-family: var(--font); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cat-ic { width: 34px; height: 34px; border-radius: 11px; background: color-mix(in srgb, var(--sb-row-on) 70%, transparent); border: 1px solid var(--sb-row-line);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 14%, transparent); transition: background .35s, color .35s, box-shadow .35s, transform .5s var(--ease-spring); }
-.cat-ic.go { background: var(--lime); color: var(--on-lime); border-color: transparent; }
-@media (hover:hover) { .srow.cat:hover .cat-ic { transform: translateY(-2px) rotate(-4deg); } }
-/* active row: the highlight belongs to the row (it can never drift behind another row), a lime bar on the reading edge */
-.srow.cat.on { background: var(--sb-row-on); border-color: var(--accent-line, var(--sb-row-line)); box-shadow: inset 0 1px 0 color-mix(in srgb, white 12%, transparent), 0 10px 24px -16px color-mix(in srgb, var(--lime) 60%, transparent); }
-.srow.cat.on .st { color: var(--text); }
-.srow.cat.on .cat-ic { background: var(--lime); color: var(--on-lime); border-color: transparent; box-shadow: inset 0 1px 0 color-mix(in srgb, white 45%, transparent), 0 8px 18px -8px color-mix(in srgb, var(--lime) 85%, transparent); }
-.srow.cat.on::after { content: ""; position: absolute; inset-inline-start: -1px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
-.sidebar.rail .srow.cat { grid-template-columns: 1fr; justify-items: center; padding: 6px; min-height: 48px; }
-.sidebar.rail .srow.cat.on::after { display: none; }
-.scount { font-family: var(--mono); font-size: 11px; min-width: 24px; height: 20px; padding: 0 7px; border-radius: 999px; display: grid; place-items: center; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); color: var(--text-2); direction: ltr; }
-.srow.cat.on .scount { border-color: var(--accent-line, var(--sb-row-line)); color: var(--text); }
-/* continue card under the categories */
-.sb-resume { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: center; margin-top: 14px; padding: 10px 12px; border-radius: 16px; text-decoration: none; color: inherit;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--lime) 14%, var(--sb-row-on)), var(--sb-row-on)); border: 1px solid var(--accent-line, var(--sb-row-line)); transition: transform .5s var(--ease-spring), box-shadow .3s; }
-.sb-resume .st { font-size: var(--fs-xs); font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.sb-resume .sd { font-family: var(--font); font-size: 11px; color: var(--muted); }
-.sb-resume .lno { margin-inline-end: 6px; }
-.sb-resume-ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: var(--on-lime); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--lime) 85%, transparent); }
-@media (hover:hover) { .sb-resume:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--lime) 70%, transparent); } }
+/* 13 Dec: week rows open their courses page (no tree under them); «مقرراتي» is one row in the same look */
+.snode.mine-node { color: var(--lime); border-color: var(--lime); }

@@ -16,11 +16,11 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
   const c = route.course && data.courses[route.course]
   const crumbs = [{ label: t('nav.home'), href: '#home', icon: 'home', title: t('nav.home') }]
   let slot = null
-  if (route.view === 'courses') crumbs.push({ label: route.tab === 'mine' ? t('sb.mine') : t('nav.courses') })
+  if (route.view === 'courses') crumbs.push({ label: route.tab === 'mine' ? t('sb.mine') : route.week ? p({ ar: `الأسبوع ${route.week}`, en: `Week ${route.week}` }) : t('nav.courses') })
   if (c) {
     // one breadcrumb for every level (the path step keeps the course tied to the journey): Home › Step › Course › Section › Lesson
     const step = stepOf(data, c.id)
-    crumbs.push(step ? { label: p({ ar: `الأسبوع ${step.n}`, en: `Week ${step.n}` }), href: '#courses-path', icon: 'path', title: p(step.title) } : { label: c.generated ? t('sb.mine') : t('nav.courses'), href: c.generated ? '#courses-mine' : '#courses' })
+    crumbs.push(step ? { label: p({ ar: `الأسبوع ${step.n}`, en: `Week ${step.n}` }), href: '#week-' + step.n, icon: 'path', title: p(step.title) } : { label: c.generated ? t('sb.mine') : t('nav.courses'), href: c.generated ? '#courses-mine' : '#courses' })
     crumbs.push({ label: p(c.title), href: '#course-' + c.id, icon: 'courses', grow: true })
     const cs = courseStats(c, store.state)
     if (route.view === 'course') slot = <><span className="chip num">{cs.done}/{cs.total}</span><Ring value={cs.ratio} size={28} stroke={4} label="" /></>
