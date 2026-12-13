@@ -6,7 +6,9 @@
 //   {"t":"cite","url":"…","title":"…"} the answer cites this page
 //   {"t":"done"} | {"t":"error","m":"…"}
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, MODEL } from './_lib.js'
+import { ai, guard, MODEL, useGemini } from './_lib.js'
+import { geminiStream, GeminiError } from './_gemini.js'
+import { freeSources } from './_websrc.js'
 
 export const config = { maxDuration: 60 }
 
@@ -26,6 +28,35 @@ Language and style:
 - Be brief: at most ~8 bullets unless the learner asks for more. Don't list the sources at the end; the app shows them.`
 
 const line = (res, o) => res.write(JSON.stringify(o) + '\n')
+const NO_SEARCH = '\n\nYou cannot search yourself this time: the user turn carries WEB SOURCES fetched for you. Answer from them (and your own knowledge where they are thin). If they are empty or off-topic, answer from general knowledge and say so in one line.'
+
+/** Gemini path: Google Search grounding; if the key's plan can't use it, our own free sources + an ungrounded answer. */
+async function viaGemini(res, messages, q, lang) {
+  const seenQ = new Set(), seenU = new Set()
+  let wrote = false
+  const onText = d => { wrote = true; line(res, { t: 'text', d }) }
+  const onGrounding = g => {
+    for (const s of g.webSearchQueries || []) if (s && !seenQ.has(s)) { seenQ.add(s); line(res, { t: 'search', q: String(s).slice(0, 200) }) }
+    const list = (g.groundingChunks || []).map(c => c.web).filter(w => w?.uri && !seenU.has(w.uri))
+      .map(w => { seenU.add(w.uri); const t = w.title || ''; return { url: w.uri, title: t, ...(/^[\w-]+(\.[\w-]+)+$/.test(t) ? { domain: t } : {}) } })
+    if (list.length) line(res, { t: 'sources', list: list.slice(0, 6) })
+  }
+  let r
+  try {
+    r = await geminiStream({ system: SYSTEM, messages, search: true, onText, onGrounding })
+  } catch (e) {
+    if (wrote || !(e instanceof GeminiError) || e.status >= 500) throw e
+    const { query, sources } = await freeSources(q)
+    line(res, { t: 'search', q: query })
+    if (sources.length) line(res, { t: 'sources', list: sources.map(s => ({ url: s.url, title: s.title })) })
+    const web = sources.map((s, i) => `<web_source n="${i + 1}" url="${s.url}" title="${s.title.replace(/"/g, "'")}">\n${s.text}\n</web_source>`).join('\n')
+    const last = messages[messages.length - 1]
+    const msgs = [...messages.slice(0, -1), { role: 'user', content: `${last.content}\n\nWEB SOURCES:\n${web || '(none found)'}` }]
+    r = await geminiStream({ system: SYSTEM + NO_SEARCH, messages: msgs, onText })
+  }
+  if (r.blocked && !wrote) line(res, { t: 'text', d: lang === 'ar' ? '(لا أستطيع الإجابة عن هذا.)' : '(I can’t help with that one.)' })
+  if (!r.text && !r.blocked) throw new GeminiError(502, 'empty answer')
+}
 
 export default async function handler(req, res) {
   if (!guard(req, res, { max: 30 })) return
@@ -44,6 +75,7 @@ export default async function handler(req, res) {
   res.setHeader('x-accel-buffering', 'no')
   const seen = new Set()
   try {
+    if (useGemini()) { await viaGemini(res, messages, q, lang); line(res, { t: 'done' }); return res.end() }
     // a long search turn can pause (stop_reason "pause_turn"); send it back to let it continue
     for (let turn = 0; turn < 3; turn++) {
       const stream = ai().beta.messages.stream({
@@ -87,7 +119,7 @@ export default async function handler(req, res) {
     line(res, { t: 'done' })
     res.end()
   } catch (e) {
-    const msg = e instanceof Anthropic.RateLimitError ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError ? `AI error ${e.status}` : 'AI error'
+    const msg = e instanceof Anthropic.RateLimitError || e?.status === 429 ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError || e instanceof GeminiError ? `AI error ${e.status}` : 'AI error'
     if (!res.headersSent) res.status(502).send(msg)
     else { line(res, { t: 'error', m: msg }); res.end() }
   }

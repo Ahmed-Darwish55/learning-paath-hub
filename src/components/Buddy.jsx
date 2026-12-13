@@ -71,7 +71,7 @@ export default function Buddy({ data, route }) {
     const history = msgs.filter(x => x.text && !x.pending).map(x => ({ role: x.role, text: x.text }))
     const onEvent = ev => patchMsg(id, m => {
       const r = m.research
-      if (ev.t === 'search') return { ...m, research: { ...r, phase: 'search', steps: [...r.steps, ev.q] } }
+      if (ev.t === 'search') return { ...m, research: { ...r, phase: r.phase === 'write' ? 'write' : 'search', steps: [...r.steps, ev.q] } }
       if (ev.t === 'sources') { const have = new Set(r.sources.map(x => x.url)); return { ...m, research: { ...r, phase: r.phase === 'write' ? 'write' : 'read', sources: [...r.sources, ...ev.list.filter(x => !have.has(x.url))].slice(0, 8) } } }
       if (ev.t === 'cite') { const has = r.sources.some(x => x.url === ev.url); return { ...m, research: { ...r, sources: has ? r.sources.map(x => (x.url === ev.url ? { ...x, cited: true } : x)) : [...r.sources, { url: ev.url, title: ev.title, cited: true }] } } }
       if (ev.t === 'text') return { ...m, text: m.text + ev.d, research: r.phase === 'write' ? r : { ...r, phase: 'write' } }
@@ -123,7 +123,7 @@ export default function Buddy({ data, route }) {
     if (!question && m !== 'quiz') return
     setQ(''); setShot(null)
     if (question) push({ role: 'user', text: question, img: image?.url })
-    if (image && !status.ai) { push({ role: 'assistant', text: p({ ar: '- **يلزم AI:** قراءة الـ screenshot تعمل عند إضافة مفتاح Claude إلى الموقع.\n- **الآن:** اكتب لي نص الـ error وسأبحث عنه في ملخصاتك.', en: '- **Needs AI:** reading a screenshot works once the Claude key is set on the site.\n- **For now:** type the error text and I will search your summaries.' }) }); return }
+    if (image && !status.ai) { push({ role: 'assistant', text: p({ ar: '- **يلزم AI:** قراءة الـ screenshot تعمل عند إضافة مفتاح AI (Claude أو Gemini) إلى الموقع.\n- **الآن:** اكتب لي نص الـ error وسأبحث عنه في ملخصاتك.', en: '- **Needs AI:** reading a screenshot works once an AI key (Claude or Gemini) is set on the site.\n- **For now:** type the error text and I will search your summaries.' }) }); return }
     // offline quiz answer
     if (quiz && !status.ai) {
       const n = Number(question) - 1, opt = quiz.x.o.findIndex(o => o.toLowerCase() === question.toLowerCase())
@@ -287,7 +287,7 @@ export default function Buddy({ data, route }) {
     <div className="bd-head">
       <DarwishOrb busy={busy} />
       <span className="bd-ttl"><b className="dw-name" dir="ltr">Darwish <i>AI</i></b>
-        <small><span className={'dw-live' + (status.ai ? ' on' : '')} />{!status.checked ? '…' : status.ai ? p({ ar: 'يبحث في الويب · بقوة Claude', en: 'Searches the web · powered by Claude' }) : p({ ar: 'يبحث في الويب · مصادر مفتوحة', en: 'Searches the web · open sources' })}</small></span>
+        <small><span className={'dw-live' + (status.ai ? ' on' : '')} />{!status.checked ? '…' : status.ai ? p({ ar: `يبحث في الويب · بقوة ${status.provider === 'gemini' ? 'Gemini' : 'Claude'}`, en: `Searches the web · powered by ${status.provider === 'gemini' ? 'Gemini' : 'Claude'}` }) : p({ ar: 'يبحث في الويب · مصادر مفتوحة', en: 'Searches the web · open sources' })}</small></span>
       {msgs.length > 0 && <button type="button" className="ibtn round sm" onClick={() => { abort.current?.abort(); setMsgs([]); setQuiz(null) }} aria-label="clear"><Icon name="undo" size={16} /></button>}
       {canSpeak && <button type="button" className={'ibtn round sm bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
       <CloseBtn />
@@ -337,9 +337,9 @@ function DarwishOrb({ busy }) {
   </span>
 }
 
-function Favicon({ url }) {
+function Favicon({ url, domain }) {
   const [bad, setBad] = useState(false)
-  const h = host(url)
+  const h = domain || host(url)
   return bad ? <i className="dw-fav dw-fav-x">{h.slice(0, 1).toUpperCase()}</i>
     : <img className="dw-fav" src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64`} alt="" loading="lazy" onError={() => setBad(true)} />
 }
@@ -365,7 +365,7 @@ function Research({ r }) {
     })}
     {r.sources.length > 0 && <div className="dw-step now"><span className="dw-spin" />
       <span className="dw-shimmer">{p({ ar: `أقرأ ${r.sources.length} مصادر…`, en: `Reading ${r.sources.length} sources…` })}</span>
-      <span className="dw-favs">{r.sources.slice(0, 6).map((s, i) => <span key={s.url} style={{ '--i': i }}><Favicon url={s.url} /></span>)}</span>
+      <span className="dw-favs">{r.sources.slice(0, 6).map((s, i) => <span key={s.url} style={{ '--i': i }}><Favicon url={s.url} domain={s.domain} /></span>)}</span>
     </div>}
   </div>
 }
@@ -376,7 +376,7 @@ function Sources({ list }) {
   return <div className="dw-sources">
     <span className="dw-src-h">{p({ ar: 'المصادر', en: 'Sources' })}</span>
     <div className="dw-src-row">{shown.map((s, i) => <a key={s.url} className="dw-src" href={s.url} target="_blank" rel="noopener noreferrer" style={{ '--i': i }} title={s.title}>
-      <span className="dw-src-n">{i + 1}</span><Favicon url={s.url} /><span className="dw-src-t"><b dir="auto">{s.title || host(s.url)}</b><small dir="ltr">{host(s.url)}</small></span>
+      <span className="dw-src-n">{i + 1}</span><Favicon url={s.url} domain={s.domain} /><span className="dw-src-t"><b dir="auto">{s.title || s.domain || host(s.url)}</b><small dir="ltr">{s.domain || host(s.url)}</small></span>
     </a>)}</div>
   </div>
 }

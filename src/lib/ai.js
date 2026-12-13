@@ -87,7 +87,7 @@ export function excerpt(data, ch, lang, q = '') {
 let health
 /** Does this deployment have the AI endpoints (Vercel + ANTHROPIC_API_KEY)? */
 export function aiStatus() {
-  if (!health) health = fetch('/api/health', { cache: 'no-store' }).then(r => (r.ok ? r.json() : { ai: false })).catch(() => ({ ai: false })).then(j => ({ ai: !!j.ai, model: j.model }))
+  if (!health) health = fetch('/api/health', { cache: 'no-store' }).then(r => (r.ok ? r.json() : { ai: false })).catch(() => ({ ai: false })).then(j => ({ ai: !!j.ai, model: j.model, provider: j.provider || (j.ai ? 'claude' : null) }))
   return health
 }
 
