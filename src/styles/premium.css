@@ -272,3 +272,67 @@ html:not([data-motion=less]) .cmap.in .cm-arrow { opacity: 1; translate: 0 0; }
 .island .crumbs:has(.crumb:nth-child(4)) .crumb:first-child .ct { display: none; }
 .island .crumbs:has(.crumb:nth-child(4)) .crumb:first-child a { padding: 0 10px; }
 @media (max-width: 899px) { .bd-fab { scale: .8; } .bd-fab.rest { scale: .58; } }
+
+/* ==========================================================================
+   Dark mode, round 2 (Ahmed, 13 Dec): "the big boxes still don't show in dark mode, give them the green outline"
+   - page goes a step deeper (forest-black), cards a clear step lighter (green glass) → real separation
+   - every big surface gets a lime/green rim (gradient, brightest at the top corner) + a faint outer green halo
+   - nested rows/chips: green hairline instead of a white one
+   Works on dim screens: the rim alone is ≥3:1 against the page.
+   ========================================================================== */
+:root[data-theme=dark] {
+  --bg: #050b09;
+  --bg-2: #030806;
+  --sb-bg: rgba(20,34,29,.84);
+  --lg-fill: linear-gradient(180deg, rgba(26,43,37,.9), rgba(16,28,24,.9));
+  --lg-sheen: linear-gradient(180deg, rgba(220,255,115,.06), rgba(255,255,255,.015) 30%, transparent 60%);
+  --lg-rim: linear-gradient(150deg,
+    color-mix(in srgb, var(--lime) 70%, transparent) 0%,
+    color-mix(in srgb, var(--lime) 34%, transparent) 22%,
+    color-mix(in srgb, var(--green-soft) 26%, transparent) 55%,
+    color-mix(in srgb, var(--lime) 44%, transparent) 100%);
+  --lg-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--lime) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--lime) 10%, transparent),
+    0 0 34px -10px color-mix(in srgb, var(--lime) 22%, transparent),
+    0 30px 70px -34px rgba(0,0,0,.85);
+  --lg-shadow-hover:
+    inset 0 1px 0 color-mix(in srgb, var(--lime) 30%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--lime) 22%, transparent),
+    0 0 44px -8px color-mix(in srgb, var(--lime) 32%, transparent),
+    0 36px 80px -32px rgba(0,0,0,.9);
+  --sb-row-on: rgba(198,242,77,.06);
+  --sb-row-line: color-mix(in srgb, var(--lime) 20%, transparent);
+  --lg-row: rgba(198,242,77,.05);
+  --lg-row-line: color-mix(in srgb, var(--lime) 22%, transparent);
+  --glass-border-out: color-mix(in srgb, var(--lime) 26%, transparent);
+  --glass-bg: rgba(24,40,34,.86);
+  --glass-bg-2: rgba(28,45,39,.9);
+  --glass-bg-3: rgba(30,48,42,.94);
+  --line: color-mix(in srgb, var(--lime) 16%, rgba(255,255,255,.06));
+  --stage-ink: rgba(198,242,77,.05);
+}
+/* the page: deep forest with one calm green light from the top, so cards float above it */
+:root[data-theme=dark] .stage {
+  background:
+    radial-gradient(90% 55% at 50% -8%, color-mix(in srgb, var(--green) 30%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 100% 100%, color-mix(in srgb, var(--lime) 5%, transparent), transparent 70%),
+    var(--bg);
+}
+/* the fill above is a gradient, so the surface recipe stacks it as an image layer */
+:root[data-theme=dark] .card:not(.glass):not(.glass-2):not(.glass-strong),
+:root[data-theme=dark] .glass, :root[data-theme=dark] .glass-2, :root[data-theme=dark] .glass-strong {
+  background: var(--lg-sheen) padding-box, var(--lg-fill) padding-box, var(--lg-rim) border-box;
+  border: 1.5px solid transparent;
+}
+/* sidebar, drawer, top bar, tab bar and menus share the same green rim */
+:root[data-theme=dark] .sidebar, :root[data-theme=dark] .drawer, :root[data-theme=dark] .jelly-panel, :root[data-theme=dark] .tabbar, :root[data-theme=dark] .edge-dock {
+  border-color: color-mix(in srgb, var(--lime) 30%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--lime) 18%, transparent), 0 0 30px -12px color-mix(in srgb, var(--lime) 25%, transparent), 0 30px 70px -34px rgba(0,0,0,.85);
+}
+/* nested rows: green hairline, lift on hover */
+:root[data-theme=dark] .lrow, :root[data-theme=dark] .course-mini, :root[data-theme=dark] .card .well, :root[data-theme=dark] .chip, :root[data-theme=dark] .pill { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--lime) 10%, transparent); }
+:root[data-theme=dark] .lrow:hover, :root[data-theme=dark] .course-mini:hover { border-color: color-mix(in srgb, var(--lime) 50%, transparent); background: rgba(198,242,77,.08); }
+/* course cards and the concept map get the same rim */
+:root[data-theme=dark] .ccard, :root[data-theme=dark] .cmap, :root[data-theme=dark] .libcare-row { border: 1.5px solid color-mix(in srgb, var(--lime) 28%, transparent); }
+@media (max-width: 899px) { .island .crumb.last .ct { max-width: 48vw; } .island .crumbs:has(.crumb:nth-child(3)) .crumb.last .ct { max-width: 34vw; } }
