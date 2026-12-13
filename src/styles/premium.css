@@ -25,8 +25,10 @@
 h1, h2, h3, .display, .h1, .h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.012em; }
 h1, .h1 { line-height: 1.25; }
 /* long Latin tokens (paths, commands, course names) wrap instead of overflowing a chip or a card */
-.chip, .pill, .sd, .slabel .st, .ccard-t, .crumb .ct { overflow-wrap: anywhere; }
-.chip { max-width: 100%; white-space: normal; line-height: 1.45; text-align: start; }
+.sd, .slabel .st, .ccard-t, .crumb .ct { overflow-wrap: anywhere; }
+/* chips: wrap between words (never inside a word), label and value may go on two lines */
+.chip { max-width: 100%; white-space: normal; line-height: 1.45; text-align: start; overflow-wrap: break-word; flex-wrap: wrap; row-gap: 0; padding-block: 3px; }
+.chip > *, .chip b { min-width: max-content; max-width: 100%; }
 
 /* ---------- 2. one accent family ---------- */
 :root {
@@ -336,3 +338,10 @@ html:not([data-motion=less]) .cmap.in .cm-arrow { opacity: 1; translate: 0 0; }
 /* course cards and the concept map get the same rim */
 :root[data-theme=dark] .ccard, :root[data-theme=dark] .cmap, :root[data-theme=dark] .libcare-row { border: 1.5px solid color-mix(in srgb, var(--lime) 28%, transparent); }
 @media (max-width: 899px) { .island .crumb.last .ct { max-width: 48vw; } .island .crumbs:has(.crumb:nth-child(3)) .crumb.last .ct { max-width: 34vw; } }
+
+/* report header on phones: ring on top, text full width under it (it was squeezed into a narrow column) */
+@media (max-width: 699px) {
+  .card.rep-head { flex-direction: column !important; align-items: flex-start !important; }
+  .rep-head > .stack { flex: 1 1 auto !important; width: 100%; }
+  .rep-head > .stack .row { flex-wrap: wrap; }
+}
