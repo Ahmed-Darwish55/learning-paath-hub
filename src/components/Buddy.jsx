@@ -6,6 +6,7 @@ import Seg from './Seg.jsx'
 import { Icon } from '../icons/index.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { buildIndex, search, excerpt, lookup, aiStatus, ask, prepareImage } from '../lib/ai.js'
+import { webAskAI, webAskFree, host } from '../lib/webSearch.js'
 import { toast } from './ui.jsx'
 import { lessonsOf } from '../lib/data.js'
 import { reduce } from '../lib/motion.js'
@@ -13,14 +14,20 @@ import { reduce } from '../lib/motion.js'
 /** Tiny markdown: "- " bullets, **bold**, `code`, blank-line paragraphs. Code spans stay LTR. */
 export function MiniMd({ text }) {
   const inline = s => s.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((x, i) => x.startsWith('`') ? <code key={i} className="c" dir="ltr">{x.slice(1, -1)}</code> : x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x)
-  const blocks = []; let list = null
+  const blocks = []; let list = null, fence = null
   String(text || '').split('\n').forEach((ln, i) => {
+    if (/^\s*```/.test(ln)) { // fenced code block (also while it is still being typed)
+      if (fence) { blocks.push(<pre key={'f' + i} className="bd-pre" dir="ltr"><code className="block">{fence.join('\n')}</code></pre>); fence = null } else { if (list) { blocks.push(<ul key={'u' + i}>{list}</ul>); list = null } fence = [] }
+      return
+    }
+    if (fence) { fence.push(ln); return }
     const m = /^\s*(?:[-•*]|\d+[.)])\s+(.*)/.exec(ln)
     if (m) { (list ||= []).push(<li key={i}>{inline(m[1])}</li>); return }
     if (list) { blocks.push(<ul key={'u' + i}>{list}</ul>); list = null }
     if (ln.trim()) blocks.push(<p key={i}>{inline(ln.replace(/^#+\s*/, ''))}</p>)
   })
   if (list) blocks.push(<ul key="u-end">{list}</ul>)
+  if (fence) blocks.push(<pre key="f-end" className="bd-pre" dir="ltr"><code className="block">{fence.join('\n')}</code></pre>)
   return <div className="md">{blocks}</div>
 }
 
@@ -52,6 +59,40 @@ export default function Buddy({ data, route }) {
   useLayoutEffect(() => { const el = list.current; if (el) el.scrollTop = el.scrollHeight }, [msgs])
   const push = m => setMsgs(ms => [...ms, { id: Date.now() + Math.random(), ...m }])
   const patchLast = text => setMsgs(ms => ms.map((m, i) => (i === ms.length - 1 ? { ...m, text } : m)))
+  const patchMsg = (id, fn) => setMsgs(ms => ms.map(m => (m.id === id ? fn(m) : m)))
+
+  /* ------------ Darwish AI: search the web, show the searches + sources, write the answer live ------------ */
+  const webAnswer = async (question, ctx) => {
+    const id = Date.now() + Math.random()
+    setBusy(true)
+    setMsgs(ms => [...ms, { id, role: 'assistant', text: '', pending: true, refs: ctx.slice(0, 2), research: { phase: 'think', steps: [], sources: [] } }])
+    abort.current = new AbortController()
+    const signal = abort.current.signal
+    const history = msgs.filter(x => x.text && !x.pending).map(x => ({ role: x.role, text: x.text }))
+    const onEvent = ev => patchMsg(id, m => {
+      const r = m.research
+      if (ev.t === 'search') return { ...m, research: { ...r, phase: 'search', steps: [...r.steps, ev.q] } }
+      if (ev.t === 'sources') { const have = new Set(r.sources.map(x => x.url)); return { ...m, research: { ...r, phase: r.phase === 'write' ? 'write' : 'read', sources: [...r.sources, ...ev.list.filter(x => !have.has(x.url))].slice(0, 8) } } }
+      if (ev.t === 'cite') { const has = r.sources.some(x => x.url === ev.url); return { ...m, research: { ...r, sources: has ? r.sources.map(x => (x.url === ev.url ? { ...x, cited: true } : x)) : [...r.sources, { url: ev.url, title: ev.title, cited: true }] } } }
+      if (ev.t === 'text') return { ...m, text: m.text + ev.d, research: r.phase === 'write' ? r : { ...r, phase: 'write' } }
+      return m
+    })
+    let full = '', via = 'free'
+    const ctxOut = ctx.map(c => ({ title: p(c.title), text: c.text.slice(0, 1800) }))
+    try {
+      if (status.ai) {
+        try { full = await webAskAI({ question, history, context: ctxOut, lang, lessonTitle, onEvent, signal }); via = 'ai' }
+        catch (e) { if (signal.aborted) throw e; patchMsg(id, m => ({ ...m, text: '', research: { ...m.research, phase: 'search' } })) }
+      }
+      if (!full) full = await webAskFree({ question, lang, onEvent, signal })
+      patchMsg(id, m => ({ ...m, research: { ...m.research, phase: 'done', via } }))
+      if (speakOn) say(full)
+    } catch (e) {
+      if (signal.aborted) return
+      const a = offlineAnswer(question)
+      patchMsg(id, m => ({ ...m, text: p({ ar: '- **تعذّر البحث في الويب الآن.** إليك ما في ملخصاتك:\n\n', en: '- **Web search failed right now.** Here is what your summaries say:\n\n' }) + a.text, refs: a.refs, research: { ...m.research, phase: 'done', failed: true } }))
+    } finally { setBusy(false); patchMsg(id, m => ({ ...m, pending: false })) }
+  }
 
   /* ------------ offline helpers (no AI endpoint) ------------ */
   const offlineAnswer = question => {
@@ -93,6 +134,7 @@ export default function Buddy({ data, route }) {
     }
     const ctx = search(index, question || lessonTitle || '', 5, route.lesson)
     if (lesson && !ctx.some(c => c.lesson === lesson.id)) { const own = index.chunks.find(c => c.lesson === lesson.id && c.course === course.id); if (own) ctx.unshift(own) }
+    if (m === 'explain' && !image && !quiz) { await webAnswer(question, ctx); return }
     if (!status.ai) {
       if (m === 'quiz') { const z = pickQuiz(); if (!z) return; setQuiz(z); push({ role: 'assistant', text: `**${p(z.x.q)}**\n` + z.x.o.map((o, i) => `${i + 1}) ${o}`).join('\n') + p({ ar: '\n\nاكتب رقم الإجابة.', en: '\n\nType the option number.' }), quiz: z.x.o }); return }
       const a = offlineAnswer(question); push({ role: 'assistant', text: a.text, refs: a.refs }); return
@@ -236,16 +278,16 @@ export default function Buddy({ data, route }) {
     <defs><linearGradient id="bdBeam" gradientUnits="userSpaceOnUse"><stop offset="0" className="bd-lime-stop" stopOpacity=".75" /><stop offset=".7" className="bd-lime-stop" stopOpacity=".22" /><stop offset="1" className="bd-lime-stop" stopOpacity=".1" /></linearGradient></defs>
     <polygon fill="url(#bdBeam)" /><polygon className="bd-beam-core" fill="url(#bdBeam)" />
   </svg>
-  <JellyPopover width={400} label={p({ ar: 'المساعد', en: 'Study buddy' })} side="start" gap={44} align="end" className="bd-panel" morphFrom=".bd-src"
+  <JellyPopover width={400} label="Darwish AI" side="start" gap={44} align="end" className="bd-panel" morphFrom=".bd-src"
     onOpenChange={o => { setOpen(o); flash() }}
     trigger={({ ref, toggle, props, open: o }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" className={'bd-fab' + (o ? ' open' : '') + (rest && !o && !listening && !talking ? ' rest' : '') + (tuck && !o ? ' tuck' : '')} data-side={pos?.side || 'end'} data-custom={pos ? '' : undefined} style={pos ? { '--bd-b': pos.bottom + 'px' } : undefined}
-      onPointerDown={onDown} onPointerEnter={() => setRest(false)} onPointerLeave={() => setRest(true)} onFocus={() => setRest(false)} onBlur={() => setRest(true)} onClick={e => { if (dragged.current) { dragged.current = false; e.preventDefault(); return } toggle(e) }} aria-label={p({ ar: 'اسأل المساعد', en: 'Ask the buddy' })} {...props}>
+      onPointerDown={onDown} onPointerEnter={() => setRest(false)} onPointerLeave={() => setRest(true)} onFocus={() => setRest(false)} onBlur={() => setRest(true)} onClick={e => { if (dragged.current) { dragged.current = false; e.preventDefault(); return } toggle(e) }} aria-label={p({ ar: 'اسأل Darwish AI', en: 'Ask Darwish AI' })} {...props}>
       <BuddyBot open={o} talking={talking} listening={listening} />
     </button>}>
     <div className="bd-head">
-      <span className="bd-ava"><Icon name="sparkle" size={20} accent="none" /></span>
-      <span className="bd-ttl"><b>{p({ ar: 'Buddy المساعد', en: 'Study Buddy' })}</b>
-        <small>{!status.checked ? '…' : status.ai ? p({ ar: 'متصل بالـ AI · يجيب من ملخصاتك', en: 'AI on · answers from your summaries' }) : p({ ar: 'دون AI · يبحث في ملخصاتك', en: 'Offline · searches your summaries' })}</small></span>
+      <DarwishOrb busy={busy} />
+      <span className="bd-ttl"><b className="dw-name" dir="ltr">Darwish <i>AI</i></b>
+        <small><span className={'dw-live' + (status.ai ? ' on' : '')} />{!status.checked ? '…' : status.ai ? p({ ar: 'يبحث في الويب · بقوة Claude', en: 'Searches the web · powered by Claude' }) : p({ ar: 'يبحث في الويب · مصادر مفتوحة', en: 'Searches the web · open sources' })}</small></span>
       {msgs.length > 0 && <button type="button" className="ibtn round sm" onClick={() => { abort.current?.abort(); setMsgs([]); setQuiz(null) }} aria-label="clear"><Icon name="undo" size={16} /></button>}
       {canSpeak && <button type="button" className={'ibtn round sm bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
       <CloseBtn />
@@ -253,12 +295,14 @@ export default function Buddy({ data, route }) {
     <Seg value={mode === 'check' ? 'quiz' : mode} onChange={v => { setMode(v); if (v === 'quiz') send('', 'quiz') }} ariaLabel="mode" items={[{ id: 'explain', label: p({ ar: 'اشرح لي', en: 'Explain' }) }, { id: 'quiz', label: p({ ar: 'اختبرني', en: 'Quiz me' }) }]} />
     <div ref={list} className="bd-list" aria-live="polite">
       {msgs.length === 0 && <div className="bd-empty">
-        <p>{lessonTitle ? p({ ar: 'تذاكر الآن: ', en: 'Studying: ' }) + lessonTitle : p({ ar: 'اسألني عن أي شيء في الكورسات.', en: 'Ask me anything from the courses.' })}</p>
+        <p>{lessonTitle ? p({ ar: 'تذاكر الآن: ', en: 'Studying: ' }) + lessonTitle : p({ ar: 'اسألني أي سؤال، وسأبحث لك في الويب وأعود بالإجابة.', en: 'Ask me anything. I will search the web and come back with the answer.' })}</p>
         <div className="bd-sugs">{suggestions.map(s => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}</div>
       </div>}
       {msgs.map(m => <div key={m.id} className={'bd-msg ' + m.role + (m.tone ? ' ' + m.tone : '')}>
         {m.img && <img className="bd-shot" src={m.img} alt="screenshot" />}
-        {m.pending && !m.text ? <span className="bd-typing" aria-label="typing"><i /><i /><i /></span> : <MiniMd text={m.text} />}
+        {m.research && <Research r={m.research} />}
+        {m.pending && !m.text ? (!m.research && <span className="bd-typing" aria-label="typing"><i /><i /><i /></span>) : <div className={m.pending && m.research ? 'dw-writing' : undefined}><MiniMd text={m.text} /></div>}
+        {m.research && !m.pending && m.research.sources.length > 0 && <Sources list={m.research.sources} />}
         {m.role === 'assistant' && !m.pending && canSpeak && m.text && <button type="button" className="bd-say" onClick={() => say(m.text)} aria-label={p({ ar: 'استمع إلى الرد', en: 'Listen' })}><SpeakerIcon on /></button>}
         {m.quiz && <div className="bd-opts">{m.quiz.map((o, i) => <button key={i} type="button" className="chip" onClick={() => send(String(i + 1))} dir="auto">{i + 1}) {o}</button>)}</div>}
         {m.refs?.length > 0 && !m.pending && <div className="bd-refs">{m.refs.filter(r => r.kind === 'lesson').map(r => <a key={r.course + r.lesson} className="chip sm" href={`#lesson-${r.course}-${r.lesson}`}><Icon name="lesson" size={12} />{p(r.title)}</a>)}</div>}
@@ -283,4 +327,56 @@ function CloseBtn() {
 
 function SpeakerIcon({ on }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fillOpacity=".18" />{on ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}</svg>
+}
+
+/* ------------ Darwish AI pieces ------------ */
+function DarwishOrb({ busy }) {
+  return <span className={'dw-orb' + (busy ? ' busy' : '')} aria-hidden="true">
+    <span className="dw-orb-ring" /><span className="dw-orb-core" />
+    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.5c.6 4.7 2.8 6.9 7.5 7.5-4.7.6-6.9 2.8-7.5 7.5-.6-4.7-2.8-6.9-7.5-7.5 4.7-.6 6.9-2.8 7.5-7.5z" fill="currentColor" /><circle cx="18.5" cy="18" r="1.6" fill="currentColor" opacity=".7" /></svg>
+  </span>
+}
+
+function Favicon({ url }) {
+  const [bad, setBad] = useState(false)
+  const h = host(url)
+  return bad ? <i className="dw-fav dw-fav-x">{h.slice(0, 1).toUpperCase()}</i>
+    : <img className="dw-fav" src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64`} alt="" loading="lazy" onError={() => setBad(true)} />
+}
+
+/** The live "what I'm doing" strip: thinking → each web search → reading sources → collapses once the answer is written. */
+function Research({ r }) {
+  const { p } = useT()
+  const live = r.phase !== 'done' && r.phase !== 'write'
+  if (!live) {
+    const n = r.steps.length || 1, k = r.sources.length
+    const times = n === 1 ? 'بحثتُ في الويب' : n === 2 ? 'بحثتُ في الويب مرتين' : `بحثتُ في الويب ${n} مرات`
+    const read = k === 0 ? '' : k === 1 ? ' · قرأتُ مصدرًا واحدًا' : k === 2 ? ' · قرأتُ مصدرين' : ` · قرأتُ ${k} ${k <= 10 ? 'مصادر' : 'مصدرًا'}`
+    return <div className="dw-sum"><Icon name="search" size={13} />{p({ ar: times + read, en: `Searched the web${n > 1 ? ` ${n}×` : ''} · read ${k} source${k === 1 ? '' : 's'}` })}</div>
+  }
+  return <div className="dw-research" aria-live="polite">
+    {r.phase === 'think' && <div className="dw-step now"><span className="dw-spin" /><span className="dw-shimmer">{p({ ar: 'أفكّر في سؤالك…', en: 'Thinking about your question…' })}</span></div>}
+    {r.steps.map((q, i) => {
+      const now = i === r.steps.length - 1 && r.phase === 'search'
+      return <div key={i} className={'dw-step' + (now ? ' now' : ' did')}>
+        {now ? <span className="dw-spin" /> : <span className="dw-tick">✓</span>}
+        <span className={now ? 'dw-shimmer' : ''}>{p({ ar: 'أبحث في الويب: ', en: 'Searching: ' })}<b dir="auto">{q || '…'}</b></span>
+      </div>
+    })}
+    {r.sources.length > 0 && <div className="dw-step now"><span className="dw-spin" />
+      <span className="dw-shimmer">{p({ ar: `أقرأ ${r.sources.length} مصادر…`, en: `Reading ${r.sources.length} sources…` })}</span>
+      <span className="dw-favs">{r.sources.slice(0, 6).map((s, i) => <span key={s.url} style={{ '--i': i }}><Favicon url={s.url} /></span>)}</span>
+    </div>}
+  </div>
+}
+
+function Sources({ list }) {
+  const { p } = useT()
+  const shown = [...list].sort((a, b) => (b.cited ? 1 : 0) - (a.cited ? 1 : 0)).slice(0, 5)
+  return <div className="dw-sources">
+    <span className="dw-src-h">{p({ ar: 'المصادر', en: 'Sources' })}</span>
+    <div className="dw-src-row">{shown.map((s, i) => <a key={s.url} className="dw-src" href={s.url} target="_blank" rel="noopener noreferrer" style={{ '--i': i }} title={s.title}>
+      <span className="dw-src-n">{i + 1}</span><Favicon url={s.url} /><span className="dw-src-t"><b dir="auto">{s.title || host(s.url)}</b><small dir="ltr">{host(s.url)}</small></span>
+    </a>)}</div>
+  </div>
 }
