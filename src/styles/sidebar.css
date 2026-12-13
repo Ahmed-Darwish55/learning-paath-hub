@@ -22,3 +22,8 @@
 
 /* 13 Dec: week rows open their courses page (no tree under them); «مقرراتي» is one row in the same look */
 .snode.mine-node { color: var(--lime); border-color: var(--lime); }
+
+/* Course dots keep their own colour, as in the original sidebar Ahmed chose (13 Dec): each course is recognisable at a glance */
+:root { --dot-blue: #6aa6ff; --dot-violet: #9b7cff; }
+.sb-steps .ldot.sky, .sb-list .ldot.sky { background: var(--dot-blue); }
+.sb-steps .ldot.violet, .sb-list .ldot.violet { background: var(--dot-violet); }

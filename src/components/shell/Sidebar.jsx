@@ -16,6 +16,7 @@ import { JellyCollapse } from '../lesson/Journey.jsx'
 /** "2.2" for a lesson object inside its course. */
 const numOf = (c, l) => { const si = (c.sections || []).findIndex(s => s.lessons.includes(l)); return si < 0 ? '' : lessonNo(si, c.sections[si].lessons.indexOf(l)) }
 
+const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold' }
 export const STEP_ICON = ['server', 'database', 'map', 'globe', 'dashboard', 'tablet', 'trophy']
 
 /** Step state: done | current | todo | locked (start date in the future, or final step before its date). */
@@ -50,12 +51,6 @@ export function arWord(n, k) {
 export const countWord = (n, lang, k) => lang === 'ar' ? arWord(n, k) : `${n} ${FORMS[k].en[n === 1 ? 0 : 1]}`
 const lessonsText = (cst, lang) => lang === 'ar' ? `${cst.done} من ${arWord(cst.total, 'lesson').replace(/^درس واحد$/, '1 درس').replace(/^درسان$/, '2 درس')}` : `${cst.done} of ${cst.total} lessons`
 export const fmtDay = (d, lang) => new Date(d + 'T00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' })
-function GroupHead({ title, count, open, onToggle }) {
-  return <button type="button" className="sgroup-h" onClick={onToggle} aria-expanded={open}>
-    <span className="sgroup-t">{title}</span><span className="sgroup-n num">{count}</span>
-    <Icon name="chevron" size={12} className={'schev' + (open ? ' open' : '')} />
-  </button>
-}
 /** Stagger children in: blur → sharp, like the reference panel. */
 function useStagger(ref, deps) {
   useLayoutEffect(() => {
@@ -75,8 +70,8 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const { hub, courses } = data, st = store.state
   const all = overall(data, st)
   const cur = currentStep(hub.path, st, courses)
+  const [open, setOpen] = useState(() => ({ [cur.id]: true }))
   const [q, setQ] = useState('')
-  const [groups, setGroups] = useState({ path: true, mine: true })
   const rail = mode === 'rail'
   const theme = document.documentElement.dataset.theme || 'light'
   const curRef = useRef()
@@ -91,6 +86,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
     if (r.top < b.top + 80 || r.bottom > b.bottom - 80) sb.scrollTo({ top: sb.scrollTop + (r.top - b.top) - b.height / 2 + r.height / 2, behavior: 'smooth' })
   }, [route.lesson, route.course, level])
   const stepOfCourse = inCourse ? hub.path.steps.find(s => s.courses?.includes(route.course)) : null
+  useEffect(() => { if (stepOfCourse && !open[stepOfCourse.id]) setOpen(o => ({ ...o, [stepOfCourse.id]: true })) }, [route.course])
 
   // panel slide between levels
   const panelRef = useRef(), prevLevel = useRef(level)
@@ -138,6 +134,15 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const nextLesson = pc ? (pc.sections || []).flatMap(sec => sec.lessons.map(l => ({ sec, l }))).find(({ l }) => !isDone(st, pc.id, l.id)) : null
 
   const mineCourses = useMemo(() => hub.courses.filter(c => c.generated).map(c => courses[c.id]).filter(Boolean), [hub.courses, courses])
+  // one leaf row for every course, in the path tree and in «مقرراتي»
+  const Leaf = ({ c }) => {
+    const cst = courseStats(c, st), on = route.course === c.id, rd = c.status === 'ready'
+    return <a href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined}>
+      {rd && cst.total > 0 && cst.ratio >= 1 ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[c.id] || 'lime')} />}
+      <span className="slabel"><span className="st">{p(c.title)}</span>{!rd ? <span className="sd">{c.status === 'session' ? t('session') : t('soon')}</span> : c.loading && !cst.total ? <span className="sd">{p({ ar: 'جارٍ التحميل…', en: 'Loading…' })}</span> : null}</span>
+      {rd && cst.total > 0 ? <span className="sd num">{cst.done}/{cst.total}</span> : <span />}
+    </a>
+  }
   const journeyRef = useRef(), courseRef = useRef(), hitsRef = useRef()
   useStagger(journeyRef, [level, q === ''])
   useStagger(courseRef, [level, panelCourse])
@@ -185,35 +190,39 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
         {nextLesson ? <LiquidButton color="lime" icon="play" label={t('sb.continue')} href={`#lesson-${pc.id}-${nextLesson.l.id}`} className="sb-cta-lq" onAction={onNav} />
           : <span className="sb-cta done"><Icon name="check" size={16} accent="none" /><span>{t('sb.allDone')}</span></span>}
       </> : <>
-        {!rail && <GroupHead title={t('sb.journey')} count={hub.path.steps.length} open={groups.path} onToggle={() => setGroups(g => ({ ...g, path: !g.path }))} />}
-        <JellyCollapse open={rail || groups.path}><nav ref={journeyRef} className="sb-steps" aria-label={t('sb.journey')}>
+        {mineCourses.length > 0 && <>
+          {!rail && <span className="sb-sec">{p({ ar: 'مقرراتي من Udemy', en: 'My Udemy courses' })}</span>}
+          <div className="sb-mine">{mineCourses.map(c => {
+            const cst = courseStats(c, st), on = route.course === c.id
+            return <a key={c.id} href={'#course-' + c.id} className={'srow mine' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined} data-tip={rail ? p(c.title) : undefined}>
+              <span className="sico mine-ic">{c.image ? <img src={c.image} alt="" referrerPolicy="no-referrer" /> : <Icon name="sparkle" size={16} />}</span>
+              {!rail && <span className="slabel"><span className="st" dir="auto">{p(c.title)}</span><span className="sd num">{c.loading && !cst.total ? p({ ar: 'جارٍ التحميل…', en: 'Loading…' }) : `${cst.done}/${cst.total} ${p({ ar: 'درس مكتمل', en: 'lessons done' })}`}</span></span>}
+              {!rail && <Icon name="chevron" size={14} className="schev" />}
+            </a>
+          })}</div>
+        </>}
+        {!rail && <span className="sb-sec">{t('sb.journey')}</span>}
+        <nav ref={journeyRef} className="sb-steps" aria-label={t('sb.journey')}>
           {hub.path.steps.map(s => {
             const state = stepState(s, cur, st, courses)
+            const isOpen = !rail && !!open[s.id]
             const cs = (s.courses || []).map(id => courses[id]).filter(Boolean)
             const hasKids = cs.length > 0 || !!s.task
             const label = s.label ? p(s.label) : `${t('sb.week')} ${s.n}`
-            const when = state === 'locked' ? ` · ${t('sb.starts')} ${fmtDay(s.start, lang)}` : state === 'done' ? ` · ${t('sb.finished')}` : ''
-            const on = route.view === 'courses' && route.week === s.n || (inCourse && stepOfCourse?.id === s.id) || (route.view === 'task' && route.task === s.task)
-            return <div key={s.id} className={'sstep ' + state + (on ? ' open' : '')}>
-              <a href={'#week-' + s.n} className={'srow step' + (state === 'current' ? ' cur' : '') + (on ? ' on' : '')} onClick={e => { e.currentTarget.blur(); onNav?.(e) }} aria-current={on ? 'page' : undefined} data-tip={rail ? `${label}: ${p(s.title)}` : undefined}>
+            return <div key={s.id} className={'sstep ' + state + (isOpen && hasKids ? ' open' : '')}>
+              <button type="button" className={'srow step' + (state === 'current' ? ' cur' : '')} onClick={e => { e.currentTarget.blur(); if (rail) location.hash = '#path'; else if (hasKids) setOpen(o => ({ ...o, [s.id]: !o[s.id] })) }} aria-expanded={rail || !hasKids ? undefined : isOpen} data-tip={rail ? `${label}: ${p(s.title)}` : undefined}>
                 <StepNode state={state} n={s.n} size={rail ? 30 : 26} />
-                {!rail && <span className="slabel"><span className="st">{p(s.title)}</span><span className="sd">{label}{when}</span></span>}
+                {!rail && <span className="slabel"><span className="st">{p(s.title)}</span></span>}
                 {!rail && (state === 'current' ? <i className="pip lime" /> : cs.length > 1 ? <span className="sbadge">{cs.length}</span> : <span />)}
-                {!rail && hasKids && <Icon name="chevron" size={14} className="schev go" />}
-              </a>
+                {!rail && hasKids && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
+              </button>
+              {hasKids && !rail && <JellyCollapse open={isOpen}><div className="stree">
+                {cs.map(c => <Leaf key={c.id} c={c} />)}
+                {s.task && <a href={'#task-' + s.task} className={'srow leaf' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><i className="ldot amber" /><span className="slabel"><span className="st">{t('nav.task')}</span><span className="sd">{t('sb.taskSub')}</span></span><span /></a>}
+              </div></JellyCollapse>}
             </div>
           })}
-        </nav></JellyCollapse>
-        {mineCourses.length > 0 && <>
-          {!rail && <GroupHead title={t('sb.mine')} count={mineCourses.length} open={groups.mine} onToggle={() => setGroups(g => ({ ...g, mine: !g.mine }))} />}
-          <JellyCollapse open={rail || groups.mine}><nav className="sb-steps sb-mine-steps">{(() => { const on = (route.view === 'courses' && route.tab === 'mine') || !!courses[route.course]?.generated
-            return <div className={'sstep todo' + (on ? ' open' : '')}><a href="#courses-mine" className={'srow step' + (on ? ' on' : '')} onClick={onNav} aria-current={on ? 'page' : undefined} data-tip={rail ? t('sb.mine') : undefined}>
-              <span className="snode mine-node" style={{ width: rail ? 30 : 26, height: rail ? 30 : 26 }} aria-hidden><Icon name="sparkle" size={14} /></span>
-              {!rail && <span className="slabel"><span className="st">{p({ ar: 'المقررات المستوردة', en: 'Imported courses' })}</span><span className="sd">{countWord(mineCourses.length, lang, 'course')} · Udemy</span></span>}
-              {!rail && <span className="sbadge">{mineCourses.length}</span>}
-              {!rail && <Icon name="chevron" size={14} className="schev go" />}
-            </a></div> })()}</nav></JellyCollapse>
-        </>}
+        </nav>
       </>}
     </div>
 
