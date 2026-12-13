@@ -5,7 +5,7 @@ import { reduce } from '../../lib/motion.js'
 import { Icon } from '../../icons/index.jsx'
 import { Ring, Bar } from '../ui.jsx'
 import { lessonsOf } from '../../lib/data.js'
-import { isDone, doneKey, courseStats } from '../../lib/progress.js'
+import { courseStats } from '../../lib/progress.js'
 import ProfileMenu from './ProfileMenu.jsx'
 import { useTrail, goBack, routeInfo } from '../../lib/trail.js'
 import { stepOf } from '../lesson/Wayfinding.jsx'
@@ -27,11 +27,9 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
     if (route.view === 'lesson') {
       const all = lessonsOf(c), i = all.findIndex(l => l.id === route.lesson), l = all[i]
       if (l) {
-        crumbs.push({ label: p({ ar: `القسم ${l.si + 1}`, en: `Section ${l.si + 1}` }), href: `#course-${c.id}~${l.section.id}`, icon: 'folder', title: p(l.section.title) }, { label: p({ ar: `درس ${l.si + 1}.${l.li + 1}`, en: `Lesson ${l.si + 1}.${l.li + 1}` }), icon: 'lesson', title: p({ ar: l.ar, en: l.title }) })
-        const done = isDone(store.state, c.id, l.id)
-        slot = <>
-          <button type="button" className={'island-act' + (done ? ' ok' : '')} onClick={() => store.toggleDone(doneKey(c.id, l.id))} title={done ? t('done') : t('markDone')}><Icon name={done ? 'check-circle' : 'check'} size={16} /><span>{done ? t('done') : t('markDone')}</span></button>
-        </>
+        // the lesson itself is named by the counter right under the bar (prev / N of M / next) and finished from its own
+        // header, so the bar stops at the section: no second lesson chip and no second "finish" button.
+        crumbs.push({ label: p({ ar: `القسم ${l.si + 1}`, en: `Section ${l.si + 1}` }), href: `#course-${c.id}~${l.section.id}`, icon: 'folder', title: p(l.section.title), linkLast: true })
       }
     }
     if (route.view === 'quiz') { const si = c.sections.findIndex(s => s.id === route.section), sec = c.sections[si]; if (sec) crumbs.push({ label: p({ ar: `القسم ${si + 1}`, en: `Section ${si + 1}` }), href: `#course-${c.id}~${sec.id}`, icon: 'folder', title: p(sec.title) }, { label: t('quiz'), icon: 'quiz' }); const q = store.state.quiz[c.id + '-' + route.section]; if (q) slot = <span className="chip gold num">{t('best')} {q.best}/{q.total}</span> }
@@ -74,7 +72,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
       <nav className="crumbs">{crumbs.map((x, i) => {
         const last = i === crumbs.length - 1
         const inner = <>{x.icon && <Icon name={x.icon} size={15} />}<span className="ct">{x.label}</span></>
-        return <span key={i} className={'crumb' + (last ? ' last' : '') + (x.grow ? ' grow' : '')}>{i > 0 && <Icon name="chevron" size={12} className="sep" />}{x.href && !last ? <a href={x.href} title={x.title}>{inner}</a> : <span className="cur" title={x.title} aria-current="page">{inner}</span>}</span>
+        return <span key={i} className={'crumb' + (last ? ' last' : '') + (x.grow ? ' grow' : '')}>{i > 0 && <Icon name="chevron" size={12} className="sep" />}{x.href && (!last || x.linkLast) ? <a href={x.href} title={x.title}>{inner}</a> : <span className="cur" title={x.title} aria-current="page">{inner}</span>}</span>
       })}</nav>
       {slot && <><i className="island-div" aria-hidden /><div className="tb-slot">{slot}</div></>}
     </div>

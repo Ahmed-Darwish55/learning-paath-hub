@@ -14,7 +14,7 @@ import IdleNotice from '../components/IdleNotice.jsx'
 import { checkEmail, inboxesFor } from '../lib/email.js'
 import { reduce } from '../lib/motion.js'
 import { sfx } from '../lib/sfx.js'
-import { MODE, useAccount, signIn, resetPassword, setNewPassword, endRecovery, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo, knownDevice } from '../lib/cloud.js'
+import { MODE, useAccount, signIn, resetPassword, setNewPassword, endRecovery, signOut, magicLink, resendConfirm, updateProfile, pull, resetDemo } from '../lib/cloud.js'
 import { IDLE_FLAG, IDLE_CHOICES } from '../components/IdleGuard.jsx'
 import { overall } from '../lib/progress.js'
 
@@ -32,7 +32,8 @@ export function SyncBadge() {
 export default function Account({ data, store, gate = false, onBusy }) {
   const { p } = useT()
   const a = useAccount()
-  const [tab, setTab] = useState(() => (gate && !knownDevice() ? 'up' : 'in'))
+  // the hub is for a known team: the lock always opens on "sign in"; "new account" is one tap away
+  const [tab, setTab] = useState('in')
   const [idleOut] = useState(() => { try { const v = sessionStorage.getItem(IDLE_FLAG); sessionStorage.removeItem(IDLE_FLAG); if (!v) return null; try { return JSON.parse(v) || {} } catch { return {} } } catch { return null } })
   const [f, setF] = useState({ email: '', password: '', name: '', role: 'learner', team: 'gis-delivery' })
   const [busy, setBusy] = useState(false)

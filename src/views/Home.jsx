@@ -22,7 +22,7 @@ function NextSession({ data, store }) {
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
   const nx = plan && slotsOf(plan).length ? nextSession(plan, data.hub.path.deadline) : null
   const due = dueList(flatAll(data, store.state)).length
-  if (!nx) return <a className="card link home-next" href="#plan"><span className="pl-way-ic"><Icon name="calendar" size={26} /></span><span className="t"><b>{p({ ar: 'أنشئ جدول مذاكرتك', en: 'Set up your study plan' })}</b><small className="muted">{p({ ar: 'اختر ساعاتك وأيامك، ودع الهاتف يذكّرك.', en: 'Pick your hours and days, and let your phone remind you.' })}</small></span><Icon name="chevron" size={18} className="ic-flip" /></a>
+  if (!nx) return <a className="card link home-next home-next-empty" href="#plan"><span className="pl-way-ic"><Icon name="calendar" size={26} /></span><span className="t"><b>{p({ ar: 'أنشئ جدول مذاكرتك', en: 'Set up your study plan' })}</b><small className="muted">{p({ ar: 'اختر ساعاتك وأيامك، ودع الهاتف يذكّرك.', en: 'Pick your hours and days, and let your phone remind you.' })}</small></span><Icon name="chevron" size={18} className="ic-flip" /></a>
   const ms = Math.max(0, nx.start.getTime() - now), running = nx.start.getTime() <= now
   const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60
   return <section className="card home-next">

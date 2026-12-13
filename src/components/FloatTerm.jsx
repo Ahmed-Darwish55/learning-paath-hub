@@ -5,7 +5,7 @@
    - Same simulated Ubuntu as the Lab (src/lib/lab.js): stateful, real errors, Tab completion, history.
    - Every command is explained under the output (what it does, and why Linux refused it + how to fix it).
    - The machine is saved on this device, so files you make stay there between lessons. */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { reduce } from '../lib/motion.js'
@@ -15,7 +15,7 @@ import { ft, loadMachine, saveMachine, newMachine } from '../lib/floatTerm.js'
 import { explain, courseCmds, lessonChips } from '../lib/cmdExplain.js'
 import { sfx } from '../lib/sfx.js'
 import { genie } from '../lib/genie.js'
-import RealTerm, { onCommand, typeText, focusTerm, refit } from './RealTerm.jsx'
+import { RealTerm, onCommand, typeText, focusTerm, refit } from './realTermLazy.js'
 import { linuxAvailable, resetLinux, holdLinux } from '../lib/realLinux.js'
 
 const MODE_KEY = 'learningHub.ftMode'
@@ -180,6 +180,11 @@ function FloatTermInner({ course, lessonId }) {
     const on = e => { const c = String(e.detail || '').trim(); if (!c) return; if (phase === 'open') { runLine(c); focusIn() } else { pending.current = c; doOpen() } }
     addEventListener('ft:run', on); return () => removeEventListener('ft:run', on)
   })
+  // phones: the penguin is not parked over the page any more; the Tools tab opens the terminal ("hub:term")
+  useEffect(() => {
+    const on = () => { if (phase !== 'open') doOpen(); else focusIn() }
+    addEventListener('hub:term', on); return () => removeEventListener('hub:term', on)
+  })
   useEffect(() => { const k = e => { if (e.key === 'Escape' && phase === 'open' && win.current?.contains(document.activeElement)) doClose() }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) })
   const onKey = e => {
     if (e.key === 'Enter') { e.preventDefault(); const v = cmd; setCmd(''); setHIdx(-1); exec(v); return }
@@ -231,7 +236,7 @@ function FloatTermInner({ course, lessonId }) {
         <span className="ft-chips-t">{p({ ar: 'أوامر الدرس', en: 'Lesson commands' })}</span>
         <div className="ft-chips-row" dir="ltr">{chips.map(c => <button key={c.c} type="button" className="ft-chip" title={p({ ar: c.ar, en: c.en }) || ''} onClick={() => { if (real) typeText(c.c); else { setCmd(c.c); input.current?.focus({ preventScroll: true }) } }}>{c.c}</button>)}</div>
       </div>}
-      {real ? <RealTerm /> : <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
+      {real ? <Suspense fallback={<div className="ft-body" dir="ltr" />}><RealTerm /></Suspense> : <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
         {lines.slice(-150).map((l, i) => l.k === 'in'
           ? <div key={i} className="ft-ln in"><span className="ps">{l.p}</span> <span>{l.text}</span></div>
           : <div key={i} className={'ft-ln ' + l.k}>{l.text || ' '}</div>)}

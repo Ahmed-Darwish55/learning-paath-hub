@@ -47,14 +47,15 @@ export function strength(pw) {
   if (COMMON.test(pw) || /^(.)\1+$/.test(pw)) return { lvl: 1, key: 'common' }
   if (pw.length >= 15) return { lvl: 3, key: 'strong' }
   if (pw.length >= 10 && /[a-z؀-ۿ]/i.test(pw) && (/\d/.test(pw) || /\s|[^\w]/.test(pw))) return { lvl: 2, key: 'ok' }
-  return { lvl: 1, key: 'short', need: Math.max(1, Math.ceil((15 - pw.length) / 5)) }
+  return { lvl: 1, key: 'short', need: Math.max(1, 10 - pw.length) }
 }
 
+const pwShortAr = n => 'ضعيفة. 10 أحرف على الأقل، وفيها رقم أو رمز.'
 const HINTS = {
-  empty: { ar: '15 حرفًا أو أكثر. عدة كلمات متتالية تعمل جيدًا.', en: '15+ characters. A few words work well.' },
-  short: { ar: n => `ضعيفة. أضف ${n === 1 ? 'كلمة' : n + ' كلمات'} أخرى.`, en: n => `Weak. Add ${n} more word${n > 1 ? 's' : ''}.` },
+  empty: { ar: '10 أحرف على الأقل، وفيها رقم أو رمز.', en: 'At least 10 characters, with a number or a symbol.' },
+  short: { ar: n => pwShortAr(n), en: n => `Too short or missing a number/symbol.` },
   common: { ar: 'نمط شائع. الطول أهم من الرموز.', en: 'Common pattern. Length beats symbols.' },
-  ok: { ar: 'جيدة. كلمة أخرى وتصبح قوية.', en: 'Good. One more word for strong.' },
+  ok: { ar: 'جيدة، ويمكنك المتابعة.', en: 'Good, you can go on.' },
   strong: { ar: 'قوية. الطول هو الأهم.', en: 'Strong. Length beats clever.' },
 }
 
