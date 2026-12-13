@@ -300,7 +300,7 @@ export default function PlannerView({ data, store }) {
             {sup.ios && !sup.standalone && <li><b>iPhone:</b> {p({ ar: 'يجب إضافة الـ Hub إلى الشاشة الرئيسية أولًا', en: 'Add the hub to the Home Screen first' })}</li>}
           </ul>
           <div className="row"><LiquidToggle on={!!plan.notify && perm === 'granted'} labelOff={p({ ar: 'مقفولة', en: 'Off' })} labelOn={p({ ar: 'مفعّلة', en: 'On' })} iconOff="lock" iconOn="check" onChange={enableNotif} />
-            <button type="button" className="btn sm ghost" disabled={perm !== 'granted'} onClick={e => { droplets(e.currentTarget, '#8b7dff'); notify(p({ ar: 'تجربة تذكير', en: 'Test reminder' }), p({ ar: 'التذكيرات تعمل الآن.', en: 'Reminders work.' }), { tag: 'test' }) }}><Icon name="play" size={15} />{p({ ar: 'جرّب', en: 'Test' })}</button></div>
+            <button type="button" className="btn sm ghost" disabled={perm !== 'granted'} onClick={e => { droplets(e.currentTarget, '#3fae86'); notify(p({ ar: 'تجربة تذكير', en: 'Test reminder' }), p({ ar: 'التذكيرات تعمل الآن.', en: 'Reminders work.' }), { tag: 'test' }) }}><Icon name="play" size={15} />{p({ ar: 'جرّب', en: 'Test' })}</button></div>
         </article>
         <article className="pl-way">
           <div className="pl-way-ic a"><Icon name="laptop" size={28} /></div>

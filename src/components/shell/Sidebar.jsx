@@ -145,7 +145,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const Leaf = ({ c }) => {
     const cst = courseStats(c, st), on = route.course === c.id, rd = c.status === 'ready'
     return <a href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined}>
-      {rd && cst.total > 0 && cst.ratio >= 1 ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[c.id] || 'lime')} />}
+      {rd && cst.total > 0 && cst.ratio >= 1 ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (rd ? 'lime' : c.status === 'session' ? 'live' : 'soon')} />}
       <span className="slabel"><span className="st">{p(c.title)}</span>{!rd ? <span className="sd">{c.status === 'session' ? t('session') : t('soon')}</span> : c.loading && !cst.total ? <span className="sd">{p({ ar: 'جارٍ التحميل…', en: 'Loading…' })}</span> : null}</span>
       {rd && cst.total > 0 ? <span className="sd num">{cst.done}/{cst.total}</span> : <span />}
     </a>
@@ -183,14 +183,14 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
         <span className="sb-sec">{hits.length} · {t('sb.search')}</span>
         <div ref={hitsRef} className="sb-list">
           {hits.length === 0 && <span className="sb-empty">{t('sb.noResults')}</span>}
-          {hits.map(({ c, l }) => { const n = numOf(c, l); return <Row key={c.id + l.id} href={`#lesson-${c.id}-${l.id}`} cls="lesson" icon={<i className={'ldot ' + (isDone(st, c.id, l.id) ? 'done' : COURSE_DOT[c.id] || 'lime')} />} label={<><span className="lno num">{n}</span>{p({ ar: l.ar, en: l.title })}</>} tip={`${n} ${p({ ar: l.ar, en: l.title })}`} sub={p(c.title)} on={route.lesson === l.id} /> })}
+          {hits.map(({ c, l }) => { const n = numOf(c, l); return <Row key={c.id + l.id} href={`#lesson-${c.id}-${l.id}`} cls="lesson" icon={<i className={'ldot ' + (isDone(st, c.id, l.id) ? 'done' : 'lime')} />} label={<><span className="lno num">{n}</span>{p({ ar: l.ar, en: l.title })}</>} tip={`${n} ${p({ ar: l.ar, en: l.title })}`} sub={p(c.title)} on={route.lesson === l.id} /> })}
         </div>
       </> : level === 'course' && pc && !rail ? <>
         <button type="button" className="sb-back" onClick={() => setLevel('journey')}><span className="sb-back-ic"><Icon name="chevron" size={14} className="back" /></span><span className="slabel"><span className="st" dir="auto">{p(pc.title)}</span><span className="sd">{lessonsText(pcStats, lang)}</span></span></button>
         <div ref={courseRef} className="sb-list">
           {(pc.sections || []).map((sec, si) => <div key={sec.id} className="ssec">
             <span className="sb-sec"><span className="num">{p({ ar: 'القسم', en: 'Section' })} {si + 1}</span> · {p(sec.title)}</span>
-            {sec.lessons.map((l, li) => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[pc.id] || 'lime') + (lc ? ' cur' : '')} />} label={<><span className="lno num">{lessonNo(si, li)}</span><span className="ltx" dir="auto">{p({ ar: l.ar, en: l.title })}</span></>} tip={`${lessonNo(si, li)} ${p({ ar: l.ar, en: l.title })}`} on={lc} end={<Dur min={l.min} className="sd" />} /> })}
+            {sec.lessons.map((l, li) => { const d = isDone(st, pc.id, l.id), lc = route.lesson === l.id; return <Row key={l.id} refEl={lc ? curRef : undefined} href={`#lesson-${pc.id}-${l.id}`} cls={'lesson' + (d ? ' done' : '')} icon={d ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + ('lime') + (lc ? ' cur' : '')} />} label={<><span className="lno num">{lessonNo(si, li)}</span><span className="ltx" dir="auto">{p({ ar: l.ar, en: l.title })}</span></>} tip={`${lessonNo(si, li)} ${p({ ar: l.ar, en: l.title })}`} on={lc} end={<Dur min={l.min} className="sd" />} /> })}
             {sec.quiz?.length > 0 && <Row href={`#quiz-${pc.id}-${sec.id}`} cls="lesson quiz" icon={<i className="ldot q"><Icon name="quiz" size={10} accent="none" /></i>} label={t('sb.quiz') + ' · ' + countWord(sec.quiz.length, lang, 'question')} on={route.view === 'quiz' && route.section === sec.id} />}
           </div>)}
         </div>
@@ -215,7 +215,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
               </button>
               {hasKids && !rail && <JellyCollapse open={isOpen}><div className="stree">
                 {cs.map(c => <Leaf key={c.id} c={c} />)}
-                {s.task && <a href={'#task-' + s.task} className={'srow leaf' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><i className="ldot amber" /><span className="slabel"><span className="st">{t('nav.task')}</span><span className="sd">{t('sb.taskSub')}</span></span><span /></a>}
+                {s.task && <a href={'#task-' + s.task} className={'srow leaf' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><i className="ldot task" /><span className="slabel"><span className="st">{t('nav.task')}</span><span className="sd">{t('sb.taskSub')}</span></span><span /></a>}
               </div></JellyCollapse>}
             </div>
           })}

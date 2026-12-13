@@ -3,6 +3,7 @@ import { Reveal, Dur } from '../components/ui.jsx'
 import { courseStats } from '../lib/progress.js'
 import CourseCard from '../components/CourseCard.jsx'
 import { Icon } from '../icons/index.jsx'
+import LibraryCare from '../components/LibraryCare.jsx'
 
 export default function Courses({ data, store }) {
   const { t, p } = useT()
@@ -17,6 +18,7 @@ export default function Courses({ data, store }) {
   const minutes = c => (c.sections || []).reduce((a, s) => a + s.lessons.reduce((b, l) => b + (l.min || 0), 0), 0)
   return <div className="view">
     <h1 className="h1">{t('nav.courses')}</h1>
+    <LibraryCare store={store} />
     {/* grouped: my imported courses first, then one label per path step */}
     {groups.map(g => <section key={g.key} className="cc-group">
       <div className="sec-label"><i className="dot" />{g.step ? <>{p({ ar: 'الخطوة', en: 'Step' })} <span className="num">{g.step.n}</span> · {p(g.step.title)}</> : g.label || t('nav.courses')}</div>

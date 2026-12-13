@@ -18,7 +18,7 @@ export async function copyText(text) {
 }
 
 const rtl = () => typeof document !== 'undefined' && document.dir === 'rtl'
-const COLORS = { ok: '#22c37a', lime: '#c6f24d', danger: '#ff4d6d', info: '#4da3ff', violet: '#8b7dff', amber: '#f1a33a', gold: '#e3c64a', rose: '#ff3d8a' }
+const COLORS = { ok: '#22c37a', lime: '#c6f24d', danger: '#ff4d6d', info: '#5ccf9b', violet: '#3fae86', amber: '#f1a33a', gold: '#e3c64a', rose: '#ff3d8a' }
 
 /** Shed 2–4 droplets from the top-end corner of `el`. */
 export function droplets(el, color = COLORS.ok, n = 3) {

@@ -92,7 +92,7 @@ export default function NotebookView({ data, store, route }) {
         <div className="nb-kpis">
           <div className="nb-kpi"><b><Count to={s.total} /></b><span>{p({ ar: 'كل الملاحظات', en: 'All entries' })}</span></div>
           <div className="nb-kpi" style={{ '--kc': '#e3c64a' }}><b><Count to={s.key} /></b><span>{p({ ar: 'نقاط مهمة', en: 'Key points' })}</span></div>
-          <div className="nb-kpi" style={{ '--kc': '#8b7dff' }}><b><Count to={s.openQ} /></b><span>{p({ ar: 'أسئلة مفتوحة', en: 'Open questions' })}</span></div>
+          <div className="nb-kpi" style={{ '--kc': '#3fae86' }}><b><Count to={s.openQ} /></b><span>{p({ ar: 'أسئلة مفتوحة', en: 'Open questions' })}</span></div>
           <div className="nb-kpi" style={{ '--kc': '#22c37a' }}><b><Count to={s.openTodo} /></b><span>{p({ ar: 'مهام مفتوحة', en: 'Open to-dos' })}</span></div>
           <div className="nb-kpi" style={{ '--kc': '#ff4d6d' }}><b><Count to={due.length} /></b><span>{p({ ar: 'مراجعة اليوم', en: 'Due for review' })}</span></div>
         </div>

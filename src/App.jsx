@@ -1,3 +1,4 @@
+import NotFound from './views/NotFound.jsx'
 import gsap from 'gsap'
 import { reduce } from './lib/motion.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -139,7 +140,8 @@ export default function App() {
       <main className="gate"><Account gate data={full} store={store} route={route} onBusy={setUnlocking} /></main>
     </LangCtx.Provider>
   )
-  const View = VIEWS[route.view] || Home
+  // unknown page → a clear 'not found' (in-page anchors such as #stop-… or #main keep the old behaviour)
+  const View = VIEWS[route.view] || (/^(stop-|main$|next-up$)/.test(route.view) ? Home : NotFound)
   return (
     <LangCtx.Provider value={ctx}>
       <AppShell data={full} store={store} route={route}>

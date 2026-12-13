@@ -42,14 +42,42 @@ export async function tr(text) {
   return out
 }
 
-/** Translate the Arabic side of a lesson that still holds English (drafts). Mutates a copy and returns it. */
-export async function trLesson(l) {
+/** True when an "Arabic" field still holds no Arabic (an English draft, or missing). */
+export const needsAr = v => typeof v === 'string' && v.trim() !== '' && !/[؀-ۿ]/.test(v)
+const arOf = (o, fb) => (o && typeof o === 'object' ? (o.ar ?? o.en ?? fb) : fb)
+
+/** Translate every Arabic field of a lesson that still holds English. `t` = one-line translator.
+ *  Covers title, learn, summary, points, commands' meanings, stops (title, body, tip, warning, check) and the quiz. */
+export async function trLesson(l, t = tr) {
+  const T = async v => (needsAr(v) ? t(v) : v)
   const x = structuredClone(l)
-  const arr = async a => Promise.all((a || []).map(async v => (typeof v === 'string' ? tr(v) : { ...v, lead: v.lead ? await tr(v.lead) : v.lead, items: v.items ? await Promise.all(v.items.map(async it => ({ t: it.t, d: await tr(it.d) }))) : v.items })))
-  x.ar = await tr(x.ar || x.title)
-  if (x.learn) x.learn = { ...x.learn, ar: await arr(x.learn.ar) }
-  if (x.summary) x.summary = { ...x.summary, ar: await arr(x.summary.ar) }
-  if (x.chapters) x.chapters = await Promise.all(x.chapters.map(async c => ({ ...c, t: { ...c.t, ar: await tr(c.t?.ar || c.t?.en) }, body: c.body ? { ...c.body, ar: await arr(c.body.ar) } : c.body })))
+  const blocksAr = async a => Promise.all((a || []).map(async v => (typeof v === 'string' ? T(v) : { ...v, lead: v.lead ? await T(v.lead) : v.lead, items: v.items ? await Promise.all(v.items.map(async it => ({ ...it, t: it.t, d: await T(it.d) }))) : v.items })))
+  const pair = async o => (o && typeof o === 'object' ? { ...o, ar: await T(arOf(o, '')) } : o)
+  const list = async o => (o && typeof o === 'object' ? { ...o, ar: await blocksAr(o.ar && o.ar.length ? o.ar : o.en) } : o)
+  x.ar = await T(x.ar || x.title)
+  x.learn = await list(x.learn); x.summary = await list(x.summary); x.points = await list(x.points)
+  if (x.cmds) x.cmds = await Promise.all(x.cmds.map(async c => ({ ...c, ar: await T(c.ar || c.en) })))
+  if (x.chapters) x.chapters = await Promise.all(x.chapters.map(async c => ({ ...c, t: await pair(c.t), body: await list(c.body), tip: await pair(c.tip), warn: await pair(c.warn),
+    cmds: c.cmds ? await Promise.all(c.cmds.map(async k => ({ ...k, ar: await T(k.ar || k.en) }))) : c.cmds,
+    check: c.check ? { ...c.check, q: await pair(c.check.q), why: await pair(c.check.why), o: c.check.o && !Array.isArray(c.check.o) ? { ...c.check.o, ar: await Promise.all((c.check.o.ar?.length ? c.check.o.ar : c.check.o.en || []).map(T)) } : c.check.o } : c.check })))
+  if (x.quiz) x.quiz = await Promise.all(x.quiz.map(async q => ({ ...q, q: await pair(q.q), why: await pair(q.why) })))
   x.tr = 'ar'
   return x
+}
+
+/** Same as trLesson, but all the lesson's lines go to Claude in one call (/api/translate): better Arabic, one request per lesson. */
+export async function trLessonAI(l) {
+  const want = []
+  await trLesson(l, async s => { want.push(s); return s })      // pass 1: collect what needs translating
+  const uniq = [...new Set(want)]
+  if (!uniq.length) return { ...structuredClone(l), tr: 'ar' }
+  const map = new Map()
+  for (let i = 0; i < uniq.length; i += 120) {
+    const part = uniq.slice(i, i + 120)
+    const r = await fetch('/api/translate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ texts: part }) })
+    if (!r.ok) throw new Error('translate ' + r.status)
+    const { ar } = await r.json()
+    part.forEach((s, k) => map.set(s, ar[k] || s))
+  }
+  return trLesson(l, async s => map.get(s) ?? s)               // pass 2: apply
 }

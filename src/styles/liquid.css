@@ -47,7 +47,7 @@
 .lq-drop{position:fixed;z-index:200;border-radius:50%;pointer-events:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.3)}
 /* bud chip (copy / search) */
 .lq-chip{position:absolute;bottom:calc(100% + 8px);inset-inline-end:8px;z-index:3;display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:999px;background:var(--lq-base-2);color:var(--lq-ink);border:1px solid var(--lq-rim);box-shadow:inset 0 1px 0 var(--lq-hi),var(--lq-shadow);font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none}
-.lq-chip i{width:7px;height:7px;border-radius:50%;background:var(--c,#8b7dff);box-shadow:0 0 8px var(--c,#8b7dff)}
+.lq-chip i{width:7px;height:7px;border-radius:50%;background:var(--c,#3fae86);box-shadow:0 0 8px var(--c,#3fae86)}
 .lq-chip code{font-family:var(--mono);font-size:11px;color:var(--lq-dim);max-width:160px;overflow:hidden;text-overflow:ellipsis}
 .lq-chip.bud{inset-inline-end:14px}
 .lq-chip.bud i{background:var(--mint);box-shadow:0 0 8px var(--mint)}
