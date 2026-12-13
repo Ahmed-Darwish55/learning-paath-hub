@@ -1,0 +1,21 @@
+/* Sidebar groups: «مسار التدريب» and «مقرراتي» share one header; rows keep the original tree style (shell.css). */
+.sgroup-h { display: flex; align-items: center; gap: 8px; width: 100%; margin: 14px 0 4px; padding: 6px 12px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--muted); border-radius: 10px; }
+.sgroup-h:first-child { margin-top: 6px; }
+.sgroup-t { font-size: 12px; font-weight: 700; }
+[dir=ltr] .sgroup-t { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+.sgroup-n { font-family: var(--mono); font-size: 11px; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--sb-row-on); border: 1px solid var(--sb-row-line); color: var(--text-2); }
+.sgroup-h .schev { margin-inline-start: auto; }
+@media (hover:hover) { .sgroup-h:hover { color: var(--text); } }
+
+/* week caption under the title */
+.srow.step .slabel .sd { font-family: var(--font); font-size: 11px; }
+/* «مقرراتي»: the same tree as the path, its line starts at the header */
+.stree.mine-tree { margin-top: 2px; }
+.stree.mine-tree::before { top: 4px; }
+
+/* Arabic section labels: no spaced capitals */
+[dir=rtl] .sb-sec { letter-spacing: 0; text-transform: none; font-size: 12px; }
+.sb-back .sd { font-family: var(--font); }
+/* English Udemy titles keep their own reading order */
+.mine-tree .srow.leaf .st { unicode-bidi: plaintext; }
+[dir=rtl] .mine-tree .srow.leaf .st { text-align: right; }

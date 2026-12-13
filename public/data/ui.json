@@ -17,23 +17,23 @@
       "en": "No lesson matches"
     },
     "journey": {
-      "ar": "الرحلة",
-      "en": "JOURNEY"
+      "ar": "مسار التدريب",
+      "en": "Training path"
     },
     "tools": {
       "ar": "أدوات",
       "en": "TOOLS"
     },
     "back": {
-      "ar": "العودة إلى الرحلة",
-      "en": "Back to journey"
+      "ar": "العودة إلى المسار",
+      "en": "Back to the path"
     },
     "continue": {
-      "ar": "تابع الدرس التالي",
+      "ar": "متابعة الدرس التالي",
       "en": "Continue next lesson"
     },
     "allDone": {
-      "ar": "أنهيت الكورس كاملًا",
+      "ar": "اكتمل المقرر",
       "en": "Course complete"
     },
     "night": {
@@ -55,6 +55,34 @@
     "courses": {
       "ar": "كورس",
       "en": "courses"
+    },
+    "mine": {
+      "ar": "مقرراتي",
+      "en": "My courses"
+    },
+    "week": {
+      "ar": "الأسبوع",
+      "en": "Week"
+    },
+    "now": {
+      "ar": "الأسبوع الحالي",
+      "en": "This week"
+    },
+    "finished": {
+      "ar": "مكتمل",
+      "en": "Completed"
+    },
+    "starts": {
+      "ar": "يبدأ",
+      "en": "Starts"
+    },
+    "taskSub": {
+      "ar": "يراجعها مدير التسليم",
+      "en": "Reviewed by the Delivery Manager"
+    },
+    "quiz": {
+      "ar": "اختبار القسم",
+      "en": "Section quiz"
     }
   },
   "nav": {
@@ -71,8 +99,8 @@
       "en": "Courses"
     },
     "task": {
-      "ar": "المهمة",
-      "en": "Task"
+      "ar": "المهمة العملية",
+      "en": "Practical task"
     },
     "glossary": {
       "ar": "القاموس",
@@ -152,12 +180,12 @@
     "en": "Open course on Udemy"
   },
   "soon": {
-    "ar": "الملخص قريبًا",
-    "en": "Summary coming soon"
+    "ar": "قيد الإعداد",
+    "en": "In preparation"
   },
   "session": {
-    "ar": "جلسة",
-    "en": "Session"
+    "ar": "جلسة مباشرة",
+    "en": "Live session"
   },
   "ready": {
     "ar": "جاهز",
