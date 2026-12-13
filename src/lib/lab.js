@@ -92,7 +92,7 @@ export function run(vm, line) {
     if (r.clear) { clear = true; out.length = 0 }
     out.push(...r.out); ok = r.ok
   }
-  return { out, clear }
+  return { out, clear, ok }
 }
 function runPipeline(vm, toks) {
   const stages = [[]]; let redir = null

@@ -1,0 +1,229 @@
+/* FloatTerm — a terminal that floats with you through the Linux lessons.
+   - Only on Linux pages (Linux course, its lessons and quizzes, the Linux folders map).
+   - The dark button at the bottom IS the window: it grows in place into a draggable terminal (Apple jelly),
+     its face stays as the window header (+ ✕), and closing runs the exact reverse back into the button.
+   - Same simulated Ubuntu as the Lab (src/lib/lab.js): stateful, real errors, Tab completion, history.
+   - Every command is explained under the output (what it does, and why Linux refused it + how to fix it).
+   - The machine is saved on this device, so files you make stay there between lessons. */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { useT } from '../lib/i18n.jsx'
+import { reduce } from '../lib/motion.js'
+import { Icon } from '../icons/index.jsx'
+import { run, complete, prompt } from '../lib/lab.js'
+import { ft, loadMachine, saveMachine, newMachine } from '../lib/floatTerm.js'
+import { explain, courseCmds, lessonChips } from '../lib/cmdExplain.js'
+import { sfx } from '../lib/sfx.js'
+
+const POS_KEY = 'learningHub.ftPos', EX_KEY = 'learningHub.ftExplain'
+const ERR = /^(E:|bash:|.*: (Permission denied|No such file|command not found|Operation not permitted|invalid|cannot|failed|missing|Directory not empty|Is a directory|Not a directory|Authentication failure|connect to host))/
+const isPhone = () => !matchMedia('(min-width: 900px)').matches
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+
+export const isLinuxPage = (route, data) => {
+  if (route.view === 'rootfs') return true
+  if (!['lesson', 'course', 'quiz'].includes(route.view) || !route.course) return false
+  const c = data.courses[route.course]
+  return route.course === 'linux' || /linux|ubuntu/i.test([c?.title, c?.scope].filter(Boolean).join(' '))
+}
+
+export default function FloatTerm({ data, route, hidden }) {
+  const show = isLinuxPage(route, data) && !hidden
+  useEffect(() => { ft.setAvailable(show); return () => ft.setAvailable(false) }, [show])
+  const course = route.course ? data.courses[route.course] : null
+  if (!show) return null
+  return <FloatTermInner course={course} lessonId={route.view === 'lesson' ? route.lesson : null} />
+}
+
+function FloatTermInner({ course, lessonId }) {
+  const { p, lang } = useT()
+  const [open, setOpen] = useState(false)
+  const [phase, setPhase] = useState('closed') // closed | opening | open | closing
+  const fab = useRef(null), win = useRef(null), dock = useRef(null), body = useRef(null), input = useRef(null)
+  const m = useRef(loadMachine())
+  const [lines, setLines] = useState(() => m.current.lines.length ? m.current.lines : [{ k: 'sys', text: 'Ubuntu 22.04.4 LTS · testserv · type "help"' }])
+  const [cmd, setCmd] = useState('')
+  const [hIdx, setHIdx] = useState(-1)
+  const [last, setLast] = useState(null)
+  const [exOn, setExOn] = useState(() => localStorage.getItem(EX_KEY) !== 'off')
+  const [arm, setArm] = useState(false) // "new machine" asks once more before wiping
+  const known = useMemo(() => courseCmds(course, lessonId), [course, lessonId])
+  const chips = useMemo(() => lessonChips(course, lessonId), [course, lessonId])
+  const pending = useRef(null)
+  const vm = m.current.vm
+  const ps = prompt(vm)
+
+  /* ---------- place the button: bottom centre of the reading column (desktop), above the tab bar (phone) ---------- */
+  useLayoutEffect(() => {
+    const d = dock.current; if (!d) return
+    const place = () => {
+      if (isPhone()) { d.style.left = ''; d.style.width = ''; return }
+      const col = document.querySelector('.main-col')?.getBoundingClientRect()
+      if (col) { d.style.left = col.left + 'px'; d.style.width = col.width + 'px' }
+    }
+    place()
+    const col = document.querySelector('.main-col')
+    const ro = col && new ResizeObserver(place); col && ro.observe(col)
+    addEventListener('resize', place)
+    return () => { ro?.disconnect(); removeEventListener('resize', place) }
+  }, [])
+
+  /* ---------- geometry of the window ---------- */
+  const target = useCallback(() => {
+    const vw = innerWidth, vh = window.visualViewport?.height || innerHeight
+    if (isPhone()) {
+      const w = vw - 20, h = Math.min(Math.round(vh * 0.6), 520)
+      return { left: 10, top: Math.max(10, vh - 80 - h - 14), width: w, height: h }
+    }
+    let s = null; try { s = JSON.parse(localStorage.getItem(POS_KEY) || 'null') } catch {}
+    const w = clamp(s?.width || 640, 380, vw - 24), h = clamp(s?.height || 440, 280, vh - 24)
+    if (s) return { left: clamp(s.left, 12, vw - w - 12), top: clamp(s.top, 12, vh - h - 12), width: w, height: h }
+    const f = fab.current.getBoundingClientRect()
+    return { left: clamp(f.left + f.width / 2 - w / 2, 12, vw - w - 12), top: clamp(f.top - h - 16, 12, vh - h - 12), width: w, height: h }
+  }, [])
+  const savePos = () => { if (isPhone() || !win.current) return; const r = win.current.getBoundingClientRect(); try { localStorage.setItem(POS_KEY, JSON.stringify({ left: r.left, top: r.top, width: r.width, height: r.height })) } catch {} }
+
+  /* ---------- open: the button grows into the window ---------- */
+  const doOpen = () => { if (open) return; sfx.ping(); setOpen(true); setPhase('opening') }
+  useLayoutEffect(() => {
+    if (phase !== 'opening' || !win.current) return
+    const el = win.current, f = fab.current.getBoundingClientRect(), t = target()
+    const rev = el.querySelectorAll('.ft-rv')
+    const done = () => { setPhase('open'); input.current?.focus({ preventScroll: true }); if (pending.current) { const c = pending.current; pending.current = null; exec(c) } }
+    if (reduce()) { gsap.set(el, { ...t, borderRadius: 22, opacity: 1 }); gsap.set(rev, { opacity: 1 }); done(); return }
+    gsap.set(el, { left: f.left, top: f.top, width: f.width, height: f.height, borderRadius: f.height / 2, transformPerspective: 1100, rotationX: 0, scaleX: 1, scaleY: 1, opacity: 1 })
+    gsap.set(rev, { opacity: 0, y: 10, filter: 'blur(6px)' })
+    const tl = gsap.timeline({ onComplete: done })
+    tl.to(el, { ...t, borderRadius: 22, duration: 0.62, ease: 'expo.out' }, 0)
+      .fromTo(el, { rotationX: -10 }, { rotationX: 0, duration: 0.9, ease: 'elastic.out(1, 0.55)' }, 0)
+      .to(el, { keyframes: [{ scaleX: 1.03, scaleY: 0.965, duration: 0.13, ease: 'power2.out' }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' }] }, 0.36)
+      .to(rev, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: 0.05, duration: 0.36, ease: 'power2.out', clearProps: 'filter,transform' }, 0.22)
+    return () => tl.kill()
+  }, [phase])
+
+  /* ---------- close: exact reverse back into the button ---------- */
+  const doClose = () => {
+    if (phase !== 'open') return
+    sfx.back?.()
+    const el = win.current, f = fab.current.getBoundingClientRect()
+    savePos(); setPhase('closing')
+    if (reduce()) { setOpen(false); setPhase('closed'); return }
+    const tl = gsap.timeline({ onComplete: () => { setOpen(false); setPhase('closed'); requestAnimationFrame(() => fab.current && gsap.fromTo(fab.current, { scaleX: 1.08, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' })) } })
+    tl.to(el.querySelectorAll('.ft-rv'), { opacity: 0, y: 6, filter: 'blur(5px)', duration: 0.16, ease: 'power2.in' }, 0)
+      .to(el, { left: f.left, top: f.top, width: f.width, height: f.height, borderRadius: f.height / 2, rotationX: -8, rotationY: 0, duration: 0.46, ease: 'power3.inOut' }, 0.08)
+  }
+
+  /* ---------- drag by the header (with a light 3D lean while moving) ---------- */
+  const onDragStart = e => {
+    if (phase !== 'open' || e.button > 0 || e.target.closest('button')) return
+    const el = win.current, r = el.getBoundingClientRect()
+    const dx = e.clientX - r.left, dy = e.clientY - r.top
+    let lx = e.clientX, ly = e.clientY
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.3, ease: 'power3.out' }), ry = gsap.quickTo(el, 'rotationY', { duration: 0.3, ease: 'power3.out' })
+    el.classList.add('drag'); e.currentTarget.setPointerCapture?.(e.pointerId)
+    const move = ev => {
+      const vh = window.visualViewport?.height || innerHeight
+      gsap.set(el, { left: clamp(ev.clientX - dx, 8 - r.width * 0.6, innerWidth - r.width * 0.4), top: clamp(ev.clientY - dy, 8, vh - 56) })
+      ry(clamp((ev.clientX - lx) * 0.6, -9, 9)); rx(clamp(-(ev.clientY - ly) * 0.5, -7, 7)); lx = ev.clientX; ly = ev.clientY
+    }
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
+      el.classList.remove('drag')
+      const b = el.getBoundingClientRect(), vh = window.visualViewport?.height || innerHeight
+      gsap.to(el, { rotationX: 0, rotationY: 0, left: clamp(b.left, 8, innerWidth - b.width - 8), top: clamp(b.top, 8, vh - b.height - 8), duration: 0.7, ease: 'elastic.out(1, 0.55)', onComplete: savePos })
+    }
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+  }
+  const onResizeStart = e => {
+    e.preventDefault(); e.stopPropagation()
+    const el = win.current, r = el.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, rtl = document.documentElement.dir === 'rtl'
+    const move = ev => {
+      const dw = (ev.clientX - sx) * (rtl ? -1 : 1)
+      const w = clamp(r.width + dw, 380, innerWidth - 16), h = clamp(r.height + ev.clientY - sy, 280, innerHeight - r.top - 8)
+      gsap.set(el, { width: w, height: h, left: rtl ? r.right - w : r.left })
+    }
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); savePos() }
+    addEventListener('pointermove', move); addEventListener('pointerup', up)
+  }
+  // phone keyboard: keep the window above it
+  useEffect(() => {
+    const vv = window.visualViewport; if (!vv || phase !== 'open') return
+    const fit = () => { const el = win.current; if (!el) return; const r = el.getBoundingClientRect(); const room = vv.height - 8; if (r.bottom > room) gsap.to(el, { top: Math.max(8, room - r.height), height: Math.min(r.height, room - 8), duration: 0.25 }) }
+    vv.addEventListener('resize', fit); return () => vv.removeEventListener('resize', fit)
+  }, [phase])
+
+  /* ---------- the terminal ---------- */
+  const exec = line => {
+    const r = run(vm, line)
+    const out = r.out.map(text => ({ k: ERR.test(text) ? 'err' : 'out', text }))
+    setLines(ls => { const next = [...(r.clear ? [] : ls), { k: 'in', p: ps, text: line }, ...out].slice(-300); saveMachine(vm, next); return next })
+    if (line.trim()) { setLast({ line: line.trim(), ok: r.ok !== false, ...explain(line, r, known) }); if (r.ok === false) sfx.thud?.() }
+  }
+  useLayoutEffect(() => { if (body.current) body.current.scrollTop = body.current.scrollHeight }, [lines, last, exOn])
+  // ▶ next to a lesson command: open (if needed) and run it here
+  useEffect(() => {
+    const on = e => { const c = String(e.detail || '').trim(); if (!c) return; if (phase === 'open') { exec(c); input.current?.focus({ preventScroll: true }) } else { pending.current = c; doOpen() } }
+    addEventListener('ft:run', on); return () => removeEventListener('ft:run', on)
+  })
+  useEffect(() => { const k = e => { if (e.key === 'Escape' && phase === 'open' && win.current?.contains(document.activeElement)) doClose() }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) })
+  const onKey = e => {
+    if (e.key === 'Enter') { e.preventDefault(); const v = cmd; setCmd(''); setHIdx(-1); exec(v); return }
+    if (e.key === 'Tab') { e.preventDefault(); const r = complete(vm, cmd); if (r.hits.length > 1 && r.line === cmd) setLines(ls => [...ls, { k: 'in', p: ps, text: cmd }, { k: 'out', text: r.hits.join('  ') }]); setCmd(r.line); return }
+    if (e.key === 'ArrowUp') { e.preventDefault(); const h = vm.history; if (!h.length) return; const i = hIdx < 0 ? h.length - 1 : Math.max(0, hIdx - 1); setHIdx(i); setCmd(h[i]); return }
+    if (e.key === 'ArrowDown') { e.preventDefault(); const h = vm.history; if (hIdx < 0) return; const i = hIdx + 1; if (i >= h.length) { setHIdx(-1); setCmd('') } else { setHIdx(i); setCmd(h[i]) } return }
+    if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); setLines([]) }
+  }
+  const reset = () => {
+    if (!arm) { setArm(true); setTimeout(() => setArm(false), 2600); return }
+    setArm(false); m.current = newMachine(); setLast(null)
+    setLines([{ k: 'sys', text: lang === 'ar' ? 'جهاز جديد: كل الملفات عادت إلى البداية.' : 'Fresh machine: everything is back to the start.' }])
+  }
+  const toggleEx = () => setExOn(v => { localStorage.setItem(EX_KEY, v ? 'off' : 'on'); return !v })
+  const key = k => { if (k === 'Tab') onKey({ key: 'Tab', preventDefault() {} }); else if (k === '↑') onKey({ key: 'ArrowUp', preventDefault() {} }); else if (k === '↓') onKey({ key: 'ArrowDown', preventDefault() {} }); else setCmd(c => c + (k === '&&' ? ' && ' : k)); input.current?.focus({ preventScroll: true }) }
+
+  const label = p({ ar: 'الـ Terminal', en: 'Terminal' })
+  const Face = ({ as = 'span' }) => <span className="ft-face">
+    <span className="ft-glyph" aria-hidden><Icon name="terminal" size={18} /></span>
+    <span className="ft-name">{label}<i className="ft-caret" aria-hidden /></span>
+  </span>
+
+  return <>
+    <div ref={dock} className="ft-dock">
+      <button ref={fab} type="button" className={'ft-fab' + (open ? ' gone' : '')} onClick={doOpen} aria-expanded={open} aria-label={p({ ar: 'افتح الـ Terminal لتجربة أي أمر', en: 'Open the terminal to try any command' })} title={p({ ar: 'جرّب أي أمر دون مغادرة الدرس', en: 'Try any command without leaving the lesson' })}>
+        <Face />
+      </button>
+    </div>
+    {open && <section ref={win} className={'ft-win ' + phase} role="dialog" aria-label={label} onClick={e => { if (!e.target.closest('button, a, .ft-chips, .ft-ex') && !getSelection()?.toString()) input.current?.focus({ preventScroll: true }) }}>
+      <header className="ft-head" onPointerDown={onDragStart}>
+        <Face />
+        <span className="ft-sub ft-rv">{p({ ar: 'جرّب أي أمر أثناء الدرس', en: 'Try any command while you read' })}</span>
+        <span className="ft-sp" />
+        <span className="ft-acts ft-rv">
+          <button type="button" className={'ft-ib' + (exOn ? ' on' : '')} onClick={toggleEx} aria-pressed={exOn} title={p({ ar: 'اشرح كل أمر', en: 'Explain every command' })}><Icon name="bulb" size={16} /><span>{p({ ar: 'الشرح', en: 'Explain' })}</span></button>
+          <button type="button" className={'ft-ib' + (arm ? ' warn' : '')} onClick={reset} title={p({ ar: 'جهاز جديد: يمحو كل الملفات', en: 'Fresh machine: wipes every file' })}><Icon name="undo" size={16} /><span>{arm ? p({ ar: 'متأكد؟', en: 'Sure?' }) : p({ ar: 'جهاز جديد', en: 'Reset' })}</span></button>
+        </span>
+        <button type="button" className="ft-x" onClick={doClose} aria-label={p({ ar: 'أغلق', en: 'Close' })}><Icon name="close" size={16} /></button>
+      </header>
+      {chips.length > 0 && <div className="ft-chips ft-rv">
+        <span className="ft-chips-t">{p({ ar: 'أوامر الدرس', en: 'Lesson commands' })}</span>
+        <div className="ft-chips-row" dir="ltr">{chips.map(c => <button key={c.c} type="button" className="ft-chip" title={p({ ar: c.ar, en: c.en }) || ''} onClick={() => { setCmd(c.c); input.current?.focus({ preventScroll: true }) }}>{c.c}</button>)}</div>
+      </div>}
+      <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
+        {lines.map((l, i) => l.k === 'in'
+          ? <div key={i} className="ft-ln in"><span className="ps">{l.p}</span> <span>{l.text}</span></div>
+          : <div key={i} className={'ft-ln ' + l.k}>{l.text || ' '}</div>)}
+        <label className="ft-ln in ft-input"><span className="ps">{ps}</span>
+          <input ref={input} value={cmd} onChange={e => setCmd(e.target.value)} onKeyDown={onKey} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" enterKeyHint="go" aria-label={p({ ar: 'اكتب أمرًا', en: 'Type a command' })} />
+        </label>
+      </div>
+      {exOn && <div className="ft-ex ft-rv" aria-live="polite">
+        {last ? <>
+          <div className="ft-ex-h"><code dir="ltr">{last.line}</code><span className={'ft-pill ' + (last.ok ? 'ok' : 'bad')}><Icon name={last.ok ? 'check' : 'close'} size={12} />{last.ok ? p({ ar: 'نُفّذ', en: 'Done' }) : p({ ar: 'مرفوض', en: 'Refused' })}</span></div>
+          <ul>{last.what.map((x, i) => <li key={'w' + i}>{lang === 'ar' ? x[0] : x[1]}</li>)}{last.fix.map((x, i) => <li key={'f' + i} className={i ? 'fix' : 'why'}>{lang === 'ar' ? x[0] : x[1]}</li>)}</ul>
+        </> : <p className="ft-ex-empty"><Icon name="bulb" size={14} />{p({ ar: 'اكتب أي أمر واضغط Enter، وسيظهر شرحه هنا.', en: 'Type any command and press Enter: its explanation shows here.' })}</p>}
+      </div>}
+      <div className="ft-keys ft-rv" dir="ltr">{['Tab', '↑', '↓', '|', '>', '~', '/', '-', '&&'].map(k => <button key={k} type="button" onClick={() => key(k)}>{k}</button>)}</div>
+      <span className="ft-grip" onPointerDown={onResizeStart} aria-hidden />
+    </section>}
+  </>
+}

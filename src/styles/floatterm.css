@@ -1,0 +1,112 @@
+/* ---- Floating Linux terminal (components/FloatTerm.jsx): dark button at the bottom that grows into a draggable terminal ---- */
+.ft-dock { position: fixed; z-index: var(--z-sidebar); left: 0; width: 100%; bottom: 22px; display: flex; justify-content: center; pointer-events: none; transition: bottom .5s cubic-bezier(.34,1.56,.64,1); }
+body:has(.study-dock) .ft-dock, body:has(.live-pill) .ft-dock { bottom: 86px; }
+@media (max-width: 899px) {
+  .ft-dock { left: auto !important; width: auto !important; right: 12px; bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom)); }
+  body:has(.study-dock) .ft-dock, body:has(.live-pill) .ft-dock { bottom: calc(var(--tabbar-h) + 82px + env(safe-area-inset-bottom)); }
+}
+
+.ft-fab { pointer-events: auto; position: relative; display: inline-flex; align-items: center; height: 50px; padding: 0 18px 0 8px; border-radius: 999px; cursor: pointer;
+  font: inherit; color: var(--term-ink); border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--night) 78%, var(--lime) 8%), var(--night) 60%, color-mix(in srgb, var(--night) 85%, black));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 4px color-mix(in srgb, var(--lime) 10%, transparent),
+    0 18px 34px -14px color-mix(in srgb, var(--night) 85%, transparent), 0 6px 12px -6px rgba(0,0,0,.4);
+  transform-style: preserve-3d; transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
+html[dir=rtl] .ft-fab { padding: 0 8px 0 18px; }
+.ft-fab:hover { transform: perspective(600px) translateY(-3px) rotateX(10deg) scale(1.03); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 0 rgba(0,0,0,.35), 0 0 0 5px color-mix(in srgb, var(--lime) 16%, transparent), 0 24px 40px -14px color-mix(in srgb, var(--night) 90%, transparent), 0 6px 12px -6px rgba(0,0,0,.4); }
+.ft-fab:active { transform: scale(.94, .9); transition-duration: .1s; }
+.ft-fab:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.ft-fab.gone { visibility: hidden; }
+.ft-face { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.ft-glyph { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: var(--on-lime); flex: none;
+  background: linear-gradient(180deg, var(--lime-hi), var(--lime) 60%, var(--lime-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 4px 10px -4px color-mix(in srgb, var(--lime) 70%, transparent); }
+.ft-glyph .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+.ft-name { display: inline-flex; align-items: center; gap: 4px; font-weight: 750; font-size: var(--fs-sm); white-space: nowrap; }
+.ft-caret { display: inline-block; width: 7px; height: 14px; border-radius: 1px; background: var(--lime); animation: ft-blink 1.1s steps(2, start) infinite; }
+@keyframes ft-blink { to { visibility: hidden; } }
+@media (max-width: 899px) { .ft-fab, html[dir=rtl] .ft-fab { width: 54px; height: 54px; padding: 0; justify-content: center; } .ft-fab .ft-name { display: none; } }
+
+/* the window */
+.ft-win { position: fixed; top: 0; left: 0; z-index: calc(var(--z-drawer) + 2); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
+  background: var(--term-bg); color: var(--term-ink); border: 1px solid rgba(255,255,255,.13); border-radius: 22px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px color-mix(in srgb, var(--lime) 8%, transparent), 0 40px 90px -30px rgba(4,12,10,.75), 0 14px 30px -12px rgba(0,0,0,.45);
+  transform-origin: 50% 100%; will-change: transform, left, top; }
+.ft-win.drag { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 1px color-mix(in srgb, var(--lime) 22%, transparent), 0 60px 110px -30px rgba(4,12,10,.8), 0 20px 40px -14px rgba(0,0,0,.5); }
+.ft-head { flex: none; display: flex; align-items: center; gap: 10px; height: 50px; min-height: 50px; padding: 0 8px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border-bottom: 1px solid rgba(255,255,255,.08); }
+.ft-win.drag .ft-head { cursor: grabbing; }
+.ft-sub { min-width: 0; font-size: var(--fs-2xs); color: var(--term-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft-sp { flex: 1; }
+.ft-acts { display: flex; gap: 6px; flex: none; }
+.ft-ib { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 650;
+  color: var(--term-ink); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); transition: transform .4s cubic-bezier(.34,1.56,.64,1), background .2s, border-color .2s, color .2s; }
+.ft-ib:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.24); }
+.ft-ib:active { transform: scale(.92, .88); transition-duration: .1s; }
+.ft-ib.on { color: var(--lime); background: color-mix(in srgb, var(--lime) 14%, transparent); border-color: color-mix(in srgb, var(--lime) 42%, transparent); }
+.ft-ib.on .ic { --icon-accent: var(--lime); }
+.ft-ib.warn { color: var(--red-soft); background: color-mix(in srgb, var(--red) 26%, transparent); border-color: color-mix(in srgb, var(--red-soft) 50%, transparent); }
+.ft-x { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: var(--term-ink); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); transition: transform .4s cubic-bezier(.34,1.56,.64,1), background .2s; }
+.ft-x:hover { transform: rotate(90deg); background: rgba(255,255,255,.14); }
+.ft-x:active { transform: scale(.88); }
+.ft-ib:focus-visible, .ft-x:focus-visible, .ft-chip:focus-visible, .ft-keys button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+.ft-chips { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.02); }
+.ft-chips-t { flex: none; font-size: 11px; font-weight: 750; color: var(--term-dim); }
+.ft-chips-row { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 88%, transparent); mask: linear-gradient(90deg, #000 88%, transparent); padding-inline-end: 24px; }
+.ft-chips-row::-webkit-scrollbar { display: none; }
+.ft-chip { flex: none; font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 8px; cursor: pointer; color: var(--term-ink); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); transition: transform .35s cubic-bezier(.34,1.56,.64,1), border-color .2s, color .2s; }
+.ft-chip:hover { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 50%, transparent); transform: translateY(-1px); }
+.ft-chip:active { transform: scale(.93); }
+
+.ft-body { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px 14px; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; text-align: left; cursor: text; scrollbar-color: rgba(255,255,255,.2) transparent; overscroll-behavior: contain; }
+.ft-ln { white-space: pre-wrap; word-break: break-word; }
+.ft-ln.out { color: #d6e2dd; }
+.ft-ln.err { color: var(--red-soft); }
+.ft-ln.sys { color: var(--term-dim); font-style: italic; margin-bottom: 6px; }
+.ft-ln .ps { color: var(--lime); font-weight: 600; }
+.ft-input { display: flex; align-items: baseline; gap: 8px; }
+.ft-input input, .ft-input input:not([type]) { flex: 1; width: auto; min-width: 0; min-height: 0 !important; height: auto; padding: 0 !important; border: 0 !important; border-radius: 0; outline: 0 !important; box-shadow: none !important; background: none !important; color: inherit; font: inherit; caret-color: var(--lime); }
+
+.ft-ex { flex: none; max-height: 36%; overflow: auto; padding: 10px 14px 12px; font-size: 13px; line-height: 1.65; color: var(--term-ink);
+  border-top: 1px dashed rgba(255,255,255,.14); background: linear-gradient(180deg, color-mix(in srgb, var(--lime) 6%, transparent), transparent); }
+.ft-ex-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.ft-ex-h code { font-family: var(--mono); font-size: 12.5px; padding: 2px 8px; border-radius: 7px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); }
+.ft-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+.ft-pill.ok { color: var(--lime); background: color-mix(in srgb, var(--lime) 15%, transparent); }
+.ft-pill.bad { color: var(--red-soft); background: color-mix(in srgb, var(--red) 28%, transparent); }
+.ft-pill .ic { --icon-accent: currentColor; }
+.ft-ex ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 2px; }
+.ft-ex li::marker { color: var(--term-dim); }
+.ft-ex li.why { color: var(--red-soft); }
+.ft-ex li.fix { color: var(--lime); }
+.ft-ex-empty { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--term-dim); }
+.ft-ex-empty .ic { --icon-accent: var(--lime); color: var(--lime); flex: none; }
+
+.ft-keys { flex: none; display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.04); overflow-x: auto; scrollbar-width: none; }
+.ft-keys button { flex: none; min-width: 40px; min-height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.07); color: var(--term-ink); font-family: var(--mono); font-size: 13px; cursor: pointer; transition: transform .15s, background .15s; }
+.ft-keys button:active { transform: scale(.92); background: color-mix(in srgb, var(--lime) 20%, transparent); }
+@media (pointer: fine) { .ft-keys { display: none; } }
+
+.ft-grip { position: absolute; bottom: 3px; right: 3px; width: 18px; height: 18px; cursor: nwse-resize; opacity: .55; touch-action: none;
+  background: linear-gradient(135deg, transparent 45%, var(--term-dim) 45% 52%, transparent 52% 64%, var(--term-dim) 64% 71%, transparent 71%); }
+html[dir=rtl] .ft-grip { right: auto; left: 3px; cursor: nesw-resize; transform: scaleX(-1); }
+.ft-grip:hover { opacity: 1; }
+.ft-win.opening .ft-grip, .ft-win.closing .ft-grip { display: none; }
+
+@media (max-width: 899px) {
+  .ft-sub, .ft-ib span { display: none; }
+  .ft-ib { width: 34px; padding: 0; justify-content: center; }
+  .ft-input input, .ft-input input:not([type]) { font-size: 16px; }
+  .ft-body { font-size: 13px; }
+  .ft-grip { display: none; }
+}
+html[data-motion=less] .ft-fab, html[data-motion=less] .ft-dock { transition: none; }
+html[data-motion=less] .ft-caret { animation: none; }
+
+/* ▶ next to each lesson command: runs it in the floating terminal */
+.term-run { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-inline-start: 6px; border-radius: 50%; cursor: pointer; vertical-align: middle;
+  color: var(--on-lime); background: linear-gradient(180deg, var(--lime-hi), var(--lime)); border: 1px solid color-mix(in srgb, var(--lime-lo) 60%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 10px -4px color-mix(in srgb, var(--lime) 70%, transparent); transition: transform .4s cubic-bezier(.34,1.56,.64,1); }
+.term-run .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+.term-run:hover { transform: scale(1.12); }
+.term-run:active { transform: scale(.88); }

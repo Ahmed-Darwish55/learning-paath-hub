@@ -5,6 +5,7 @@ import Sidebar, { SideContent } from './Sidebar.jsx'
 import Topbar from './Topbar.jsx'
 import Tabbar from './Tabbar.jsx'
 import ToolsFab from '../ToolsFab.jsx'
+import FloatTerm from '../FloatTerm.jsx'
 import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
@@ -120,6 +121,7 @@ export default function AppShell({ data, store, route, children }) {
       </div>
     </div>
     {!(mobile && drawer) && <ToolsFab isActive={isActive} />}
+    <FloatTerm data={data} route={route} hidden={mobile && drawer} />
     {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} />}
     {mobile && drawer && <>
       <div className="scrim" onClick={closeDrawer} />
