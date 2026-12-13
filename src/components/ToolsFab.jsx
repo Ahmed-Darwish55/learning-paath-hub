@@ -24,6 +24,7 @@ export default function ToolsFab({ isActive }) {
     ] },
     { id: 'practice', title: p({ ar: 'تطبيق', en: 'Practice' }), items: [
       { v: 'lab', ic: 'terminal', label: 'Linux Lab', d: p({ ar: 'جرّب الأوامر على terminal', en: 'Try commands in a terminal' }) },
+      { v: 'install', ic: 'disk', label: p({ ar: 'محاكي التثبيت', en: 'Install simulator' }), d: p({ ar: 'ثبّت Ubuntu شاشة بشاشة', en: 'Install Ubuntu screen by screen' }) },
       { v: 'gis', ic: 'map', label: 'GIS Lab', d: p({ ar: 'تمارين SQL و PostGIS', en: 'SQL and PostGIS exercises' }) },
       { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), d: p({ ar: 'حوّل أي كورس إلى ملخص', en: 'Turn any course into a summary' }) },
     ] },
