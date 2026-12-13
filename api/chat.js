@@ -1,6 +1,7 @@
 // Study buddy: answers in clear Modern Standard Arabic (فصحى), grounded on the lesson excerpts the browser retrieved.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, MODEL } from './_lib.js'
+import { ai, guard, MODEL, useGemini } from './_lib.js'
+import { geminiStream, GeminiError } from './_gemini.js'
 
 export const config = { maxDuration: 60 }
 const IMG = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
@@ -40,6 +41,11 @@ export default async function handler(req, res) {
   res.setHeader('content-type', 'text/plain; charset=utf-8')
   res.setHeader('cache-control', 'no-store')
   try {
+    if (useGemini()) {
+      const r = await geminiStream({ system: SYSTEM, messages, onText: d => res.write(d) })
+      if (r.blocked && !r.text) res.write(lang === 'ar' ? '(لا أستطيع الإجابة عن هذا.)' : '(I can’t help with that one.)')
+      return res.end()
+    }
     const stream = ai().beta.messages.stream({
       model: MODEL,
       max_tokens: 2000,
@@ -56,7 +62,7 @@ export default async function handler(req, res) {
     if (final.stop_reason === 'refusal') res.write(lang === 'ar' ? '\n\n(لا أستطيع الإجابة عن هذا.)' : '\n\n(I can’t help with that one.)')
     res.end()
   } catch (e) {
-    const msg = e instanceof Anthropic.RateLimitError ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError ? `AI error ${e.status}` : 'AI error'
+    const msg = e instanceof Anthropic.RateLimitError || e?.status === 429 ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError || e instanceof GeminiError ? `AI error ${e.status}` : 'AI error'
     if (!res.headersSent) res.status(502).send(msg); else res.end('\n\n[' + msg + ']')
   }
 }

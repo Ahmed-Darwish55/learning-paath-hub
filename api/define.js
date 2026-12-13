@@ -1,7 +1,8 @@
 // Word lookup for the "select a word" popover: translation (EN ↔ AR) + a one-to-two sentence simple explanation,
 // picking the sense that fits the sentence the word was selected from. Small, fast model; JSON only.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard } from './_lib.js'
+import { ai, guard, useGemini } from './_lib.js'
+import { geminiJSON, GeminiError } from './_gemini.js'
 
 const MODEL = process.env.DEFINE_MODEL || 'claude-haiku-5-5'
 const str = { type: 'string' }
@@ -23,18 +24,23 @@ export default async function handler(req, res) {
   const sel = String(text).replace(/\s+/g, ' ').trim().slice(0, 80)
   if (!sel) return res.status(400).send('empty')
   res.setHeader('cache-control', 'no-store')
+  const USER = `reader language: ${lang === 'en' ? 'en' : 'ar'}\nsentence: ${String(context).slice(0, 400)}\nselection: ${sel}`
   try {
+    if (useGemini()) {
+      const out = await geminiJSON({ system: SYSTEM, user: USER, schema: SCHEMA, maxTokens: 600 })
+      return res.status(200).json(out)
+    }
     const msg = await ai().messages.create({
       model: MODEL,
       max_tokens: 400,
       system: SYSTEM,
       output_config: { format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content: `reader language: ${lang === 'en' ? 'en' : 'ar'}\nsentence: ${String(context).slice(0, 400)}\nselection: ${sel}` }]
+      messages: [{ role: 'user', content: USER }]
     })
     if (msg.stop_reason === 'refusal') return res.status(422).send('declined')
     const out = JSON.parse(msg.content.find(b => b.type === 'text')?.text || '{}')
     res.status(200).json(out)
   } catch (e) {
-    res.status(502).send(e instanceof Anthropic.APIError ? `AI error ${e.status}` : 'AI error')
+    res.status(e?.status === 422 ? 422 : 502).send(e instanceof Anthropic.APIError || e instanceof GeminiError ? `AI error ${e.status}` : 'AI error')
   }
 }

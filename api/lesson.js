@@ -2,7 +2,8 @@
 // a quick check per stop, commands, recap and 1–2 quiz questions. Same shape as public/data/courses/linux.json lessons.
 // The browser calls this for each lecture (a few in parallel) while the extension is still reading the next ones.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, MODEL } from './_lib.js'
+import { ai, guard, MODEL, useGemini } from './_lib.js'
+import { geminiJSON, GeminiError } from './_gemini.js'
 
 export const config = { maxDuration: 300 }
 
@@ -48,7 +49,9 @@ export default async function handler(req, res) {
   const { courseTitle = '', section = '', lecture = {} } = req.body || {}
   const text = String(lecture.text || '').slice(0, 80000)
   if (!text.trim()) return res.status(400).send('no transcript')
+  const USER = `Course: ${String(courseTitle).slice(0, 200)}\nSection: ${String(section).slice(0, 200)}\nLecture: ${String(lecture.title || '').slice(0, 200)} (${+lecture.min || '?'} min)\n\n<transcript>\n${text}\n</transcript>`
   try {
+    if (useGemini()) return res.status(200).json(await geminiJSON({ system: SYSTEM, user: USER, schema: SCHEMA, maxTokens: 32000 }))
     const stream = ai().beta.messages.stream({
       model: MODEL,
       max_tokens: 24000,
@@ -56,14 +59,14 @@ export default async function handler(req, res) {
       output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      messages: [{ role: 'user', content: `Course: ${String(courseTitle).slice(0, 200)}\nSection: ${String(section).slice(0, 200)}\nLecture: ${String(lecture.title || '').slice(0, 200)} (${+lecture.min || '?'} min)\n\n<transcript>\n${text}\n</transcript>` }]
+      messages: [{ role: 'user', content: USER }]
     })
     const msg = await stream.finalMessage()
     if (msg.stop_reason === 'refusal') return res.status(422).send('The model declined this lecture')
     if (msg.stop_reason === 'max_tokens') return res.status(413).send('Lecture too long')
     res.status(200).json(JSON.parse(msg.content.filter(b => b.type === 'text').map(b => b.text).join('')))
   } catch (e) {
-    const m = e instanceof Anthropic.RateLimitError ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError ? `AI error ${e.status}: ${e.message}` : e instanceof SyntaxError ? 'AI returned invalid JSON' : 'AI error'
-    res.status(e instanceof Anthropic.RateLimitError ? 429 : 502).send(m)
+    const m = e instanceof Anthropic.RateLimitError || e?.status === 429 ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError || e instanceof GeminiError ? `AI error ${e.status}: ${e.message}` : e instanceof SyntaxError ? 'AI returned invalid JSON' : 'AI error'
+    res.status(e instanceof Anthropic.RateLimitError || e?.status === 429 ? 429 : 502).send(m)
   }
 }
