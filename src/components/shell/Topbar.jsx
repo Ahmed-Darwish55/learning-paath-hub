@@ -6,6 +6,7 @@ import { Icon } from '../../icons/index.jsx'
 import { Ring, Bar } from '../ui.jsx'
 import { lessonsOf } from '../../lib/data.js'
 import { isDone, doneKey, courseStats } from '../../lib/progress.js'
+import ProfileMenu from './ProfileMenu.jsx'
 
 /** Compact floating glass "island" at the top centre: breadcrumb + a context slot (progress / best score). */
 export default function Topbar({ data, store, route, onMenu, mobile }) {
@@ -71,5 +72,6 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
     </div>
     <span ref={tip} className="island-tip" aria-hidden />
     </div>
+    <ProfileMenu data={data} store={store} />
   </header>
 }
