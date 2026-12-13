@@ -14,6 +14,7 @@ import { run, complete, prompt } from '../lib/lab.js'
 import { ft, loadMachine, saveMachine, newMachine } from '../lib/floatTerm.js'
 import { explain, courseCmds, lessonChips } from '../lib/cmdExplain.js'
 import { sfx } from '../lib/sfx.js'
+import { genie } from '../lib/genie.js'
 
 const POS_KEY = 'learningHub.ftPos', EX_KEY = 'learningHub.ftExplain'
 const ERR = /^(E:|bash:|.*: (Permission denied|No such file|command not found|Operation not permitted|invalid|cannot|failed|missing|Directory not empty|Is a directory|Not a directory|Authentication failure|connect to host))/
@@ -39,7 +40,7 @@ function FloatTermInner({ course, lessonId }) {
   const { p, lang } = useT()
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState('closed') // closed | opening | open | closing
-  const fab = useRef(null), win = useRef(null), dock = useRef(null), body = useRef(null), input = useRef(null)
+  const fab = useRef(null), win = useRef(null), body = useRef(null), input = useRef(null)
   const m = useRef(loadMachine())
   const [lines, setLines] = useState(() => m.current.lines.length ? m.current.lines : [{ k: 'sys', text: 'Ubuntu 22.04.4 LTS · testserv · type "help"' }])
   const [cmd, setCmd] = useState('')
@@ -53,64 +54,62 @@ function FloatTermInner({ course, lessonId }) {
   const vm = m.current.vm
   const ps = prompt(vm)
 
-  /* ---------- place the button: bottom centre of the reading column (desktop), above the tab bar (phone) ---------- */
-  useLayoutEffect(() => {
-    const d = dock.current; if (!d) return
-    const place = () => {
-      if (isPhone()) { d.style.left = ''; d.style.width = ''; return }
-      const col = document.querySelector('.main-col')?.getBoundingClientRect()
-      if (col) { d.style.left = col.left + 'px'; d.style.width = col.width + 'px' }
-    }
-    place()
-    const col = document.querySelector('.main-col')
-    const ro = col && new ResizeObserver(place); col && ro.observe(col)
-    addEventListener('resize', place)
-    return () => { ro?.disconnect(); removeEventListener('resize', place) }
-  }, [])
-
-  /* ---------- geometry of the window ---------- */
-  const target = useCallback(() => {
+  /* ---------- geometry: the window always lands in the middle of the screen ---------- */
+  const [big, setBig] = useState(false)
+  const target = useCallback((large = big) => {
     const vw = innerWidth, vh = window.visualViewport?.height || innerHeight
     if (isPhone()) {
-      const w = vw - 20, h = Math.min(Math.round(vh * 0.6), 520)
-      return { left: 10, top: Math.max(10, vh - 80 - h - 14), width: w, height: h }
+      const w = vw - 20, h = Math.min(Math.round(vh * (large ? 0.86 : 0.62)), large ? vh - 20 : 540)
+      return { left: 10, top: Math.max(10, Math.round((vh - h) / 2)), width: w, height: h }
     }
     let s = null; try { s = JSON.parse(localStorage.getItem(POS_KEY) || 'null') } catch {}
-    const w = clamp(s?.width || 640, 380, vw - 24), h = clamp(s?.height || 440, 280, vh - 24)
-    if (s) return { left: clamp(s.left, 12, vw - w - 12), top: clamp(s.top, 12, vh - h - 12), width: w, height: h }
-    const f = fab.current.getBoundingClientRect()
-    return { left: clamp(f.left + f.width / 2 - w / 2, 12, vw - w - 12), top: clamp(f.top - h - 16, 12, vh - h - 12), width: w, height: h }
-  }, [])
-  const savePos = () => { if (isPhone() || !win.current) return; const r = win.current.getBoundingClientRect(); try { localStorage.setItem(POS_KEY, JSON.stringify({ left: r.left, top: r.top, width: r.width, height: r.height })) } catch {} }
+    const w = large ? vw - 80 : clamp(s?.width || 680, 380, vw - 24), h = large ? vh - 80 : clamp(s?.height || 460, 280, vh - 24)
+    return { left: Math.round((vw - w) / 2), top: Math.round((vh - h) / 2), width: w, height: h }
+  }, [big])
+  const savePos = () => { if (isPhone() || !win.current || big) return; const r = win.current.getBoundingClientRect(); try { localStorage.setItem(POS_KEY, JSON.stringify({ width: r.width, height: r.height })) } catch {} }
 
-  /* ---------- open: the button grows into the window ---------- */
-  const doOpen = () => { if (open) return; sfx.ping(); setOpen(true); setPhase('opening') }
+  /* ---------- open: the window flies out of the penguin and unfurls like cloth (reverse genie + ripple) ---------- */
+  const doOpen = () => { if (open) return; sfx.whoosh?.(); setOpen(true); setPhase('opening') }
   useLayoutEffect(() => {
     if (phase !== 'opening' || !win.current) return
-    const el = win.current, f = fab.current.getBoundingClientRect(), t = target()
-    const rev = el.querySelectorAll('.ft-rv')
+    const el = win.current, t = target()
     const done = () => { setPhase('open'); input.current?.focus({ preventScroll: true }); if (pending.current) { const c = pending.current; pending.current = null; exec(c) } }
-    if (reduce()) { gsap.set(el, { ...t, borderRadius: 22, opacity: 1 }); gsap.set(rev, { opacity: 1 }); done(); return }
-    gsap.set(el, { left: f.left, top: f.top, width: f.width, height: f.height, borderRadius: f.height / 2, transformPerspective: 1100, rotationX: 0, scaleX: 1, scaleY: 1, opacity: 1 })
-    gsap.set(rev, { opacity: 0, y: 10, filter: 'blur(6px)' })
-    const tl = gsap.timeline({ onComplete: done })
-    tl.to(el, { ...t, borderRadius: 22, duration: 0.62, ease: 'expo.out' }, 0)
-      .fromTo(el, { rotationX: -10 }, { rotationX: 0, duration: 0.9, ease: 'elastic.out(1, 0.55)' }, 0)
-      .to(el, { keyframes: [{ scaleX: 1.03, scaleY: 0.965, duration: 0.13, ease: 'power2.out' }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' }] }, 0.36)
-      .to(rev, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: 0.05, duration: 0.36, ease: 'power2.out', clearProps: 'filter,transform' }, 0.22)
-    return () => tl.kill()
+    gsap.set(el, { ...t, borderRadius: 18, opacity: 1, visibility: 'hidden' })
+    if (reduce()) { gsap.set(el, { visibility: 'visible' }); done(); return }
+    let alive = true
+    genie(el, fab.current.getBoundingClientRect(), { open: true, duration: 720, wave: isPhone() ? 7 : 12 }).then(() => {
+      if (!alive) return
+      gsap.set(el, { visibility: 'visible' })
+      // the cloth settles: a soft overshoot, like fabric landing flat
+      gsap.fromTo(el, { scaleX: 1.025, scaleY: 0.975, transformPerspective: 1200, rotationX: 4 }, { scaleX: 1, scaleY: 1, rotationX: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' })
+      done()
+    })
+    return () => { alive = false }
   }, [phase])
 
-  /* ---------- close: exact reverse back into the button ---------- */
+  /* ---------- minimise / close: the exact macOS genie back into the penguin ---------- */
   const doClose = () => {
     if (phase !== 'open') return
     sfx.back?.()
-    const el = win.current, f = fab.current.getBoundingClientRect()
+    const el = win.current
     savePos(); setPhase('closing')
     if (reduce()) { setOpen(false); setPhase('closed'); return }
-    const tl = gsap.timeline({ onComplete: () => { setOpen(false); setPhase('closed'); requestAnimationFrame(() => fab.current && gsap.fromTo(fab.current, { scaleX: 1.08, scaleY: 0.9 }, { scaleX: 1, scaleY: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' })) } })
-    tl.to(el.querySelectorAll('.ft-rv'), { opacity: 0, y: 6, filter: 'blur(5px)', duration: 0.16, ease: 'power2.in' }, 0)
-      .to(el, { left: f.left, top: f.top, width: f.width, height: f.height, borderRadius: f.height / 2, rotationX: -8, rotationY: 0, duration: 0.46, ease: 'power3.inOut' }, 0.08)
+    gsap.killTweensOf(el); gsap.set(el, { clearProps: 'transform' })
+    const icon = fab.current.getBoundingClientRect()
+    requestAnimationFrame(() => {
+      const run = genie(el, icon, { duration: isPhone() ? 560 : 640 })
+      el.style.visibility = 'hidden'
+      run.then(() => {
+        setOpen(false); setPhase('closed')
+        if (fab.current) gsap.fromTo(fab.current, { scale: 1.22 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)', clearProps: 'scale' })
+      })
+    })
+  }
+  const toggleBig = () => {
+    if (phase !== 'open') return
+    const t = target(!big); setBig(!big)
+    gsap.to(win.current, { ...t, duration: 0.55, ease: 'expo.out' })
+    gsap.fromTo(win.current, { scaleX: 1, scaleY: 1 }, { keyframes: [{ scaleX: 1.02, scaleY: 0.98, duration: 0.12 }, { scaleX: 1, scaleY: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)' }], clearProps: 'scale' })
   }
 
   /* ---------- drag by the header (with a light 3D lean while moving) ---------- */
@@ -182,34 +181,33 @@ function FloatTermInner({ course, lessonId }) {
   const key = k => { if (k === 'Tab') onKey({ key: 'Tab', preventDefault() {} }); else if (k === '↑') onKey({ key: 'ArrowUp', preventDefault() {} }); else if (k === '↓') onKey({ key: 'ArrowDown', preventDefault() {} }); else setCmd(c => c + (k === '&&' ? ' && ' : k)); input.current?.focus({ preventScroll: true }) }
 
   const label = p({ ar: 'الـ Terminal', en: 'Terminal' })
-  const Face = ({ as = 'span' }) => <span className="ft-face">
-    <span className="ft-glyph" aria-hidden><Icon name="terminal" size={18} /></span>
-    <span className="ft-name">{label}<i className="ft-caret" aria-hidden /></span>
-  </span>
 
   return <>
-    <div ref={dock} className="ft-dock">
-      <button ref={fab} type="button" className={'ft-fab' + (open ? ' gone' : '')} onClick={doOpen} aria-expanded={open} aria-label={p({ ar: 'افتح الـ Terminal لتجربة أي أمر', en: 'Open the terminal to try any command' })} title={p({ ar: 'جرّب أي أمر دون مغادرة الدرس', en: 'Try any command without leaving the lesson' })}>
-        <Face />
-      </button>
-    </div>
-    {open && <section ref={win} className={'ft-win ' + phase} role="dialog" aria-label={label} onClick={e => { if (!e.target.closest('button, a, .ft-chips, .ft-ex') && !getSelection()?.toString()) input.current?.focus({ preventScroll: true }) }}>
-      <header className="ft-head" onPointerDown={onDragStart}>
-        <Face />
-        <span className="ft-sub ft-rv">{p({ ar: 'جرّب أي أمر أثناء الدرس', en: 'Try any command while you read' })}</span>
+    <button ref={fab} type="button" className={'ft-peng' + (open ? ' running' : '')} onClick={() => (phase === 'open' ? doClose() : doOpen())} aria-expanded={open}
+      aria-label={p({ ar: 'الـ Terminal: جرّب أي أمر دون مغادرة الدرس', en: 'Terminal: try any command without leaving the lesson' })} title={p({ ar: 'الـ Terminal', en: 'Terminal' })}>
+      <Penguin />
+    </button>
+    {open && <section ref={win} className={'ft-win ' + phase + (big ? ' big' : '')} role="dialog" aria-label={label} onClick={e => { if (!e.target.closest('button, a, .ft-chips, .ft-ex') && !getSelection()?.toString()) input.current?.focus({ preventScroll: true }) }}>
+      <header className="ft-head" onPointerDown={onDragStart} onDoubleClick={e => { if (!e.target.closest('button')) toggleBig() }}>
+        <span className="ft-lights" dir="ltr">
+          <button type="button" className="ft-l red" onClick={doClose} aria-label={p({ ar: 'أغلق', en: 'Close' })} title={p({ ar: 'أغلق', en: 'Close' })}><svg viewBox="0 0 10 10"><path d="M3 3l4 4M7 3l-4 4" /></svg></button>
+          <button type="button" className="ft-l yellow" onClick={doClose} aria-label={p({ ar: 'صغّر إلى البطريق', en: 'Minimise' })} title={p({ ar: 'صغّر', en: 'Minimise' })}><svg viewBox="0 0 10 10"><path d="M2.5 5h5" /></svg></button>
+          <button type="button" className="ft-l green" onClick={toggleBig} aria-label={p({ ar: 'كبّر', en: 'Zoom' })} title={big ? p({ ar: 'الحجم العادي', en: 'Normal size' }) : p({ ar: 'كبّر', en: 'Zoom' })}><svg viewBox="0 0 10 10"><path d="M3 6.8V3h3.8zM7 3.2V7H3.2z" /></svg></button>
+        </span>
+        <span className="ft-face"><span className="ft-glyph" aria-hidden><Penguin /></span><span className="ft-name">{label}<i className="ft-caret" aria-hidden /></span></span>
+        <span className="ft-sub">{p({ ar: 'جرّب أي أمر أثناء الدرس', en: 'Try any command while you read' })}</span>
         <span className="ft-sp" />
-        <span className="ft-acts ft-rv">
+        <span className="ft-acts">
           <button type="button" className={'ft-ib' + (exOn ? ' on' : '')} onClick={toggleEx} aria-pressed={exOn} title={p({ ar: 'اشرح كل أمر', en: 'Explain every command' })}><Icon name="bulb" size={16} /><span>{p({ ar: 'الشرح', en: 'Explain' })}</span></button>
           <button type="button" className={'ft-ib' + (arm ? ' warn' : '')} onClick={reset} title={p({ ar: 'جهاز جديد: يمحو كل الملفات', en: 'Fresh machine: wipes every file' })}><Icon name="undo" size={16} /><span>{arm ? p({ ar: 'متأكد؟', en: 'Sure?' }) : p({ ar: 'جهاز جديد', en: 'Reset' })}</span></button>
         </span>
-        <button type="button" className="ft-x" onClick={doClose} aria-label={p({ ar: 'أغلق', en: 'Close' })}><Icon name="close" size={16} /></button>
       </header>
       {chips.length > 0 && <div className="ft-chips ft-rv">
         <span className="ft-chips-t">{p({ ar: 'أوامر الدرس', en: 'Lesson commands' })}</span>
         <div className="ft-chips-row" dir="ltr">{chips.map(c => <button key={c.c} type="button" className="ft-chip" title={p({ ar: c.ar, en: c.en }) || ''} onClick={() => { setCmd(c.c); input.current?.focus({ preventScroll: true }) }}>{c.c}</button>)}</div>
       </div>}
       <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
-        {lines.map((l, i) => l.k === 'in'
+        {lines.slice(-150).map((l, i) => l.k === 'in'
           ? <div key={i} className="ft-ln in"><span className="ps">{l.p}</span> <span>{l.text}</span></div>
           : <div key={i} className={'ft-ln ' + l.k}>{l.text || ' '}</div>)}
         <label className="ft-ln in ft-input"><span className="ps">{ps}</span>
@@ -226,4 +224,16 @@ function FloatTermInner({ course, lessonId }) {
       <span className="ft-grip" onPointerDown={onResizeStart} aria-hidden />
     </section>}
   </>
+}
+
+/** Small penguin outline (the Linux mascot idea), drawn with one green stroke. */
+function Penguin() {
+  return <svg className="ft-tux" viewBox="0 0 32 32" aria-hidden="true">
+    <path className="tx-body" d="M16 3.6c-3.9 0-6 3.1-6 7.2 0 2-.6 3.4-1.8 5.2-1.5 2.2-2.8 4.7-2.8 7.2 0 2.5 1.5 3.9 3.3 3.9.9 0 1.8-.4 2.5-.9 1.4.9 3 1.3 4.8 1.3s3.4-.4 4.8-1.3c.7.5 1.6.9 2.5.9 1.8 0 3.3-1.4 3.3-3.9 0-2.5-1.3-5-2.8-7.2-1.2-1.8-1.8-3.2-1.8-5.2 0-4.1-2.1-7.2-6-7.2z" />
+    <path className="tx-belly" d="M12.4 18.2c0-2.5 1.6-4.3 3.6-4.3s3.6 1.8 3.6 4.3v3.4c0 2.1-1.6 3.6-3.6 3.6s-3.6-1.5-3.6-3.6z" />
+    <g className="tx-eyes"><circle cx="13.9" cy="9.3" r="1.05" /><circle cx="18.1" cy="9.3" r="1.05" /></g>
+    <path className="tx-beak" d="M14.3 11.7h3.4L16 13.5z" />
+    <path className="tx-wing" d="M10.2 15.2c-1.9 1.5-3 3.9-2.7 6.3M21.8 15.2c1.9 1.5 3 3.9 2.7 6.3" />
+    <path className="tx-feet" d="M9.2 27.5c-1.6.5-3.1.3-3.8-.7M22.8 27.5c1.6.5 3.1.3 3.8-.7" />
+  </svg>
 }
