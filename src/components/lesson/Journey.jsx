@@ -171,6 +171,7 @@ export function Chapter({ ch, i, n, status, open, onToggle, onPass, videoUrl, re
         {ch.img && <figure className="step-img"><img src={BASE + ch.img} alt={ch.cap ? p(ch.cap) : ''} loading="lazy" />{ch.cap && <figcaption>{p(ch.cap)}</figcaption>}</figure>}
         {ch.shots?.length > 0 && <Shots shots={ch.shots} />}
         {ch.embed === 'rootfs' && <div className="j-embed"><RootMap compact start="etc" /><a className="btn ghost sm" href="#rootfs">{p({ ar: 'افتح الخريطة كاملة مع أسئلة «أين تبحث؟»', en: 'Open the full map with the where-to-look quiz' })}</a></div>}
+        {ch.sim && <a className="btn sm lime j-sim" href={'#install-' + ch.sim}><Icon name="play" size={14} />{p({ ar: 'جرّب هذه الشاشة في المحاكي', en: 'Try this screen in the simulator' })}</a>}
         {ch.cmds?.length > 0 && <Terminal cmds={ch.cmds} typing={false} />}
         {ch.tip && <div className="jnote tip"><Icon name="bulb" size={18} /><div><b>{p({ ar: 'نصيحة', en: 'Tip' })}</b><span><Rich text={p(ch.tip)} /></span></div></div>}
         {ch.warn && <div className="jnote warn"><Icon name="warning" size={18} /><div><b>{p({ ar: 'انتبه', en: 'Watch out' })}</b><span><Rich text={p(ch.warn)} /></span></div></div>}

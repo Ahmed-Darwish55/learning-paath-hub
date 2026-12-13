@@ -9,6 +9,7 @@ import { JellyMenu, JellyItem, JellyDivider } from '../components/JellyMenu.jsx'
 import { lessonsOf, lessonUrl, atUrl } from '../lib/data.js'
 import { Journey, journeyState } from '../components/lesson/Journey.jsx'
 import ToolSetup from '../components/lesson/ToolSetup.jsx'
+import { SimLauncher } from '../components/InstallSim.jsx'
 import { BackChip, WhereAmI, NextUp } from '../components/lesson/Wayfinding.jsx'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
@@ -83,6 +84,7 @@ export default function LessonView({ data, store, route }) {
       {Scene && <Suspense fallback={<Loader height={260} />}><Scene key={l.id} /></Suspense>}
 
       <Reveal k={l.id} className="stack" style={{ gap: 'var(--sp-6)' }}>
+        {l.sim === 'ubuntu-install' && <SimLauncher />}
         {l.setup?.length > 0 && <ToolSetup ids={l.setup} tools={data.tools || {}} store={store} />}
         {chapters.length > 0
           ? <Journey key={"j" + l.id} chapters={chapters} marks={marks} onMark={(cid, v) => store.setChapter(key, cid, v)} onAllDone={allDone} urlAt={at => atUrl(c, l, at)} />

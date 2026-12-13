@@ -29,6 +29,7 @@ import StudioView from './views/StudioView.jsx'
 import ReviewView from './views/ReviewView.jsx'
 import CertView from './views/CertView.jsx'
 import RootFsView from './views/RootFsView.jsx'
+import InstallView from './views/InstallView.jsx'
 import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState, saveCourseCloud, loadCourseCloud } from './lib/cloud.js'
 import { bindCloud, useBodies, body, ensure } from './lib/courseStore.js'
 bindCloud({ save: saveCourseCloud, load: loadCourseCloud })
@@ -43,7 +44,7 @@ import { toast } from './components/ui.jsx'
 const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
 const WRONG_LINK = MODE === 'demo' && typeof location !== 'undefined' && /\.vercel\.app$/.test(location.hostname) && location.hostname !== new URL(OFFICIAL).hostname
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView }
 
 export default function App() {
   const [data, setData] = useState(null)
