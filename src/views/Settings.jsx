@@ -48,6 +48,12 @@ export default function Settings({ store }) {
         <MotionPreview less={less} />
         <Seg value={less ? 'less' : 'full'} onChange={v => store.set('motion', v)} ariaLabel={p({ ar: 'الحركة', en: 'Motion' })} items={[{ id: 'full', label: p({ ar: 'كاملة', en: 'Full' }) }, { id: 'less', label: p({ ar: 'أقل', en: 'Less' }) }]} />
       </div>
+      <div className="set-item set-motion">
+        <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'ترجمة الكلمة عند تحديدها', en: 'Translate selected words' })}</b>
+          <small className="muted">{p({ ar: 'حدّد أي كلمة لتظهر ترجمتها فوقها.', en: 'Select any word to see its meaning above it.' })}</small>
+          <small className="muted">{p({ ar: 'الإنجليزية إلى العربية، والعربية إلى الإنجليزية.', en: 'English to Arabic, Arabic to English.' })}</small></span>
+        <Seg value={store.state.wordPop === false ? 'off' : 'on'} onChange={v => store.set('wordPop', v === 'on')} ariaLabel={p({ ar: 'ترجمة الكلمة', en: 'Word translation' })} items={[{ id: 'on', label: p({ ar: 'مفعّلة', en: 'On' }) }, { id: 'off', label: p({ ar: 'متوقفة', en: 'Off' }) }]} />
+      </div>
     </section>
     <section className="card"><div className="row" style={{ justifyContent: 'space-between' }}><h2 className="h2">{t('export')}</h2><CopyBtn className="btn sm" text={exp} /></div><p className="muted">{t('exportHint')}</p><textarea readOnly rows={6} value={exp} className="ltr" style={{ fontFamily: 'var(--mono)', fontSize: 13 }} /></section>
     <section className="card"><h2 className="h2">{t('import')}</h2><textarea rows={4} value={imp} onChange={e => setImp(e.target.value)} className="ltr" style={{ fontFamily: 'var(--mono)', fontSize: 13 }} /><div style={{ alignSelf: 'flex-start' }}><LiquidButton size="sm" color="info" icon="download" label={t('importBtn')} disabled={!imp.trim()} onAction={doImport} revert={1200} /></div></section>
