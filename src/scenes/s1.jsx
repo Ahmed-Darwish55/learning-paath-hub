@@ -25,9 +25,9 @@ const clickable = (onClick) => onClick ? { onClick, style: { cursor: 'pointer' }
 /* ───────────────────────── l-1-1 · Course introduction (journey strip) ───────────────────────── */
 const SECTIONS = [
   { id: 's1', cx: 80, name: L('مقدمة وتثبيت', 'Intro & install'), lessons: 6, min: 57, what: L('تفهم السيرفر وLinux وUbuntu، وتجهّز فلاشة وتثبّت Ubuntu Server.', 'Understand servers, Linux and Ubuntu, prepare a USB stick and install Ubuntu Server.') },
-  { id: 's2', cx: 240, name: L('Day 1: الأساسيات', 'Day 1: basics'), lessons: 9, min: 89, what: L('أول يوم داخل الـ shell: sudo، والتنقّل بين المجلدات، وقراءة الملفات، وgrep والـ pipe، وcp وmv.', 'First day in the shell: sudo, moving around, reading files, grep and pipes, cp and mv.') },
-  { id: 's3', cx: 400, name: L('Day 2: إدارة النظام', 'Day 2: management'), lessons: 10, min: 77, what: L('الوقت، والمستخدمون والمجموعات، وapt، والشبكة، والصلاحيات، والأقراص وfstab.', 'Date & time, users and groups, apt, networking, permissions, disks and fstab.') },
-  { id: 's4', cx: 560, name: L('Day 3: خدمات', 'Day 3: services'), lessons: 7, min: 53, what: L('خدمات حقيقية: RAID 1 باستخدام mdadm، وSamba، وcron، وSSH، وApache.', 'Real services: RAID 1 with mdadm, Samba, cron, SSH and Apache.') }
+  { id: 's2', cx: 240, name: L('اليوم الأول: الأساسيات', 'Day 1: basics'), lessons: 9, min: 89, what: L('أول يوم داخل الـ shell: sudo، والتنقّل بين المجلدات، وقراءة الملفات، وgrep والـ pipe، وcp وmv.', 'First day in the shell: sudo, moving around, reading files, grep and pipes, cp and mv.') },
+  { id: 's3', cx: 400, name: L('اليوم الثاني: إدارة النظام', 'Day 2: management'), lessons: 10, min: 77, what: L('الوقت، والمستخدمون والمجموعات، وapt، والشبكة، والصلاحيات، والأقراص وfstab.', 'Date & time, users and groups, apt, networking, permissions, disks and fstab.') },
+  { id: 's4', cx: 560, name: L('اليوم الثالث: خدمات حقيقية', 'Day 3: services'), lessons: 7, min: 53, what: L('خدمات حقيقية: RAID 1 باستخدام mdadm، وSamba، وcron، وSSH، وApache.', 'Real services: RAID 1 with mdadm, Samba, cron, SSH and Apache.') }
 ]
 
 function SceneCourseIntro() {

@@ -26,13 +26,13 @@ export function CourseCover({ id, image, title, icon }) {
   </span>
 }
 
-export default function CourseCard({ id, href, image, title, sub, meta, ratio, done, total, badge, badgeTone = 'ok', corner, soon, children, className = '', onOpen }) {
+export default function CourseCard({ id, href, image, icon, title, sub, meta, ratio, done, total, badge, badgeTone = 'ok', corner, soon, children, className = '', onOpen }) {
   const ref = useRef()
   useTilt(ref, 5)
   const Tag = href ? 'a' : 'article'
   return <Tag ref={ref} href={href} onClick={onOpen} className={'ccard' + (soon ? ' soon' : '') + (ratio >= 1 ? ' full' : '') + (className ? ' ' + className : '')}>
     <div className="ccard-cover">
-      <CourseCover id={id} image={image} title={title} />
+      <CourseCover id={id} image={image} title={title} icon={icon} />
       <span className="ccard-shade" />
       {badge && <span className={'ccard-badge ' + badgeTone}>{badge}</span>}
       {corner && <span className="ccard-corner">{corner}</span>}
