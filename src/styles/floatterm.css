@@ -29,14 +29,20 @@
 @keyframes ft-blink { to { visibility: hidden; } }
 
 /* Mac window buttons: close, minimise (both genie into the penguin), zoom */
-.ft-lights { display: inline-flex; gap: 8px; padding-inline: 6px 4px; flex: none; }
-.ft-l { width: 13px; height: 13px; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; border: .5px solid rgba(0,0,0,.25); }
+/* macOS order: red at the outer left corner, then yellow, then green, in both languages */
+.ft-lights { display: inline-flex; align-items: center; gap: 0; padding: 0; margin-inline: 0; flex: none; cursor: default; height: 100%; touch-action: manipulation; }
+html[dir=rtl] .ft-lights { order: 99; }
+/* each light owns a 26px square hit area (no dead gaps, no grab hand over them) */
+.ft-l { position: relative; width: 26px; height: 100%; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.ft-l::before { content: ''; position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; border: .5px solid rgba(0,0,0,.25); background: var(--ft-lc); transition: transform .15s, filter .15s; }
+.ft-l svg { position: relative; }
+.ft-l:hover::before { transform: scale(1.12); }
 .ft-l svg { width: 8px; height: 8px; fill: none; stroke: rgba(0,0,0,.6); stroke-width: 1.4; stroke-linecap: round; opacity: 0; transition: opacity .15s; }
 .ft-l.green svg path { fill: rgba(0,0,0,.6); stroke: none; }
 .ft-lights:hover .ft-l svg, .ft-l:focus-visible svg { opacity: 1; }
-.ft-l.red { background: #ff5f57; } .ft-l.yellow { background: #febc2e; } .ft-l.green { background: #28c840; }
-.ft-l:active { filter: brightness(.8); }
-@media (max-width: 899px) { .ft-l { width: 18px; height: 18px; } .ft-l svg { opacity: 1; width: 10px; height: 10px; } }
+.ft-l.red { --ft-lc: #ff5f57; } .ft-l.yellow { --ft-lc: #febc2e; } .ft-l.green { --ft-lc: #28c840; }
+.ft-l:active::before { filter: brightness(.8); transform: scale(.94); }
+@media (max-width: 899px) { .ft-l { width: 30px; } .ft-l::before { width: 18px; height: 18px; margin: -9px 0 0 -9px; } .ft-l svg { opacity: 1; width: 10px; height: 10px; } }
 
 /* the window */
 .genie-layer > div > .ft-win { box-shadow: none; }
@@ -149,7 +155,7 @@ html[data-motion=less] .ft-caret { animation: none; }
 @media (max-width: 899px) {
   .ft-head { gap: 6px; padding: 0 6px; }
   .ft-head .ft-name { display: none; }
-  .ft-lights { gap: 6px; padding-inline: 2px; }
+  .ft-lights { gap: 0; padding: 0; }
   .ft-acts { gap: 4px; }
   .ft-ib { width: 30px; height: 30px; }
 }
