@@ -40,10 +40,12 @@ export async function webAskAI({ question, history = [], context = [], lang, les
 const STOP = /\b(what|is|are|the|a|an|how|do|does|i|to|in|of|and|why|when|which|can|use|using|between|vs|difference|explain|me|my|for|with|on|about)\b/gi
 const keywords = s => String(s).replace(/[?؟!.,،"'`]/g, ' ').replace(STOP, ' ').replace(/\s+/g, ' ').trim()
 
+const words = s => String(s).toLowerCase().split(/[^\p{L}\p{N}+#.-]+/u).filter(w => w.length >= 3 && !/^(what|the|and|between|difference|how|why|with|from|this|that|ما|هو|هي|بين|الفرق|كيف|لماذا)$/.test(w))
+const relevant = (title, q) => { const t = String(title).toLowerCase(); return words(q).some(w => t.includes(w)) }
 async function wiki(lang, q, signal) {
   const s = await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`, 6000, signal)
   const title = s?.query?.search?.[0]?.title
-  if (!title) return null
+  if (!title || !relevant(title, q)) return null
   const j = await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=3&redirects=1&titles=${encodeURIComponent(title)}&format=json&formatversion=2&origin=*`, 6000, signal)
   const pg = j?.query?.pages?.[0]
   const text = String(pg?.extract || '').replace(/\s*\([^()]{40,}\)/g, '').replace(/\s+/g, ' ').trim()
