@@ -9,7 +9,7 @@
   "en": "Ubuntu Linux Server Basics"
  },
  "scope": {
-  "ar": "المطلوب: الأقسام 1 إلى 4 فقط (مقدمة، Day 1، Day 2، Day 3)",
+  "ar": "المطلوب: الأقسام 1 إلى 4 فقط (المقدمة، ثم الأيام الثلاثة)",
   "en": "Required: sections 1–4 only (Intro, Day 1, Day 2, Day 3)"
  },
  "intro": {
@@ -6607,7 +6607,7 @@
   {
    "id": "s2",
    "title": {
-    "ar": "Day 1: الأساسيات",
+    "ar": "اليوم الأول: الأساسيات",
     "en": "Day 1 – The Basics"
    },
    "summary": {
@@ -12573,7 +12573,7 @@
   {
    "id": "s3",
    "title": {
-    "ar": "Day 2: إدارة النظام",
+    "ar": "اليوم الثاني: إدارة النظام",
     "en": "Day 2 – System Management"
    },
    "summary": {
@@ -18752,7 +18752,7 @@
   {
    "id": "s4",
    "title": {
-    "ar": "اليوم 3: خدمات حقيقية",
+    "ar": "اليوم الثالث: خدمات حقيقية",
     "en": "Day 3 – Core Features & Functions"
    },
    "summary": {

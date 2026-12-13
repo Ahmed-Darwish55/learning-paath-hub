@@ -81,27 +81,8 @@ export default function AppShell({ data, store, route, children }) {
       tl.fromTo([...body.children].slice(0, 16), { opacity: 0, y: 6, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.34, stagger: 0.022, ease: 'power3.out', clearProps: 'filter,transform,opacity' }, 0.26)
     }
   }, [mode, mobile])
-  // sliding indicator behind the active sidebar row (jelly move between items); re-measured when the panel settles/resizes
-  useEffect(() => {
-    const sb = shellRef.current?.querySelector('.sidebar .sb-scroll'); if (!sb || mobile) return
-    let ind = sb.querySelector('.sb-ind'); if (!ind) { ind = document.createElement('i'); ind.className = 'sb-ind'; sb.appendChild(ind) }
-    let first = true
-    const placeInd = () => {
-      const rows = [...sb.querySelectorAll('.srow.on')]; const row = rows[rows.length - 1]
-      if (!row) { gsap.to(ind, { opacity: 0, duration: 0.2 }); return }
-      const r = row.getBoundingClientRect(), b = sb.getBoundingClientRect()
-      const top = r.top - b.top + sb.scrollTop, h = r.height, w = r.width, left = r.left - b.left
-      const vis = +getComputedStyle(ind).opacity > 0
-      const to = { top, height: h, width: w, left, opacity: 1 }
-      if (reduce() || !vis || !first) gsap.to(ind, { ...to, duration: first ? 0 : 0.25, ease: 'power2.out', overwrite: true })
-      else gsap.to(ind, { ...to, duration: 0.7, ease: 'elastic.out(1, 0.7)', overwrite: true })
-      first = false
-    }
-    placeInd()
-    const ro = new ResizeObserver(() => placeInd()); ro.observe(sb)
-    window.addEventListener('sb-settle', placeInd)
-    return () => { ro.disconnect(); window.removeEventListener('sb-settle', placeInd) }
-  })
+  // (13 Dec) the old JS-measured sliding indicator was removed: it was measured mid-animation and stayed stuck
+  // behind the wrong row after leaving a course. The active row now carries its own highlight in CSS.
   // page enter: jelly pop of the new view
   useEffect(() => {
     const el = contentRef.current?.firstElementChild; if (!el || reduce()) return

@@ -17,7 +17,7 @@ export default function NotFound() {
     <p>{p({ ar: 'ربما تغيّر الرابط أو كُتب بشكل غير صحيح. اختر إلى أين تريد الذهاب:', en: 'The link may have changed or been mistyped. Pick where to go:' })}</p>
     <div className="row">
       <a className="btn lime" href="#home"><Icon name="home" size={16} />{p({ ar: 'الرئيسية', en: 'Home' })}</a>
-      <a className="btn ghost" href="#courses"><Icon name="courses" size={16} />{p({ ar: 'الكورسات', en: 'Courses' })}</a>
+      <a className="btn ghost" href="#courses"><Icon name="courses" size={16} />{p({ ar: 'المقررات', en: 'Courses' })}</a>
     </div>
   </div>
 }
