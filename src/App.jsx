@@ -34,6 +34,7 @@ import { bindCloud, useBodies, body, ensure } from './lib/courseStore.js'
 bindCloud({ save: saveCourseCloud, load: loadCourseCloud })
 import IdleGuard from './components/IdleGuard.jsx'
 import ImportDock from './components/ImportDock.jsx'
+import WordPop from './components/WordPop.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { toast } from './components/ui.jsx'
 
@@ -146,6 +147,7 @@ export default function App() {
       <LivePill data={full} store={store} route={route} />
       <ImportDock store={store} route={route} />
       <Buddy data={full} route={route} />
+      <WordPop data={full} store={store} />
       {WRONG_LINK && <a className="wrong-link" href={OFFICIAL} role="alert">
         <b>{lang === 'ar' ? 'هذا رابط تجريبي: لا توجد حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>
         <span>{lang === 'ar' ? 'افتح الرابط الرسمي ←' : 'Open the official link →'}</span>
