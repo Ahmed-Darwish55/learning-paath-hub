@@ -101,7 +101,7 @@ export default function Report({ data, store }) {
     {/* ---- header ---- */}
     <div className="card rep-head" style={{ ...card, alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
       <Ring value={all.ratio} size={104} />
-      <div className="stack" style={{ gap: 6, flex: 1, minWidth: 240 }}>
+      <div className="stack" style={{ gap: 6, flex: '1 1 240px', minWidth: 0 }}>
         <h1 className="h1" style={{ margin: 0 }}>{t('report')}</h1>
         <p className="muted" style={{ margin: 0 }}>{t('reportHint')}</p>
         <div className="row" style={{ gap: 8, marginTop: 6 }}>
