@@ -63,3 +63,11 @@
   .dw-shimmer{color:var(--muted);background:none}
 }
 .bd-pre code{white-space:pre;background:none;padding:0;color:inherit;font:inherit}
+
+/* dictation */
+.dw-dict{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:0 4px;animation:dw-in .35s var(--ease-spring)}
+.dw-wave{display:inline-flex;align-items:center;gap:3px;height:22px;padding-inline:4px;flex:none}
+.dw-wave i{width:3px;height:100%;border-radius:3px;background:var(--lime);transform-origin:center;animation:dw-bar .9s ease-in-out infinite;animation-delay:calc(var(--i) * -.18s);box-shadow:0 0 8px color-mix(in srgb,var(--lime) 60%,transparent)}
+@keyframes dw-bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.bd-panel[data-kb] .bd-list{height:clamp(110px,calc(var(--bd-vvh,100vh) - 300px),420px)}
+@media (prefers-reduced-motion:reduce){.dw-wave i{animation:none;transform:scaleY(.6)}}

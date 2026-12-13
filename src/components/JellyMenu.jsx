@@ -278,10 +278,20 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
       if (!t || !p || (tlRef.current && tlRef.current.isActive())) return
       const tr = t.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight
       const pos = place(tr, pw, ph, { align, side, gap })
-      p.style.top = pos.top + 'px'; p.style.left = pos.left + 'px'; p.dataset.side = pos.side
+      let top = pos.top
+      // typing on a phone: keep the panel above the on-screen keyboard (the visual viewport shrinks, the layout one may not)
+      const vv = window.visualViewport
+      if (vv && p.contains(document.activeElement)) { const vb = vv.offsetTop + vv.height - MARGIN; if (top + ph > vb) top = Math.max(vv.offsetTop + MARGIN, vb - ph) }
+      p.style.top = top + 'px'; p.style.left = pos.left + 'px'; p.dataset.side = pos.side
       gsap.set(gooARef.current, { top: tr.top, left: tr.left })
     }
-    const onScroll = e => { if (panelRef.current?.contains(e.target)) return; coarse() ? close() : reposition() }
+    // the keyboard opening scrolls the page to reveal the focused field: that must not close the panel
+    const typing = () => panelRef.current?.contains(document.activeElement)
+    const onScroll = e => { if (e.target instanceof Node && panelRef.current?.contains(e.target)) return; coarse() && !typing() ? close() : reposition() }
+    const vv = window.visualViewport
+    const onFocus = e => { if (panelRef.current?.contains(e.target)) setTimeout(reposition, 320) }
+    vv?.addEventListener('resize', reposition); vv?.addEventListener('scroll', reposition)
+    document.addEventListener('focusin', onFocus)
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('keydown', onKey)
     window.addEventListener('scroll', onScroll, true)
@@ -291,6 +301,8 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', reposition)
+      vv?.removeEventListener('resize', reposition); vv?.removeEventListener('scroll', reposition)
+      document.removeEventListener('focusin', onFocus)
     }
   }, [open, close, align, side])
 

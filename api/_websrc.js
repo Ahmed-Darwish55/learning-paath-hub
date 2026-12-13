@@ -19,10 +19,13 @@ async function toEnglish(q) {
   } catch { return q }
 }
 
+// a Wikipedia hit only counts when its title shares a real word with the question (avoids off-topic pages)
+const words = s => String(s).toLowerCase().split(/[^\p{L}\p{N}+#.-]+/u).filter(w => w.length >= 3 && !/^(what|the|and|between|difference|how|why|with|from|this|that|ما|هو|هي|بين|الفرق|كيف|لماذا)$/.test(w))
+const relevant = (title, q) => { const t = String(title).toLowerCase(); return words(q).some(w => t.includes(w)) }
 async function wiki(lang, q) {
   const s = await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json`)
   const title = s?.query?.search?.[0]?.title
-  if (!title) return null
+  if (!title || !relevant(title, q)) return null
   const j = await getJSON(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=6&redirects=1&titles=${encodeURIComponent(title)}&format=json&formatversion=2`)
   const pg = j?.query?.pages?.[0]
   if (!pg?.extract || pg.extract.length < 40) return null

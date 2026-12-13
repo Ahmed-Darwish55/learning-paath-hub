@@ -172,19 +172,57 @@ export default function Buddy({ data, route }) {
   }
   const hush = () => { if (canSpeak) speechSynthesis.cancel(); setTalking(false) }
   const toggleSpeak = () => setSpeakOn(v => { const n = !v; try { localStorage.setItem('learningHub.buddyVoice', n ? '1' : '0') } catch { /* private mode */ } if (!n) hush(); return n })
-  const listen = () => {
-    if (listening) { rec.current?.stop(); return }
-    if (!SR) { toast(p({ ar: 'هذا المتصفح لا يدعم الإملاء الصوتي. جرّب Chrome.', en: 'This browser has no voice dictation. Try Chrome.' })); return }
-    hush()
-    const r = new SR(); rec.current = r
-    r.lang = lang === 'ar' ? 'ar-EG' : 'en-US'; r.interimResults = true; r.continuous = false
-    let final = ''
-    r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; final = t; setQ(t) }
-    r.onerror = e => { setListening(false); if (e.error === 'not-allowed') toast(p({ ar: 'اسمح للموقع باستخدام الميكروفون', en: 'Allow microphone access for this site' })) }
-    r.onend = () => { setListening(false); if (final.trim()) send(final) }
-    setListening(true); r.start()
+  /* dictation like a chat app: keeps listening through short pauses, shows the words live, stops after ~3.5 s of
+     silence or a tap on the mic, then an AI pass fixes misheard tech terms (سودو → sudo). It never sends by itself:
+     the text waits in the box so you can check it. */
+  const want = useRef(false), acc = useRef(''), silence = useRef(), touched = useRef(false), inputRef = useRef()
+  const [cleaning, setCleaning] = useState(false)
+  const android = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent)
+  const armSilence = ms => { clearTimeout(silence.current); silence.current = setTimeout(() => { want.current = false; rec.current?.stop() }, ms) }
+  const finishDictation = async () => {
+    clearTimeout(silence.current); setListening(false)
+    const raw = acc.current.replace(/\s+/g, ' ').trim(); acc.current = ''
+    if (!raw) { setQ(''); return }
+    setQ(raw); touched.current = false
+    if (status.ai) {
+      setCleaning(true)
+      try {
+        const r = await fetch('/api/clean', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: raw, lang }) })
+        if (r.ok) { const { text } = await r.json(); if (text && !touched.current) setQ(String(text).trim()) }
+      } catch { /* keep the raw words */ } finally { setCleaning(false) }
+    }
+    inputRef.current?.focus()
   }
-  useEffect(() => () => { rec.current?.abort?.(); if (canSpeak) speechSynthesis.cancel() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const startOnce = () => {
+    const r = new SR(); rec.current = r
+    r.lang = lang === 'ar' ? 'ar-EG' : 'en-US'; r.interimResults = true; r.maxAlternatives = 1
+    r.continuous = !android // Android repeats results in continuous mode: listen in short rounds and restart instead
+    let fin = ''
+    r.onresult = e => {
+      let f = '', live = ''
+      for (let i = 0; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal) f += x[0].transcript + ' '; else live += x[0].transcript }
+      fin = f
+      setQ((acc.current + ' ' + f + live).replace(/\s+/g, ' ').trimStart())
+      armSilence(3500)
+    }
+    r.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { want.current = false; toast(p({ ar: 'اسمح للموقع باستخدام الميكروفون', en: 'Allow microphone access for this site' })) }
+    }
+    r.onend = () => {
+      acc.current = (acc.current + ' ' + fin).trim()
+      if (want.current) { try { startOnce(); return } catch { want.current = false } }
+      finishDictation()
+    }
+    r.start()
+  }
+  const listen = () => {
+    if (listening) { want.current = false; clearTimeout(silence.current); rec.current?.stop(); return }
+    if (!SR) { toast(p({ ar: 'هذا المتصفح لا يدعم الإملاء الصوتي. جرّب Chrome.', en: 'This browser has no voice dictation. Try Chrome.' })); return }
+    hush(); acc.current = ''; want.current = true; setQ(''); setListening(true)
+    armSilence(8000) // time to start talking
+    try { startOnce() } catch { want.current = false; setListening(false) }
+  }
+  useEffect(() => () => { want.current = false; clearTimeout(silence.current); rec.current?.abort?.(); if (canSpeak) speechSynthesis.cancel() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ------------ where the robot lives: drag it anywhere along either edge; it rests small and tucks away while you scroll ------------ */
   const [pos, setPos] = useState(() => { try { return JSON.parse(localStorage.getItem('learningHub.buddyPos')) || null } catch { return null } })
@@ -268,6 +306,12 @@ export default function Buddy({ data, route }) {
       cancelAnimationFrame(raf); requestAnimationFrame(tail)
     }
   }, [open])
+  useEffect(() => { // phone keyboard open: shrink the message list so the input stays visible
+    const vv = window.visualViewport; if (!vv || !open) return
+    const fit = () => { const el = document.querySelector('.bd-panel'); if (!el) return; el.toggleAttribute('data-kb', innerHeight - vv.height > 120); el.style.setProperty('--bd-vvh', vv.height + 'px') }
+    vv.addEventListener('resize', fit); fit()
+    return () => vv.removeEventListener('resize', fit)
+  }, [open])
   const flash = () => { // lens flash when the panel leaves / comes home
     const c = fab.current?.querySelector('.bd-core'); if (!c || reduce()) return
     gsap.fromTo(c, { scale: 1.9, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)' })
@@ -308,11 +352,13 @@ export default function Buddy({ data, route }) {
         {m.refs?.length > 0 && !m.pending && <div className="bd-refs">{m.refs.filter(r => r.kind === 'lesson').map(r => <a key={r.course + r.lesson} className="chip sm" href={`#lesson-${r.course}-${r.lesson}`}><Icon name="lesson" size={12} />{p(r.title)}</a>)}</div>}
       </div>)}
     </div>
+    {(listening || cleaning) && <div className="dw-dict"><span className="dw-spin" /><span className="dw-shimmer">{cleaning ? p({ ar: 'أُصحّح الكلمات التقنية في كلامك…', en: 'Fixing the tech terms in what you said…' }) : p({ ar: 'أستمع… اضغط الميكروفون عند الانتهاء، ثم راجع النص وأرسله', en: 'Listening… tap the mic when done, then check and send' })}</span></div>}
     {shot && <div className="bd-attach"><img src={shot.url} alt="" /><span><b>{p({ ar: 'الـ Screenshot جاهزة', en: 'Screenshot ready' })}</b><small>{p({ ar: 'اكتب سؤالك أو أرسل مباشرةً', en: 'Add a question or just send' })}</small></span><button type="button" className="ibtn round sm" onClick={() => setShot(null)} aria-label="remove"><Icon name="close" size={14} /></button></div>}
     <form className={'bd-form' + (listening ? ' rec' : '')} onSubmit={e => { e.preventDefault(); send() }}>
       <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) attach(f) }} />
       <button type="button" className="bd-tool" onClick={() => fileIn.current?.click()} aria-label={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })} title={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })}><Icon name="laptop" size={18} /></button>
-      <input value={q} onChange={e => setQ(e.target.value)} onPaste={onPaste} placeholder={listening ? p({ ar: 'أستمع إليك…', en: 'Listening…' }) : mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك أو الصق صورة…', en: 'Ask, or paste a screenshot…' })} aria-label="message" dir="auto" />
+      {listening && <span className="dw-wave" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i }} />)}</span>}
+      <input ref={inputRef} value={q} onChange={e => { touched.current = true; setQ(e.target.value) }} onPaste={onPaste} placeholder={listening ? p({ ar: 'أستمع إليك… تكلّم براحتك', en: 'Listening… take your time' }) : mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك أو الصق صورة…', en: 'Ask, or paste a screenshot…' })} aria-label="message" dir="auto" />
       <button type="button" className={'bd-tool bd-mic' + (listening ? ' on' : '')} onClick={listen} aria-pressed={listening} aria-label={p({ ar: 'تحدّث', en: 'Speak' })} title={p({ ar: 'تحدّث', en: 'Speak' })}><Icon name="mic" size={18} /></button>
       <button type="submit" className="bd-send" disabled={busy || (!q.trim() && !shot)} aria-label="send"><Icon name="play" size={18} accent="none" /></button>
     </form>
