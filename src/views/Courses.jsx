@@ -46,6 +46,8 @@ export default function Courses({ data, store, route }) {
     const tot = ready.reduce((a, c) => a + courseStats(c, st).total, 0), dn = ready.reduce((a, c) => a + courseStats(c, st).done, 0)
     return { s, items, state: stepState(s, cur, st, data.courses), tot, dn }
   })
+  const wk = route.week ? weeks.find(w => w.s.n === route.week) : null
+  const shown = wk ? [wk] : weeks
   const inWeeks = new Set(weeks.flatMap(w => w.items.map(c => c.id)))
   const loose = pathList.filter(c => !inWeeks.has(c.id))
   const readyN = pathList.filter(c => c.status === 'ready').length
@@ -66,13 +68,14 @@ export default function Courses({ data, store, route }) {
   const fmtRange = s => `${fmtDay(s.start, lang)} – ${fmtDay(s.end, lang)}`
   return <div className="view cg-view">
     <header className="cg-hero">
-      <span className="cg-eyebrow"><i className="dot" />{p(hub.path.title)}</span>
-      <h1 className="h1">{tab === 'mine' ? t('sb.mine') : p({ ar: 'مقررات المسار', en: 'Path courses' })}</h1>
+      <span className="cg-eyebrow"><i className="dot" />{wk ? (wk.s.label ? p(wk.s.label) : `${t('sb.week')} ${wk.s.n}`) : p(hub.path.title)}</span>
+      <h1 className="h1">{tab === 'mine' ? t('sb.mine') : wk ? p(wk.s.title) : p({ ar: 'مقررات المسار', en: 'Path courses' })}</h1>
       <p className="lead">{tab === 'mine'
         ? p({ ar: 'المقررات التي استوردتها من Udemy. اضغط على أي مقرر لتدخل إليه.', en: 'Courses you imported from Udemy. Open any card to start.' })
+        : wk ? p({ ar: 'مقررات هذا الأسبوع جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه وتجد أقسامه ودروسه في الشريط الجانبي.', en: 'This week\'s courses side by side. Open any card to see its sections and lessons in the sidebar.' })
         : p({ ar: 'كل أسبوع في المسار ومقرراته جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه.', en: 'Every week of the path with its courses side by side. Open any card to start.' })}</p>
-      <Seg className="cg-seg" ariaLabel={t('nav.courses')} value={tab} onChange={id => { location.hash = id === 'mine' ? '#courses-mine' : '#courses-path' }}
-        items={[{ id: 'path', icon: 'path', label: p({ ar: 'مقررات المسار', en: 'Path courses' }), count: pathList.length }, { id: 'mine', icon: 'sparkle', label: t('sb.mine'), count: mine.length }]} />
+      {!wk && <Seg className="cg-seg" ariaLabel={t('nav.courses')} value={tab} onChange={id => { location.hash = id === 'mine' ? '#courses-mine' : '#courses-path' }}
+        items={[{ id: 'path', icon: 'path', label: p({ ar: 'مقررات المسار', en: 'Path courses' }), count: pathList.length }, { id: 'mine', icon: 'sparkle', label: t('sb.mine'), count: mine.length }]} />}
     </header>
 
     <div ref={root} className="cg-body">
@@ -80,9 +83,9 @@ export default function Courses({ data, store, route }) {
         <div className="cg-stats">
           <span className="chip"><Icon name="courses" size={14} />{p({ ar: 'الجاهز للدراسة:', en: 'Ready to study:' })} <b className="num">{readyN}/{pathList.length}</b></span>
           <span className="chip"><Icon name="calendar" size={14} />{p({ ar: 'الأسبوع الحالي', en: 'This week' })}: <b className="num">{cur.n}</b></span>
-          <a className="chip link" href="#path"><Icon name="path" size={14} />{p({ ar: 'عرض المسار كاملًا', en: 'See the whole path' })}<Icon name="chevron" size={12} className="ic-flip" /></a>
+          <a className="chip link" href={wk ? '#courses-path' : '#path'}><Icon name="path" size={14} />{wk ? p({ ar: 'كل أسابيع المسار', en: 'All weeks' }) : p({ ar: 'عرض المسار كاملًا', en: 'See the whole path' })}<Icon name="chevron" size={12} className="ic-flip" /></a>
         </div>
-        {weeks.map(({ s, items, state, tot, dn }) => <section key={s.id} className={'cg-week ' + state} id={'week-' + s.n}>
+        {shown.map(({ s, items, state, tot, dn }) => <section key={s.id} className={'cg-week ' + state} id={'week-' + s.n}>
           <div className="cg-week-h">
             <StepNode state={state} n={s.n} size={34} />
             <div className="cg-week-t">
@@ -102,7 +105,7 @@ export default function Courses({ data, store, route }) {
               meta={<span className="chip sm">{p({ ar: `مهمة الأسبوع ${s.n}`, en: `Week ${s.n} task` })}</span>} />}
           </div>
         </section>)}
-        {loose.length > 0 && <section className="cg-week"><div className="sec-label"><i className="dot" />{p({ ar: 'مقررات أخرى', en: 'Other courses' })}</div><div className="ccard-grid cg-grid">{loose.map(c => <Card key={c.id} c={c} st={st} />)}</div></section>}
+        {!wk && loose.length > 0 && <section className="cg-week"><div className="sec-label"><i className="dot" />{p({ ar: 'مقررات أخرى', en: 'Other courses' })}</div><div className="ccard-grid cg-grid">{loose.map(c => <Card key={c.id} c={c} st={st} />)}</div></section>}
       </> : <>
         <LibraryCare store={store} />
         {mine.length ? <div className="ccard-grid cg-grid">{mine.map(c => <Card key={c.id} c={c} st={st} />)}</div>
