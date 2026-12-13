@@ -12,7 +12,7 @@ export const isDone = (state, courseId, lessonId) => !!state.done[doneKey(course
 
 export function overall(data, state) {
   let total = 0, done = 0
-  Object.values(data.courses).forEach(c => lessonsOf(c).forEach(l => { total++; if (isDone(state, c.id, l.id)) done++ }))
+  Object.values(data.courses).filter(c => !c.generated).forEach(c => lessonsOf(c).forEach(l => { total++; if (isDone(state, c.id, l.id)) done++ }))
   return { total, done, ratio: total ? done / total : 0 }
 }
 
