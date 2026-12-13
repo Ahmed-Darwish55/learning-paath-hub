@@ -13,7 +13,7 @@ import { LiquidButton, droplets } from './liquid/Liquid.jsx'
 import { JellyMenu, JellyItem, JellyDivider } from './JellyMenu.jsx'
 import { KINDS, kindOf, startReview, timeOf, dayOf } from '../lib/notebook.js'
 
-const KCOL = { note: '#4da3ff', key: '#e3c64a', question: '#8b7dff', todo: '#22c37a' }
+const KCOL = { note: '#5ccf9b', key: '#e3c64a', question: '#3fae86', todo: '#22c37a' }
 
 export function KindDot({ k, size = 30, done }) {
   const kd = kindOf(k)

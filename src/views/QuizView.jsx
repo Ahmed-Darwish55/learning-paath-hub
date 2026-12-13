@@ -3,7 +3,6 @@ import { useT } from '../lib/i18n.jsx'
 import { Reveal, Crumbs, Ring } from '../components/ui.jsx'
 import { Icon } from '../icons/index.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
-import { BackChip, WhereAmI } from '../components/lesson/Wayfinding.jsx'
 
 export default function QuizView({ data, store, route }) {
   const { t, p, isAr } = useT()
@@ -31,7 +30,6 @@ export default function QuizView({ data, store, route }) {
   const shown = answered || !saved ? { r: right, t: total } : { r: saved.best, t: saved.total }
   const si = c.sections.indexOf(sec)
   return <div className="view">
-    <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} sec={sec} extra={{ icon: 'quiz', label: t('quiz') }} /></div>
     <div className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
       <Ring value={shown.t ? shown.r / shown.t : 0} label={`${shown.r}/${shown.t}`} />
       <div className="stack" style={{ gap: 4, flex: 1 }}><h1 className="h1">{t('quiz')}: {p(sec.title)}</h1><p className="muted">{t('quizIntro')}</p>{best && <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="pill ok"><Icon name="check-circle" size={14} />{p({ ar: 'أُنجز وحُفظ', en: 'Done and saved' })}</span><span className="pill ok">{t('best')}: {best.best}/{best.total}</span></span>}</div>

@@ -1,3 +1,4 @@
+import NotFound from './NotFound.jsx'
 import { Suspense, useEffect, useState } from 'react'
 import Loader from '../components/Loader.jsx'
 import { useT } from '../lib/i18n.jsx'
@@ -10,7 +11,7 @@ import { lessonsOf, lessonUrl, atUrl } from '../lib/data.js'
 import { Journey, journeyState } from '../components/lesson/Journey.jsx'
 import ToolSetup from '../components/lesson/ToolSetup.jsx'
 import { SimLauncher } from '../components/InstallSim.jsx'
-import { BackChip, WhereAmI, NextUp } from '../components/lesson/Wayfinding.jsx'
+import { NextUp } from '../components/lesson/Wayfinding.jsx'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
@@ -28,7 +29,7 @@ export default function LessonView({ data, store, route }) {
   useEffect(() => { if (c && l) store.set('last', `#lesson-${c.id}-${l.id}`) }, [route.lesson])
   const study = useStudyMode()
   useEffect(() => { if (c && l) follow(lessonUrl(c, l)) }, [route.lesson])
-  if (!l) return <p>404</p>
+  if (!l) return <NotFound />
   const done = isDone(store.state, c.id, l.id)
   const prev = all[idx - 1], next = all[idx + 1]
   const sec = l.section
@@ -42,10 +43,8 @@ export default function LessonView({ data, store, route }) {
   const allDone = () => { if (!isDone(store.state, c.id, l.id)) store.toggleDone(key) }
   return <div className="view lesson-grid">
     <article className="stack" style={{ gap: 'var(--sp-6)' }}>
-      <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} sec={sec} lesson={l} /></div>
       <header className="lesson-head glass">
         <div className="row chips-row">
-          <span className="chip lno-chip" title={p({ ar: `القسم ${c.sections.indexOf(sec) + 1}، والدرس رقم ${l.li + 1} فيه`, en: `Section ${c.sections.indexOf(sec) + 1}, lesson ${l.li + 1}` })}><Icon name="lesson" size={14} />{p({ ar: 'درس', en: 'Lesson' })} <b className="num" dir="ltr">{c.sections.indexOf(sec) + 1}.{l.li + 1}</b></span>
           <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
           <span className="spacer" />

@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react'
 import { aiStatus } from './ai.js'
 import { offlineLesson, emptyLesson, fixLesson } from './studio.js'
 import { keep, body, idbGet, stubOf } from './courseStore.js'
-import { canTranslate, getTranslator, translatorState, tr, trLesson } from './translate.js'
+import { canTranslate, getTranslator, translatorState, tr, trLesson, trLessonAI, needsAr } from './translate.js'
 
 const KEY = 'learningHub.import'
 const CONC_AI = 3
@@ -216,28 +216,44 @@ export function eta(j) {
 
 /* ------------------------------------------------------------------ translate a course that was imported in English */
 export async function translateCourse(id) {
-  if (S.trJob) return
+  if (S.trJob) return false
   const c = body(id) || await idbGet(id)
-  if (!c) return
+  if (!c) return false
   set({ trJob: { id, done: 0, total: 0 } })
-  const t = await Promise.race([getTranslator(p => set({ trDl: p })), new Promise(r => setTimeout(() => r(null), 60000))]).catch(() => null)
-  if (!t) { set({ trJob: null }); host.toast?.('fail'); return }
+  // engine: Claude on the server when it is configured (best Arabic), else Chrome's on-device translator
+  const useAI = !!(await aiStatus()).ai
+  const t = useAI ? null : await Promise.race([getTranslator(p => set({ trDl: p })), new Promise(r => setTimeout(() => r(null), 60000))]).catch(() => null)
+  if (!useAI && !t) { set({ trJob: null }); host.toast?.('fail'); return false }
+  const T = async v => (needsAr(v) ? tr(v) : v)
+  const one = l => (useAI ? trLessonAI(l) : trLesson(l))
   const all = c.sections.flatMap(sec => sec.lessons)
   set({ trJob: { id, done: 0, total: all.length } })
-  const out = { ...c, title: { ...c.title, ar: await tr(c.title.en || c.title.ar) } }
+  const title = arText(c.title)
+  const out = { ...c, title: { ...c.title, ar: useAI ? (await trLessonAI({ ar: title }).catch(() => ({ ar: title }))).ar : await T(title) } }
   out.sections = []
   let n = 0
   for (const sec of c.sections) {
     const ls = []
     for (const l of sec.lessons) {
-      ls.push(l.tr === 'ar' || !l.draft ? l : await trLesson(l).catch(() => l))
-      if (++n % 10 === 0) set({ trJob: { id, done: n, total: all.length } })
+      ls.push(await one(l).catch(() => l))
+      set({ trJob: { id, done: ++n, total: all.length } })
     }
-    out.sections.push({ ...sec, title: { ...sec.title, ar: await tr(sec.title.en || sec.title.ar) }, lessons: ls })
+    const st = arText(sec.title)
+    out.sections.push({ ...sec, title: { ...sec.title, ar: useAI ? (await trLessonAI({ ar: st }).catch(() => ({ ar: st }))).ar : await T(st) }, lessons: ls })
   }
   out.lang = 'ar'
   keep(out, { cloudNow: true })
   host.saveStub?.(stubOf(out, { written: all.length }))
   set({ trJob: null })
   host.toast?.('ar')
+  return true
+}
+const arText = o => (o && typeof o === 'object' ? (needsAr(o.ar) || !o.ar ? o.en || o.ar || '' : o.ar) : String(o || ''))
+
+/** "عرّب كل المقررات": every imported course that still has English in its Arabic side, one after the other. */
+export async function translateAll(ids, onStep) {
+  let ok = 0
+  for (let i = 0; i < ids.length; i++) { onStep?.(i, ids.length, ids[i]); if (await translateCourse(ids[i])) ok++ }
+  onStep?.(ids.length, ids.length, null)
+  return ok
 }

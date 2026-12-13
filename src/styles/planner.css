@@ -112,8 +112,8 @@
 .pl-way > .lq-wrap, .pl-way > .row, .pl-way > .chip { margin-top: auto; }
 .pl-badge { position: absolute; top: -10px; inset-inline-end: 16px; padding: 4px 10px; border-radius: 999px; background: var(--lime); color: var(--on-lime); font: 800 11px/1 var(--font); box-shadow: 0 4px 12px color-mix(in srgb, var(--lime-lo) 40%, transparent); }
 .pl-way-ic { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; background: linear-gradient(160deg, var(--lime), var(--mint)); color: #10260a; box-shadow: 0 10px 22px color-mix(in srgb, var(--mint) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.6); transform: translateZ(20px); }
-.pl-way-ic.g { background: linear-gradient(160deg, #7cc0ff, #4d7fff); color: #fff; box-shadow: 0 10px 22px rgba(77,127,255,.35), inset 0 1px 0 rgba(255,255,255,.5); }
-.pl-way-ic.v { background: linear-gradient(160deg, #b3aaff, #7d6bff); color: #fff; box-shadow: 0 10px 22px rgba(125,107,255,.35), inset 0 1px 0 rgba(255,255,255,.5); }
+.pl-way-ic.g { background: linear-gradient(160deg, #8fe0bb, #2f8f6c); color: #fff; box-shadow: 0 10px 22px rgba(47,143,108,.35), inset 0 1px 0 rgba(255,255,255,.5); }
+.pl-way-ic.v { background: linear-gradient(160deg, #bfe8d2, #2f7d63); color: #fff; box-shadow: 0 10px 22px rgba(47,125,99,.35), inset 0 1px 0 rgba(255,255,255,.5); }
 .pl-way-ic.a { background: linear-gradient(160deg, #ffd27a, #f1a33a); color: #3a2400; box-shadow: 0 10px 22px rgba(241,163,58,.35), inset 0 1px 0 rgba(255,255,255,.6); }
 .pl-way-ic .ic { --icon-accent: currentColor; }
 .pl-bul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); }
@@ -161,7 +161,7 @@
 @keyframes study-in { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
 .study-split { width: 46px; height: 34px; flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 9px; background: var(--glass-bg-3); border: 1px solid var(--glass-border-out); }
 .study-split i { border-radius: 5px; background: var(--lime); }
-.study-split i:last-child { background: linear-gradient(160deg, #7cc0ff, #4d7fff); animation: study-pulse 2s ease-in-out infinite; }
+.study-split i:last-child { background: linear-gradient(160deg, #8fe0bb, #2f8f6c); animation: study-pulse 2s ease-in-out infinite; }
 :root[dir=rtl] .study-split i:first-child { order: 2; }
 @keyframes study-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .study-bar, .study-split i { animation: none; } }

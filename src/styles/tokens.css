@@ -131,7 +131,7 @@
   --lime-ink:      #4f6a00;                 /* lime text on light (AA) */
   --lime-soft:     color-mix(in srgb, var(--lime) 24%, transparent);
   --lime-line:     color-mix(in srgb, var(--lime-lo) 50%, transparent);
-  --sky:           #5db1ff; --violet: #8b7dff; --amber: #f1a33a; --rose: #ff4d6d;
+  --sky:           #6fd3a8; --violet: #3fae86; --amber: #f1a33a; --rose: #ff4d6d;
   --smoke:         #101215;                 /* smoked optical glass base */
   --smoke-2:       #1a1d22;
   --smoke-ink:     #f2f4f7;

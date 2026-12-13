@@ -7,7 +7,6 @@ import { Icon } from '../icons/index.jsx'
 import { heroFor } from '../scenes/index.js'
 import { courseStats, isDone, resumeLesson } from '../lib/progress.js'
 import { useEffect } from 'react'
-import { BackChip, WhereAmI } from '../components/lesson/Wayfinding.jsx'
 import CourseArt from '../components/studio/CourseArt.jsx'
 import { useImport, translateCourse } from '../lib/importer.js'
 import { canTranslate } from '../lib/translate.js'
@@ -22,7 +21,6 @@ export default function CourseView({ data, store, route }) {
   const here = resumeLesson(data, st)
   const hereId = here && here.c.id === c.id ? here.l.id : null
   return <div className="view">
-    <div className="wayrow"><BackChip data={data} /><WhereAmI data={data} c={c} /></div>
     <div className="card course-head" style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
       {c.generated ? <CourseArt c={c} ratio={s.ratio} /> : <Ring value={s.ratio} />}
       <div className="stack" style={{ flex: 1, gap: 6 }}>

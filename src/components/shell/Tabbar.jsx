@@ -4,14 +4,15 @@ import { useT } from '../../lib/i18n.jsx'
 import { Icon } from '../../icons/index.jsx'
 import { reduce } from '../../lib/motion.js'
 
-const ITEMS = [['home', 'home'], ['courses', 'courses'], ['glossary', 'glossary'], ['report', 'report']]
+const ITEMS = [['home', 'home'], ['courses', 'courses'], ['report', 'report']]
+const TOOL_VIEWS = ['plan', 'notes', 'review', 'rootfs', 'glossary', 'lab', 'install', 'gis', 'studio', 'skills', 'team', 'cert', 'settings']
 
 /** Floating glass tab bar (mobile). The active marker is a lime water drop: on change it lifts off the old tab,
  *  stretches across (goo-connected to the drop it leaves behind) and lands on the new tab with a light bounce. */
-export default function Tabbar({ isActive, ratio, onPath }) {
+export default function Tabbar({ isActive, ratio, onPath, tools }) {
   const { t } = useT()
   const nav = useRef(), dropA = useRef(), dropB = useRef(), last = useRef(null)
-  const cur = ITEMS.find(([v]) => isActive(v))?.[0] || 'path'
+  const cur = ITEMS.find(([v]) => isActive(v))?.[0] || (TOOL_VIEWS.some(isActive) ? 'tools' : 'path')
   useLayoutEffect(() => {
     const n = nav.current; if (!n) return
     const el = n.querySelector(`[data-tab="${cur}"]`); if (!el) return
@@ -36,7 +37,13 @@ export default function Tabbar({ isActive, ratio, onPath }) {
       <svg width="0" height="0" style={{ position: 'absolute' }}><defs><filter id="tab-goo-f" x="-20%" y="-60%" width="140%" height="220%" colorInterpolationFilters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -8" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter></defs></svg>
       <span style={{ position: 'absolute', inset: 0, filter: 'url(#tab-goo-f)' }}><i ref={dropA} className="tab-drop" /><i ref={dropB} className="tab-drop" /></span>
     </div>
-    {ITEMS.map(([v, ic]) => <a key={v} href={'#' + v} data-tab={v} className={isActive(v) ? 'on' : ''} aria-current={isActive(v) ? 'page' : undefined} aria-label={t('nav.' + v)}><span className="tab-ic"><Icon name={ic} size={22} /></span></a>)}
-    <button type="button" data-tab="path" className={cur === 'path' ? 'on' : ''} onClick={e => onPath(e)} aria-label={t('nav.path')}><span className="tab-ic tab-ring" style={{ '--v': ratio }}><b className="num">{Math.round(ratio * 100)}</b></span></button>
+    {ITEMS.slice(0, 2).map(([v, ic]) => <Tab key={v} v={v} ic={ic} on={isActive(v)} label={t('nav.' + v)} />)}
+    {tools}
+    {ITEMS.slice(2).map(([v, ic]) => <Tab key={v} v={v} ic={ic} on={isActive(v)} label={t('nav.' + v)} />)}
+    <button type="button" data-tab="path" className={cur === 'path' ? 'on' : ''} onClick={e => onPath(e)} aria-label={t('nav.path')}><span className="tab-ic tab-ring" style={{ '--v': ratio }}><b className="num">{Math.round(ratio * 100)}%</b></span><span className="tab-t">{t('nav.path')}</span></button>
   </nav>
+}
+
+function Tab({ v, ic, on, label }) {
+  return <a href={'#' + v} data-tab={v} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} aria-label={label}><span className="tab-ic"><Icon name={ic} size={22} /></span><span className="tab-t">{label}</span></a>
 }

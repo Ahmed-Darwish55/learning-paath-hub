@@ -117,12 +117,12 @@ export default function AppShell({ data, store, route, children }) {
       <div className="main-col">
         <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={openDrawer} />
         <main ref={contentRef} className="content" id="main">{children}</main>
-        <footer className="foot muted">{t('dataNote')}</footer>
+        
       </div>
     </div>
-    {!(mobile && drawer) && <ToolsFab isActive={isActive} />}
+    {!mobile && <><div className="edge-dock" aria-hidden="true" /><ToolsFab isActive={isActive} /></>}
     <FloatTerm data={data} route={route} hidden={mobile && drawer} />
-    {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} />}
+    {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} tools={<ToolsFab asTab isActive={isActive} />} />}
     {mobile && drawer && <>
       <div className="scrim" onClick={closeDrawer} />
       <aside ref={drawerRef} className="drawer glass-3" role="dialog" aria-modal="true" aria-label={t('nav.path')}>
