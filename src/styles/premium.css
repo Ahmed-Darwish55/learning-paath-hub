@@ -345,3 +345,17 @@ html:not([data-motion=less]) .cmap.in .cm-arrow { opacity: 1; translate: 0 0; }
   .rep-head > .stack { flex: 1 1 auto !important; width: 100%; }
   .rep-head > .stack .row { flex-wrap: wrap; }
 }
+
+/* ---------- 13 Dec (later): the two dock buttons stand apart, open menus sit above them ---------- */
+@media (min-width: 900px) {
+  /* no shared capsule: each button is its own object with its own soft ring, 40px apart */
+  .edge-dock { display: none; }
+  .tf-fab, .ft-peng { outline: 1px solid var(--sb-row-line); outline-offset: 5px; }
+  body:has(.ft-peng) .tf-fab, html[dir=rtl] body:has(.ft-peng):has(.bd-fab[data-side=end]) .tf-fab, html[dir=ltr] body:has(.ft-peng):has(.bd-fab[data-side=start]) .tf-fab { top: calc(50% - 72px); }
+  .ft-peng { top: calc(50% + 20px); }
+  /* the profile panel must not be covered by the dock, and must not lift the top bar over the sidebar */
+  .island-wrap:has(.pm.is-open), .island-wrap:has(.pm-pop) { z-index: var(--z-topbar); }
+  /* like every menu here: neighbours shrink away while the panel is open and come back on close */
+  .tf-fab, .ft-peng { transition: opacity .28s ease, scale .45s var(--ease-spring), transform .35s var(--ease-spring), box-shadow .3s, outline-color .3s; }
+  body:has(.pm-pop) .tf-fab, body:has(.pm-pop) .ft-peng { opacity: 0; scale: .5; pointer-events: none; }
+}
