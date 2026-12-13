@@ -16,7 +16,7 @@ import { explain, courseCmds, lessonChips } from '../lib/cmdExplain.js'
 import { sfx } from '../lib/sfx.js'
 import { genie } from '../lib/genie.js'
 import RealTerm, { onCommand, typeText, focusTerm, refit } from './RealTerm.jsx'
-import { linuxAvailable, resetLinux } from '../lib/realLinux.js'
+import { linuxAvailable, resetLinux, holdLinux } from '../lib/realLinux.js'
 
 const MODE_KEY = 'learningHub.ftMode'
 let realOk = null // is the real Ubuntu image deployed here? (checked once)
@@ -89,14 +89,16 @@ function FloatTermInner({ course, lessonId }) {
     gsap.set(el, { ...t, borderRadius: 18, opacity: 1, visibility: 'hidden' })
     if (reduce()) { gsap.set(el, { visibility: 'visible' }); done(); return }
     let alive = true
+    const release = holdLinux()
     genie(el, fab.current.getBoundingClientRect(), { open: true, duration: 720, wave: isPhone() ? 7 : 12 }).then(() => {
+      release()
       if (!alive) return
       gsap.set(el, { visibility: 'visible' })
       // the cloth settles: a soft overshoot, like fabric landing flat
       gsap.fromTo(el, { scaleX: 1.025, scaleY: 0.975, transformPerspective: 1200, rotationX: 4 }, { scaleX: 1, scaleY: 1, rotationX: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' })
       done()
     })
-    return () => { alive = false }
+    return () => { alive = false; release() }
   }, [phase])
 
   /* ---------- minimise / close: the exact macOS genie back into the penguin ---------- */
@@ -108,10 +110,12 @@ function FloatTermInner({ course, lessonId }) {
     if (reduce()) { setOpen(false); setPhase('closed'); return }
     gsap.killTweensOf(el); gsap.set(el, { clearProps: 'transform' })
     const icon = fab.current.getBoundingClientRect()
+    const release = holdLinux()
     requestAnimationFrame(() => {
       const run = genie(el, icon, { duration: isPhone() ? 560 : 640 })
       el.style.visibility = 'hidden'
       run.then(() => {
+        release()
         setOpen(false); setPhase('closed')
         if (fab.current) gsap.fromTo(fab.current, { scale: 1.22 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)', clearProps: 'scale' })
       })
@@ -126,7 +130,7 @@ function FloatTermInner({ course, lessonId }) {
 
   /* ---------- drag by the header (with a light 3D lean while moving) ---------- */
   const onDragStart = e => {
-    if (phase !== 'open' || e.button > 0 || e.target.closest('button')) return
+    if (phase !== 'open' || e.button > 0 || e.target.closest('button, .ft-lights')) return
     const el = win.current, r = el.getBoundingClientRect()
     const dx = e.clientX - r.left, dy = e.clientY - r.top
     let lx = e.clientX, ly = e.clientY
@@ -205,7 +209,7 @@ function FloatTermInner({ course, lessonId }) {
       <Penguin />
     </button>
     {open && <section ref={win} className={'ft-win ' + phase + (big ? ' big' : '')} role="dialog" aria-label={label} onClick={e => { if (!e.target.closest('button, a, .ft-chips, .ft-ex') && !getSelection()?.toString()) focusIn() }}>
-      <header className="ft-head" onPointerDown={onDragStart} onDoubleClick={e => { if (!e.target.closest('button')) toggleBig() }}>
+      <header className="ft-head" onPointerDown={onDragStart} onDoubleClick={e => { if (!e.target.closest('button, .ft-lights')) toggleBig() }}>
         <span className="ft-lights" dir="ltr">
           <button type="button" className="ft-l red" onClick={doClose} aria-label={p({ ar: 'أغلق', en: 'Close' })} title={p({ ar: 'أغلق', en: 'Close' })}><svg viewBox="0 0 10 10"><path d="M3 3l4 4M7 3l-4 4" /></svg></button>
           <button type="button" className="ft-l yellow" onClick={doClose} aria-label={p({ ar: 'صغّر إلى البطريق', en: 'Minimise' })} title={p({ ar: 'صغّر', en: 'Minimise' })}><svg viewBox="0 0 10 10"><path d="M2.5 5h5" /></svg></button>

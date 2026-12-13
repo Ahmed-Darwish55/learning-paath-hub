@@ -55,6 +55,16 @@ export function startLinux() {
   return booting
 }
 
+/** Hold the machine still while the window animates: the emulator shares the page's thread, so a running CPU
+    steals frames from the genie. Returns a function that lets it run again (calls can overlap). */
+let holds = 0
+export function holdLinux() {
+  if (!emu || !ready || !emu.is_running()) return () => {}
+  holds++; emu.stop()
+  let done = false
+  return () => { if (done) return; done = true; if (--holds === 0 && emu) emu.run() }
+}
+
 export function send(text) { if (emu && ready) emu.serial0_send(text) }
 
 /** Fresh machine: reload the saved state (everything typed or installed is gone). */
