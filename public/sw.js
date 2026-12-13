@@ -14,6 +14,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
+  // the Ubuntu machine image (hundreds of files, cached forever by the browser): leave it to the HTTP cache
+  if (new URL(req.url).pathname.includes('/linux/')) return
   e.respondWith((async () => {
     try {
       // pages are always asked from the network, never from the browser's HTTP cache: an old page points at

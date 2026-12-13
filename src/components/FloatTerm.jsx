@@ -15,6 +15,11 @@ import { ft, loadMachine, saveMachine, newMachine } from '../lib/floatTerm.js'
 import { explain, courseCmds, lessonChips } from '../lib/cmdExplain.js'
 import { sfx } from '../lib/sfx.js'
 import { genie } from '../lib/genie.js'
+import RealTerm, { onCommand, typeText, focusTerm, refit } from './RealTerm.jsx'
+import { linuxAvailable, resetLinux } from '../lib/realLinux.js'
+
+const MODE_KEY = 'learningHub.ftMode'
+let realOk = null // is the real Ubuntu image deployed here? (checked once)
 
 const POS_KEY = 'learningHub.ftPos', EX_KEY = 'learningHub.ftExplain'
 const ERR = /^(E:|bash:|.*: (Permission denied|No such file|command not found|Operation not permitted|invalid|cannot|failed|missing|Directory not empty|Is a directory|Not a directory|Authentication failure|connect to host))/
@@ -47,9 +52,16 @@ function FloatTermInner({ course, lessonId }) {
   const [hIdx, setHIdx] = useState(-1)
   const [last, setLast] = useState(null)
   const [exOn, setExOn] = useState(() => localStorage.getItem(EX_KEY) !== 'off')
+  const [mode, setMode] = useState(() => localStorage.getItem(MODE_KEY) || 'real')
+  const [hasReal, setHasReal] = useState(realOk)
+  useEffect(() => { if (realOk === null) linuxAvailable().then(v => { realOk = v; setHasReal(v) }) }, [])
+  const real = mode === 'real' && hasReal === true
+  const pickMode = m => { setMode(m); localStorage.setItem(MODE_KEY, m) }
+  const focusIn = () => (real ? focusTerm() : input.current?.focus({ preventScroll: true }))
   const [arm, setArm] = useState(false) // "new machine" asks once more before wiping
   const known = useMemo(() => courseCmds(course, lessonId), [course, lessonId])
   const chips = useMemo(() => lessonChips(course, lessonId), [course, lessonId])
+  useEffect(() => onCommand((line, res) => setLast({ line, ok: res.ok, ...explain(line, res, known) })), [known])
   const pending = useRef(null)
   const vm = m.current.vm
   const ps = prompt(vm)
@@ -73,7 +85,7 @@ function FloatTermInner({ course, lessonId }) {
   useLayoutEffect(() => {
     if (phase !== 'opening' || !win.current) return
     const el = win.current, t = target()
-    const done = () => { setPhase('open'); input.current?.focus({ preventScroll: true }); if (pending.current) { const c = pending.current; pending.current = null; exec(c) } }
+    const done = () => { setPhase('open'); focusIn(); setTimeout(refit, 50); if (pending.current) { const c = pending.current; pending.current = null; runLine(c) } }
     gsap.set(el, { ...t, borderRadius: 18, opacity: 1, visibility: 'hidden' })
     if (reduce()) { gsap.set(el, { visibility: 'visible' }); done(); return }
     let alive = true
@@ -161,7 +173,7 @@ function FloatTermInner({ course, lessonId }) {
   useLayoutEffect(() => { if (body.current) body.current.scrollTop = body.current.scrollHeight }, [lines, last, exOn])
   // ▶ next to a lesson command: open (if needed) and run it here
   useEffect(() => {
-    const on = e => { const c = String(e.detail || '').trim(); if (!c) return; if (phase === 'open') { exec(c); input.current?.focus({ preventScroll: true }) } else { pending.current = c; doOpen() } }
+    const on = e => { const c = String(e.detail || '').trim(); if (!c) return; if (phase === 'open') { runLine(c); focusIn() } else { pending.current = c; doOpen() } }
     addEventListener('ft:run', on); return () => removeEventListener('ft:run', on)
   })
   useEffect(() => { const k = e => { if (e.key === 'Escape' && phase === 'open' && win.current?.contains(document.activeElement)) doClose() }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) })
@@ -172,13 +184,18 @@ function FloatTermInner({ course, lessonId }) {
     if (e.key === 'ArrowDown') { e.preventDefault(); const h = vm.history; if (hIdx < 0) return; const i = hIdx + 1; if (i >= h.length) { setHIdx(-1); setCmd('') } else { setHIdx(i); setCmd(h[i]) } return }
     if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); setLines([]) }
   }
+  const runLine = c => (real ? typeText(c + '\r') : exec(c))
   const reset = () => {
     if (!arm) { setArm(true); setTimeout(() => setArm(false), 2600); return }
-    setArm(false); m.current = newMachine(); setLast(null)
+    setArm(false); setLast(null)
+    if (real) { resetLinux().then(() => setTimeout(() => typeText(' clear\r'), 200)); return }
+    m.current = newMachine()
     setLines([{ k: 'sys', text: lang === 'ar' ? 'جهاز جديد: كل الملفات عادت إلى البداية.' : 'Fresh machine: everything is back to the start.' }])
   }
   const toggleEx = () => setExOn(v => { localStorage.setItem(EX_KEY, v ? 'off' : 'on'); return !v })
-  const key = k => { if (k === 'Tab') onKey({ key: 'Tab', preventDefault() {} }); else if (k === '↑') onKey({ key: 'ArrowUp', preventDefault() {} }); else if (k === '↓') onKey({ key: 'ArrowDown', preventDefault() {} }); else setCmd(c => c + (k === '&&' ? ' && ' : k)); input.current?.focus({ preventScroll: true }) }
+  const SEQ = { Tab: '\t', '↑': '\x1b[A', '↓': '\x1b[B', '←': '\x1b[D', '→': '\x1b[C', Esc: '\x1b', 'Ctrl+C': '\x03', 'Ctrl+X': '\x18', 'Ctrl+O': '\x0f', '&&': ' && ' }
+  const key = k => { if (real) { typeText(SEQ[k] ?? k); return }
+     if (k === 'Tab') onKey({ key: 'Tab', preventDefault() {} }); else if (k === '↑') onKey({ key: 'ArrowUp', preventDefault() {} }); else if (k === '↓') onKey({ key: 'ArrowDown', preventDefault() {} }); else setCmd(c => c + (k === '&&' ? ' && ' : k)); input.current?.focus({ preventScroll: true }) }
 
   const label = p({ ar: 'الـ Terminal', en: 'Terminal' })
 
@@ -187,7 +204,7 @@ function FloatTermInner({ course, lessonId }) {
       aria-label={p({ ar: 'الـ Terminal: جرّب أي أمر دون مغادرة الدرس', en: 'Terminal: try any command without leaving the lesson' })} title={p({ ar: 'الـ Terminal', en: 'Terminal' })}>
       <Penguin />
     </button>
-    {open && <section ref={win} className={'ft-win ' + phase + (big ? ' big' : '')} role="dialog" aria-label={label} onClick={e => { if (!e.target.closest('button, a, .ft-chips, .ft-ex') && !getSelection()?.toString()) input.current?.focus({ preventScroll: true }) }}>
+    {open && <section ref={win} className={'ft-win ' + phase + (big ? ' big' : '')} role="dialog" aria-label={label} onClick={e => { if (!e.target.closest('button, a, .ft-chips, .ft-ex') && !getSelection()?.toString()) focusIn() }}>
       <header className="ft-head" onPointerDown={onDragStart} onDoubleClick={e => { if (!e.target.closest('button')) toggleBig() }}>
         <span className="ft-lights" dir="ltr">
           <button type="button" className="ft-l red" onClick={doClose} aria-label={p({ ar: 'أغلق', en: 'Close' })} title={p({ ar: 'أغلق', en: 'Close' })}><svg viewBox="0 0 10 10"><path d="M3 3l4 4M7 3l-4 4" /></svg></button>
@@ -198,29 +215,33 @@ function FloatTermInner({ course, lessonId }) {
         <span className="ft-sub">{p({ ar: 'جرّب أي أمر أثناء الدرس', en: 'Try any command while you read' })}</span>
         <span className="ft-sp" />
         <span className="ft-acts">
+          {hasReal && <span className="ft-mode" role="radiogroup" aria-label={p({ ar: 'نوع الجهاز', en: 'Machine' })}>
+            <button type="button" role="radio" aria-checked={real} className={real ? 'on' : ''} onClick={() => pickMode('real')} title={p({ ar: 'Ubuntu حقيقي: كل الأوامر تعمل', en: 'Real Ubuntu: every command works' })}>{p({ ar: 'حقيقي', en: 'Real' })}</button>
+            <button type="button" role="radio" aria-checked={!real} className={!real ? 'on' : ''} onClick={() => pickMode('sim')} title={p({ ar: 'سريع: محاكاة فورية لأوامر الكورس', en: 'Quick: instant simulation of the course commands' })}>{p({ ar: 'سريع', en: 'Quick' })}</button>
+          </span>}
           <button type="button" className={'ft-ib' + (exOn ? ' on' : '')} onClick={toggleEx} aria-pressed={exOn} title={p({ ar: 'اشرح كل أمر', en: 'Explain every command' })}><Icon name="bulb" size={16} /><span>{p({ ar: 'الشرح', en: 'Explain' })}</span></button>
-          <button type="button" className={'ft-ib' + (arm ? ' warn' : '')} onClick={reset} title={p({ ar: 'جهاز جديد: يمحو كل الملفات', en: 'Fresh machine: wipes every file' })}><Icon name="undo" size={16} /><span>{arm ? p({ ar: 'متأكد؟', en: 'Sure?' }) : p({ ar: 'جهاز جديد', en: 'Reset' })}</span></button>
+          <button type="button" className={'ft-ib' + (arm ? ' warn' : '')} onClick={reset} title={p({ ar: 'جهاز جديد: يمحو كل الملفات', en: 'Fresh machine: wipes every file' })}><Icon name="undo" size={16} /><span>{arm ? p({ ar: 'متأكد؟', en: 'Sure?' }) : p({ ar: 'جهاز جديد', en: 'New machine' })}</span></button>
         </span>
       </header>
       {chips.length > 0 && <div className="ft-chips ft-rv">
         <span className="ft-chips-t">{p({ ar: 'أوامر الدرس', en: 'Lesson commands' })}</span>
-        <div className="ft-chips-row" dir="ltr">{chips.map(c => <button key={c.c} type="button" className="ft-chip" title={p({ ar: c.ar, en: c.en }) || ''} onClick={() => { setCmd(c.c); input.current?.focus({ preventScroll: true }) }}>{c.c}</button>)}</div>
+        <div className="ft-chips-row" dir="ltr">{chips.map(c => <button key={c.c} type="button" className="ft-chip" title={p({ ar: c.ar, en: c.en }) || ''} onClick={() => { if (real) typeText(c.c); else { setCmd(c.c); input.current?.focus({ preventScroll: true }) } }}>{c.c}</button>)}</div>
       </div>}
-      <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
+      {real ? <RealTerm /> : <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
         {lines.slice(-150).map((l, i) => l.k === 'in'
           ? <div key={i} className="ft-ln in"><span className="ps">{l.p}</span> <span>{l.text}</span></div>
           : <div key={i} className={'ft-ln ' + l.k}>{l.text || ' '}</div>)}
         <label className="ft-ln in ft-input"><span className="ps">{ps}</span>
           <input ref={input} value={cmd} onChange={e => setCmd(e.target.value)} onKeyDown={onKey} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" enterKeyHint="go" aria-label={p({ ar: 'اكتب أمرًا', en: 'Type a command' })} />
         </label>
-      </div>
+      </div>}
       {exOn && <div className="ft-ex ft-rv" aria-live="polite">
         {last ? <>
           <div className="ft-ex-h"><code dir="ltr">{last.line}</code><span className={'ft-pill ' + (last.ok ? 'ok' : 'bad')}><Icon name={last.ok ? 'check' : 'close'} size={12} />{last.ok ? p({ ar: 'نُفّذ', en: 'Done' }) : p({ ar: 'مرفوض', en: 'Refused' })}</span></div>
           <ul>{last.what.map((x, i) => <li key={'w' + i}>{lang === 'ar' ? x[0] : x[1]}</li>)}{last.fix.map((x, i) => <li key={'f' + i} className={i ? 'fix' : 'why'}>{lang === 'ar' ? x[0] : x[1]}</li>)}</ul>
         </> : <p className="ft-ex-empty"><Icon name="bulb" size={14} />{p({ ar: 'اكتب أي أمر واضغط Enter، وسيظهر شرحه هنا.', en: 'Type any command and press Enter: its explanation shows here.' })}</p>}
       </div>}
-      <div className="ft-keys ft-rv" dir="ltr">{['Tab', '↑', '↓', '|', '>', '~', '/', '-', '&&'].map(k => <button key={k} type="button" onClick={() => key(k)}>{k}</button>)}</div>
+      <div className="ft-keys ft-rv" dir="ltr">{(real ? ['Tab', '↑', '↓', 'Ctrl+C', 'Ctrl+X', 'Ctrl+O', 'Esc', '|', '~', '/', '-'] : ['Tab', '↑', '↓', '|', '>', '~', '/', '-', '&&']).map(k => <button key={k} type="button" onClick={() => key(k)}>{k}</button>)}</div>
       <span className="ft-grip" onPointerDown={onResizeStart} aria-hidden />
     </section>}
   </>
