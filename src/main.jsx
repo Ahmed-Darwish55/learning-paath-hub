@@ -31,6 +31,7 @@ import './styles/wordpop.css'
 import './styles/installsim.css'
 import './styles/profile.css'
 import './styles/premium.css'
+import './styles/darwish.css'
 // apply the learner's "less motion" choice before the first paint
 try { const s0 = JSON.parse(localStorage.getItem('learningHub.v1') || '{}'); if (s0.motion === 'less') document.documentElement.dataset.motion = 'less'; if (s0.palette) document.documentElement.dataset.palette = s0.palette } catch {}
 import { registerSW } from './lib/reminders.js'
