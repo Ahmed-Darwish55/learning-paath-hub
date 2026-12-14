@@ -17,9 +17,10 @@ import { explain, courseCmds, lessonChips } from '../lib/cmdExplain.js'
 import { sfx } from '../lib/sfx.js'
 import { genie } from '../lib/genie.js'
 import { RealTerm, onCommand, typeText, focusTerm, refit } from './realTermLazy.js'
-import { linuxAvailable, resetLinux, holdLinux } from '../lib/realLinux.js'
+import { linuxAvailable, resetLinux, holdLinux, startLinux, send as sendLinux } from '../lib/realLinux.js'
 import { coach, transcript } from '../lib/coach.js'
 import { mission as findMission, missionVM, solved, partial, warning, brokeKeep, score, MISSIONS } from '../lib/missions.js'
+import { REAL_MISSIONS, realMission, stageMission, stageDone, disk } from '../lib/realMissions.js'
 import { aiStatus, ask } from '../lib/ai.js'
 import { MiniMd } from './Buddy.jsx'
 
@@ -68,7 +69,7 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
   const [ms, setMs] = useState(null) // { m, vm, start, hints, done, r, lines }
   const msRef = useRef(null); msRef.current = ms
   const aiCtl = useRef(null)
-  const real = mode === 'real' && hasReal === true && !ms
+  const real = ms ? !!ms.m.real && hasReal === true : mode === 'real' && hasReal === true
   const pickMode = m => { setMode(m); localStorage.setItem(MODE_KEY, m) }
   const focusIn = () => (real ? focusTerm() : input.current?.focus({ preventScroll: true }))
   const [arm, setArm] = useState(false) // "new machine" asks once more before wiping
@@ -76,7 +77,7 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
   const chips = useMemo(() => lessonChips(course, lessonId), [course, lessonId])
   useEffect(() => onCommand((line, res) => { setLast({ line, ok: res.ok, ...explain(line, res, known) }); watch(line, res.ok !== false, res.out || '') }), [known])
   const pending = useRef(null)
-  const vm = ms ? ms.vm : m.current.vm
+  const vm = ms?.vm || m.current.vm
   const ps = prompt(vm)
 
   /* ---------- geometry: the window always lands in the middle of the screen ---------- */
@@ -84,6 +85,7 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
   const target = useCallback((large = big) => {
     const vw = innerWidth, vh = window.visualViewport?.height || innerHeight
     if (isPhone()) {
+      large = large || !!msRef.current // a mission needs the room: ticket + terminal + Darwish
       const w = vw - 20, h = Math.min(Math.round(vh * (large ? 0.86 : 0.62)), large ? vh - 20 : 540)
       return { left: 10, top: Math.max(10, Math.round((vh - h) / 2)), width: w, height: h }
     }
@@ -188,6 +190,7 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
     aiCtl.current?.abort(); setAi(null)
     let t = coach({ ...e, recent: log.current })
     const cur = msRef.current
+    if (cur && cur.m.real) { setTip(t); if (!cur.done && !cur.prep) { lastKey.current = ''; checkReal(); setTimeout(checkReal, 900) } return }
     if (cur && !cur.done) {
       const mm = cur.m
       if (solved(cur.vm, mm)) {
@@ -202,6 +205,27 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
     }
     setTip(t)
   }
+  /* real Ubuntu missions: the platform reads the machine's disk (9p) — after each command and every few seconds,
+     since installs keep working after the prompt returns and file contents land with the kernel's writeback */
+  const lastKey = useRef('')
+  async function checkReal() {
+    const cur = msRef.current; if (!cur || !cur.m.real || cur.done || cur.prep) return
+    let r = {}
+    try { const emu = await startLinux(); r = await cur.m.check(disk(emu.fs9p)) } catch { return }
+    const now = msRef.current; if (now !== cur && (now?.m !== cur.m || now?.done)) return
+    if (r.solved) {
+      const res = score(cur.m, { hints: now.hints, secs: Math.round((Date.now() - now.start) / 1000) })
+      store?.setFix?.(cur.m.id, res)
+      setMs({ ...now, done: true, r: res }); sfx.chime?.(); setTip(null); lastKey.current = ''
+      return
+    }
+    const t = r.broke ? { kind: 'warn', ar: 'انتبه: حذفتَ ملفًا كان يجب أن يبقى. في خادم حقيقي قد يحتاجه الفريق. ابدأ المهمة من جديد.', en: 'Careful: you deleted a file that had to stay. On a real server the team may need it. Restart the mission.' }
+      : r.warn ? { kind: 'warn', ...r.warn } : r.partial ? { kind: 'nice', ...r.partial } : null
+    const k = t ? t.kind + t.en : ''
+    if (k && k !== lastKey.current) setTip(t)
+    lastKey.current = k
+  }
+  useEffect(() => { if (!ms?.m.real || ms.done || ms.prep) return; const t = setInterval(checkReal, 3000); return () => clearInterval(t) }, [ms?.m, ms?.done, ms?.prep])
   const tryCmd = c => { if (!c) return; if (real) { typeText(c); focusTerm() } else { setCmd(c); input.current?.focus({ preventScroll: true }) } }
   const askDarwish = async () => {
     aiCtl.current?.abort(); const ctl = new AbortController(); aiCtl.current = ctl
@@ -220,9 +244,27 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
     } catch (e) { if (!ctl.signal.aborted) setAi({ busy: false, err: p({ ar: 'تعذّر الوصول إلى Darwish AI. حاول مرة أخرى.', en: 'Could not reach Darwish AI. Try again.' }) }) }
   }
   const startMission = id => {
-    const mm = findMission(id); if (!mm) return
+    const mm = findMission(id) || realMission(id); if (!mm) return
+    if (isPhone() && phase === 'open' && win.current) requestAnimationFrame(() => win.current && gsap.to(win.current, { ...target(true), duration: 0.45, ease: 'expo.out' }))
     aiCtl.current?.abort(); setAi(null); log.current = []
     const keep = msRef.current ? msRef.current.lines : lines
+    if (mm.real) {
+      lastKey.current = ''
+      if (hasReal === false) { setTip({ kind: 'warn', ar: 'Ubuntu الحقيقي غير متاح على هذا الموقع الآن. جرّب مهام الجهاز السريع.', en: 'Real Ubuntu is not available on this site right now. Try the quick machine missions.' }); return }
+      const tok = {}
+      setMs({ m: mm, vm: null, start: Date.now(), hints: 0, done: false, lines: keep, prep: tok })
+      setTip(null)
+      startLinux().then(async emu => {
+        const st = stageMission(emu.fs9p, mm)
+        sendLinux('\x03'); await new Promise(r => setTimeout(r, 150)); sendLinux(st.cmd + '\r')
+        for (let i = 0; i < 150 && !stageDone(emu.fs9p, st); i++) await new Promise(r => setTimeout(r, 200))
+        const cur = msRef.current; if (cur?.prep !== tok) return
+        setMs({ ...cur, prep: null, start: Date.now() })
+        setTip({ kind: 'mission', ar: 'الخادم جاهز ومعطّل فعلًا. اقرأ التذكرة وافحص بنفسك: كل أمر هنا حقيقي، والمنصة تقرأ قرص الخادم بعد كل خطوة.', en: 'The server is ready and really broken. Read the ticket and inspect: every command here is real, and the platform reads the server disk after each step.' })
+        setTimeout(focusTerm, 100)
+      }).catch(() => { setMs(null); setTip({ kind: 'warn', ar: 'تعذّر تشغيل Ubuntu الحقيقي. تحقق من الاتصال ثم حاول مجددًا.', en: 'Could not start the real Ubuntu. Check your connection and try again.' }) })
+      return
+    }
     setMs({ m: mm, vm: missionVM(mm), start: Date.now(), hints: 0, done: false, lines: keep })
     setLines([{ k: 'sys', text: `ssh ahmed@portal-srv · ${mm.title.en}` }])
     setTip({ kind: 'mission', ar: 'اقرأ التذكرة، ثم افحص الخادم بنفسك. سأراقب كل أمر، والمنصة ستتحقق من الخادم بعد كل خطوة.', en: 'Read the ticket, then inspect the server yourself. I watch every command, and the platform checks the server after each step.' })
@@ -244,7 +286,7 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
     setMs({ ...cur, hints: cur.hints + 1, step: i + 1 })
     setTip({ kind: 'hint', n: i + 1, ar: h.ar, en: h.en, try: h.cmd })
   }
-  const nextMission = () => { const i = MISSIONS.findIndex(x => x.id === ms?.m.id); const nx = MISSIONS[(i + 1) % MISSIONS.length]; startMission(nx.id) }
+  const nextMission = () => { const L = ms?.m.real ? REAL_MISSIONS : MISSIONS; const i = L.findIndex(x => x.id === ms?.m.id); const nx = L[(i + 1) % L.length]; startMission(nx.id) }
   // the missions page (and anything else) starts a mission: open the window if needed, then begin
   useEffect(() => {
     const on = e => { const id = String(e.detail || ''); if (phase !== 'open') doOpen(); startMission(id) }
@@ -326,7 +368,14 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
         <span className="ft-chips-t">{p({ ar: 'أوامر الدرس', en: 'Lesson commands' })}</span>
         <div className="ft-chips-row" dir="ltr">{chips.map(c => <button key={c.c} type="button" className="ft-chip" title={p({ ar: c.ar, en: c.en }) || ''} onClick={() => { if (real) typeText(c.c); else { setCmd(c.c); input.current?.focus({ preventScroll: true }) } }}>{c.c}</button>)}</div>
       </div>}
-      {real ? <Suspense fallback={<div className="ft-body" dir="ltr" />}><RealTerm /></Suspense> : <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
+      {real ? <div className="fx-rtw"><Suspense fallback={<div className="ft-body" dir="ltr" />}><RealTerm /></Suspense>
+        {ms?.prep && <div className="fx-prep" role="status"><div className="fx-prep-c">
+          <span className="dw-face think" aria-hidden><i /><i /></span>
+          <b>{p({ ar: 'Darwish يُجهّز الخادم…', en: 'Darwish is preparing the server…' })}</b>
+          <span className="fx-prep-bar" aria-hidden><i /></span>
+          <small>{p({ ar: 'يُعطّل شيئًا حقيقيًا على Ubuntu. ثوانٍ قليلة.', en: 'Breaking something real on Ubuntu. A few seconds.' })}</small>
+        </div></div>}
+      </div> : <div ref={body} className="ft-body ft-rv" dir="ltr" role="log" aria-live="polite">
         {lines.slice(-150).map((l, i) => l.k === 'in'
           ? <div key={i} className="ft-ln in"><span className="ps">{l.p}</span> <span>{l.text}</span></div>
           : <div key={i} className={'ft-ln ' + l.k}>{l.text || ' '}</div>)}
@@ -336,7 +385,7 @@ function FloatTermInner({ course, lessonId, linux, hidden, store }) {
       </div>}
       {(tip || ai) && <DarwishSays tip={tip} ai={ai} onTry={tryCmd} onAsk={askDarwish} lang={lang} p={p} />}
       {ms?.done && <MissionDone ms={ms} mmss={mmss} onNext={nextMission} onEnd={endMission} p={p} lang={lang} />}
-      {exOn && !ms?.done && <div className="ft-ex ft-rv" aria-live="polite">
+      {exOn && !ms && <div className="ft-ex ft-rv" aria-live="polite">
         {last ? <>
           <div className="ft-ex-h"><code dir="ltr">{last.line}</code><span className={'ft-pill ' + (last.ok ? 'ok' : 'bad')}><Icon name={last.ok ? 'check' : 'close'} size={12} />{last.ok ? p({ ar: 'نُفّذ', en: 'Done' }) : p({ ar: 'مرفوض', en: 'Refused' })}</span></div>
           <ul>{last.what.map((x, i) => <li key={'w' + i}>{lang === 'ar' ? x[0] : x[1]}</li>)}{last.fix.map((x, i) => <li key={'f' + i} className={i ? 'fix' : 'why'}>{lang === 'ar' ? x[0] : x[1]}</li>)}</ul>
@@ -355,8 +404,8 @@ function MissionBar({ ms, secs, mmss, onHint, onEnd, p }) {
     <div className="fx-tk">
       <span className="fx-av" aria-hidden>{p(m.from).trim()[0]}</span>
       <div className="fx-tx">
-        <div className="fx-top"><b>{p(m.title)}</b><span className="fx-from">{p(m.from)}</span></div>
-        <p>{p(m.ticket).split('`').map((x, i) => i % 2 ? <code key={i} dir="ltr">{x}</code> : x)}</p>
+        <div className="fx-top"><b>{p(m.title)}</b>{m.real && <span className="fx-badge-real" dir="ltr">Ubuntu</span>}<span className="fx-from">{p(m.from)}</span></div>
+        <p>{p(m.ticket).split('`').map((x, i) => i % 2 ? <code key={i} dir="ltr">{x}</code> : x)}{m.note && <small className="fx-tnote"> {p(m.note)}</small>}</p>
       </div>
     </div>
     <div className="fx-acts">
