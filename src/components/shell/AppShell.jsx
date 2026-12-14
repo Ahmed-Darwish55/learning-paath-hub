@@ -65,7 +65,8 @@ export default function AppShell({ data, store, route, children }) {
   }
   useLayoutEffect(() => {
     const el = shellRef.current; if (!el) return
-    const w = mode === 'full' ? 300 : mode === 'rail' ? 72 : 0
+    // the column keeps the panel's width in both modes (the rail sits centred in it, as in the reel)
+    const w = mode === 'none' ? 0 : 300
     if (prevMode.current === mode) { if (!morph.current) el.style.setProperty('--sb', w + 'px'); return }
     prevMode.current = mode
     if (morph.current) { morph.current.enter(); return }
