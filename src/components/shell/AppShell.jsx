@@ -10,7 +10,7 @@ import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
 import { reduce } from '../../lib/motion.js'
-import { jellyMorph } from '../JellyMenu.jsx'
+import { morphSidebar, drawerMorph } from './sbMotion.jsx'
 
 function useMedia(q) {
   const [m, setM] = useState(() => matchMedia(q).matches)
@@ -26,60 +26,50 @@ export default function AppShell({ data, store, route, children }) {
   const mode = mobile ? 'none' : stored || (wide ? 'full' : 'rail')
   const [drawer, setDrawer] = useState(false)
   const drawerRef = useRef(), drawerFrom = useRef(null), drawerTl = useRef(null), closing = useRef(false)
-  // the drawer opens exactly like the Apple menu: the pressed button travels as a drop to the drawer's centre,
-  // lands as a blob and relaxes into the panel; closing runs it back into the button.
+  // the drawer opens like the reference reel: a rail-wide strip appears at the drawer's centre and widens into
+  // the panel (sine in-out, no overshoot) while the content sharpens; closing runs it back (sbMotion.jsx).
   const openDrawer = e => { drawerFrom.current = e?.currentTarget || null; closing.current = false; setDrawer(true) }
   const closeDrawer = () => {
     const el = drawerRef.current, from = drawerFrom.current
     if (!drawer || closing.current) return
-    if (!el || !from || !document.contains(from) || reduce()) { setDrawer(false); return }
+    if (!el || reduce()) { setDrawer(false); return }
     closing.current = true
     drawerTl.current?.kill()
-    el.style.overflow = 'hidden'
-    const scrim = el.parentElement?.querySelector('.scrim'); if (scrim) gsap.to(scrim, { opacity: 0, duration: 0.3 })
-    drawerTl.current = jellyMorph(from, el, { reverse: true, items: el.querySelectorAll('.sb-scroll > *'), onComplete: () => { closing.current = false; setDrawer(false) } })
+    const scrim = el.parentElement?.querySelector('.scrim')
+    // the reel's close: content blurs out, the glass narrows to a strip at its centre, then fades
+    drawerTl.current = drawerMorph(el, { reverse: true, scrim, onComplete: () => { closing.current = false; setDrawer(false) } })
   }
   useEffect(() => { if (drawer) closeDrawer() }, [route.view, route.course, route.lesson])
   useEffect(() => {
-    const k = e => { if (e.target.closest('input,textarea,[contenteditable]')) return; if (e.key === '[' || e.key === ']') store.set('sidebar', mode === 'rail' ? 'full' : 'rail'); if (e.key === 'Escape') closeDrawer() }
+    const k = e => { if (e.target.closest('input,textarea,[contenteditable]')) return; if (e.key === '[' || e.key === ']') toggleSb(); if (e.key === 'Escape') closeDrawer() }
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
   }, [mode, drawer])
   useLayoutEffect(() => {
     const el = drawerRef.current; if (!drawer || !el) return
     document.body.style.overflow = 'hidden'
-    const from = drawerFrom.current
-    const scrim = el.parentElement?.querySelector('.scrim'); if (scrim) gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.35 })
-    if (reduce() || !from) { gsap.fromTo(el, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.25, clearProps: 'all' }) }
-    else {
-      const seed = el.querySelector('.jelly-seed'), tr = from.getBoundingClientRect()
-      if (seed) { seed.innerHTML = from.innerHTML; Object.assign(seed.style, { width: tr.width + 'px', height: tr.height + 'px', top: '0px', left: '0px' }) }
-      el.style.overflow = 'hidden'
-      const r = el.getBoundingClientRect()
-      drawerTl.current?.kill()
-      drawerTl.current = jellyMorph(from, el, { items: el.querySelectorAll('.sb-scroll > *'), toRect: r, clearProps: 'height,width,top,left', onComplete: () => { el.style.overflow = '' } })
-    }
+    const scrim = el.parentElement?.querySelector('.scrim')
+    if (reduce()) { gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, clearProps: 'opacity' }); if (scrim) gsap.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.2 }) }
+    else { drawerTl.current?.kill(); drawerTl.current = drawerMorph(el, { scrim }) }
     el.querySelector('.sb-scroll a,.sb-scroll button')?.focus({ preventScroll: true })
-    return () => { document.body.style.overflow = ''; drawerTl.current?.kill(); if (from) gsap.set(from, { clearProps: 'visibility,transform' }) }
+    return () => { document.body.style.overflow = ''; drawerTl.current?.kill() }
   }, [drawer])
   const shellRef = useRef(), contentRef = useRef()
-  const prevMode = useRef(mode)
-  // jelly open/close: tween the grid column + a squash/stretch of the panel itself
-  useEffect(() => {
+  const prevMode = useRef(mode), morph = useRef(null)
+  // rail ⇄ panel, copied from the reference reel (see sbMotion.jsx): old content blurs out, the glass changes
+  // width with a sine ease-in-out (no overshoot), the new content sharpens in, the rim glints as it lands.
+  const toggleSb = () => {
+    const next = mode === 'rail' ? 'full' : 'rail', el = shellRef.current
+    if (!el || mobile || reduce() || morph.current) { if (!morph.current) store.set('sidebar', next); return }
+    morph.current = morphSidebar(el, mode, next, () => store.set('sidebar', next))
+    morph.current.tl.eventCallback('onComplete', () => { morph.current?.done?.(); window.dispatchEvent(new Event('sb-settle')); morph.current = null })
+  }
+  useLayoutEffect(() => {
     const el = shellRef.current; if (!el) return
     const w = mode === 'full' ? 300 : mode === 'rail' ? 72 : 0
-    const from = prevMode.current === 'full' ? 300 : prevMode.current === 'rail' ? 72 : 0
+    if (prevMode.current === mode) { if (!morph.current) el.style.setProperty('--sb', w + 'px'); return }
     prevMode.current = mode
-    if (reduce() || from === w || mobile) { el.style.setProperty('--sb', w + 'px'); return }
-    const sb = el.querySelector('.sidebar'), body = sb?.querySelector('.sb-scroll')
-    // reference reel: content blurs out, the panel resizes fast with a light overshoot, new content sharpens in
-    gsap.killTweensOf(el)
-    const tl = gsap.timeline({ onComplete: () => window.dispatchEvent(new Event('sb-settle')) })
-    if (body) tl.fromTo(body, { filter: 'blur(0px)', opacity: 1 }, { filter: 'blur(10px)', opacity: 0.35, duration: 0.14, ease: 'power2.in' }, 0)
-    tl.fromTo(el, { '--sb': from + 'px' }, { '--sb': w + 'px', duration: 0.46, ease: 'back.out(1.35)' }, 0.1)
-    if (body) {
-      tl.to(body, { filter: 'blur(0px)', opacity: 1, duration: 0.36, ease: 'power2.out', clearProps: 'filter,opacity' }, 0.3)
-      tl.fromTo([...body.children].slice(0, 16), { opacity: 0, y: 6, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.34, stagger: 0.022, ease: 'power3.out', clearProps: 'filter,transform,opacity' }, 0.26)
-    }
+    if (morph.current) { morph.current.enter(); return }
+    el.style.setProperty('--sb', w + 'px')
   }, [mode, mobile])
   // (13 Dec) the old JS-measured sliding indicator was removed: it was measured mid-animation and stayed stuck
   // behind the wrong row after leaving a course. The active row now carries its own highlight in CSS.
@@ -94,7 +84,7 @@ export default function AppShell({ data, store, route, children }) {
   return <>
     <Stage />
     <div ref={shellRef} className={'shell ' + mode}>
-      {!mobile && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={() => store.set('sidebar', mode === 'rail' ? 'full' : 'rail')} />}
+      {!mobile && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={toggleSb} />}
       <div className="main-col">
         <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={openDrawer} />
         <main ref={contentRef} className="content" id="main">{children}</main>

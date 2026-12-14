@@ -11,7 +11,7 @@ import { LiquidButton } from '../liquid/Liquid.jsx'
 import { useAccount } from '../../lib/cloud.js'
 import { Avatar } from '../../views/Account.jsx'
 import { lessonNo, parseLessonNo } from '../../lib/data.js'
-import { JellyCollapse } from '../lesson/Journey.jsx'
+import { SbCollapse, pushOut, pushIn, revealRows, useRailTip, RailTip } from './sbMotion.jsx'
 
 /** "2.2" for a lesson object inside its course. */
 const numOf = (c, l) => { const si = (c.sections || []).findIndex(s => s.lessons.includes(l)); return si < 0 ? '' : lessonNo(si, c.sections[si].lessons.indexOf(l)) }
@@ -51,14 +51,9 @@ export function arWord(n, k) {
 export const countWord = (n, lang, k) => lang === 'ar' ? arWord(n, k) : `${n} ${FORMS[k].en[n === 1 ? 0 : 1]}`
 const lessonsText = (cst, lang) => lang === 'ar' ? `${cst.done} من ${arWord(cst.total, 'lesson').replace(/^درس واحد$/, '1 درس').replace(/^درسان$/, '2 درس')}` : `${cst.done} of ${cst.total} lessons`
 export const fmtDay = (d, lang) => new Date(d + 'T00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' })
-/** Stagger children in: blur → sharp, like the reference panel. */
+/** Rows of a freshly shown list come in one by one out of a blur (reference reel, see sbMotion.jsx). */
 function useStagger(ref, deps) {
-  useLayoutEffect(() => {
-    const el = ref.current; if (!el || reduce()) return
-    const kids = [...el.children].slice(0, 24)
-    const tw = gsap.fromTo(kids, { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.5, stagger: 0.03, ease: 'back.out(1.5)', clearProps: 'filter,transform,opacity' })
-    return () => tw.kill()
-  }, deps)
+  useLayoutEffect(() => { const tw = revealRows(ref.current); return () => tw?.kill() }, deps)
 }
 
 function Switch({ on }) { return <span className={'sw' + (on ? ' on' : '')} aria-hidden><i /></span> }
@@ -79,7 +74,14 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   // stack: 'course' level when inside a course (lessons list), else 'journey'
   const [level, setLevel] = useState(inCourse ? 'course' : 'journey')
   const [panelCourse, setPanelCourse] = useState(inCourse?.id)
-  useEffect(() => { if (inCourse) { setPanelCourse(inCourse.id); setLevel('course') } else if (!['course', 'lesson', 'quiz'].includes(route.view)) setLevel('journey') }, [route.course, route.view])
+  // level changes run as the reel's push: the old view drifts out first, then the new one arrives
+  const panelRef = useRef(), prevLevel = useRef(level), levelTo = useRef(level)
+  const goLevel = next => {
+    if (levelTo.current === next) return
+    levelTo.current = next
+    pushOut(panelRef.current, next === 'course', () => { if (levelTo.current === next) setLevel(next) })
+  }
+  useEffect(() => { if (inCourse) { setPanelCourse(inCourse.id); goLevel('course') } else if (!['course', 'lesson', 'quiz'].includes(route.view)) goLevel('journey') }, [route.course, route.view])
   useEffect(() => {
     const el = curRef.current, sb = el?.closest('.sb-scroll, .drawer'); if (!el || !sb) return
     const r = el.getBoundingClientRect(), b = sb.getBoundingClientRect()
@@ -88,15 +90,13 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   const stepOfCourse = inCourse ? hub.path.steps.find(s => s.courses?.includes(route.course)) : null
   useEffect(() => { if (stepOfCourse && !open[stepOfCourse.id]) setOpen(o => ({ ...o, [stepOfCourse.id]: true })) }, [route.course])
 
-  // panel slide between levels
-  const panelRef = useRef(), prevLevel = useRef(level)
+  // the new level arrives from the other side (ease-out, no overshoot)
   useLayoutEffect(() => {
     const el = panelRef.current; if (!el) return
-    const dir = prevLevel.current === 'journey' && level === 'course' ? 1 : -1
+    const fwd = prevLevel.current === 'journey' && level === 'course'
+    if (prevLevel.current === level && q === '') { prevLevel.current = level; return }
     prevLevel.current = level
-    if (reduce()) return
-    const rtl = document.dir === 'rtl'
-    gsap.fromTo(el, { x: (rtl ? -1 : 1) * dir * 28, opacity: 0, filter: 'blur(8px)' }, { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out', clearProps: 'all' })
+    pushIn(el, fwd)
   }, [level, q !== ''])
 
   const isActive = v => (route.view === v) || (v === 'courses' && ['course', 'lesson', 'quiz'].includes(route.view))
@@ -136,7 +136,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
   // one leaf row for every course, in the path tree and in «مقرراتي»
   const Leaf = ({ c }) => {
     const cst = courseStats(c, st), on = route.course === c.id, rd = c.status === 'ready'
-    return <a href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); setLevel('course') }} aria-current={on ? 'page' : undefined}>
+    return <a href={'#course-' + c.id} className={'srow leaf' + (on ? ' on' : '')} onClick={e => { onNav?.(e); setPanelCourse(c.id); goLevel('course') }} aria-current={on ? 'page' : undefined}>
       {rd && cst.total > 0 && cst.ratio >= 1 ? <i className="ldot done"><Icon name="check" size={10} /></i> : <i className={'ldot ' + (COURSE_DOT[c.id] || 'lime')} />}
       <span className="slabel"><span className="st">{p(c.title)}</span>{!rd ? <span className="sd">{c.status === 'session' ? t('session') : t('soon')}</span> : c.loading && !cst.total ? <span className="sd">{p({ ar: 'جارٍ التحميل…', en: 'Loading…' })}</span> : null}</span>
       {rd && cst.total > 0 ? <span className="sd num">{cst.done}/{cst.total}</span> : <span />}
@@ -178,7 +178,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
           {hits.map(({ c, l }) => { const n = numOf(c, l); return <Row key={c.id + l.id} href={`#lesson-${c.id}-${l.id}`} cls="lesson" icon={<i className={'ldot ' + (isDone(st, c.id, l.id) ? 'done' : 'lime')} />} label={<><span className="lno num">{n}</span>{p({ ar: l.ar, en: l.title })}</>} tip={`${n} ${p({ ar: l.ar, en: l.title })}`} sub={p(c.title)} on={route.lesson === l.id} /> })}
         </div>
       </> : level === 'course' && pc && !rail ? <>
-        <button type="button" className="sb-back" onClick={() => setLevel('journey')}><span className="sb-back-ic"><Icon name="chevron" size={14} className="back" /></span><span className="slabel"><span className="st" dir="auto">{p(pc.title)}</span><span className="sd">{lessonsText(pcStats, lang)}</span></span></button>
+        <button type="button" className="sb-back" onClick={() => goLevel('journey')}><span className="sb-back-ic"><Icon name="chevron" size={14} className="back" /></span><span className="slabel"><span className="st" dir="auto">{p(pc.title)}</span><span className="sd">{lessonsText(pcStats, lang)}</span></span></button>
         <div ref={courseRef} className="sb-list">
           {(pc.sections || []).map((sec, si) => <div key={sec.id} className="ssec">
             <span className="sb-sec"><span className="num">{p({ ar: 'القسم', en: 'Section' })} {si + 1}</span> · {p(sec.title)}</span>
@@ -206,10 +206,10 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
                 {!rail && (state === 'current' ? <i className="pip lime" /> : cs.length > 1 ? <span className="sbadge">{cs.length}</span> : <span />)}
                 {!rail && hasKids && <Icon name="chevron" size={14} className={'schev' + (isOpen ? ' open' : '')} />}
               </button>
-              {hasKids && !rail && <JellyCollapse open={isOpen}><div className="stree">
+              {hasKids && !rail && <SbCollapse open={isOpen}><div className="stree">
                 {cs.map(c => <Leaf key={c.id} c={c} />)}
                 {s.task && <a href={'#task-' + s.task} className={'srow leaf' + (route.view === 'task' ? ' on' : '')} onClick={onNav}><i className="ldot amber" /><span className="slabel"><span className="st">{t('nav.task')}</span><span className="sd">{t('sb.taskSub')}</span></span><span /></a>}
-              </div></JellyCollapse>}
+              </div></SbCollapse>}
             </div>
           })}
         </nav>
@@ -234,5 +234,6 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
 }
 
 export default function Sidebar(props) {
-  return <aside className={'sidebar ' + props.mode} aria-label="journey"><SideContent {...props} /></aside>
+  const ref = useRef(), tip = useRailTip(ref, props.mode === 'rail')
+  return <aside ref={ref} className={'sidebar ' + props.mode} aria-label="journey"><SideContent {...props} />{props.mode === 'rail' && <RailTip tip={tip} />}</aside>
 }
