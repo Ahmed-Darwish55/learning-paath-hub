@@ -183,7 +183,7 @@ export default function Report({ data, store }) {
       const tMin = rows.reduce((a, r) => a + r.min, 0), tMinDone = rows.reduce((a, r) => a + r.minDone, 0)
       return <div className="card" key={c.id} style={card}>
         <Head title={`${p(S.table)}: ${p(c.title)}`} hint={`${s.done} / ${s.total} ${t('lessons')}`} />
-        <div className="well rep-table" style={{ overflowX: 'auto', padding: 0 }}>
+        <div className="well rep-table" tabIndex={0} role="region" aria-label={p({ ar: 'الجدول', en: 'Table' })} style={{ overflowX: 'auto', padding: 0 }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
             <thead><tr><th style={th}>{t('section')}</th><th style={th}>{t('done')}</th><th style={th}>{p(S.bestQuiz)}</th><th style={th}>{p(S.minutesCol)}</th></tr></thead>
             <tbody>

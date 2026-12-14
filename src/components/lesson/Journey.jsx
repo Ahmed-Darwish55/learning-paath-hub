@@ -156,15 +156,15 @@ export function Chapter({ ch, i, n, status, open, onToggle, onPass, videoUrl, re
   const { p } = useT()
   const play = e => { e.preventDefault(); if (isMobile()) window.open(videoUrl, '_blank', 'noopener'); else openSide(videoUrl) }
   return <section ref={refEl} id={'stop-' + ch.id} className={'jstop card ' + status + (open ? ' open' : '')} data-stop={i}>
-    <button type="button" className="jstop-h" onClick={onToggle} aria-expanded={open}>
+    <div className="jstop-h" onClick={e => { if (!e.target.closest('a, button')) onToggle() }}>
       <span className="jstop-n">{status === 'done' ? <Icon name="check" size={16} /> : status === 'locked' ? <Icon name="lock" size={15} /> : <span className="num">{i + 1}</span>}</span>
-      <span className="jstop-t">
+      <button type="button" className="jstop-t jstop-tbtn" onClick={onToggle} aria-expanded={open}>
         <small className="muted">{p({ ar: `المحطة ${i + 1} من ${n}`, en: `Stop ${i + 1} of ${n}` })}{status === 'locked' && <> · {p({ ar: 'أنهِ ما قبلها أولًا', en: 'finish the one before first' })}</>}</small>
         <b>{p(ch.t)}</b>
-      </span>
+      </button>
       {ch.at && <a className="jat chip" href={videoUrl} onClick={play} title={p({ ar: 'شغّل الفيديو من هذه الدقيقة', en: 'Play the video from here' })}><Icon name="play" size={13} /><span className="num ltr">{ch.at}</span></a>}
       <Icon name="chevron" size={18} className="jstop-chev" />
-    </button>
+    </div>
     <JellyCollapse open={open}>
       <div className="jstop-body prose">
         {status === 'locked' && <p className="jpeek"><Icon name="info" size={16} />{p({ ar: 'أنت تشاهد محطة لم تصل إليها بعد. يمكنك قراءتها، لكن الأفضل أن تسير بالترتيب.', en: 'You are peeking ahead. Fine to read, but going in order works best.' })}</p>}

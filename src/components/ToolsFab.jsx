@@ -64,7 +64,7 @@ export default function ToolsFab({ isActive, asTab = false }) {
   const sections = <>
     {groups.map(g => <section key={g.id} className={'tf-group g-' + g.id}>
       <h3 className="tf-gt">{g.title}</h3>
-      <div className="tf-grid">
+      <div className="tf-grid" role="group" aria-label={g.title}>
         {g.items.map(x => <JellyItem key={x.v} as="a" href={'#' + x.v} className={'tf-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined}>
           <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
           <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
@@ -76,7 +76,7 @@ export default function ToolsFab({ isActive, asTab = false }) {
   // On phones Darwish AI and the terminal no longer float over the page: they open from the first row of this panel.
   const summon = ev => () => setTimeout(() => window.dispatchEvent(new Event(ev)), 380)
   const assist = <section className="tf-group g-assist">
-    <div className="tf-grid tf-assist">
+    <div className="tf-grid tf-assist" role="group" aria-label="Darwish AI · Terminal">
       <JellyItem as="button" className="tf-tile tf-ai" onSelect={summon('hub:buddy')}>
         <span className="tf-ic"><Icon name="sparkle" size={18} /></span>
         <span className="tf-tx"><b dir="ltr">Darwish AI</b><small>{p({ ar: 'اسأل عن أي شيء في الدرس', en: 'Ask anything about the lesson' })}</small></span>

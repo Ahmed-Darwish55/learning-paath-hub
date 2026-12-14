@@ -572,7 +572,7 @@ export function JourneyMap({ steps = [], states = {}, current, progress = 0, onP
     return () => ctx.revert()
   }, [steps.length, current, progress])
   const stateOf = s => states[s.id] || (s.id === current ? 'current' : 'todo')
-  return <svg ref={svg} viewBox="0 0 960 360" width="100%" role="img" aria-label={p(L('خريطة المسار', 'Journey map'))} style={{ display: 'block', direction: 'ltr' }}>
+  return <svg ref={svg} viewBox="0 0 960 360" width="100%" role="group" aria-label={p(L("خريطة المسار", "Journey map"))} style={{ display: 'block', direction: 'ltr' }}>
     <Defs />
     {/* road */}
     <path d={d} fill="none" stroke={C.shadow} strokeWidth="30" strokeLinecap="round" opacity=".5" transform="translate(0 6)" />

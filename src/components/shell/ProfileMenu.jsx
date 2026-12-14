@@ -142,7 +142,7 @@ export default function ProfileMenu({ data, store }) {
   if (!signedIn) {
     if (MODE === 'cloud') return null // the full-screen sign-in gate covers the app
     return <div className="pm" ref={root}>
-      <a ref={chip} href="#account" className="pm-chip pm-in"><span className="pm-orb" style={{ '--s': '36px' }} aria-hidden="true"><span className="pm-orb-ball ghost"><Icon name="user" size={17} /></span></span><span className="pm-who"><b>{p({ ar: 'تسجيل الدخول', en: 'Sign in' })}</b><small>{p({ ar: 'احفظ تقدّمك', en: 'Save your progress' })}</small></span></a>
+      <a ref={chip} href="#account" className="pm-chip pm-in" aria-label={p({ ar: 'تسجيل الدخول', en: 'Sign in' })}><span className="pm-orb" style={{ '--s': '36px' }} aria-hidden="true"><span className="pm-orb-ball ghost"><Icon name="user" size={17} /></span></span><span className="pm-who"><b>{p({ ar: 'تسجيل الدخول', en: 'Sign in' })}</b><small>{p({ ar: 'احفظ تقدّمك', en: 'Save your progress' })}</small></span></a>
     </div>
   }
 

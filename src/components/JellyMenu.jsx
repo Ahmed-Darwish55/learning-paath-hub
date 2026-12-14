@@ -190,7 +190,7 @@ function place(tr, pw, ph, { align, side, gap = GAP }) {
 }
 
 /* ------------------------------------------------------------------ context */
-const JellyCtx = createContext({ close: () => {}, open: false })
+const JellyCtx = createContext({ close: () => {}, open: false, menu: false })
 export const useJelly = () => useContext(JellyCtx)
 
 const ITEM_SEL = '[role^="menuitem"]:not([aria-disabled="true"]):not([disabled])'
@@ -219,7 +219,12 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     if (!open) return
     setOpen(false); emit(false)
     const t = triggerRef.current, p = panelRef.current
-    if (p && t && p.contains(document.activeElement)) t.focus({ preventScroll: true })
+    const back = p && t && p.contains(document.activeElement)
+    if (back) {
+      t.focus({ preventScroll: true })
+      // the trigger can be hidden while it morphs back: give focus once more when it is visible again
+      setTimeout(() => { if (document.activeElement === document.body || !document.activeElement) t.focus({ preventScroll: true }) }, 520)
+    }
     tlRef.current?.kill()
     if (!p) { setMounted(false); return }
     tlRef.current = jellyMorph(srcOf(t), p, {
@@ -261,8 +266,10 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
       onProgress: pr => p.style.setProperty('--hx', String(isRTL() ? 85 - 70 * pr : 15 + 70 * pr)),
     })
     const first = roving ? p.querySelector(ITEM_SEL) : null
-    if (viaKeyboard.current && first) first.focus({ preventScroll: true })
-    else p.focus({ preventScroll: true })
+    const give = () => { if (viaKeyboard.current && first) first.focus({ preventScroll: true }); else p.focus({ preventScroll: true }) }
+    give()
+    // the panel may still be invisible on the first frame of the morph: make sure focus really landed inside
+    setTimeout(() => { if (panelRef.current && !panelRef.current.contains(document.activeElement)) give() }, 420)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, open])
 
@@ -308,7 +315,17 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
 
   /* roving focus inside the menu */
   const onPanelKey = e => {
-    if (e.key === 'Tab') { e.preventDefault(); close(); return }
+    if (e.key === 'Tab') {
+      e.preventDefault()
+      if (roving) { close(); return }
+      // dialogs keep Tab inside the panel (focus trap) until Esc or ✕
+      const p = panelRef.current; if (!p) return
+      const f = Array.from(p.querySelectorAll('a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])')).filter(x => x.offsetParent !== null || x === document.activeElement)
+      if (!f.length) return
+      const i = f.indexOf(document.activeElement)
+      f[(i < 0 ? (e.shiftKey ? f.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + f.length) % f.length)].focus({ preventScroll: true })
+      return
+    }
     if (!roving) return
     const p = panelRef.current; if (!p) return
     const items = Array.from(p.querySelectorAll(ITEM_SEL)); if (!items.length) return
@@ -341,7 +358,7 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
   }
 
   return (
-    <JellyCtx.Provider value={{ close, open }}>
+    <JellyCtx.Provider value={{ close, open, menu: role === 'menu' }}>
       {trigger({ ref: triggerRef, open, toggle, props: triggerProps })}
       {mounted && createPortal(
         <div className="jelly-root">
@@ -384,8 +401,11 @@ export function JellyPopover({ width = 320, ...props }) { return <JellyBase role
 export const JellySheet = JellyPopover
 
 export function JellyItem({ as, icon, tone, checked, shortcut, disabled, onSelect, closeOnSelect = true, children, className = '', href, ...rest }) {
-  const { close } = useJelly()
+  const { close, menu } = useJelly()
   const Tag = as || (href ? 'a' : 'button')
+  // inside a real menu the items rove (menuitem, tabIndex -1); inside a dialog/popover or the phone panel
+  // they are ordinary links/buttons so Tab reaches them and screen readers don't expect a menu around them
+  const itemRole = menu ? (checked !== undefined ? 'menuitemcheckbox' : 'menuitem') : (checked !== undefined ? 'switch' : undefined)
   const onClick = e => {
     if (disabled) { e.preventDefault(); return }
     onSelect?.(e)
@@ -393,8 +413,8 @@ export function JellyItem({ as, icon, tone, checked, shortcut, disabled, onSelec
   }
   return (
     <Tag
-      role={checked !== undefined ? 'menuitemcheckbox' : 'menuitem'}
-      tabIndex={-1}
+      role={itemRole}
+      tabIndex={menu ? -1 : undefined}
       type={Tag === 'button' ? 'button' : undefined}
       href={href}
       aria-checked={checked !== undefined ? !!checked : undefined}

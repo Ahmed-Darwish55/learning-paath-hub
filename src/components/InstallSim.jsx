@@ -284,7 +284,7 @@ function Screen({ sp, id, ui, setUi, press, ans, prog, postLeft, inputRef, goTo,
   const pick = i => { if (ui.sel === i && ui.focus === 'body') press('enter'); else setUi(u => ({ ...u, sel: i, focus: 'body' })) }
 
   switch (sp.kind) {
-    case 'off': return <div className="is-offmsg"><button type="button" className="is-power" onClick={() => press('power')}><Icon name="shutdown" size={30} /></button><span>Power</span></div>
+    case 'off': return <div className="is-offmsg"><button type="button" className="is-power" aria-label="Power" onClick={() => press('power')}><Icon name="shutdown" size={30} /></button><span>Power</span></div>
     case 'post': return <div className="is-post">
       <div className="is-post-logo">LAB<span>·</span>PC</div>
       <div className="is-post-info">Intel(R) Core(TM) i5 CPU M 520 @ 2.40GHz · Memory Test: 4194304K OK<br />SATA Port 0: Hitachi HTS541612J9SA00 · SATA Port 1: MATSHITA DVD-RAM UJ8A0</div>
