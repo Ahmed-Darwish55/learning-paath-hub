@@ -28,9 +28,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { reduce } from '../../lib/motion.js'
 
+/** Apple-style light spring (Ahmed: "a light bounce on open and close"): damping 0.72 → ~4 % overshoot,
+ * peak at ~62 % of the duration, settled by the end. Used for the glass width in both directions. */
+const Z = 0.72, WN = 5.3 / Z, WD = WN * Math.sqrt(1 - Z * Z)
+export const springEase = p => p >= 1 ? 1 : 1 - Math.exp(-Z * WN * p) * (Math.cos(WD * p) + (Z / Math.sqrt(1 - Z * Z)) * Math.sin(WD * p))
+
 export const SB = {
-  ease: 'sine.inOut',            // width morph (cubic-bezier(.37,0,.63,1))
-  openW: 0.22, closeW: 0.215,    // width morph durations
+  ease: springEase,              // width morph: light spring, ~4 % past the target, then settles
+  openW: 0.38, closeW: 0.36,     // width morph durations (peak reached at ~0.23 s, like the reel's arrival)
   outDur: 0.09, outBlur: 8,      // old content blur-out (sub-view push)
   smear: 12, smearOp: 0.7, smearDur: 0.085,  // the reel's frosted slab: content blurred, never gone
   openIn: [0.095, 0.1],          // new content [start, duration] when opening (sharp by f894 ≈ 200 ms)
@@ -77,15 +82,15 @@ export function morphSidebar(shell, fromMode, toMode, commit) {
     if (opening) {
       // the panel's content keeps its final layout, centred on the card, and is revealed by the moving edges
       const fit = () => {
-        const c = Math.max(0, (W.full - (sb?.clientWidth || W.full)) / 2), s = isRtl() ? 1 : -1
-        nb.style.clipPath = `inset(0 ${c}px 0 ${c}px)`; nb.style.transform = `translateX(${s * c}px)`
+        const c = (W.full - (sb?.clientWidth || W.full)) / 2, k = Math.max(0, c), s = isRtl() ? 1 : -1
+        nb.style.clipPath = `inset(0 ${k}px 0 ${k}px)`; nb.style.transform = `translateX(${s * c}px)`
       }
       nb.style.width = W.full + 'px'; nb.style.flex = 'none'; fit()
       tl.eventCallback('onUpdate', fit)
       state.done = () => { nb.style.width = ''; nb.style.flex = ''; nb.style.clipPath = ''; nb.style.transform = ''; gsap.set(sb, { clearProps: '--cw' }) }
     } else state.done = () => gsap.set(sb, { clearProps: '--cw' })
     tl.to(nb, { opacity: 1, filter: 'blur(0px)', duration: inDur, ease: 'power1.out', clearProps: 'filter,opacity' }, inAt)
-    tl.call(() => glint(sb), null, opening ? SB.openW - 0.01 : SB.glintAt)
+    tl.call(() => glint(sb), null, 0.23)
   }
   return state
 }
@@ -117,11 +122,11 @@ export function drawerMorph(el, { reverse = false, scrim, onComplete } = {}) {
     gsap.set(parts, { opacity: SB.smearOp, filter: `blur(${SB.smear}px)` })
     tl.to(box, { w: r.width, duration: SB.openW, ease: SB.ease, onUpdate: apply }, 0.02)
     tl.to(parts, { opacity: 1, filter: 'blur(0px)', duration: SB.openIn[1], ease: 'power1.out', clearProps: 'filter,opacity' }, SB.openIn[0])
-    tl.call(() => glint(el), null, SB.openW)
+    tl.call(() => glint(el), null, 0.23)
   } else {
     tl.to(parts, { opacity: SB.smearOp, filter: `blur(${SB.smear}px)`, duration: SB.smearDur, ease: 'power1.in' }, 0)
     tl.to(box, { w: stripW, duration: SB.closeW, ease: SB.ease, onUpdate: apply }, 0)
-    tl.to(el, { opacity: 0, duration: 0.08, ease: 'power1.in' }, SB.closeW - 0.04)
+    tl.to(el, { opacity: 0, duration: 0.08, ease: 'power1.in' }, 0.24)
     if (scrim) tl.to(scrim, { opacity: 0, duration: 0.24, ease: 'sine.in' }, 0)
   }
   return tl
