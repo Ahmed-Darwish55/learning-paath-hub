@@ -93,7 +93,7 @@ export default function AppShell({ data, store, route, children }) {
       </div>
     </div>
     {!mobile && <><div className="edge-dock" aria-hidden="true" /><ToolsFab isActive={isActive} /></>}
-    <FloatTerm data={data} route={route} hidden={mobile && drawer} />
+    <FloatTerm data={data} route={route} hidden={mobile && drawer} store={store} />
     {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} tools={<ToolsFab asTab isActive={isActive} />} />}
     {mobile && drawer && <>
       <div className="scrim" onClick={closeDrawer} />

@@ -215,6 +215,7 @@ export function mergeState(a = {}, b = {}) {
   out.book = union(a.book, b.book, (x, y) => { const m = new Map(); [...(y || []), ...(x || [])].forEach(e => { const o = m.get(e.id); if (!o || (e.upd || e.at) > (o.upd || o.at)) m.set(e.id, e) }); return [...m.values()].sort((p, q) => (q.at > p.at ? 1 : -1)) })
   out.ch = union(a.ch, b.ch, (x, y) => ({ ...(y || {}), ...(x || {}) }))
   out.tools = union(a.tools, b.tools, (x, y) => ((x?.at || '') >= (y?.at || '') ? x : y))
+  out.fix = union(a.fix, b.fix, (x, y) => ((x?.score || 0) >= (y?.score || 0) ? x : y))
   out.plan = a.plan || b.plan
   out.where = (a.where?.at || '') >= (b.where?.at || '') ? a.where || b.where : b.where
   out.last = out.where === a.where ? a.last || b.last : b.last || a.last

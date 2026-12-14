@@ -1,0 +1,111 @@
+/* Darwish watching the terminal (FloatTerm DarwishSays) + "Fix the server" missions (MissionBar, MissionDone, #fix page).
+   The terminal is dark in both themes, so its parts use the --term-* tokens; the #fix page uses the platform surfaces. */
+
+/* ---------- Darwish's line under the terminal ---------- */
+.dw-says { flex: none; display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; color: var(--term-ink); font-size: 13px; line-height: 1.7;
+  border-top: 1px solid rgba(255,255,255,.08); background: linear-gradient(180deg, color-mix(in srgb, var(--lime) 9%, transparent), transparent 80%); max-height: 42%; overflow: auto; }
+.dw-says.k-warn, .dw-says.k-stuck { background: linear-gradient(180deg, color-mix(in srgb, var(--red) 12%, transparent), transparent 80%); }
+.dw-face { flex: none; position: relative; width: 40px; height: 26px; border-radius: 13px; background: #f4f6f5; box-shadow: inset 0 -2px 0 rgba(0,0,0,.12), 0 6px 14px -6px rgba(0,0,0,.6); display: grid; place-items: center; }
+.dw-face::before { content: ''; position: absolute; inset: 4px 5px; border-radius: 10px; background: #121916; }
+.dw-face i { position: absolute; top: 8px; width: 6px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 6px var(--lime); animation: dw-blink 4s infinite, dw-look 6s ease-in-out infinite; }
+.dw-face i:first-child { left: 12px; } .dw-face i:last-child { right: 12px; }
+.dw-face.think i { animation: dw-think .9s ease-in-out infinite alternate; }
+.dw-face.think i:last-child { animation-delay: .25s; }
+@keyframes dw-blink { 0%, 46%, 50%, 100% { transform: scaleY(1) } 48% { transform: scaleY(.1) } }
+@keyframes dw-look { 0%, 30%, 100% { translate: 0 0 } 40%, 60% { translate: -2px 0 } 70%, 90% { translate: 2px 0 } }
+@keyframes dw-think { to { translate: 0 -3px; opacity: .55 } }
+.dw-body { min-width: 0; flex: 1; display: grid; gap: 6px; }
+.dw-h { display: flex; align-items: center; gap: 8px; font-size: 11.5px; }
+.dw-h b { color: var(--lime); font-weight: 800; letter-spacing: .02em; }
+.dw-h span { color: var(--term-dim); font-weight: 700; }
+.dw-t, .dw-err { margin: 0; }
+.dw-err { color: var(--term-dim); }
+.dw-says code { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); }
+.dw-ai { padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.dw-ai .md p { margin: 0 0 4px; } .dw-ai .md ul { margin: 0; padding-inline-start: 18px; }
+.dw-ai code.c { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.08); }
+.dw-dots { display: inline-flex; gap: 4px; padding: 4px 0; } .dw-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); animation: dw-think .6s ease-in-out infinite alternate; } .dw-dots i:nth-child(2) { animation-delay: .15s } .dw-dots i:nth-child(3) { animation-delay: .3s }
+.dw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.dw-try, .dw-ask { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; transition: transform .3s var(--ease-spring), background .2s, border-color .2s; }
+.dw-try { color: var(--term-ink); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); max-width: 100%; }
+.dw-try code { background: none; border: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-try .ic { color: var(--lime); --icon-accent: var(--lime); }
+.dw-ask { color: var(--on-lime); background: var(--lime); border: 1px solid transparent; }
+.dw-ask .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+.dw-try:hover, .dw-ask:hover { transform: translateY(-1px); }
+.dw-try:active, .dw-ask:active { transform: scale(.96); }
+.dw-try:focus-visible, .dw-ask:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* ---------- mission ticket bar ---------- */
+.fx-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; color: var(--term-ink);
+  border-bottom: 1px solid rgba(255,255,255,.08); background: linear-gradient(90deg, color-mix(in srgb, var(--red) 14%, transparent), transparent 70%); }
+.fx-tk { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 320px; min-width: 0; }
+.fx-av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--on-lime); background: var(--lime); font-size: 14px; }
+.fx-tx { min-width: 0; }
+.fx-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.fx-top b { font-size: 13.5px; }
+.fx-from { font-size: 11.5px; color: var(--term-dim); }
+.fx-tx p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.65; color: color-mix(in srgb, var(--term-ink) 86%, transparent); }
+.fx-tx code { font-family: var(--mono); font-size: 11.5px; padding: 0 5px; border-radius: 5px; background: rgba(255,255,255,.08); }
+.fx-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fx-clock { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; border-radius: 999px; font-weight: 800; font-size: 12.5px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.fx-clock .ic { --icon-accent: currentColor; }
+.fx-clock.over { color: var(--red-soft); border-color: color-mix(in srgb, var(--red) 45%, transparent); }
+.fx-hint, .fx-end { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 750; color: var(--term-ink); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.fx-hint i { font-style: normal; font-size: 10.5px; color: var(--term-dim); }
+.fx-hint .ic { color: var(--lime); --icon-accent: var(--lime); }
+.fx-hint:disabled { opacity: .45; cursor: default; }
+.fx-hint:focus-visible, .fx-end:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+/* ---------- solved ---------- */
+.fx-done { flex: none; display: grid; justify-items: center; text-align: center; gap: 8px; padding: 16px 18px 18px; color: var(--term-ink);
+  border-top: 1px solid color-mix(in srgb, var(--lime) 30%, transparent); background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--lime) 16%, transparent), transparent 70%); max-height: 62%; overflow: auto; }
+.fx-stars { display: flex; gap: 8px; }
+.fx-star { width: 34px; height: 34px; fill: rgba(255,255,255,.1); stroke: rgba(255,255,255,.2); stroke-width: 1; }
+.fx-star.on { fill: var(--lime); stroke: none; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--lime) 60%, transparent)); }
+.fx-star:nth-child(2) { width: 42px; height: 42px; margin-top: -6px; }
+.fx-done h3 { margin: 0; font-size: 18px; color: var(--term-ink); }
+.fx-sub { margin: 0; font-size: 12.5px; color: var(--term-dim); }
+.fx-nums { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.fx-nums span { display: grid; min-width: 82px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.fx-nums b { font-size: 20px; line-height: 1.2; color: var(--lime); }
+.fx-nums small { font-size: 11px; color: var(--term-dim); }
+.fx-learn { margin: 4px 0 0; padding: 10px 14px 10px 14px; padding-inline-start: 30px; text-align: start; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.7; border-radius: 14px; background: rgba(255,255,255,.04); width: 100%; max-width: 560px; }
+.fx-learn code { font-family: var(--mono); font-size: 11.5px; padding: 0 5px; border-radius: 5px; background: rgba(255,255,255,.08); }
+.fx-learn li::marker { color: var(--lime); }
+.fx-done-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.fx-done-acts .btn:not(.primary) { color: var(--term-ink); background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+
+/* ---------- #fix page ---------- */
+.fx-total { display: inline-flex; align-items: center; gap: 5px; color: var(--on-lime); }
+.fx-total .ic { --icon-accent: var(--on-lime); color: var(--on-lime); }
+.fx-how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+.fx-how li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; padding: 14px 16px; border-radius: var(--r-lg, 18px); background: var(--glass-solid-2); border: 1px solid var(--line); }
+.fx-how .fx-n { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--lime); color: var(--on-lime); }
+.fx-how small { color: var(--text-2); }
+.fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; }
+.fx-card { display: flex; flex-direction: column; gap: 10px; padding: 18px; transition: transform .35s var(--ease-spring), border-color .2s; }
+.fx-card:hover { transform: translateY(-3px); }
+.fx-ch { display: flex; align-items: center; gap: 10px; }
+.fx-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--bad) 14%, var(--glass-solid-2)); border: 1px solid color-mix(in srgb, var(--bad) 35%, var(--line)); color: var(--text); }
+.fx-card.done .fx-ic { background: var(--lime-soft); border-color: var(--lime-line); }
+.fx-lv { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--glass-solid-2); border: 1px solid var(--line); color: var(--text-2); }
+.fx-best { margin-inline-start: auto; display: flex; gap: 2px; }
+.fx-best svg { width: 18px; height: 18px; fill: var(--line); }
+.fx-best svg.on { fill: var(--lime); }
+.fx-card h3 { margin: 0; font-size: var(--fs-lg, 1.15rem); line-height: 1.4; }
+.fx-card blockquote { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--glass-solid-2); border: 1px solid var(--line); border-inline-start: 3px solid color-mix(in srgb, var(--bad) 60%, transparent); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.75; }
+.fx-card blockquote code { font-family: var(--mono); font-size: .92em; padding: 0 5px; border-radius: 5px; background: var(--glass-solid); }
+.fx-card cite { display: block; margin-top: 6px; font-style: normal; font-size: 11.5px; font-weight: 700; color: var(--muted, var(--text-2)); }
+.fx-cf { margin-top: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.fx-par { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-2); }
+.fx-sc { font-size: 12px; color: var(--text-2); } .fx-sc b { color: var(--lime-ink); }
+.fx-go { margin-inline-start: auto; }
+@media (max-width: 599px) { .fx-go { width: 100%; justify-content: center; margin-inline-start: 0; } }
+html[data-motion=less] .dw-face i, html[data-motion=less] .dw-dots i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .dw-face i, .dw-dots i { animation: none; } }
+
+/* solved: the card takes the window (the prompt shrinks to one line) so the buttons are always in view */
+.ft-win:has(.fx-done) .ft-body, .ft-win:has(.fx-done) .fx-tx p, .ft-win:has(.fx-done) .ft-ex { display: none; }
+.ft-win:has(.fx-done) .fx-done { flex: 1 1 auto; max-height: none; min-height: 0; }
+.ft-win:has(.fx-done) .ft-keys { display: none; }

@@ -95,4 +95,30 @@ export function CertArt() {
   </svg>
 }
 
-export const ART = { lab: LabArt, team: TeamArt, studio: StudioArt, buddy: BuddyArt, review: ReviewArt, cert: CertArt }
+/** "Fix the server": a broken server (red beacon), the terminal with the real error, and Darwish's visor watching. */
+export function FixArt() {
+  return <svg viewBox="0 0 320 220" className="fx-art" aria-hidden>
+    <Shadow />
+    <g {...S}><path d="M222 64l44 22v92l-44-22z" fill="var(--illu-body-2)" /><path d="M222 64l40-20 44 22-40 20z" fill="var(--illu-body)" /><path d="M266 86l40-20v92l-40 20z" fill="var(--illu-body)" />
+      {[0, 1, 2].map(i => <g key={i}><path d={`M272 ${102 + i * 20}l28-14`} /><circle className="bl" cx={276} cy={110 + i * 20} r="2.4" fill={i === 0 ? 'var(--bad)' : 'var(--illu-led-ok)'} stroke="none" style={{ animationDelay: i * 0.3 + 's' }} /></g>)}</g>
+    {/* warning beacon on the server */}
+    <g className="fl" style={{ '--d': '.3s' }}><path d="M262 30l14 24h-28z" fill="var(--bad)" {...S} /><path d="M262 38v8" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" /><circle cx="262" cy="50" r="1.4" fill="#fff" /></g>
+    {/* terminal with the real error, then the fix */}
+    <g className="fl" style={{ '--d': '0s' }}>
+      <rect x="24" y="48" width="196" height="124" rx="14" fill="var(--illu-slot)" {...S} />
+      <path d="M24 62a14 14 0 0 1 14-14h168a14 14 0 0 1 14 14v6H24z" fill="var(--illu-body-2)" {...S} />
+      <circle cx="40" cy="58" r="3.5" fill="#ff5f57" /><circle cx="52" cy="58" r="3.5" fill="#febc2e" /><circle cx="64" cy="58" r="3.5" fill="#28c840" />
+      <g fontFamily="var(--mono)" fontSize="10.5" direction="ltr">
+        <text x="38" y="90" fill="var(--gold-hi)">$</text><text x="50" y="90" fill="#e9efec">curl localhost</text>
+        <text x="38" y="108" fill="#ff8a80">curl: (7) Connection refused</text>
+        <text x="38" y="130" fill="var(--gold-hi)">$</text><text x="50" y="130" fill="#e9efec">sudo systemctl start apache2</text>
+        <text x="38" y="154" fill="var(--gold-hi)">$</text><rect className="bl" x="50" y="145" width="8" height="12" fill="var(--gold-hi)" />
+      </g>
+    </g>
+    {/* Darwish's visor, watching */}
+    <g className="fl" style={{ '--d': '.8s' }}><rect x="150" y="16" width="62" height="34" rx="17" fill="#f4f6f5" {...S} /><rect x="157" y="22" width="48" height="22" rx="11" fill="#141b18" /><ellipse className="bl" cx="172" cy="33" rx="4" ry="5.5" fill="var(--lime)" /><ellipse className="bl" cx="190" cy="33" rx="4" ry="5.5" fill="var(--lime)" /></g>
+    <g className="fl" style={{ '--d': '1.3s' }}><circle cx="228" cy="186" r="16" fill="var(--lime)" {...S} /><path d="M220 186l6 6 10-11" fill="none" stroke="#1c2a26" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></g>
+  </svg>
+}
+
+export const ART = { fix: FixArt, lab: LabArt, team: TeamArt, studio: StudioArt, buddy: BuddyArt, review: ReviewArt, cert: CertArt }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { schedulePush, mergeState } from './cloud.js'
 
 const KEY = 'learningHub.v1'
-const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, ch: {}, tools: {}, last: null, where: null, owner: null, lang: null, theme: null }
+const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, ch: {}, tools: {}, fix: {}, last: null, where: null, owner: null, lang: null, theme: null }
 
 let storageOk = true
 function read() {
@@ -50,6 +50,8 @@ export function useStore() {
     /** Tool setup: tools[toolId] = { s: 'yes' | 'no', step: n, at } — global, a tool installed once counts everywhere. */
     setTool: (id, patch) => update(s => ({ tools: { ...s.tools, [id]: { ...(s.tools?.[id] || {}), ...patch, at: today() } } })),
     setPlan: plan => update(() => ({ plan })),
+    // "Fix the server" missions: best score per mission { stars, score, secs, at }
+    setFix: (id, r) => update(s => { const o = s.fix?.[id]; if (o && o.score >= r.score) return { fix: { ...s.fix, [id]: { ...o, runs: (o.runs || 1) + 1 } } }; return { fix: { ...s.fix, [id]: { ...r, runs: (o?.runs || 0) + 1, at: today() } } } }),
     labDone: (labId, taskId) => update(s => { const l = s.lab?.[labId] || { done: {} }; if (l.done?.[taskId]) return {}; return { lab: { ...s.lab, [labId]: { ...l, done: { ...l.done, [taskId]: today() } } } } }),
     labReset: labId => update(s => { const lab = { ...s.lab }; delete lab[labId]; return { lab } }),
     setSrs: (id, v) => update(s => ({ srs: { ...s.srs, [id]: v } })),
