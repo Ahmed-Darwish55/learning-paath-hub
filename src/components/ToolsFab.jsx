@@ -59,8 +59,8 @@ export default function ToolsFab({ isActive, asTab = false }) {
   }, [])
   const onOpen = o => { isOpen.current = o; if (o) { sfx.ping(); gsap.to(fab.current, { x: 0, y: 0, duration: 0.2, overwrite: true }); fab.current?.classList.remove('near') } }
   const here = groups.some(g => g.items.some(x => isActive(x.v)))
-  const body = <>
-    <header className="tf-head"><span className="tf-head-ic"><Icon name="toolbox" size={18} /></span><span className="stack" style={{ gap: 0 }}><b>{t('sb.tools')}</b><small>{p({ ar: 'كل ما تحتاجه في مكان واحد', en: 'Everything you need in one place' })}</small></span><TfClose label={p({ ar: 'أغلق', en: 'Close' })} /></header>
+  const head = <header className="tf-head"><span className="tf-head-ic"><Icon name="toolbox" size={18} /></span><span className="stack" style={{ gap: 0 }}><b>{t('sb.tools')}</b><small>{p({ ar: 'كل ما تحتاجه في مكان واحد', en: 'Everything you need in one place' })}</small></span><TfClose label={p({ ar: 'أغلق', en: 'Close' })} /></header>
+  const sections = <>
     {groups.map(g => <section key={g.id} className={'tf-group g-' + g.id}>
       <h3 className="tf-gt">{g.title}</h3>
       <div className="tf-grid">
@@ -71,16 +71,30 @@ export default function ToolsFab({ isActive, asTab = false }) {
       </div>
     </section>)}
   </>
-  // phone: the tools are a tab of the bottom bar (one place for every way out), the panel rises above it
-  if (asTab) return <JellyPopover align="center" side="top" width={Math.min(372, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
+  // phone: the tools are a tab of the bottom bar (one place for every way out), the panel rises above it.
+  // On phones Darwish AI and the terminal no longer float over the page: they open from the first row of this panel.
+  const summon = ev => () => setTimeout(() => window.dispatchEvent(new Event(ev)), 380)
+  const assist = <section className="tf-group g-assist">
+    <div className="tf-grid tf-assist">
+      <JellyItem as="button" className="tf-tile tf-ai" onSelect={summon('hub:buddy')}>
+        <span className="tf-ic"><Icon name="sparkle" size={18} /></span>
+        <span className="tf-tx"><b dir="ltr">Darwish AI</b><small>{p({ ar: 'اسأل عن أي شيء في الدرس', en: 'Ask anything about the lesson' })}</small></span>
+      </JellyItem>
+      <JellyItem as="button" className="tf-tile tf-term" onSelect={summon('hub:term')}>
+        <span className="tf-ic"><Icon name="terminal" size={18} /></span>
+        <span className="tf-tx"><b>{p({ ar: 'الـ Terminal', en: 'Terminal' })}</b><small>{p({ ar: 'جرّب الأوامر دون مغادرة الدرس', en: 'Try commands without leaving' })}</small></span>
+      </JellyItem>
+    </div>
+  </section>
+  if (asTab) return <JellyPopover align="center" side="top" width={Math.min(372, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel tf-phone" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
     trigger={({ ref, props, toggle, open }) => <button ref={ref} type="button" data-tab="tools" className={'tab-tools' + (here && !['report','courses','home'].some(isActive) ? ' on' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <span className="tab-ic"><Icon name="toolbox" size={22} /></span><span className="tab-t">{p({ ar: 'الأدوات', en: 'Tools' })}</span>
-    </button>}>{body}</JellyPopover>
+    </button>}>{head}{assist}{sections}</JellyPopover>
   return <JellyPopover align="start" side="start" width={372} gap={14} label={t('sb.tools')} className="tf-panel" onOpenChange={onOpen}
     trigger={({ ref, props, toggle, open }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" title={t('sb.tools')} className={'tf-fab' + (here ? ' here' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <Icon name="toolbox" size={24} />
     </button>}>
-    {body}
+    {head}{sections}
   </JellyPopover>
 }
 

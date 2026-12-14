@@ -6,7 +6,7 @@ import { Reveal, Callout, CopyBtn, Rich, toast, copyText, Dur } from '../compone
 import { Blocks, Steps, Links } from '../components/Blocks.jsx'
 import Terminal from '../components/Terminal.jsx'
 import { Icon, conceptIcon } from '../icons/index.jsx'
-import { JellyMenu, JellyItem, JellyDivider } from '../components/JellyMenu.jsx'
+import { JellyMenu, JellyItem } from '../components/JellyMenu.jsx'
 import { lessonsOf, lessonUrl, atUrl } from '../lib/data.js'
 import { Journey, journeyState } from '../components/lesson/Journey.jsx'
 import ToolSetup from '../components/lesson/ToolSetup.jsx'
@@ -65,8 +65,6 @@ export default function LessonView({ data, store, route }) {
             <JellyItem icon="quiz" as="a" href={`#quiz-${c.id}-${sec.id}`}>{t('quiz')} · {p(sec.title)}</JellyItem>
             <JellyItem icon="edit" as="a" href={'#notes-' + c.id}>{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</JellyItem>
             <JellyItem icon="calendar" as="a" href="#plan">{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</JellyItem>
-            <JellyDivider />
-            <JellyItem icon="check-circle" checked={done} onSelect={toggle}>{t('markDone')}</JellyItem>
           </JellyMenu>
         </div>
       </header>

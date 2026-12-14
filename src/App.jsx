@@ -1,36 +1,21 @@
 import NotFound from './views/NotFound.jsx'
 import gsap from 'gsap'
 import { reduce } from './lib/motion.js'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import Loader from './components/Loader.jsx'
 import { loadAll } from './lib/data.js'
 import { LangCtx, pick } from './lib/i18n.jsx'
 import { useStore } from './lib/store.js'
 import { useRoute } from './lib/router.js'
 import AppShell from './components/shell/AppShell.jsx'
 import Home from './views/Home.jsx'
-import PathView from './views/PathView.jsx'
 import Courses from './views/Courses.jsx'
 import CourseView from './views/CourseView.jsx'
 import LessonView from './views/LessonView.jsx'
 import QuizView from './views/QuizView.jsx'
-import TaskView from './views/TaskView.jsx'
-import Glossary from './views/Glossary.jsx'
-import Report from './views/Report.jsx'
-import Settings from './views/Settings.jsx'
-import NotebookView from './views/NotebookView.jsx'
-import PlannerView from './views/PlannerView.jsx'
 import LivePill from './components/LivePill.jsx'
 import Buddy from './components/Buddy.jsx'
-import LabView from './views/LabView.jsx'
-import GisView from './views/GisView.jsx'
-import SkillsView from './views/SkillsView.jsx'
 import Account from './views/Account.jsx'
-import TeamView from './views/TeamView.jsx'
-import StudioView from './views/StudioView.jsx'
-import ReviewView from './views/ReviewView.jsx'
-import CertView from './views/CertView.jsx'
-import RootFsView from './views/RootFsView.jsx'
-import InstallView from './views/InstallView.jsx'
 import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState, saveCourseCloud, loadCourseCloud } from './lib/cloud.js'
 import { bindCloud, useBodies, body, ensure } from './lib/courseStore.js'
 bindCloud({ save: saveCourseCloud, load: loadCourseCloud })
@@ -45,6 +30,27 @@ import { toast } from './components/ui.jsx'
 const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
 const WRONG_LINK = MODE === 'demo' && typeof location !== 'undefined' && /\.vercel\.app$/.test(location.hostname) && location.hostname !== new URL(OFFICIAL).hostname
 
+// Tool pages load their code on first visit (and quietly in the background once the hub is idle), so the first
+// screen on a phone downloads only what it shows.
+const lazyView = f => { const C = lazy(f); C.preload = f; return C }
+const Glossary = lazyView(() => import('./views/Glossary.jsx'))
+const Report = lazyView(() => import('./views/Report.jsx'))
+const Settings = lazyView(() => import('./views/Settings.jsx'))
+const NotebookView = lazyView(() => import('./views/NotebookView.jsx'))
+const PlannerView = lazyView(() => import('./views/PlannerView.jsx'))
+const LabView = lazyView(() => import('./views/LabView.jsx'))
+const GisView = lazyView(() => import('./views/GisView.jsx'))
+const SkillsView = lazyView(() => import('./views/SkillsView.jsx'))
+const TeamView = lazyView(() => import('./views/TeamView.jsx'))
+const StudioView = lazyView(() => import('./views/StudioView.jsx'))
+const ReviewView = lazyView(() => import('./views/ReviewView.jsx'))
+const CertView = lazyView(() => import('./views/CertView.jsx'))
+const RootFsView = lazyView(() => import('./views/RootFsView.jsx'))
+const InstallView = lazyView(() => import('./views/InstallView.jsx'))
+const TaskView = lazyView(() => import('./views/TaskView.jsx'))
+const PathView = lazyView(() => import('./views/PathView.jsx'))
+const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, TaskView, PathView].forEach(v => v.preload().catch(() => {}))
+
 const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView }
 
 export default function App() {
@@ -58,6 +64,7 @@ export default function App() {
   const acct = useAccount()
   const [shared, setShared] = useState([])
   useEffect(() => { loadAll().then(setData).catch(e => setErr(String(e))); initAccount() }, [])
+  useEffect(() => { if (!data) return; const idle = window.requestIdleCallback || (f => setTimeout(f, 1500)); const id = idle(preloadViews, { timeout: 4000 }) ; return () => (window.cancelIdleCallback || clearTimeout)(id) }, [!!data])
   // on sign-in (and when the tab comes back), merge the server copy so every device shows the same progress
   const [unlocking, setUnlocking] = useState(false) // the padlock is still playing its "open" animation
   const stateRef = useRef(store.state); stateRef.current = store.state
@@ -145,7 +152,7 @@ export default function App() {
   return (
     <LangCtx.Provider value={ctx}>
       <AppShell data={full} store={store} route={route}>
-        <ErrorBoundary k={location.hash}><View key={location.hash} data={full} store={store} route={route} /></ErrorBoundary>
+        <ErrorBoundary k={location.hash}><Suspense fallback={<Loader height={320} />}><View key={location.hash} data={full} store={store} route={route} /></Suspense></ErrorBoundary>
       </AppShell>
       <LivePill data={full} store={store} route={route} />
       <ImportDock store={store} route={route} />

@@ -266,6 +266,14 @@ export default function Buddy({ data, route }) {
 
   const fab = useRef(), beam = useRef()
   const [open, setOpen] = useState(false)
+  /* phones: the robot no longer floats over the page. It waits off-screen and is called from the Tools tab
+     ("hub:buddy"): it pops in, the panel grows from its belly lens as before, and it leaves again when the panel closes. */
+  const [summon, setSummon] = useState(false)
+  useEffect(() => {
+    const on = () => { setSummon(true); setRest(false); requestAnimationFrame(() => requestAnimationFrame(() => { if (!openRef.current) fab.current?.click() })) }
+    addEventListener('hub:buddy', on); return () => removeEventListener('hub:buddy', on)
+  }, [])
+  useEffect(() => { if (open) return; const t = setTimeout(() => setSummon(false), 900); return () => clearTimeout(t) }, [open])
   const openRef = useRef(false)
   /* projector beam: a light cone from the belly lens to the facing edge of the panel, tracked every frame
      while the panel exists (so it follows the jelly morph out and back in) */
@@ -324,7 +332,7 @@ export default function Buddy({ data, route }) {
   </svg>
   <JellyPopover width={400} label="Darwish AI" side="start" gap={44} align="end" className="bd-panel" morphFrom=".bd-src"
     onOpenChange={o => { setOpen(o); flash() }}
-    trigger={({ ref, toggle, props, open: o }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" className={'bd-fab' + (o ? ' open' : '') + (rest && !o && !listening && !talking ? ' rest' : '') + (tuck && !o ? ' tuck' : '')} data-side={pos?.side || 'end'} data-custom={pos ? '' : undefined} style={pos ? { '--bd-b': pos.bottom + 'px' } : undefined}
+    trigger={({ ref, toggle, props, open: o }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" className={'bd-fab' + (o ? ' open' : '') + (summon ? ' summon' : '') + (rest && !o && !listening && !talking ? ' rest' : '') + (tuck && !o ? ' tuck' : '')} data-side={pos?.side || 'end'} data-custom={pos ? '' : undefined} style={pos ? { '--bd-b': pos.bottom + 'px' } : undefined}
       onPointerDown={onDown} onPointerEnter={() => setRest(false)} onPointerLeave={() => setRest(true)} onFocus={() => setRest(false)} onBlur={() => setRest(true)} onClick={e => { if (dragged.current) { dragged.current = false; e.preventDefault(); return } toggle(e) }} aria-label={p({ ar: 'اسأل Darwish AI', en: 'Ask Darwish AI' })} {...props}>
       <BuddyBot open={o} talking={talking} listening={listening} />
     </button>}>
