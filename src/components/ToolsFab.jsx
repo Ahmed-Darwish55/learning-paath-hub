@@ -24,6 +24,7 @@ export default function ToolsFab({ isActive, asTab = false }) {
       { v: 'glossary', ic: 'glossary', label: p({ ar: 'القاموس', en: 'Glossary' }), d: p({ ar: 'معنى كل مصطلح', en: 'What every term means' }) },
     ] },
     { id: 'practice', title: p({ ar: 'تطبيق', en: 'Practice' }), items: [
+      { v: 'fix', ic: 'server', label: p({ ar: 'أصلح الخادم', en: 'Fix the server' }), d: p({ ar: 'تذاكر أعطال حقيقية بالأوامر', en: 'Real outage tickets, fixed with commands' }) },
       { v: 'lab', ic: 'terminal', label: 'Linux Lab', d: p({ ar: 'جرّب الأوامر على terminal', en: 'Try commands in a terminal' }) },
       { v: 'install', ic: 'disk', label: p({ ar: 'محاكي التثبيت', en: 'Install simulator' }), d: p({ ar: 'ثبّت Ubuntu شاشة بشاشة', en: 'Install Ubuntu screen by screen' }) },
       { v: 'gis', ic: 'map', label: 'GIS Lab', d: p({ ar: 'تمارين SQL و PostGIS', en: 'SQL and PostGIS exercises' }) },

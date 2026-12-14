@@ -18,6 +18,10 @@ import { sfx } from '../lib/sfx.js'
 import { genie } from '../lib/genie.js'
 import { RealTerm, onCommand, typeText, focusTerm, refit } from './realTermLazy.js'
 import { linuxAvailable, resetLinux, holdLinux } from '../lib/realLinux.js'
+import { coach, transcript } from '../lib/coach.js'
+import { mission as findMission, missionVM, solved, partial, warning, brokeKeep, score, MISSIONS } from '../lib/missions.js'
+import { aiStatus, ask } from '../lib/ai.js'
+import { MiniMd } from './Buddy.jsx'
 
 const MODE_KEY = 'learningHub.ftMode'
 let realOk = null // is the real Ubuntu image deployed here? (checked once)
@@ -34,16 +38,16 @@ export const isLinuxPage = (route, data) => {
   return route.course === 'linux' || /linux|ubuntu/i.test([c?.title, c?.scope].filter(Boolean).join(' '))
 }
 
-export default function FloatTerm({ data, route, hidden }) {
+export default function FloatTerm({ data, route, hidden, store }) {
   // Ahmed (14 Dec): the penguin stays on the side for every Linux page; everywhere else it is tucked away and the
   // terminal opens from the toolbox (desktop tools button, phone Tools tab). The window itself lives across pages.
   const linux = isLinuxPage(route, data)
   useEffect(() => { ft.setAvailable(linux && !hidden); return () => ft.setAvailable(false) }, [linux, hidden])
   const course = linux && route.course ? data.courses[route.course] : (data.courses.linux || null)
-  return <FloatTermInner course={course} lessonId={linux && route.view === 'lesson' ? route.lesson : null} linux={linux} hidden={hidden} />
+  return <FloatTermInner course={course} lessonId={linux && route.view === 'lesson' ? route.lesson : null} linux={linux} hidden={hidden} store={store} />
 }
 
-function FloatTermInner({ course, lessonId, linux, hidden }) {
+function FloatTermInner({ course, lessonId, linux, hidden, store }) {
   const { p, lang } = useT()
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState('closed') // closed | opening | open | closing
@@ -57,15 +61,22 @@ function FloatTermInner({ course, lessonId, linux, hidden }) {
   const [mode, setMode] = useState(() => localStorage.getItem(MODE_KEY) || 'real')
   const [hasReal, setHasReal] = useState(realOk)
   useEffect(() => { if (realOk === null) linuxAvailable().then(v => { realOk = v; setHasReal(v) }) }, [])
-  const real = mode === 'real' && hasReal === true
+  /* ---------- Darwish watching + "Fix the server" missions ---------- */
+  const log = useRef([]) // last commands of this session: { line, ok, out }
+  const [tip, setTip] = useState(null) // what Darwish says about the last command (coach / hint / mission)
+  const [ai, setAi] = useState(null) // { busy, text, err } Darwish AI's longer answer
+  const [ms, setMs] = useState(null) // { m, vm, start, hints, done, r, lines }
+  const msRef = useRef(null); msRef.current = ms
+  const aiCtl = useRef(null)
+  const real = mode === 'real' && hasReal === true && !ms
   const pickMode = m => { setMode(m); localStorage.setItem(MODE_KEY, m) }
   const focusIn = () => (real ? focusTerm() : input.current?.focus({ preventScroll: true }))
   const [arm, setArm] = useState(false) // "new machine" asks once more before wiping
   const known = useMemo(() => courseCmds(course, lessonId), [course, lessonId])
   const chips = useMemo(() => lessonChips(course, lessonId), [course, lessonId])
-  useEffect(() => onCommand((line, res) => setLast({ line, ok: res.ok, ...explain(line, res, known) })), [known])
+  useEffect(() => onCommand((line, res) => { setLast({ line, ok: res.ok, ...explain(line, res, known) }); watch(line, res.ok !== false, res.out || '') }), [known])
   const pending = useRef(null)
-  const vm = m.current.vm
+  const vm = ms ? ms.vm : m.current.vm
   const ps = prompt(vm)
 
   /* ---------- geometry: the window always lands in the middle of the screen ---------- */
@@ -169,12 +180,87 @@ function FloatTermInner({ course, lessonId, linux, hidden }) {
     vv.addEventListener('resize', fit); return () => vv.removeEventListener('resize', fit)
   }, [phase])
 
+  /* Darwish reads every command (both machines), and in a mission the platform checks the machine itself */
+  function watch(line, ok, out) {
+    const e = { line: line.trim(), ok, out: String(out) }
+    if (!e.line) return
+    log.current = [...log.current, e].slice(-30)
+    aiCtl.current?.abort(); setAi(null)
+    let t = coach({ ...e, recent: log.current })
+    const cur = msRef.current
+    if (cur && !cur.done) {
+      const mm = cur.m
+      if (solved(cur.vm, mm)) {
+        const r = score(mm, { hints: cur.hints, secs: Math.round((Date.now() - cur.start) / 1000) })
+        store?.setFix?.(mm.id, r)
+        setMs({ ...cur, done: true, r }); sfx.chime?.()
+        const w = warning(cur.vm, mm)
+        t = w ? { kind: 'warn', ar: w.ar, en: w.en } : null
+      } else if (brokeKeep(cur.vm, mm)) {
+        t = { kind: 'warn', ar: 'انتبه: حذفتَ ملفًا كان يجب أن يبقى. في خادم حقيقي قد يكون هذا سجلًا يحتاجه الفريق. ابدأ المهمة من جديد.', en: 'Careful: you deleted a file that had to stay. On a real server the team may need it. Restart the mission.' }
+      } else { const pt = partial(cur.vm, mm); if (pt) t = { kind: 'nice', ar: pt.ar, en: pt.en } }
+    }
+    setTip(t)
+  }
+  const tryCmd = c => { if (!c) return; if (real) { typeText(c); focusTerm() } else { setCmd(c); input.current?.focus({ preventScroll: true }) } }
+  const askDarwish = async () => {
+    aiCtl.current?.abort(); const ctl = new AbortController(); aiCtl.current = ctl
+    setAi({ busy: true, text: '' })
+    const st = await aiStatus()
+    if (ctl.signal.aborted) return
+    if (!st.ai) { setAi({ busy: false, err: p({ ar: 'Darwish AI غير متاح الآن. التلميح أعلاه كتبه Darwish من قواعده الخاصة.', en: 'Darwish AI is offline right now. The tip above comes from Darwish’s own rules.' }) }); return }
+    const cur = msRef.current
+    const context = [{ title: 'terminal', text: transcript(log.current) || '(no commands yet)' }]
+    if (cur && !cur.done) context.push({ title: 'mission', text: `Ticket: ${cur.m.ticket.en}\nThe learner is troubleshooting. Give ONE next diagnostic step and why. Do NOT give the full fix.` })
+    try {
+      await ask({ mode: 'terminal', lang, lessonTitle: cur ? cur.m.title.en : undefined, context, signal: ctl.signal,
+        question: lang === 'ar' ? 'اقرأ آخر ما كتبتُه في الـ Terminal: ماذا حدث؟ ولماذا؟ وما الخطوة التالية؟' : 'Read my last terminal commands: what happened, why, and what next?',
+        onToken: (_, all) => setAi({ busy: true, text: all }) })
+      setAi(a => ({ ...a, busy: false }))
+    } catch (e) { if (!ctl.signal.aborted) setAi({ busy: false, err: p({ ar: 'تعذّر الوصول إلى Darwish AI. حاول مرة أخرى.', en: 'Could not reach Darwish AI. Try again.' }) }) }
+  }
+  const startMission = id => {
+    const mm = findMission(id); if (!mm) return
+    aiCtl.current?.abort(); setAi(null); log.current = []
+    const keep = msRef.current ? msRef.current.lines : lines
+    setMs({ m: mm, vm: missionVM(mm), start: Date.now(), hints: 0, done: false, lines: keep })
+    setLines([{ k: 'sys', text: `ssh ahmed@portal-srv · ${mm.title.en}` }])
+    setTip({ kind: 'mission', ar: 'اقرأ التذكرة، ثم افحص الخادم بنفسك. سأراقب كل أمر، والمنصة ستتحقق من الخادم بعد كل خطوة.', en: 'Read the ticket, then inspect the server yourself. I watch every command, and the platform checks the server after each step.' })
+    setCmd('')
+  }
+  const endMission = () => {
+    const cur = msRef.current; if (!cur) return
+    setMs(null); setTip(null); setAi(null); log.current = []
+    setLines(cur.lines?.length ? cur.lines : [{ k: 'sys', text: 'Ubuntu 22.04.4 LTS · testserv' }])
+  }
+  const takeHint = () => {
+    const cur = msRef.current; if (!cur || cur.done) return
+    // skip hints whose step the learner already did (their command was run), so a hint never repeats their own move
+    const ran = new Set(log.current.map(e => e.line.replace(/\s+/g, ' ')))
+    if (cur.hints >= cur.m.hints.length) return
+    let i = cur.step || 0
+    while (i < cur.m.hints.length - 1 && ran.has(cur.m.hints[i].cmd)) i++
+    const h = cur.m.hints[i]
+    setMs({ ...cur, hints: cur.hints + 1, step: i + 1 })
+    setTip({ kind: 'hint', n: i + 1, ar: h.ar, en: h.en, try: h.cmd })
+  }
+  const nextMission = () => { const i = MISSIONS.findIndex(x => x.id === ms?.m.id); const nx = MISSIONS[(i + 1) % MISSIONS.length]; startMission(nx.id) }
+  // the missions page (and anything else) starts a mission: open the window if needed, then begin
+  useEffect(() => {
+    const on = e => { const id = String(e.detail || ''); if (phase !== 'open') doOpen(); startMission(id) }
+    addEventListener('hub:mission', on); return () => removeEventListener('hub:mission', on)
+  })
+  const [clock, setClock] = useState(0)
+  useEffect(() => { if (!ms || ms.done) return; const t = setInterval(() => setClock(Date.now()), 1000); return () => clearInterval(t) }, [ms])
+  const secs = ms ? Math.round(((ms.done ? ms.start + (ms.r?.secs || 0) * 1000 : clock || Date.now()) - ms.start) / 1000) : 0
+  const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`
+
   /* ---------- the terminal ---------- */
   const exec = line => {
     const r = run(vm, line)
     const out = r.out.map(text => ({ k: ERR.test(text) ? 'err' : 'out', text }))
-    setLines(ls => { const next = [...(r.clear ? [] : ls), { k: 'in', p: ps, text: line }, ...out].slice(-300); saveMachine(vm, next); return next })
-    if (line.trim()) { setLast({ line: line.trim(), ok: r.ok !== false, ...explain(line, r, known) }); if (r.ok === false) sfx.thud?.() }
+    setLines(ls => { const next = [...(r.clear ? [] : ls), { k: 'in', p: ps, text: line }, ...out].slice(-300); if (!msRef.current) saveMachine(vm, next); return next })
+    if (line.trim()) { setLast({ line: line.trim(), ok: r.ok !== false, ...explain(line, r, known) }); if (r.ok === false) sfx.thud?.(); watch(line, r.ok !== false, r.out.join('\n')) }
   }
   useLayoutEffect(() => { if (body.current) body.current.scrollTop = body.current.scrollHeight }, [lines, last, exOn])
   // ▶ next to a lesson command: open (if needed) and run it here
@@ -199,6 +285,7 @@ function FloatTermInner({ course, lessonId, linux, hidden }) {
   const reset = () => {
     if (!arm) { setArm(true); setTimeout(() => setArm(false), 2600); return }
     setArm(false); setLast(null)
+    if (msRef.current) { startMission(msRef.current.m.id); return }
     if (real) { resetLinux().then(() => setTimeout(() => typeText(' clear\r'), 200)); return }
     m.current = newMachine()
     setLines([{ k: 'sys', text: lang === 'ar' ? 'جهاز جديد: كل الملفات عادت إلى البداية.' : 'Fresh machine: everything is back to the start.' }])
@@ -226,7 +313,7 @@ function FloatTermInner({ course, lessonId, linux, hidden }) {
         <span className="ft-sub">{p({ ar: 'جرّب أي أمر أثناء الدرس', en: 'Try any command while you read' })}</span>
         <span className="ft-sp" />
         <span className="ft-acts">
-          {hasReal && <span className="ft-mode" role="radiogroup" aria-label={p({ ar: 'نوع الجهاز', en: 'Machine' })}>
+          {hasReal && !ms && <span className="ft-mode" role="radiogroup" aria-label={p({ ar: 'نوع الجهاز', en: 'Machine' })}>
             <button type="button" role="radio" aria-checked={real} className={real ? 'on' : ''} onClick={() => pickMode('real')} title={p({ ar: 'Ubuntu حقيقي: كل الأوامر تعمل', en: 'Real Ubuntu: every command works' })}>{p({ ar: 'حقيقي', en: 'Real' })}</button>
             <button type="button" role="radio" aria-checked={!real} className={!real ? 'on' : ''} onClick={() => pickMode('sim')} title={p({ ar: 'سريع: محاكاة فورية لأوامر الكورس', en: 'Quick: instant simulation of the course commands' })}>{p({ ar: 'سريع', en: 'Quick' })}</button>
           </span>}
@@ -234,7 +321,8 @@ function FloatTermInner({ course, lessonId, linux, hidden }) {
           <button type="button" className={'ft-ib' + (arm ? ' warn' : '')} onClick={reset} title={p({ ar: 'جهاز جديد: يمحو كل الملفات', en: 'Fresh machine: wipes every file' })}><Icon name="undo" size={16} /><span>{arm ? p({ ar: 'متأكد؟', en: 'Sure?' }) : p({ ar: 'جهاز جديد', en: 'New machine' })}</span></button>
         </span>
       </header>
-      {chips.length > 0 && <div className="ft-chips ft-rv">
+      {ms && <MissionBar ms={ms} secs={secs} mmss={mmss} onHint={takeHint} onEnd={endMission} p={p} />}
+      {!ms && chips.length > 0 && <div className="ft-chips ft-rv">
         <span className="ft-chips-t">{p({ ar: 'أوامر الدرس', en: 'Lesson commands' })}</span>
         <div className="ft-chips-row" dir="ltr">{chips.map(c => <button key={c.c} type="button" className="ft-chip" title={p({ ar: c.ar, en: c.en }) || ''} onClick={() => { if (real) typeText(c.c); else { setCmd(c.c); input.current?.focus({ preventScroll: true }) } }}>{c.c}</button>)}</div>
       </div>}
@@ -246,7 +334,9 @@ function FloatTermInner({ course, lessonId, linux, hidden }) {
           <input ref={input} value={cmd} onChange={e => setCmd(e.target.value)} onKeyDown={onKey} spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" enterKeyHint="go" aria-label={p({ ar: 'اكتب أمرًا', en: 'Type a command' })} />
         </label>
       </div>}
-      {exOn && <div className="ft-ex ft-rv" aria-live="polite">
+      {(tip || ai) && <DarwishSays tip={tip} ai={ai} onTry={tryCmd} onAsk={askDarwish} lang={lang} p={p} />}
+      {ms?.done && <MissionDone ms={ms} mmss={mmss} onNext={nextMission} onEnd={endMission} p={p} lang={lang} />}
+      {exOn && !ms?.done && <div className="ft-ex ft-rv" aria-live="polite">
         {last ? <>
           <div className="ft-ex-h"><code dir="ltr">{last.line}</code><span className={'ft-pill ' + (last.ok ? 'ok' : 'bad')}><Icon name={last.ok ? 'check' : 'close'} size={12} />{last.ok ? p({ ar: 'نُفّذ', en: 'Done' }) : p({ ar: 'مرفوض', en: 'Refused' })}</span></div>
           <ul>{last.what.map((x, i) => <li key={'w' + i}>{lang === 'ar' ? x[0] : x[1]}</li>)}{last.fix.map((x, i) => <li key={'f' + i} className={i ? 'fix' : 'why'}>{lang === 'ar' ? x[0] : x[1]}</li>)}</ul>
@@ -256,6 +346,75 @@ function FloatTermInner({ course, lessonId, linux, hidden }) {
       <span className="ft-grip" onPointerDown={onResizeStart} aria-hidden />
     </section>}
   </>
+}
+
+/** The ticket on top of the window during a "Fix the server" mission: who asked, what is broken, the clock, hints. */
+function MissionBar({ ms, secs, mmss, onHint, onEnd, p }) {
+  const m = ms.m, left = Math.min(m.hints.length - ms.hints, m.hints.length - (ms.step || 0))
+  return <div className="fx-bar ft-rv" role="region" aria-label={p({ ar: 'المهمة', en: 'Mission' })}>
+    <div className="fx-tk">
+      <span className="fx-av" aria-hidden>{p(m.from).trim()[0]}</span>
+      <div className="fx-tx">
+        <div className="fx-top"><b>{p(m.title)}</b><span className="fx-from">{p(m.from)}</span></div>
+        <p>{p(m.ticket).split('`').map((x, i) => i % 2 ? <code key={i} dir="ltr">{x}</code> : x)}</p>
+      </div>
+    </div>
+    <div className="fx-acts">
+      <span className={'fx-clock num' + (secs > m.par && !ms.done ? ' over' : '')} dir="ltr" title={p({ ar: 'الوقت المستهدف', en: 'Target time' }) + ' ' + mmss(m.par)}><Icon name="clock" size={13} />{mmss(secs)}</span>
+      {!ms.done && <button type="button" className="fx-hint" onClick={onHint} disabled={left <= 0} title={p({ ar: 'كل تلميح يخصم 15 نقطة', en: 'Each hint costs 15 points' })}><Icon name="bulb" size={14} />{p({ ar: 'تلميح', en: 'Hint' })}<i className="num">{left > 0 ? '−15' : '0'}</i></button>}
+      <button type="button" className="fx-end" onClick={onEnd}>{p({ ar: 'إنهاء المهمة', en: 'End mission' })}</button>
+    </div>
+  </div>
+}
+
+/** Darwish's line under the terminal: a small visor face that "watched" the command, the tip, one command to try,
+    and "Ask Darwish" for the full why from Darwish AI. */
+function DarwishSays({ tip, ai, onTry, onAsk, lang, p }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => { if (ref.current && !reduce()) gsap.fromTo(ref.current, { y: 8, opacity: 0, scale: 0.98 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.6)' }) }, [tip, ai?.busy === true && ai?.text === ''])
+  const say = tip ? (lang === 'ar' ? tip.ar : tip.en) : ''
+  const label = { tip: p({ ar: 'لاحظتُ شيئًا', en: 'I noticed' }), stuck: p({ ar: 'دعني أساعدك', en: 'Let me help' }), nice: p({ ar: 'أحسنت', en: 'Nice' }), warn: p({ ar: 'انتبه', en: 'Careful' }), hint: p({ ar: `تلميح ${tip?.n || ''}`, en: `Hint ${tip?.n || ''}` }), mission: p({ ar: 'المهمة بدأت', en: 'Mission started' }) }[tip?.kind] || 'Darwish'
+  return <div ref={ref} className={'dw-says ft-rv k-' + (tip?.kind || 'ai')} aria-live="polite">
+    <span className={'dw-face' + (ai?.busy ? ' think' : '')} aria-hidden><i /><i /></span>
+    <div className="dw-body">
+      <div className="dw-h"><b dir="ltr">Darwish</b><span>{label}</span></div>
+      {say && <p className="dw-t">{say.split('`').map((x, i) => i % 2 ? <code key={i} dir="ltr">{x}</code> : x)}</p>}
+      {ai && (ai.err ? <p className="dw-err">{ai.err}</p> : <div className="dw-ai">{ai.text ? <MiniMd text={ai.text} /> : <span className="dw-dots" aria-label={p({ ar: 'يفكّر', en: 'Thinking' })}><i /><i /><i /></span>}</div>)}
+      <div className="dw-row">
+        {tip?.try && <button type="button" className="dw-try" onClick={() => onTry(tip.try)} title={p({ ar: 'ضعه في سطر الأوامر', en: 'Put it on the prompt' })}><Icon name="play" size={12} /><code dir="ltr">{tip.try}</code></button>}
+        {!ai?.busy && <button type="button" className="dw-ask" onClick={onAsk}><Icon name="sparkle" size={14} />{ai?.text ? p({ ar: 'اشرح مرة أخرى', en: 'Explain again' }) : p({ ar: 'اسأل Darwish: لماذا؟', en: 'Ask Darwish: why?' })}</button>}
+      </div>
+    </div>
+  </div>
+}
+
+/** Solved: the platform checked the server itself. Stars fly in, score, time, hints, and what this taught. */
+function MissionDone({ ms, mmss, onNext, onEnd, p, lang }) {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el || reduce()) return
+    const tl = gsap.timeline()
+    tl.fromTo(el, { y: 24, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.5)' })
+      .fromTo(el.querySelectorAll('.fx-star.on'), { scale: 0, rotation: -120, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.6, stagger: 0.16, ease: 'back.out(2.6)' }, '-=0.2')
+      .fromTo(el.querySelector('.fx-score'), { innerText: 0 }, { innerText: ms.r.score, duration: 0.8, snap: { innerText: 1 }, ease: 'power2.out' }, '-=0.5')
+    return () => tl.kill()
+  }, [])
+  const m = ms.m
+  return <div ref={ref} className="fx-done ft-rv" role="status">
+    <div className="fx-stars" role="img" aria-label={p({ ar: `${ms.r.stars} من 3 نجوم`, en: `${ms.r.stars} of 3 stars` })}>{[1, 2, 3].map(i => <svg key={i} className={'fx-star' + (i <= ms.r.stars ? ' on' : '')} viewBox="0 0 24 24" aria-hidden><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg>)}</div>
+    <h3>{p({ ar: 'تم إصلاح الخادم', en: 'Server fixed' })}</h3>
+    <p className="fx-sub">{p({ ar: 'تحققت المنصة من الخادم نفسه، لا من الأوامر التي كتبتها.', en: 'The platform checked the server itself, not the words you typed.' })}</p>
+    <div className="fx-nums">
+      <span><b className="fx-score num">{ms.r.score}</b><small>{p({ ar: 'نقطة', en: 'points' })}</small></span>
+      <span><b className="num" dir="ltr">{mmss(ms.r.secs)}</b><small>{p({ ar: 'الوقت', en: 'time' })}</small></span>
+      <span><b className="num">{ms.r.hints}</b><small>{p({ ar: 'تلميحات', en: 'hints' })}</small></span>
+    </div>
+    <div className="fx-done-acts">
+      <button type="button" className="btn primary" onClick={onNext}>{p({ ar: 'المهمة التالية', en: 'Next mission' })}</button>
+      <button type="button" className="btn" onClick={onEnd}>{p({ ar: 'عُد إلى جهازي', en: 'Back to my machine' })}</button>
+    </div>
+    <ul className="fx-learn" aria-label={p({ ar: 'ما تعلّمته', en: 'What you learned' })}>{(lang === 'ar' ? m.learned.ar : m.learned.en).map((x, i) => <li key={i}>{x.split('`').map((y, j) => j % 2 ? <code key={j} dir="ltr">{y}</code> : y)}</li>)}</ul>
+  </div>
 }
 
 /** Small penguin outline (the Linux mascot idea), drawn with one green stroke. */

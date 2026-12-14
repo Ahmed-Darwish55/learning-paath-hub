@@ -51,7 +51,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
   }
   if (['path', 'glossary', 'report', 'settings', 'task', 'notes', 'plan'].includes(route.view)) crumbs.push({ label: t('nav.' + route.view) })
   // tool pages are named in the bar too, like every other page
-  const TOOL_NAMES = { lab: 'Linux Lab', gis: 'GIS Lab', install: { ar: 'محاكي التثبيت', en: 'Install simulator' }, rootfs: { ar: 'مجلدات Linux', en: 'Linux folders' }, review: { ar: 'مراجعة 5 دقائق', en: '5-min review' }, skills: { ar: 'خريطة المهارات', en: 'Skills map' }, team: { ar: 'الفريق', en: 'Team' }, studio: { ar: 'مولّد الكورسات', en: 'Course Studio' }, cert: { ar: 'الشهادة', en: 'Certificate' }, account: { ar: 'الحساب', en: 'Account' } }
+  const TOOL_NAMES = { fix: { ar: 'أصلح الخادم', en: 'Fix the server' }, lab: 'Linux Lab', gis: 'GIS Lab', install: { ar: 'محاكي التثبيت', en: 'Install simulator' }, rootfs: { ar: 'مجلدات Linux', en: 'Linux folders' }, review: { ar: 'مراجعة 5 دقائق', en: '5-min review' }, skills: { ar: 'خريطة المهارات', en: 'Skills map' }, team: { ar: 'الفريق', en: 'Team' }, studio: { ar: 'مولّد الكورسات', en: 'Course Studio' }, cert: { ar: 'الشهادة', en: 'Certificate' }, account: { ar: 'الحساب', en: 'Account' } }
   if (TOOL_NAMES[route.view]) crumbs.push({ label: typeof TOOL_NAMES[route.view] === 'string' ? TOOL_NAMES[route.view] : p(TOOL_NAMES[route.view]) })
   if (route.view === 'home') { const n = Object.keys(store.state.done || {}).length; slot = <span className="chip num">{n} {t('lessonsDone')}</span> }
   // "you came from": a round back button at the start of the bar, named by the page it returns to

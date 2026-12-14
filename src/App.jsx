@@ -47,11 +47,12 @@ const ReviewView = lazyView(() => import('./views/ReviewView.jsx'))
 const CertView = lazyView(() => import('./views/CertView.jsx'))
 const RootFsView = lazyView(() => import('./views/RootFsView.jsx'))
 const InstallView = lazyView(() => import('./views/InstallView.jsx'))
+const FixView = lazyView(() => import('./views/FixView.jsx'))
 const TaskView = lazyView(() => import('./views/TaskView.jsx'))
 const PathView = lazyView(() => import('./views/PathView.jsx'))
-const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, TaskView, PathView].forEach(v => v.preload().catch(() => {}))
+const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, FixView, TaskView, PathView].forEach(v => v.preload().catch(() => {}))
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView, fix: FixView }
 
 export default function App() {
   const [data, setData] = useState(null)

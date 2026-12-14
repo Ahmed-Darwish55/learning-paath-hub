@@ -24,6 +24,7 @@ export function makeVM(setup = {}) {
   writeF(vm, '/home/ahmed/.bashrc', '# ~/.bashrc\nalias ll="ls -alF"\n', 'ahmed')
   for (const [p, c] of Object.entries(setup.files || {})) { mkdirp(vm, parent(p), 'ahmed'); writeF(vm, p, c, 'ahmed') }
   for (const p of setup.dirs || []) mkdirp(vm, p, 'ahmed')
+  vm.fs['/tmp'].mode = 0o1777 // everyone may write in /tmp, like a real system
   if (setup.practice) addPracticeFiles(vm, true)
   return vm
 }
@@ -62,13 +63,18 @@ function writeF(vm, p, content, owner = vm.user, append = false) {
   const old = vm.fs[p]
   vm.fs[p] = { t: 'f', owner: old?.owner || owner, group: old?.group || owner, mode: old?.mode ?? 0o644, content: (append && old?.t === 'f' ? old.content : '') + content, mtime: now() }
 }
+/* file sizes: a file may carry a fake big `size` (a runaway log in a mission); otherwise its text length */
+export const sizeOf = n => (n?.t === 'f' ? (n.size ?? (n.content || '').length) : 0)
+const DISK = 40e9, BASE_USED = 7.9e9
+export const diskUsed = vm => BASE_USED + Object.values(vm.fs).reduce((a, n) => a + (n.size || 0), 0)
+const human = b => b >= 1e9 ? (b / 1e9).toFixed(b >= 1e10 ? 0 : 1) + 'G' : b >= 1e6 ? (b / 1e6).toFixed(b >= 1e7 ? 0 : 1) + 'M' : b >= 1e3 ? Math.round(b / 1e3) + 'K' : String(b)
 const kids = (vm, p) => Object.keys(vm.fs).filter(k => k !== p && parent(k) === p).sort()
 const fmtMode = n => { const x = n.t === 'd' ? 'd' : n.t === 'l' ? 'l' : '-'; return x + [6, 3, 0].map(s => { const b = (n.mode >> s) & 7; return (b & 4 ? 'r' : '-') + (b & 2 ? 'w' : '-') + (b & 1 ? 'x' : '-') }).join('') }
 const isRoot = (vm, sudo) => sudo || vm.user === 'root'
 function canWrite(vm, p, sudo) {
   if (isRoot(vm, sudo)) return true
   const d = vm.fs[p] ? p : parent(p); const n = vm.fs[d]
-  return !!n && n.owner === vm.user && (n.mode & 0o200) > 0
+  return !!n && ((n.owner === vm.user && (n.mode & 0o200) > 0) || (n.mode & 0o002) > 0)
 }
 
 /** Split a command line: quotes, backslash escapes, &&, ;, | and > / >> redirects. */
@@ -90,7 +96,7 @@ export function tokenize(line) {
   push(); return toks
 }
 
-const HELP = ['pwd', 'ls', 'cd', 'mkdir', 'rmdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv', 'ln', 'tree', 'head', 'tail', 'wc', 'grep', 'find', 'chmod', 'chown', 'whoami', 'id', 'groups', 'hostname', 'hostnamectl', 'uname', 'date', 'uptime', 'df', 'free', 'du', 'ps', 'top', 'ip', 'ping', 'ss', 'sudo', 'su', 'useradd', 'adduser', 'usermod', 'userdel', 'groupadd', 'passwd', 'apt', 'apt-get', 'dpkg', 'systemctl', 'service', 'journalctl', 'history', 'clear', 'man', 'which', 'env', 'export', 'nano', 'vim', 'exit', 'help']
+const HELP = ['pwd', 'ls', 'cd', 'mkdir', 'rmdir', 'touch', 'cat', 'echo', 'rm', 'cp', 'mv', 'ln', 'tree', 'head', 'tail', 'wc', 'grep', 'find', 'chmod', 'chown', 'whoami', 'id', 'groups', 'hostname', 'hostnamectl', 'uname', 'date', 'uptime', 'df', 'free', 'du', 'ps', 'top', 'ip', 'ping', 'ss', 'sudo', 'su', 'useradd', 'adduser', 'usermod', 'userdel', 'groupadd', 'passwd', 'apt', 'apt-get', 'dpkg', 'systemctl', 'service', 'journalctl', 'curl', 'history', 'clear', 'man', 'which', 'env', 'export', 'nano', 'vim', 'exit', 'help']
 export const COMMANDS = HELP
 
 /** Run one full line. Returns { out: string[], clear?: boolean }. */
@@ -127,6 +133,7 @@ function runPipeline(vm, toks) {
     if (vm.fs[p]?.t === 'd') return { out: [`bash: ${redir.path}: Is a directory`], ok: false }
     if (!vm.fs[parent(p)]) return { out: [`bash: ${redir.path}: No such file or directory`], ok: false }
     if (!canWrite(vm, p, false)) return { out: [`bash: ${redir.path}: Permission denied`], ok: false }
+    if (diskUsed(vm) >= DISK && res.out.length) return { out: [`bash: ${redir.path}: No space left on device`], ok: false }
     writeF(vm, p, res.out.length ? res.out.join('\n') + '\n' : '', vm.user, redir.append)
     return { out: [], ok: res.ok }
   }
@@ -189,8 +196,8 @@ function exec(vm, argv, input, sudo = false) {
           for (const nm of names) {
             const cp = nm === '.' ? p : nm === '..' ? parent(p) : n.t === 'd' ? (p === '/' ? '' : p) + '/' + nm : p
             const k = vm.fs[cp] || n
-            const size = k.t === 'f' ? (k.content || '').length : 4096
-            out.push(`${fmtMode(k)} 1 ${k.owner.padEnd(5)} ${k.group.padEnd(5)} ${String(size).padStart(5)} Dec 11 10:4${(size % 10)} ${nm}${k.t === 'l' ? ' -> ' + k.target : ''}`)
+            const raw = k.t === 'f' ? sizeOf(k) : 4096, size = f.has('h') ? human(raw) : raw
+            out.push(`${fmtMode(k)} 1 ${k.owner.padEnd(5)} ${k.group.padEnd(5)} ${String(size).padStart(5)} Dec 11 10:4${(raw % 10)} ${nm}${k.t === 'l' ? ' -> ' + k.target : ''}`)
           }
         } else out.push(names.map(nm => { const cp = (p === '/' ? '' : p) + '/' + nm; return vm.fs[cp]?.t === 'd' ? nm + '/' : nm }).join('  '))
       }
@@ -370,14 +377,50 @@ function exec(vm, argv, input, sudo = false) {
     case 'journalctl': return O(vm.fs['/var/log/syslog'].content.trim().split('\n').slice(f.has('n') ? -5 : 0))
     case 'ps': return O(['    PID TTY          TIME CMD', '      1 ?        00:00:02 systemd', ...Object.entries(vm.services).filter(([, s]) => s.active).map(([n], i) => `  ${String(800 + i * 37).padStart(5)} ?        00:00:00 ${n}`), '   1311 pts/0    00:00:00 bash', '   1420 pts/0    00:00:00 ps'])
     case 'top': return O(['top - 10:42:07 up 3 days, load average: 0.08, 0.04, 0.01', 'Tasks:  96 total,   1 running,  95 sleeping', '%Cpu(s):  1.3 us,  0.4 sy, 98.1 id', 'MiB Mem :   3931.2 total,   2101.4 free', '(snapshot — press q in a real terminal)'])
-    case 'df': return O(['Filesystem      Size  Used Avail Use% Mounted on', '/dev/sda1        40G  7.9G   30G  21% /', 'tmpfs           1.9G     0  1.9G   0% /dev/shm'])
+    case 'df': { const u = Math.min(DISK, diskUsed(vm)), pct = Math.round(u / DISK * 100); return O(['Filesystem      Size  Used Avail Use% Mounted on', `/dev/sda1        40G  ${human(u).padStart(4)}  ${human(Math.max(0, DISK - u)).padStart(4)}  ${String(pct).padStart(3)}% /`, 'tmpfs           1.9G     0  1.9G   0% /dev/shm']) }
     case 'free': return O(['               total        used        free      shared  buff/cache   available', 'Mem:           3.8Gi       1.1Gi       2.0Gi        12Mi       740Mi       2.5Gi', 'Swap:          2.0Gi          0B       2.0Gi'])
-    case 'du': return O(`${Math.max(4, kids(vm, resolve(vm, args[0] || '.')).length * 4)}K\t${args[0] || '.'}`)
+    case 'du': {
+      // du -sh PATH...   or   du -h --max-depth=1 PATH  (one line per sub-folder, biggest problem easy to spot)
+      const tot = p => Object.keys(vm.fs).filter(k => k === p || k.startsWith(p === '/' ? '/' : p + '/')).reduce((a, k) => a + sizeOf(vm.fs[k]) + (vm.fs[k].t === 'd' ? 4096 : 0), 0)
+      const fmt = b => (f.has('h') ? human(b) : String(Math.ceil(b / 1024)))
+      const deep = rest.some(a => /^--max-depth=1$|^-d1?$/.test(a)) || f.has('d')
+      const roots = args.filter(a => !/^\d+$/.test(a)); if (!roots.length) roots.push('.')
+      const out = []
+      for (const a of roots) {
+        const p = resolve(vm, a); if (!vm.fs[p]) { out.push(`du: cannot access '${a}': No such file or directory`); continue }
+        if (deep && vm.fs[p].t === 'd') for (const k of kids(vm, p).filter(k => vm.fs[k].t === 'd')) out.push(`${fmt(tot(k))}\t${k}`)
+        out.push(`${fmt(tot(p))}\t${a}`)
+      }
+      return O(out)
+    }
+    case 'curl': case 'wget': {
+      // the web server check: is apache running, and can it (www-data = "others") read the page?
+      const url = args.find(a => /^(https?:\/\/)?(localhost|127\.0\.0\.1|testserv)/.test(a))
+      if (!url) return E(`${cmd}: this lab is offline: try  curl http://localhost`)
+      const web = vm.services.apache2 || vm.services.nginx
+      if (!web?.active) return E(`curl: (7) Failed to connect to localhost port 80 after 0 ms: Connection refused`)
+      const page = vm.fs['/var/www/html/index.html']
+      if (!page) return E(['<h1>404 Not Found</h1>'])
+      if (!((page.mode & 0o004) || page.owner === 'www-data')) return E(['<!DOCTYPE HTML>', '<title>403 Forbidden</title>', '<h1>Forbidden</h1>', "<p>You don't have permission to access this resource.</p>"])
+      return O(page.content.trim().split('\n'))
+    }
     case 'ip': return O(['1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536', '    inet 127.0.0.1/8 scope host lo', '2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500', '    link/ether 08:00:27:4e:66:a1 brd ff:ff:ff:ff:ff:ff', '    inet 10.0.0.21/24 brd 10.0.0.255 scope global eth0'])
     case 'ping': { const h = args[0]; if (!h) return E('ping: usage error: Destination address required'); return O([`PING ${h} (10.0.0.1) 56(84) bytes of data.`, ...[1, 2, 3].map(i => `64 bytes from ${h}: icmp_seq=${i} ttl=64 time=0.${30 + i * 7} ms`), '', `--- ${h} ping statistics ---`, '3 packets transmitted, 3 received, 0% packet loss']) }
     case 'ss': case 'netstat': return O(['Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port', ...Object.entries(vm.services).filter(([, s]) => s.active).map(([n]) => ({ ssh: 22, apache2: 80, nginx: 80, postgresql: 5432, smbd: 445 }[n])).filter(Boolean).map(p => `tcp   LISTEN 0      128          0.0.0.0:${p}          0.0.0.0:*`)])
     case 'ssh': return E(`ssh: connect to host ${args[0] || '?'} port 22: this lab is offline (use it on the real testing server)`)
-    default: return E(`${cmd}: command not found`)
+    default: {
+      // ./script.sh or /opt/backup.sh: runs only when it has the x bit (the real reason scripts "do nothing")
+      if (cmd.includes('/')) {
+        const p = resolve(vm, cmd), n = vm.fs[p]
+        if (!n) return E(`bash: ${cmd}: No such file or directory`)
+        if (n.t === 'd') return E(`bash: ${cmd}: Is a directory`)
+        if (!(n.mode & 0o111)) return E(`bash: ${cmd}: Permission denied`)
+        const say = (n.content.match(/^echo\s+"?([^"\n]*)"?\s*$/m) || [])[1]
+        if (n.onRun) for (const [k, v] of Object.entries(n.onRun)) writeF(vm, k, v, n.owner)
+        return O(say ? say : [])
+      }
+      return E(`${cmd}: command not found`)
+    }
   }
 }
 
@@ -403,6 +446,10 @@ export function check(vm, c) {
     case 'missing': return !n
     case 'contains': return n?.t === 'f' && n.content.includes(c.text)
     case 'mode': return !!n && (n.mode & 0o777) === parseInt(c.mode, 8)
+    case 'exec': return !!n && (n.mode & 0o100) > 0
+    case 'readable': return !!n && ((n.mode & 0o004) > 0 || n.owner === c.by)
+    case 'diskBelow': return diskUsed(vm) / DISK * 100 < c.pct
+    case 'not': return !check(vm, c.of)
     case 'owner': return !!n && n.owner === c.owner && (!c.group || n.group === c.group)
     case 'link': return n?.t === 'l'
     case 'user': return !!vm.users[c.user] && (!c.home || !!vm.fs['/home/' + c.user])

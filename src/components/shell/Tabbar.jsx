@@ -5,7 +5,7 @@ import { Icon } from '../../icons/index.jsx'
 import { reduce } from '../../lib/motion.js'
 
 const ITEMS = [['home', 'home'], ['courses', 'courses'], ['report', 'report']]
-export const TOOL_VIEWS = ['plan', 'notes', 'review', 'rootfs', 'glossary', 'lab', 'install', 'gis', 'studio', 'skills', 'team', 'cert', 'settings']
+export const TOOL_VIEWS = ['plan', 'notes', 'review', 'rootfs', 'glossary', 'lab', 'fix', 'install', 'gis', 'studio', 'skills', 'team', 'cert', 'settings']
 // the tools tab and the path tab never light up together: the path page belongs to the path tab
 
 /** Floating glass tab bar (mobile). The active marker is a lime water drop: on change it lifts off the old tab,
