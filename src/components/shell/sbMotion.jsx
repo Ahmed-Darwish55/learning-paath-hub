@@ -4,6 +4,8 @@
  * What the reel does (frame numbers at 60 fps, 1 frame = 16.7 ms):
  *  RAIL → PANEL (f23–f38, ~250 ms)
  *    - the rail's icons blur and fade out first (f24–f27, ~70 ms)
+ *    - the rail and the panel share ONE centre: the glass widens to both sides around it (the page does not move)
+ *    - while it widens the content is never empty: it smears into a heavy blur (a frosted slab, f888) and sharpens
  *    - the glass panel widens with NO overshoot: width 60 → 212 px over ~14 frames (230 ms), sine ease-in-out
  *      (slow start, fastest at the middle, soft landing; measured progress .13 @23%, .42 @46%, .80 @69%, .96 @85%)
  *    - the new content is already in place but blurred; it fades in and sharpens from ~100 ms to ~240 ms,
@@ -28,10 +30,11 @@ import { reduce } from '../../lib/motion.js'
 
 export const SB = {
   ease: 'sine.inOut',            // width morph (cubic-bezier(.37,0,.63,1))
-  openW: 0.23, closeW: 0.215,    // width morph durations
-  outDur: 0.09, outBlur: 8,      // old content blur-out
-  openIn: [0.10, 0.14],          // new content [start, duration] when opening
-  closeIn: [0.13, 0.12],         // rail icons [start, duration] when closing
+  openW: 0.22, closeW: 0.215,    // width morph durations
+  outDur: 0.09, outBlur: 8,      // old content blur-out (sub-view push)
+  smear: 12, smearOp: 0.7, smearDur: 0.085,  // the reel's frosted slab: content blurred, never gone
+  openIn: [0.095, 0.1],          // new content [start, duration] when opening (sharp by f894 ≈ 200 ms)
+  closeIn: [0.12, 0.09],         // rail icons [start, duration] when closing
   glintAt: 0.2,
   acc: 0.26, accEase: 'power3.inOut',   // accordion (cubic in-out)
   pushOut: 0.12, pushIn: 0.17, pushStep: 0.07,
@@ -46,36 +49,41 @@ function glint(el) {
   setTimeout(() => el.classList.remove('sb-land'), 320)
 }
 
-/** Desktop rail ⇄ panel. `commit` switches the React mode; it is called once the old content has blurred out. */
+/** Desktop rail ⇄ panel, centre-anchored like the reel: the sidebar's column never changes width (the page does not
+ * move); the glass card widens/narrows around its own centre. The content never vanishes: it smears into a heavy blur
+ * (the reel's frosted slab, f884–f889), is swapped while smeared, and sharpens again. `commit` switches the React mode. */
 export function morphSidebar(shell, fromMode, toMode, commit) {
   const sb = shell.querySelector('.sidebar'), body = sb?.querySelector('.sb-scroll')
   const cs = getComputedStyle(shell)
-  const W = { full: px(cs.getPropertyValue('--sidebar-w')) || 300, rail: px(cs.getPropertyValue('--sidebar-w-rail')) || 72 }
+  const gap = 18, colW = px(cs.getPropertyValue('--sidebar-w')) || 300
+  const W = { full: colW - gap, rail: (px(cs.getPropertyValue('--sidebar-w-rail')) || 72) - gap }
   const from = W[fromMode], to = W[toMode], opening = toMode === 'full'
   const state = { tl: null, enter: null }
-  gsap.killTweensOf(shell)
+  gsap.killTweensOf(sb)
   if (body) gsap.killTweensOf(body)
-  const tl = gsap.timeline({ onComplete: () => { window.dispatchEvent(new Event('sb-settle')); state.done?.() } })
+  const tl = gsap.timeline()
   state.tl = tl
-  // 1. the current content blurs away
-  if (body) tl.to(body, { opacity: 0, filter: `blur(${opening ? 6 : SB.outBlur}px)`, duration: opening ? 0.07 : SB.outDur, ease: 'power1.in' }, 0)
-  // 2. the glass changes width, sine in-out, no overshoot
-  tl.fromTo(shell, { '--sb': from + 'px' }, { '--sb': to + 'px', duration: opening ? SB.openW : SB.closeW, ease: SB.ease }, opening ? 0.04 : 0)
-  // 3. switch the content (React) while it is invisible
-  tl.call(commit, null, opening ? 0.07 : SB.outDur)
-  // 4. the new content fades out of a blur — called from AppShell's layout effect once React has rendered it
+  // 1. the current content smears into a blur (still visible, like the reel)
+  if (body) tl.to(body, { opacity: SB.smearOp, filter: `blur(${SB.smear}px)`, duration: SB.smearDur, ease: 'power1.in' }, 0)
+  // 2. the glass widens / narrows around its centre, sine in-out, no overshoot
+  tl.fromTo(sb, { '--cw': from + 'px' }, { '--cw': to + 'px', duration: opening ? SB.openW : SB.closeW, ease: SB.ease }, 0)
+  // 3. swap the content while it is smeared
+  tl.call(commit, null, SB.smearDur)
+  // 4. the new content starts smeared and sharpens — called from AppShell's layout effect once React rendered it
   const [inAt, inDur] = opening ? SB.openIn : SB.closeIn
   state.enter = () => {
     const nb = shell.querySelector('.sidebar .sb-scroll'); if (!nb) return
-    const finalW = (sb?.offsetWidth || 0) + (to - px(shell.style.getPropertyValue('--sb') || from))
-    gsap.set(nb, { opacity: 0, filter: `blur(${SB.outBlur}px)` })
+    gsap.set(nb, { opacity: SB.smearOp, filter: `blur(${SB.smear}px)` })
     if (opening) {
-      // keep the panel's layout at its final width while the glass grows, clipped at the moving edge (no reflow)
-      const clip = () => { const cut = Math.max(0, finalW - (sb?.clientWidth || finalW)); nb.style.clipPath = isRtl() ? `inset(0 0 0 ${cut}px)` : `inset(0 ${cut}px 0 0)` }
-      nb.style.width = finalW + 'px'; nb.style.flex = 'none'; clip()
-      tl.eventCallback('onUpdate', clip)
-      state.done = () => { nb.style.width = ''; nb.style.flex = ''; nb.style.clipPath = '' }
-    }
+      // the panel's content keeps its final layout, centred on the card, and is revealed by the moving edges
+      const fit = () => {
+        const c = Math.max(0, (W.full - (sb?.clientWidth || W.full)) / 2), s = isRtl() ? 1 : -1
+        nb.style.clipPath = `inset(0 ${c}px 0 ${c}px)`; nb.style.transform = `translateX(${s * c}px)`
+      }
+      nb.style.width = W.full + 'px'; nb.style.flex = 'none'; fit()
+      tl.eventCallback('onUpdate', fit)
+      state.done = () => { nb.style.width = ''; nb.style.flex = ''; nb.style.clipPath = ''; nb.style.transform = ''; gsap.set(sb, { clearProps: '--cw' }) }
+    } else state.done = () => gsap.set(sb, { clearProps: '--cw' })
     tl.to(nb, { opacity: 1, filter: 'blur(0px)', duration: inDur, ease: 'power1.out', clearProps: 'filter,opacity' }, inAt)
     tl.call(() => glint(sb), null, opening ? SB.openW - 0.01 : SB.glintAt)
   }
@@ -105,12 +113,13 @@ export function drawerMorph(el, { reverse = false, scrim, onComplete } = {}) {
     apply()
     if (scrim) tl.fromTo(scrim, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'sine.out' }, 0)
     tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'none' }, 0)
-    gsap.set(parts, { opacity: 0, filter: `blur(${SB.outBlur}px)` })
-    tl.to(box, { w: r.width, duration: SB.openW, ease: SB.ease, onUpdate: apply }, 0.04)
+    // the strip is never empty: the panel's content is already inside, smeared (the reel's frosted slab)
+    gsap.set(parts, { opacity: SB.smearOp, filter: `blur(${SB.smear}px)` })
+    tl.to(box, { w: r.width, duration: SB.openW, ease: SB.ease, onUpdate: apply }, 0.02)
     tl.to(parts, { opacity: 1, filter: 'blur(0px)', duration: SB.openIn[1], ease: 'power1.out', clearProps: 'filter,opacity' }, SB.openIn[0])
     tl.call(() => glint(el), null, SB.openW)
   } else {
-    tl.to(parts, { opacity: 0, filter: `blur(${SB.outBlur}px)`, duration: SB.outDur, ease: 'power1.in' }, 0)
+    tl.to(parts, { opacity: SB.smearOp, filter: `blur(${SB.smear}px)`, duration: SB.smearDur, ease: 'power1.in' }, 0)
     tl.to(box, { w: stripW, duration: SB.closeW, ease: SB.ease, onUpdate: apply }, 0)
     tl.to(el, { opacity: 0, duration: 0.08, ease: 'power1.in' }, SB.closeW - 0.04)
     if (scrim) tl.to(scrim, { opacity: 0, duration: 0.24, ease: 'sine.in' }, 0)
@@ -170,7 +179,7 @@ export function useRailTip(sideRef, rail) {
     let hideT
     const over = e => {
       const t = e.target.closest('[data-tip]'); if (!t || !sb.contains(t)) return
-      if (gsap.isTweening(sb.closest('.shell'))) return
+      if (gsap.isTweening(sb)) return
       clearTimeout(hideT)
       const a = t.getBoundingClientRect(), b = sb.getBoundingClientRect()
       setTip({ text: t.dataset.tip, y: a.top - b.top + a.height / 2, key: t.dataset.tip })
