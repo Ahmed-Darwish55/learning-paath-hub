@@ -4,12 +4,6 @@
 @media (max-width: 899px) {
   .bd-fab:not(.summon):not(.open) { opacity: 0; pointer-events: none; scale: .35; translate: 0 48px; }
   .bd-fab { transition: scale .5s var(--ease-spring), translate .45s var(--ease-spring), opacity .25s ease; }
-  .ft-peng:not(.running) { opacity: 0; pointer-events: none; scale: .4; }
-  .ft-peng { transition: opacity .25s ease, scale .4s var(--ease-spring); }
-  .tf-phone .tf-assist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tf-phone .tf-assist .tf-tile { border-color: var(--lime-line); }
-  .tf-phone .tf-assist .tf-ic { background: var(--lime); color: var(--on-lime); }
-  .tf-phone .tf-assist .tf-ic .ic { --icon-accent: var(--on-lime); }
 }
 
 /* 2. Wrong answers: a quiet red edge + ✗, never a salmon slab. Same rule for lesson checks and quizzes. */
@@ -90,3 +84,63 @@
   .qz-card { padding: 16px !important; }
   .qz-q { font-size: 1.1rem; }
 }
+
+/* 7. Terminal penguin: on the side during Linux pages only; elsewhere tucked away (opened from the toolbox). */
+.ft-peng { transition: opacity .25s ease, scale .4s var(--ease-spring), translate .4s var(--ease-spring); }
+.ft-peng.away, .ft-peng.hid { opacity: 0; pointer-events: none; scale: .4; }
+@media (max-width: 899px) {
+  /* phones: a small tab on the page edge, half tucked in, so it never sits on the reading text */
+  .ft-peng:not(.running) { top: auto; bottom: calc(var(--tabbar-h, 64px) + 96px + env(safe-area-inset-bottom)); left: 0; width: 32px; height: 44px; border-radius: 0 14px 14px 0; border-left: 0; overflow: hidden; }
+  .ft-peng:not(.running) .ft-tux { width: 20px; height: 20px; translate: -1px 0; }
+  html[dir=rtl] .ft-peng:not(.running) { left: 0; right: auto; }
+}
+
+/* Toolbox: Darwish AI + Terminal are the first row on every screen size */
+.tf-panel .tf-assist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tf-panel .tf-assist .tf-tile { border-color: var(--lime-line); }
+.tf-panel .tf-assist .tf-ic { background: var(--lime); color: var(--on-lime); }
+.tf-panel .tf-assist .tf-ic .ic { --icon-accent: var(--on-lime); }
+
+/* 8. Warnings and errors: the same neutral surface as every card + a coloured edge and icon. No pink/salmon slabs. */
+.callout.bad, .callout.warn { background: var(--glass-solid-2) !important; border-color: var(--line) !important; border-inline-start: 3px solid var(--bad) !important; }
+.callout.warn { border-inline-start-color: var(--warn) !important; }
+.callout.bad, .callout.warn { color: var(--text); }
+.isc-why { background: var(--glass-solid-2); border-color: var(--line); border-inline-start: 3px solid var(--bad); }
+.rf-opt.bad { background: color-mix(in srgb, var(--bad) 9%, var(--glass-solid-2)); color: var(--text); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+.sk-call.bad { background: var(--glass-solid-2); border-inline-start: 3px solid var(--bad); }
+
+/* 9. One page header everywhere: the same glass card as the tool pages (padding, radius, title, lead) */
+.page-hero { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-7); border-radius: var(--r-xl); margin-bottom: 0; }
+.page-hero .lead { margin: 0; max-width: 62ch; }
+.page-hero .h1 { margin: 0; }
+@media (max-width: 599px) { .page-hero { padding: var(--sp-5); } }
+
+/* 10. Planner hour picker: every half-hour cell is at least 32px wide (hours wrap onto a second line instead of shrinking) */
+.tg-row { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); row-gap: 8px; }
+.tg-c { min-width: 32px; }
+a[href^="#stop-"] { min-height: 32px; display: flex; align-items: center; }
+a.chip, .pill.info, a.pill { min-height: 32px; }
+.notice-x { min-width: 32px; min-height: 32px; }
+@media (max-width: 899px) {
+  a[href^="#stop-"] { min-height: 40px; }
+  .qz-dots { grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); }
+}
+
+/* desktop: the resting robot stays inside the reserved side gutter (never over an illustration or text) */
+@media (min-width: 900px) { .bd-fab:not([data-custom]):not(.open) { inset-inline-end: 4px; } }
+
+/* 11. Phone breadcrumb: the last crumb (already shortened to whole words in Topbar) gets room to show in full */
+@media (max-width: 899px) { .island .crumb.last .ct, .island .crumbs:has(.crumb:nth-child(3)) .crumb.last .ct { max-width: 50vw; } }
+@media (max-width: 380px) { .island .crumb.last .ct, .island .crumbs:has(.crumb:nth-child(3)) .crumb.last .ct { max-width: none; } .island .crumb.last { min-width: 0; } }
+@media (max-width: 380px) { .island .crumbs:has(.crumb:nth-child(2)) .crumb:first-child { display: none; } .island .crumb.last .sep { display: none; } }
+
+/* 12. Phone tool pages: title and main button first, the drawing after it and smaller */
+@media (max-width: 899px) {
+  .fx-hero .fx-txt { order: 1; }
+  .fx-hero .fx-art-wrap { order: 2; max-width: 220px; }
+}
+@media (max-width: 899px) { .island .crumb.last { flex: 0 0 auto; } .island .crumb.last .ct { min-width: max-content; } }
+.lq-wrap.sm .lq.lq-btn { min-height: 32px !important; height: auto; }
+@media (max-width: 899px) { .lq-wrap.sm .lq.lq-btn { min-height: 40px !important; } }
+/* lesson counter pill on phones: "القسم 2" only (the section name would be cut mid-word) */
+@media (max-width: 899px) { .lc-label .lc-l2 { display: none; } }

@@ -59,7 +59,7 @@ export default function Glossary({ data }) {
     return () => tw.kill()
   }, [tab, f])
   return <div className="view gl-view">
-    <h1 className="h1">{t('nav.glossary')}</h1>
+    <header className="page-hero glass"><h1 className="h1">{t('nav.glossary')}</h1><p className="lead">{p({ ar: 'معنى كل مصطلح وكل أمر في المسار، مع مثال.', en: 'Every term and command in the path, with an example.' })}</p></header>
     <div className="gl-tools">
       <Seg value={tab} onChange={setTab} items={[{ id: 'terms', label: t('terms'), count: data.glossary.terms.length }, { id: 'commands', label: t('cmdSheet'), count: data.glossary.commands.length }]} />
       <GlossSearch value={q} onChange={setQ} placeholder={t('search')} count={rows.length} countLabel={t('matches')} />

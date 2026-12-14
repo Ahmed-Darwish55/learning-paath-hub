@@ -197,10 +197,10 @@ html[data-motion=less] .bd-beam{display:none}
 .tm-bar{display:flex;align-items:center;gap:10px}
 .tm-bar .bar{flex:1}
 .tm-detail{padding:4px 14px 16px;display:grid;gap:14px;overflow:hidden}
-.tm-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tm-facts{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(130px, 100%),1fr));gap:8px}
 .tm-facts span{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--sb-row-on);font-size:var(--fs-xs);color:var(--text-2)}
 .tm-facts b{margin-inline-start:auto;color:var(--text);font-size:var(--fs-md)}
-.tm-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px}
+.tm-courses{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(180px, 100%),1fr));gap:10px 18px}
 .tm-courses span{display:flex;flex-direction:column;gap:4px}
 .tm-inbox{display:flex;flex-direction:column;gap:8px}
 .tm-sub{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--glass-bg-3);flex-wrap:wrap}
@@ -314,7 +314,7 @@ html[data-motion=less] .bd-beam{display:none}
 .st-mine-row .lab-ic{width:40px;height:40px;border-radius:12px}
 
 /* ---------- Hand-in (task page) ---------- */
-.hi-rubric{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.hi-rubric{display:grid;gap:8px;grid-template-columns:repeat(auto-fit, minmax(min(150px, 100%),1fr))}
 .hi-crit{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--sb-row-on);border-inline-start:3px solid var(--lime)}
 .hi-crit small{color:var(--muted)}
 .hi-box textarea,.hi-box input{width:100%}

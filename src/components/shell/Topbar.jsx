@@ -10,6 +10,21 @@ import ProfileMenu from './ProfileMenu.jsx'
 import { useTrail, goBack, routeInfo } from '../../lib/trail.js'
 import { stepOf } from '../lesson/Wayfinding.jsx'
 
+/** Phones have room for ~16 letters per crumb: keep the product name ("Ubuntu Linux Server") or cut on a word
+ *  boundary, never in the middle of a word. */
+const shortName = t => {
+  const s = String(t || '').replace(/[\u2066-\u2069]/g, '')
+  if (s.length <= 18) return t
+  const latin = s.match(/[A-Za-z][A-Za-z0-9.+#-]*(?: [A-Za-z0-9.+#-]+)*/)
+  if (latin && latin[0].length >= 4) { // keep the last words of the product name that fit: "Ubuntu Linux Server" → "Linux Server"
+    const w = latin[0].split(' '); while (w.length > 1 && w.join(' ').length > 13) w.shift()
+    if (w.join(' ').length <= 14) return w.join(' ')
+  }
+  let out = ''
+  for (const w of s.split(' ')) { if ((out + ' ' + w).trim().length > 16) break; out = (out + ' ' + w).trim() }
+  return (out || s.slice(0, 16)) + '…'
+}
+
 /** Compact floating glass "island" at the top centre: breadcrumb + a context slot (progress / best score). */
 export default function Topbar({ data, store, route, onMenu, mobile }) {
   const { t, p, lang } = useT()
@@ -21,7 +36,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
     // one breadcrumb for every level (the path step keeps the course tied to the journey): Home › Step › Course › Section › Lesson
     const step = stepOf(data, c.id)
     crumbs.push(step ? { label: p({ ar: `الأسبوع ${step.n}`, en: `Week ${step.n}` }), href: '#week-' + step.n, icon: 'path', title: p(step.title) } : { label: c.generated ? t('sb.mine') : t('nav.courses'), href: c.generated ? '#courses-mine' : '#courses' })
-    crumbs.push({ label: p(c.title), href: '#course-' + c.id, icon: 'courses', grow: true })
+    crumbs.push({ label: mobile ? shortName(p(c.title)) : p(c.title), href: '#course-' + c.id, icon: 'courses', grow: true, title: p(c.title) })
     const cs = courseStats(c, store.state)
     if (route.view === 'course') slot = <><span className="chip num">{cs.done}/{cs.total}</span><Ring value={cs.ratio} size={28} stroke={4} label="" /></>
     if (route.view === 'lesson') {
@@ -35,6 +50,9 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
     if (route.view === 'quiz') { const si = c.sections.findIndex(s => s.id === route.section), sec = c.sections[si]; if (sec) crumbs.push({ label: p({ ar: `القسم ${si + 1}`, en: `Section ${si + 1}` }), href: `#course-${c.id}~${sec.id}`, icon: 'folder', title: p(sec.title) }, { label: t('quiz'), icon: 'quiz' }); const q = store.state.quiz[c.id + '-' + route.section]; if (q) slot = <span className="chip gold num">{t('best')} {q.best}/{q.total}</span> }
   }
   if (['path', 'glossary', 'report', 'settings', 'task', 'notes', 'plan'].includes(route.view)) crumbs.push({ label: t('nav.' + route.view) })
+  // tool pages are named in the bar too, like every other page
+  const TOOL_NAMES = { lab: 'Linux Lab', gis: 'GIS Lab', install: { ar: 'محاكي التثبيت', en: 'Install simulator' }, rootfs: { ar: 'مجلدات Linux', en: 'Linux folders' }, review: { ar: 'مراجعة 5 دقائق', en: '5-min review' }, skills: { ar: 'خريطة المهارات', en: 'Skills map' }, team: { ar: 'الفريق', en: 'Team' }, studio: { ar: 'مولّد الكورسات', en: 'Course Studio' }, cert: { ar: 'الشهادة', en: 'Certificate' }, account: { ar: 'الحساب', en: 'Account' } }
+  if (TOOL_NAMES[route.view]) crumbs.push({ label: typeof TOOL_NAMES[route.view] === 'string' ? TOOL_NAMES[route.view] : p(TOOL_NAMES[route.view]) })
   if (route.view === 'home') { const n = Object.keys(store.state.done || {}).length; slot = <span className="chip num">{n} {t('lessonsDone')}</span> }
   // "you came from": a round back button at the start of the bar, named by the page it returns to
   const prev = useTrail()
