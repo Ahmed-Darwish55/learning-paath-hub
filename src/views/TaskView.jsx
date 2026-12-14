@@ -13,7 +13,7 @@ export default function TaskView({ data, store, route }) {
   const md = `# Environment card\n\n` + task.card.fields.map(f => `**${f.label.en}**\n\n\`\`\`\n${(st.card[f.id] || '').trim() || '—'}\n\`\`\``).join('\n\n')
   const anySecret = task.card.fields.some(f => looksSecret(st.card[f.id]))
   return <Reveal className="view">
-    <div className="stack"><h1 className="h1">{p(task.title)}</h1><p className="lead">{p(task.accepts)}</p></div>
+    <header className="page-hero glass"><h1 className="h1">{p(task.title)}</h1><p className="lead">{p(task.accepts)}</p></header>
     <Notice id={'rule-'+task.id} kind="bad" title={p(task.rule)} />
     <section className="card">
       <div className="sec-h"><h2 className="h2">{p({ ar: 'المطلوب تسليمه', en: 'What to hand in' })}</h2><span className="pill ok">{doneN}/{task.items.length}</span></div>

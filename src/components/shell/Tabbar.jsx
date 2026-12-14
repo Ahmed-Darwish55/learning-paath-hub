@@ -5,17 +5,19 @@ import { Icon } from '../../icons/index.jsx'
 import { reduce } from '../../lib/motion.js'
 
 const ITEMS = [['home', 'home'], ['courses', 'courses'], ['report', 'report']]
-const TOOL_VIEWS = ['plan', 'notes', 'review', 'rootfs', 'glossary', 'lab', 'install', 'gis', 'studio', 'skills', 'team', 'cert', 'settings']
+export const TOOL_VIEWS = ['plan', 'notes', 'review', 'rootfs', 'glossary', 'lab', 'install', 'gis', 'studio', 'skills', 'team', 'cert', 'settings']
+// the tools tab and the path tab never light up together: the path page belongs to the path tab
 
 /** Floating glass tab bar (mobile). The active marker is a lime water drop: on change it lifts off the old tab,
  *  stretches across (goo-connected to the drop it leaves behind) and lands on the new tab with a light bounce. */
 export default function Tabbar({ isActive, ratio, onPath, tools }) {
   const { t } = useT()
   const nav = useRef(), dropA = useRef(), dropB = useRef(), last = useRef(null)
-  const cur = ITEMS.find(([v]) => isActive(v))?.[0] || (TOOL_VIEWS.some(isActive) ? 'tools' : 'path')
+  const cur = ITEMS.find(([v]) => isActive(v))?.[0] || (TOOL_VIEWS.some(isActive) ? 'tools' : ['path', 'task'].some(isActive) ? 'path' : null)
   useLayoutEffect(() => {
     const n = nav.current; if (!n) return
-    const el = n.querySelector(`[data-tab="${cur}"]`); if (!el) return
+    const el = cur && n.querySelector(`[data-tab="${cur}"]`)
+    if (!el) { gsap.set([dropA.current, dropB.current], { opacity: 0 }); last.current = null; return }
     const r = el.getBoundingClientRect(), b = n.getBoundingClientRect(), x = r.left + r.width / 2 - b.left
     const A = dropA.current, B = dropB.current, icon = el.querySelector('.tab-ic')
     const prevX = last.current; last.current = x

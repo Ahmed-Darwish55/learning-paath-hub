@@ -80,7 +80,7 @@
 /* ------------------------------------------------------------------ skills map */
 .sk-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
 .sk-radar{gap:10px!important}
-.sk-callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.sk-callouts{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(200px, 100%),1fr));gap:10px}
 .sk-call{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--glass-bg-3);min-width:0}
 .sk-call>span{display:flex;flex-direction:column;min-width:0;flex:1}
 .sk-call small{color:var(--muted);font-size:var(--fs-2xs)}
@@ -109,7 +109,7 @@
 .sk-chips{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:999px){.sk-grid{grid-template-columns:minmax(0,1fr)}}
 .tm-skills{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--glass-bg-3)}
-.tm-sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 18px}
+.tm-sk{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(230px, 100%),1fr));gap:8px 18px}
 .tm-sk-i{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) 40px;align-items:center;gap:10px;font-size:var(--fs-xs)}
 .tm-sk-i small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2)}
 .tm-sk-i b{text-align:end}

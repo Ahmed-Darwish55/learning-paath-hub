@@ -1,5 +1,6 @@
 /* FloatTerm — a terminal that floats with you through the Linux lessons.
-   - Only on Linux pages (Linux course, its lessons and quizzes, the Linux folders map).
+   - The penguin shows on Linux pages (Linux course, its lessons and quizzes, the Linux folders map); elsewhere the
+     terminal opens from the toolbox (event "hub:term").
    - The dark button at the bottom IS the window: it grows in place into a draggable terminal (Apple jelly),
      its face stays as the window header (+ ✕), and closing runs the exact reverse back into the button.
    - Same simulated Ubuntu as the Lab (src/lib/lab.js): stateful, real errors, Tab completion, history.
@@ -34,14 +35,15 @@ export const isLinuxPage = (route, data) => {
 }
 
 export default function FloatTerm({ data, route, hidden }) {
-  const show = isLinuxPage(route, data) && !hidden
-  useEffect(() => { ft.setAvailable(show); return () => ft.setAvailable(false) }, [show])
-  const course = route.course ? data.courses[route.course] : null
-  if (!show) return null
-  return <FloatTermInner course={course} lessonId={route.view === 'lesson' ? route.lesson : null} />
+  // Ahmed (14 Dec): the penguin stays on the side for every Linux page; everywhere else it is tucked away and the
+  // terminal opens from the toolbox (desktop tools button, phone Tools tab). The window itself lives across pages.
+  const linux = isLinuxPage(route, data)
+  useEffect(() => { ft.setAvailable(linux && !hidden); return () => ft.setAvailable(false) }, [linux, hidden])
+  const course = linux && route.course ? data.courses[route.course] : (data.courses.linux || null)
+  return <FloatTermInner course={course} lessonId={linux && route.view === 'lesson' ? route.lesson : null} linux={linux} hidden={hidden} />
 }
 
-function FloatTermInner({ course, lessonId }) {
+function FloatTermInner({ course, lessonId, linux, hidden }) {
   const { p, lang } = useT()
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState('closed') // closed | opening | open | closing
@@ -209,7 +211,7 @@ function FloatTermInner({ course, lessonId }) {
   const label = p({ ar: 'الـ Terminal', en: 'Terminal' })
 
   return <>
-    <button ref={fab} type="button" className={'ft-peng' + (open ? ' running' : '')} onClick={() => (phase === 'open' ? doClose() : doOpen())} aria-expanded={open}
+    <button ref={fab} type="button" className={'ft-peng' + (open ? ' running' : '') + (!linux && !open ? ' away' : '') + (hidden ? ' hid' : '')} onClick={() => (phase === 'open' ? doClose() : doOpen())} aria-expanded={open}
       aria-label={p({ ar: 'الـ Terminal: جرّب أي أمر دون مغادرة الدرس', en: 'Terminal: try any command without leaving the lesson' })} title={p({ ar: 'الـ Terminal', en: 'Terminal' })}>
       <Penguin />
     </button>

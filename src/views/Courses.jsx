@@ -66,7 +66,7 @@ export default function Courses({ data, store, route }) {
 
   const fmtRange = s => `${fmtDay(s.start, lang)} – ${fmtDay(s.end, lang)}`
   return <div className="view cg-view">
-    <header className="cg-hero">
+    <header className="cg-hero page-hero glass">
       <span className="cg-eyebrow"><i className="dot" />{wk ? (wk.s.label ? p(wk.s.label) : `${t('sb.week')} ${wk.s.n}`) : p(hub.path.title)}</span>
       <h1 className="h1">{tab === 'mine' ? t('sb.mine') : wk ? p(wk.s.title) : p({ ar: 'مقررات المسار', en: 'Path courses' })}</h1>
       <p className="lead">{tab === 'mine'

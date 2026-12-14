@@ -183,7 +183,7 @@
 .nb-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-7); align-items: center; padding: var(--sp-7); border-radius: var(--r-2xl); position: relative; overflow: hidden; }
 @media (max-width: 760px) { .nb-hero { grid-template-columns: 1fr; padding: var(--sp-5); } .nb-book-wrap { justify-self: center; } }
 .nb-hero .lead { max-width: 56ch; }
-.nb-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: var(--sp-4); }
+.nb-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap: 10px; margin-top: var(--sp-4); }
 .nb-kpi { --kc: var(--accent); display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--r-md); background: var(--glass-bg-3); border: 1px solid var(--glass-border-out); box-shadow: inset 0 1px 0 var(--glass-hi); position: relative; overflow: hidden; }
 .nb-kpi::after { content: ''; position: absolute; inset-inline-start: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--kc); }
 .nb-kpi b { font: 800 26px/1.1 var(--font-display); color: var(--text); }
@@ -215,7 +215,7 @@
 .nb-lesson > a:hover { color: var(--k-todo); }
 .nb-lesson .ag-list { gap: 0; }
 
-.nb-review { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-4); perspective: 1200px; }
+.nb-review { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--sp-4); perspective: 1200px; }
 .fc { position: relative; min-height: 190px; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.34, 1.35, .64, 1); cursor: pointer; }
 .fc.flip { transform: rotateY(180deg); }
 .fc-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--paper); color: var(--paper-ink); border: 1px solid var(--paper-edge); box-shadow: 0 3px 0 var(--paper-2), var(--shadow-2); }

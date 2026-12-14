@@ -65,7 +65,7 @@ function PillFace({ index, n, label, sec }) {
   return <>
     <svg className="lc-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="9" pathLength="1" style={{ strokeDashoffset: 1 - (index + 1) / n }} /></svg>
     <span className="lc-count num" dir="ltr"><span className="lc-num" dir="ltr">{sec ? <span className="lc-flip lc-sec">{sec}.</span> : null}<Flip value={sec ? String(index + 1) : f2(index + 1)} /></span><small>/ {sec ? n : f2(n)}</small></span>
-    <span className="lc-label">{label}</span>
+    <span className="lc-label"><span className="lc-l1">{String(label).split(' · ')[0]}</span>{String(label).includes(' · ') && <span className="lc-l2"> · {String(label).split(' · ').slice(1).join(' · ')}</span>}</span>
   </>
 }
 

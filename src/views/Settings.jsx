@@ -26,7 +26,7 @@ export default function Settings({ store }) {
   const exp = JSON.stringify(store.state, null, 1)
   const doImport = () => { try { const o = JSON.parse(imp); if (!o || typeof o.done !== 'object') throw 0; store.replace(o); setImp(''); toast(t('imported')) } catch { toast(t('badJson')) } }
   return <Reveal className="view">
-    <h1 className="h1">{t('nav.settings')}</h1>
+    <header className="page-hero glass"><h1 className="h1">{t('nav.settings')}</h1><p className="lead">{p({ ar: 'اللغة، والمظهر، وألوان المنصة، ونسخ تقدّمك احتياطيًا.', en: 'Language, theme, colours, and a backup of your progress.' })}</p></header>
     <section className="card settings-card">
       <div className="set-item"><b>{t('language')}</b><Seg value={lang} onChange={v => store.set('lang', v)} ariaLabel="language" items={[{ id: 'ar', label: 'عربي' }, { id: 'en', label: 'English' }]} /></div>
       <div className="set-item"><b>{t('theme')}</b><LiquidToggle on={theme === 'dark'} labelOff={t('solar')} labelOn={t('lunar')} onChange={(next, btn) => applyTheme(next ? 'dark' : 'light', btn, store)} /></div>

@@ -39,7 +39,7 @@ export default function PathView({ data, store }) {
   }, [])
 
   return <div className="view pr-view">
-    <header className="pr-hero">
+    <header className="pr-hero page-hero glass">
       <h1 className="h1">{p(path.title)}</h1>
       <p className="lead">{p(path.about)}</p>
       <div className="pr-meta">
