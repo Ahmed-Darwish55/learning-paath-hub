@@ -5,6 +5,7 @@
    - One machine per tab. It survives page changes inside the hub; "new machine" restores the saved state again.
    - No internet inside: apt installs from a local package shelf baked into the image. */
 import wasmUrl from 'v86/build/v86.wasm?url'
+import { seedFs } from './practiceFiles.js'
 
 const BASE = (import.meta.env.VITE_LINUX_BASE || '/linux/v1/').replace(/\/?$/, '/')
 const MEM = 256 * 1024 * 1024
@@ -48,6 +49,7 @@ export function startLinux() {
       const t = setTimeout(() => rej(new Error('timeout')), 180000)
       const ok = () => { clearTimeout(t); res() }; e.add_listener('emulator-loaded', ok); e.add_listener('emulator-ready', ok)
     })
+    seedFs(e.fs9p) // syslog, auth.log and the lessons' practice files (see practiceFiles.js)
     emu = e; ready = true
     setStatus({ phase: 'ready', progress: 1 })
     return e
@@ -74,5 +76,7 @@ export async function resetLinux() {
   const r = await fetch(BASE + 'state.bin.zst')
   const buf = await r.arrayBuffer()
   await emu.restore_state(buf)
+  seedFs(emu.fs9p) // restoring the state also restored the disk, so add them again
   setStatus({ phase: 'ready', progress: 1 })
 }
+

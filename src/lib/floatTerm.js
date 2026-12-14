@@ -1,7 +1,7 @@
 /* Floating terminal bus: whether it is available on this page, and "run this command there" from anywhere
    (e.g. the ▶ next to each command in a lesson). The machine itself is kept here so it survives page changes. */
 import { useEffect, useState } from 'react'
-import { makeVM } from './lab.js'
+import { makeVM, addPracticeFiles } from './lab.js'
 
 let on = false
 const subs = new Set()
@@ -24,9 +24,13 @@ export function loadMachine() {
   if (saved) return saved
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null')
-    if (raw?.vm?.fs && raw.vm.users) { saved = { vm: raw.vm, lines: raw.lines || [] }; return saved }
+    if (raw?.vm?.fs && raw.vm.users) {
+      // machines saved before the lesson files existed get them once (later deletes by the learner are kept)
+      if (!raw.vm.practice) addPracticeFiles(raw.vm, true)
+      saved = { vm: raw.vm, lines: raw.lines || [] }; return saved
+    }
   } catch {}
-  saved = { vm: makeVM({ host: 'testserv' }), lines: [] }
+  saved = { vm: makeVM({ host: 'testserv', practice: true }), lines: [] }
   return saved
 }
 export function saveMachine(vm, lines) {
@@ -36,4 +40,4 @@ export function saveMachine(vm, lines) {
     localStorage.setItem(KEY, JSON.stringify({ vm, lines: lines.slice(-160) }))
   } catch {}
 }
-export function newMachine() { saved = { vm: makeVM({ host: 'testserv' }), lines: [] }; try { localStorage.removeItem(KEY) } catch {} return saved }
+export function newMachine() { saved = { vm: makeVM({ host: 'testserv', practice: true }), lines: [] }; try { localStorage.removeItem(KEY) } catch {} return saved }
