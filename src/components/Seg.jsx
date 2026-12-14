@@ -46,7 +46,7 @@ export default function Seg({ value, onChange, items = [], size = 'md', classNam
     <i ref={ind} className="seg-ind" aria-hidden />
     {items.map(it => {
       const on = it.id === value
-      return <button key={String(it.id)} type="button" role="tab" aria-selected={on} aria-pressed={on} data-on={on ? '1' : '0'} className={'seg-b' + (on ? ' on' : '')} onClick={() => !on && onChange?.(it.id)}>
+      return <button key={String(it.id)} type="button" role="tab" aria-selected={on} data-on={on ? '1' : '0'} className={'seg-b' + (on ? ' on' : '')} onClick={() => !on && onChange?.(it.id)}>
         <span className="seg-l">{it.icon && <Icon name={it.icon} size={15} />}<span className="seg-t">{it.label}</span>{it.count != null && <span className="seg-n num">{it.count}</span>}</span>
       </button>
     })}

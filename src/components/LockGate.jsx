@@ -344,7 +344,7 @@ export default function LockGate({ title, sub, label, submitLabel, needStrong = 
             <span className="lk-lead" aria-hidden="true"><Icon name="key" size={16} /></span>
             <span className="lk-ph" aria-hidden="true">{label || p({ ar: 'كلمة المرور', en: 'Password' })}</span>
             <svg className="lk-frame" aria-hidden="true"><path ref={fill} className="lk-well" /><path ref={frame} className="lk-edge" /></svg>
-            <input ref={inp} className="lk-input" type="password" value={pw} onChange={onChange} onFocus={() => { if (guard && !guard()) inp.current?.blur() }} autoComplete={needStrong ? 'new-password' : 'current-password'} aria-describedby="lk-hint" spellCheck={false} />
+            <input ref={inp} className="lk-input" type="password" aria-label={label || p({ ar: 'كلمة المرور', en: 'Password' })} value={pw} onChange={onChange} onFocus={() => { if (guard && !guard()) inp.current?.blur() }} autoComplete={needStrong ? 'new-password' : 'current-password'} aria-describedby="lk-hint" spellCheck={false} />
             <span ref={dots} className={'lk-dots' + (ids.length > 26 ? ' many lots' : ids.length > 15 ? ' many' : '')} aria-hidden="true">
               {ids.map((id, i) => <i key={id} className={'lk-ch' + (i === raw ? ' raw' : '')}>{i === raw ? pw[i] : ''}</i>)}
               <span className="lk-caret" />

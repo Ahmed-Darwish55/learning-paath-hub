@@ -43,7 +43,7 @@ export default function Terminal({ cmds = [], title = 'ahmed@testserv: ~', typin
         const text = full ? x.c : x.c.slice(0, chars)
         return <div key={i} className={'term-line' + (x.danger ? ' danger' : '')}>
           <span className="ps">{x.danger ? '!' : '$'}</span>
-          <code className="cmd">{text}{cur && <span className="term-cursor" />}</code>
+          <code className="cmd" tabIndex={0}>{text}{cur && <span className="term-cursor" />}</code>
           {full && <CopyBtn text={x.c} />}
           {full && canRun && !x.danger && <button type="button" className="term-run" onClick={() => ft.run(x.c)} title={p({ ar: 'شغّله في الـ Terminal العائم', en: 'Run it in the floating terminal' })} aria-label={p({ ar: 'شغّل الأمر في الـ Terminal', en: 'Run in terminal' })}><Icon name="play" size={12} /></button>}
           {full && (x.ar || x.en) && <span className="why" dir={lang === 'ar' ? 'rtl' : 'ltr'}><Icon name="chevron" size={12} className="ic-flip" /> <Rich text={p({ ar: x.ar, en: x.en })} /></span>}

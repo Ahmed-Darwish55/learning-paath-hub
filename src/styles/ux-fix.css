@@ -87,7 +87,7 @@
 
 /* 7. Terminal penguin: on the side during Linux pages only; elsewhere tucked away (opened from the toolbox). */
 .ft-peng { transition: opacity .25s ease, scale .4s var(--ease-spring), translate .4s var(--ease-spring); }
-.ft-peng.away, .ft-peng.hid { opacity: 0; pointer-events: none; scale: .4; }
+.ft-peng.away, .ft-peng.hid { opacity: 0; pointer-events: none; scale: .4; visibility: hidden; transition: opacity .25s ease, scale .4s var(--ease-spring), visibility 0s .4s; }
 @media (max-width: 899px) {
   /* phones: a small tab on the page edge, half tucked in, so it never sits on the reading text */
   .ft-peng:not(.running) { top: auto; bottom: calc(var(--tabbar-h, 64px) + 96px + env(safe-area-inset-bottom)); left: 0; width: 32px; height: 44px; border-radius: 0 14px 14px 0; border-left: 0; overflow: hidden; }
@@ -144,3 +144,11 @@ a.chip, .pill.info, a.pill { min-height: 32px; }
 @media (max-width: 899px) { .lq-wrap.sm .lq.lq-btn { min-height: 40px !important; } }
 /* lesson counter pill on phones: "القسم 2" only (the section name would be cut mid-word) */
 @media (max-width: 899px) { .lc-label .lc-l2 { display: none; } }
+
+/* 13. Accessibility: lesson stop header = a real toggle button on the title (the video-time link sits beside it, not inside) */
+.jstop-tbtn { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: start; cursor: pointer; border-radius: 8px; }
+.jstop-tbtn:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+
+/* 14. keyboard: the sidebar search shows the same focus ring as every other control */
+.sb-search:has(input:focus-visible) { outline: 2px solid var(--lime); outline-offset: 2px; }
+.jelly-item:focus-visible, .tf-panel .tf-tile.jelly-item:focus-visible, .tf-tile:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
