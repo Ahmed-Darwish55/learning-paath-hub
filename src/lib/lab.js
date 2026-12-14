@@ -2,6 +2,8 @@
  * plus ~50 commands with the flags the course uses. Every command updates `vm`, and the lab checks read `vm`
  * after each command, so tasks tick themselves the moment the learner does them right. No network, no server. */
 
+import { practiceFiles } from './practiceFiles.js'
+
 const now = () => new Date().toISOString()
 export function makeVM(setup = {}) {
   const vm = {
@@ -22,6 +24,21 @@ export function makeVM(setup = {}) {
   writeF(vm, '/home/ahmed/.bashrc', '# ~/.bashrc\nalias ll="ls -alF"\n', 'ahmed')
   for (const [p, c] of Object.entries(setup.files || {})) { mkdirp(vm, parent(p), 'ahmed'); writeF(vm, p, c, 'ahmed') }
   for (const p of setup.dirs || []) mkdirp(vm, p, 'ahmed')
+  if (setup.practice) addPracticeFiles(vm, true)
+  return vm
+}
+
+/** The files the Linux lessons point at (the same set the real Ubuntu gets, see practiceFiles.js): syslog,
+    auth.log, smb.conf, test.txt ... Missing ones are added; with `logs` the old short syslog is replaced too. */
+export function addPracticeFiles(vm, logs = false) {
+  vm.groups.adm ??= 4
+  if (vm.users.ahmed && !vm.users.ahmed.groups.includes('adm')) vm.users.ahmed.groups.splice(1, 0, 'adm')
+  for (const f of practiceFiles()) {
+    if (vm.fs[f.p] && !(logs && f.p.startsWith('/var/log/'))) continue
+    mkdirp(vm, parent(f.p), f.owner)
+    vm.fs[f.p] = f.dir ? { ...dir(f.owner, f.mode), group: f.group } : { t: 'f', owner: f.owner, group: f.group, mode: f.mode, content: f.c, mtime: now() }
+  }
+  vm.practice = 1
   return vm
 }
 function dir(owner, mode = 0o755) { return { t: 'd', owner, group: owner, mode, mtime: now() } }
@@ -156,15 +173,17 @@ function exec(vm, argv, input, sudo = false) {
       vm.cwd = p; return O([])
     }
     case 'ls': {
-      const targets = args.length ? args : ['.']; const out = []
+      // simple globs (ls -d /etc/cron*): match names in that folder
+      const glob = a => { if (!/[*?]/.test(a)) return [a]; const dirA = a.includes('/') ? a.slice(0, a.lastIndexOf('/') + 1) : ''; const rx = new RegExp('^' + base(a).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$'); const hits = kids(vm, resolve(vm, dirA || '.')).map(base).filter(x => rx.test(x) && !x.startsWith('.')); return hits.length ? hits.map(x => dirA + x) : [a] }
+      const targets = args.length ? args.flatMap(glob) : ['.']; const out = []
       for (const a of targets) {
         const p = resolve(vm, a); const n = vm.fs[p]
         if (!n) { out.push(`ls: cannot access '${a}': No such file or directory`); continue }
         if (p === '/root' && !isRoot(vm, sudo)) { out.push(`ls: cannot open directory '/root': Permission denied`); continue }
-        let names = n.t === 'd' ? kids(vm, p).map(base) : [a]
+        let names = n.t === 'd' && !f.has('d') ? kids(vm, p).map(base) : [a]
         if (!f.has('a')) names = names.filter(x => !x.startsWith('.'))
         else if (n.t === 'd') names = ['.', '..', ...names]
-        if (targets.length > 1) out.push(a + ':')
+        if (targets.length > 1 && !f.has('d')) out.push(a + ':')
         if (f.has('l')) {
           if (n.t === 'd') out.push(`total ${names.length * 4}`)
           for (const nm of names) {
@@ -199,6 +218,7 @@ function exec(vm, argv, input, sudo = false) {
       for (const a of args) { const p = resolve(vm, a); if (!vm.fs[parent(p)]) return E(`touch: cannot touch '${a}': No such file or directory`); if (!canWrite(vm, p, sudo)) return need(a); if (vm.fs[p]) vm.fs[p].mtime = now(); else writeF(vm, p, '', sudo ? 'root' : vm.user) }
       return O([])
     }
+    case 'less': case 'more': // no pager here: show the whole text (like cat)
     case 'cat': {
       if (!args.length) return O(input != null ? input.split('\n') : [])
       const out = []

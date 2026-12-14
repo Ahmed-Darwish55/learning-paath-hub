@@ -72,6 +72,7 @@ const D = {
 }
 
 const FIX = [
+  [/(test1|copyme|moveme)'?:? (No such file|are the same file)|'(test1|copyme|moveme)' and/i, ['السبب: ملفات درس النسخ والنقل موجودة في المجلد ~/practice.', 'Why: the copy/move lesson files live in ~/practice.'], ['الحل: ادخل إليه أولًا بالأمر cd ~/practice ثم أعد الأمر.', 'Fix: go there first with cd ~/practice, then run it again.']],
   [/Permission denied|Operation not permitted|are you root|must be run as root/i, ['السبب: هذا الأمر يحتاج صلاحيات root.', 'Why: this needs root rights.'], ['الحل: أضف sudo في بداية الأمر.', 'Fix: put sudo in front.']],
   [/No such file or directory|does not exist|no such user/i, ['السبب: الاسم أو المسار غير موجود هنا.', 'Why: that name or path does not exist here.'], ['الحل: تأكّد بالأمر pwd ثم ls، أو اكتب المسار كاملًا.', 'Fix: check with pwd and ls, or type the full path.']],
   [/command not found/i, ['السبب: الأمر غير معروف أو به خطأ إملائي.', 'Why: unknown command or a typo.'], ['الحل: اكتب help لترى الأوامر المتاحة هنا.', 'Fix: type help to see what is available.']],
