@@ -251,3 +251,77 @@ html[data-motion=less] .lc-title { animation: none; }
 
 .oops{max-width:520px;margin:10vh auto;text-align:center;align-items:center;gap:12px}
 .oops .row{justify-content:center}
+
+/* ---- live town map (GIS Lab, client requests): zoom / pan, fly-to, hover card, drawn results ---- */
+.gm-wrap { position: relative; }
+.gm.live { touch-action: none; cursor: grab; }
+.gm.live:active { cursor: grabbing; }
+.gm.live .gm-sc { scale: var(--k, 1); }
+.gm.live .gm-dl { font-size: calc(26px * var(--k, 1)); }
+.gm.live .gm-r .gm-lbl { font-size: calc(15px * var(--k, 1)); stroke-width: calc(5px * var(--k, 1)); }
+.gm.live [data-t] { cursor: pointer; }
+.gm-r.gm-on .gm-r-line { stroke-dasharray: 1; animation: gm-draw 1.1s cubic-bezier(.6,0,.2,1) both; }
+@keyframes gm-draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+.gm-ripple { fill: none; stroke: var(--lime); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: gm-ripple 2.4s ease-out infinite; }
+@keyframes gm-ripple { from { scale: .2; opacity: .9 } to { scale: 1; opacity: 0 } }
+.gm-zoom { position: absolute; inset-inline-end: 10px; top: 10px; display: grid; gap: 4px; padding: 4px; border-radius: 14px; background: var(--glass-solid); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+.gm-zoom button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text); font: 700 18px/1 var(--font); cursor: pointer; }
+.gm-zoom button:hover { background: var(--lime-soft); }
+.gm-zoom button:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+.gm-tip { position: absolute; z-index: 3; pointer-events: none; translate: -50% calc(-100% - 14px); display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; background: var(--glass-solid); border: 1px solid var(--lime-line); box-shadow: var(--shadow-2, var(--shadow-1)); font-size: 12px; white-space: nowrap; }
+.gm-tip small { color: var(--text-2); font-size: 10.5px; } .gm-tip b { font-size: 13.5px; } .gm-tip span { color: var(--text-2); font-family: var(--mono); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .gm-ripple { animation: none; opacity: .4 } .gm-r.gm-on .gm-r-line { animation: none } }
+
+/* ── GIS client simulator (#gis-client-<id>) ── */
+.cl-sec{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.cl-lead{margin:0 4px;max-width:70ch}
+.cl-cards{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+.cl-card{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;padding:16px;text-decoration:none;color:inherit}
+.cl-card q{grid-column:1/-1;font-size:13.5px;line-height:1.7;color:var(--ink-2,var(--ink));quotes:"«" "»";display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cl-ct{display:flex;flex-direction:column;min-width:0}.cl-ct small{color:var(--muted)}
+.cl-cf{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cl-stars-n{display:inline-flex;gap:5px;align-items:center;font-weight:700;font-size:13px;color:var(--muted)}
+.cl-av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in oklab,var(--lime) 18%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--lime) 45%,transparent)}
+.cl-av.tone-blue,.cl-ava.tone-blue{background:color-mix(in oklab,var(--mint,var(--lime)) 22%,transparent)}
+.cl-av.tone-amber,.cl-ava.tone-amber{background:color-mix(in oklab,var(--lime) 30%,var(--surface,transparent))}
+.cl-head{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cl-id{display:flex;gap:14px;align-items:center;flex-wrap:wrap;width:100%}
+.cl-id h1{margin:0}.cl-id p{margin:2px 0 0}
+.cl-prog{margin-inline-start:auto;display:inline-flex;gap:6px;align-items:center}
+.cl-prog i{width:28px;height:6px;border-radius:9px;background:var(--line)}
+.cl-prog i.ok{background:var(--lime)}.cl-prog i.cur{background:color-mix(in oklab,var(--lime) 45%,var(--line));animation:clPulse 1.6s ease-in-out infinite}
+.cl-prog b{font-size:13px;margin-inline-start:4px}
+@keyframes clPulse{50%{opacity:.45}}
+.cl-grid{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
+.cl-chat{display:flex;flex-direction:column;padding:0;overflow:hidden;position:sticky;top:84px;max-height:calc(100dvh - 110px)}
+.cl-chat-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.cl-chat-h small{color:var(--muted)}
+.cl-thread{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:240px;overscroll-behavior:contain}
+.cl-msg{display:flex;gap:8px;align-items:flex-end;max-width:94%}
+.cl-msg p{margin:0;line-height:1.75;font-size:14px}
+.cl-msg.them p,.cl-msg.darwish>div{background:var(--glass-solid,var(--surface));border:1px solid var(--line);padding:10px 12px;border-radius:16px 16px 16px 4px}
+:dir(rtl) .cl-msg.them p,[dir=rtl] .cl-msg.them p,[dir=rtl] .cl-msg.darwish>div{border-radius:16px 16px 4px 16px}
+.cl-msg.them.small p{font-size:13px;color:var(--muted)}
+.cl-msg.them.happy p{border-color:color-mix(in oklab,var(--lime) 60%,var(--line))}
+.cl-ava{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:color-mix(in oklab,var(--lime) 20%,transparent)}
+.cl-msg.me{align-self:flex-end;flex-direction:column;align-items:flex-end;gap:3px}
+.cl-msg.me code,.cl-msg.me p{display:block;background:color-mix(in oklab,var(--lime) 16%,var(--glass-solid,var(--surface)));border:1px solid color-mix(in oklab,var(--lime) 40%,var(--line));padding:9px 12px;border-radius:16px 16px 4px 16px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;text-align:left}
+.cl-msg.me p{display:flex;gap:6px;align-items:center;font-size:13px}
+.cl-msg.me.bad code{border-color:color-mix(in oklab,var(--danger,red) 55%,var(--line));background:var(--glass-solid,var(--surface))}
+.cl-msg.me small{font-size:11.5px;color:var(--muted)}
+.cl-msg.darwish{align-self:stretch;max-width:100%}
+.cl-msg.darwish>div{flex:1;font-size:13.5px;line-height:1.7}
+.cl-msg.darwish b{display:block;font-size:12px;margin-bottom:2px}
+.cl-msg.darwish ul{margin:0;padding-inline-start:18px}
+.cl-msg.darwish .dw-face{flex:none}
+.cl-msg.done{align-self:stretch;max-width:100%;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:18px;border-radius:18px;border:1.5px solid color-mix(in oklab,var(--lime) 50%,var(--line))}
+.cl-stars{display:inline-flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.cl-stars svg{width:16px;height:16px;fill:var(--line)}.cl-stars svg.on{fill:var(--lime)}
+.cl-msg.done .cl-stars svg{width:22px;height:22px}
+.cl-acts{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+@media(max-width:1099px){.cl-grid{grid-template-columns:minmax(0,1fr)}.cl-chat{position:static;max-height:none;order:-1}.cl-thread{max-height:min(60dvh,520px)}}
+@media(max-width:599px){.cl-prog{margin-inline-start:0}.cl-prog i{width:20px}}
+@media(prefers-reduced-motion:reduce){.cl-prog i.cur{animation:none}}
+.cl-online{display:inline-flex;align-items:center;gap:6px}.cl-online i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px color-mix(in oklab,var(--lime) 25%,transparent)}
+@media(max-width:1099px){.cl-thread{min-height:0}}
+.gis-sql-head .lab-live{color:var(--lime-ink)}
