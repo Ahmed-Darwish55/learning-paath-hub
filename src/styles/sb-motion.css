@@ -53,3 +53,7 @@
 /* the toggle's chevron turns over while the edge travels (f598–f607) */
 .sb-collapse svg { transition: transform .22s cubic-bezier(.37,0,.63,1); }
 @media (prefers-reduced-motion: reduce) { :is(.sidebar, .drawer) .srow .slabel { transition: none !important; } }
+
+/* rail: the expand arrow sits on its own above the logo with clear space (it used to overlap the lime mark,
+   because [data-tip]{position:relative} turned its absolute offset into a push down) */
+.sidebar.rail .sb-collapse { position: relative; top: auto; inset-inline-end: auto; align-self: center; flex: none; margin: 12px 0 -4px; }
