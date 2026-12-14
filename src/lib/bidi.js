@@ -64,6 +64,8 @@ export function isolate(s) {
   // so list them with Arabic commas and keep و only before the last one: "ls، cd، mkdir و rm"
   out = out.replace(/\u2069[ \u2009]*و[ \u2009]*\u2066(?=[^\u2069]*\u2069[ \u2009]*و[ \u2009]*\u2066)/g, '\u2069، \u2066')
     .replace(/\u2069[ \u2009]*و[ \u2009]*\u2066/g, '\u2069 و \u2066')
+  // "والـ credentials": the article must never be left at the end of a line, away from its word
+  out = out.replace(/\u0640[ \u2009]+\u2066/g, '\u0640\u00A0\u2066')
   if (cache.size > 4000) cache.clear()
   cache.set(s, out)
   return out

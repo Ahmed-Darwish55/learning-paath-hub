@@ -29,7 +29,7 @@
 .isim-brand { font: 700 10px/1 var(--mono); letter-spacing: .3em; color: color-mix(in srgb, var(--white) 28%, transparent); margin-inline: auto; }
 .isim-led { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--white) 14%, transparent); transition: background .4s, box-shadow .4s; }
 .isim-led.on { background: var(--lime); box-shadow: 0 0 10px var(--lime); }
-.isim-pwr { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--white) 12%, transparent); background: color-mix(in srgb, black 30%, transparent); color: color-mix(in srgb, var(--white) 55%, transparent); cursor: pointer; }
+.isim-pwr { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--white) 12%, transparent); background: color-mix(in srgb, black 30%, transparent); color: color-mix(in srgb, var(--white) 55%, transparent); cursor: pointer; }
 .isim-pwr:hover { color: var(--lime); }
 .isim-stand { display: grid; justify-items: center; margin-top: -1px; }
 .isim-stand i { width: 70px; height: 26px; background: linear-gradient(90deg, color-mix(in srgb, var(--night) 80%, black), color-mix(in srgb, var(--night) 60%, var(--white) 8%), color-mix(in srgb, var(--night) 80%, black)); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); }
