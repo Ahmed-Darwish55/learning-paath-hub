@@ -236,7 +236,7 @@ html[data-motion=less] .ms-wait i { animation: none; opacity: 1; }
 .lk-h { align-items: center; text-align: center; padding: 0; gap: 4px; }
 .lk-h b, .lk-body .lk-h b { font-size: 22px; font-weight: 800; color: #eef1ef; letter-spacing: -.01em; }
 .lk-h small, .lk-body .lk-h small { font-size: var(--fs-xs); color: #98a29e; }
-.lk-mute { top: 14px; inset-inline-end: 14px; inset-inline-start: auto; width: 30px; height: 30px; }
+.lk-mute { top: 14px; inset-inline-end: 14px; inset-inline-start: auto; width: 32px; height: 32px; }
 .lk-tabs, .lk-body .lk-tabs { align-self: stretch; }
 .lk-body .seg2 { background: #1b2220; border-color: #333d39; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
 .lk-body .seg-ind { background: linear-gradient(180deg, #46514c, #39433f); border-color: #56625d; box-shadow: 0 2px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08); }

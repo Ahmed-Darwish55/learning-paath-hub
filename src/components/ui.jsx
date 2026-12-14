@@ -113,7 +113,20 @@ export function Dur({ min, className = '' }) {
 const LATIN = /([A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*[A-Za-z0-9\/~][A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*(?: +[A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*[A-Za-z0-9\/~][A-Za-z0-9\/~\\$@|&*=+_.:"'#%?<>()[\]{}-]*)*)/g
 function isolate(s) {
   const out = s.split(LATIN)
-  return out.map((x, i) => (i % 2 ? <bdi key={i} dir="ltr">{x}</bdi> : x))
+  return out.flatMap((x, i) => {
+    if (!(i % 2)) return [x]
+    // sentence punctuation at the end ("… استخدام su.") belongs to the Arabic sentence, not to the command;
+    // keep "cd .." and balanced brackets like arr[0] or (~) whole
+    let run = x, post = ''
+    while (run.length > 1 && /[.,;:!?)\]"']$/.test(run) && !/(^|\s)\.\.$/.test(run)) {
+      const ch = run.slice(-1)
+      if (ch === ')' && run.split('(').length === run.split(')').length) break
+      if (ch === ']' && run.split('[').length === run.split(']').length) break
+      if ((ch === '"' || ch === "'") && run.split(ch).length % 2 === 1) break
+      post = ch + post; run = run.slice(0, -1)
+    }
+    return [<bdi key={i} dir="ltr">{run}</bdi>, post]
+  })
 }
 /** Renders text, turning `backtick` spans into inline code chips. */
 export function Rich({ text }) {
