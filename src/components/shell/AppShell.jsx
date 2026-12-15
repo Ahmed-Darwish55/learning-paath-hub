@@ -12,6 +12,7 @@ import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
 import { reduce } from '../../lib/motion.js'
 import { morphSidebar, drawerMorph } from './sbMotion.jsx'
+import CrystalChrome from '../crystal/Chrome.jsx'
 
 function useMedia(q) {
   const [m, setM] = useState(() => matchMedia(q).matches)
@@ -24,7 +25,11 @@ export default function AppShell({ data, store, route, children }) {
   const mobile = !useMedia('(min-width: 900px)')
   const wide = useMedia('(min-width: 1240px)')
   const stored = store.state.sidebar
-  const mode = mobile ? 'none' : stored || (wide ? 'full' : 'rail')
+  // Crystal (iOS 27 look): no sidebar column. The same sidebar opens as a floating glass panel from the
+  // side-panel button, the search button or the path tab, on every screen size.
+  const crystal = store.state.design === 'crystal'
+  const mode = mobile || crystal ? 'none' : stored || (wide ? 'full' : 'rail')
+  const panel = mobile || crystal
   const [drawer, setDrawer] = useState(false)
   const drawerRef = useRef(), drawerFrom = useRef(null), drawerTl = useRef(null), closing = useRef(false)
   // the drawer opens like the reference reel: a rail-wide strip appears at the drawer's centre and widens into
@@ -86,18 +91,19 @@ export default function AppShell({ data, store, route, children }) {
   return <>
     <Stage />
     <div ref={shellRef} className={'shell ' + mode}>
-      {!mobile && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={toggleSb} />}
+      {!mobile && !crystal && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={toggleSb} />}
       <div className="main-col">
-        <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={openDrawer} />
+        {!(crystal && route.view === 'home') && <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={openDrawer} bare={crystal} />}
         <main ref={contentRef} className="content" id="main">{children}</main>
         
       </div>
     </div>
-    {!mobile && <><div className="edge-dock" aria-hidden="true" /><ToolsFab isActive={isActive} /></>}
+    {!mobile && !crystal && <><div className="edge-dock" aria-hidden="true" /><ToolsFab isActive={isActive} /></>}
+    {crystal && <CrystalChrome data={data} store={store} route={route} isActive={isActive} ratio={prog.ratio} onPath={openDrawer} mobile={mobile} />}
     <FloatTerm data={data} route={route} hidden={mobile && drawer} store={store} />
     <Tour store={store} route={route} data={data} />
-    {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} tools={<ToolsFab asTab isActive={isActive} />} />}
-    {mobile && drawer && <>
+    {mobile && !crystal && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} tools={<ToolsFab asTab isActive={isActive} />} />}
+    {panel && drawer && <>
       <div className="scrim" onClick={closeDrawer} />
       <aside ref={drawerRef} className="drawer glass-3" role="dialog" aria-modal="true" aria-label={t('nav.path')}>
         <div className="jelly-seed" aria-hidden="true" />

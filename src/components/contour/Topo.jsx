@@ -63,7 +63,7 @@ export function Route({ steps, states, current, label, name }) {
   const d = pts.map((p, i) => (i ? 'S' + ((pts[i - 1][0] + p[0]) / 2).toFixed(0) + ' ' + p[1].toFixed(0) + ' ' : 'M') + p[0].toFixed(0) + ' ' + p[1].toFixed(0)).join(' ')
   const ci = Math.max(0, steps.findIndex(s => s.id === current))
   return <nav className="ct-route" aria-label={label}>
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><path className="ct-route-all" d={d} /><path className="ct-route-done" d={d} pathLength="1" style={{ '--p': n > 1 ? ci / (n - 1) : 1 }} /></svg>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><path className="ct-route-all" d={d} />{ci > 0 && <path className="ct-route-done" d={d} pathLength="1" style={{ '--p': n > 1 ? ci / (n - 1) : 1 }} />}</svg>
     {steps.map((s, i) => <a key={s.id} href={'#week-' + s.n} className={'ct-stop ' + (states[s.id] || 'locked')} style={{ left: (pts[i][0] / W * 100) + '%', top: (pts[i][1] / H * 100) + '%' }} title={s.title?.ar || ''}>
       <i className="num">{s.n}</i>{s.id === current && <span>{label}</span>}{name && <em>{name(s)}</em>}
     </a>)}
