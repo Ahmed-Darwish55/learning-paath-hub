@@ -115,6 +115,7 @@ export default function NotebookView({ data, store, route }) {
       <div className="nb-review">{due.slice(0, 6).map(item => <FlashCard key={item.e.id} item={item} onGrade={ok => grade(item, ok)} />)}</div>
     </section>}
 
+    <div className="nb-cols">
     {rv && <section className="card">
       <div className="sec-h"><h2 className="h2"><Icon name="trophy" />{p({ ar: 'مراجعة نهاية الكورس', en: 'End-of-course review' })}</h2><span className="chip num">{rv.ls.length - rv.notDone.length}/{rv.ls.length}</span></div>
       <p className="muted">{p({ ar: 'قبل المهمة العملية، تأكد من هذه النقاط، فسيسألك المراجِع عنها.', en: 'Before the hands-on task, check these. Your reviewer will ask about them.' })}</p>
@@ -145,5 +146,6 @@ export default function NotebookView({ data, store, route }) {
         </div>)}
       </div>)}
     </section>
+    </div>
   </Reveal>
 }

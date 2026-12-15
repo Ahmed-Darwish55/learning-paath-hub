@@ -49,7 +49,7 @@ export default function CourseCard({ id, href, image, icon, title, sub, meta, ra
       <h3 className="ccard-t" dir="auto">{title}</h3>
       {sub && <small className="ccard-sub" dir="auto">{sub}</small>}
       {meta && <div className="ccard-meta">{meta}</div>}
-      {ratio != null && total > 0 && <div className="ccard-prog"><b className="num">{Math.round(ratio * 100)}%</b><span className="muted num">{done}/{total}</span></div>}
+      {ratio != null && total > 0 && <div className="ccard-prog"><b className="num">{Math.round(ratio * 100)}%</b><span className="ct-bar" aria-hidden="true"><i style={{ width: Math.round(Math.min(1, ratio) * 100) + '%' }} /></span><span className="muted num">{done}/{total}</span></div>}
       {children && <div className="ccard-act" onClick={e => e.stopPropagation()}>{children}</div>}
     </div>
   </Tag>

@@ -50,3 +50,4 @@
 @media (prefers-reduced-motion: reduce) { .ccv-img, .ccv-art svg, .ccard-play { transition: none; } }
 .ccard-meta { min-width: 0; max-width: 100%; }
 .ccard-meta > * { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ccard-prog .ct-bar { display: none; }

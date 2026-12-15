@@ -19,6 +19,8 @@ export function readTokens() {
   if (typeof document === 'undefined') { TOKEN_NAMES.forEach(n => (out[camel(n)] = '')); return out }
   const cs = getComputedStyle(document.documentElement)
   TOKEN_NAMES.forEach(n => { out[camel(n)] = cs.getPropertyValue('--' + n).trim() })
+  // Contour design: data series use its lime (light theme: a deeper lime that reads on white)
+  const ct = cs.getPropertyValue('--ct-chart').trim(); if (ct) out.accent = ct
   out.theme = document.documentElement.getAttribute('data-theme') || 'light'
   out.dir = document.documentElement.getAttribute('dir') || 'rtl'
   return out
@@ -32,7 +34,7 @@ export function useChartTheme() {
     let raf = 0
     const sync = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setTokens(readTokens())) }
     const mo = new MutationObserver(sync)
-    mo.observe(el, { attributes: true, attributeFilter: ['data-theme', 'dir', 'class', 'style'] })
+    mo.observe(el, { attributes: true, attributeFilter: ['data-theme', 'data-design', 'dir', 'class', 'style'] })
     // fonts can arrive after first paint; one late sync keeps text metrics right
     if (document.fonts?.ready) document.fonts.ready.then(sync).catch(() => {})
     return () => { mo.disconnect(); cancelAnimationFrame(raf) }

@@ -1,3 +1,4 @@
+import { isContour } from '../components/contour/Topo.jsx'
 import { useState } from 'react'
 import Seg from '../components/Seg.jsx'
 import { useT } from '../lib/i18n.jsx'
@@ -27,7 +28,9 @@ export default function Settings({ store }) {
   const doImport = () => { try { const o = JSON.parse(imp); if (!o || typeof o.done !== 'object') throw 0; store.replace(o); setImp(''); toast(t('imported')) } catch { toast(t('badJson')) } }
   return <Reveal className="view">
     <header className="page-hero glass"><h1 className="h1">{t('nav.settings')}</h1><p className="lead">{p({ ar: 'اللغة، والمظهر، وألوان المنصة، ونسخ تقدّمك احتياطيًا.', en: 'Language, theme, colours, and a backup of your progress.' })}</p></header>
+    <div className="set-cols">
     <section className="card settings-card">
+      {isContour() && <h2 className="h2 ct-set-h">{p({ ar: 'المظهر', en: 'Appearance' })}</h2>}
       <div className="set-item"><b>{t('language')}</b><Seg value={lang} onChange={v => store.set('lang', v)} ariaLabel="language" items={[{ id: 'ar', label: 'عربي' }, { id: 'en', label: 'English' }]} /></div>
       <div className="set-item"><b>{t('theme')}</b><LiquidToggle on={theme === 'dark'} labelOff={t('solar')} labelOn={t('lunar')} onChange={(next, btn) => applyTheme(next ? 'dark' : 'light', btn, store)} /></div>
       <div className="set-item set-palette">
@@ -61,11 +64,14 @@ export default function Settings({ store }) {
         <Seg value={store.state.wordPop === false ? 'off' : 'on'} onChange={v => store.set('wordPop', v === 'on')} ariaLabel={p({ ar: 'ترجمة الكلمة', en: 'Word translation' })} items={[{ id: 'on', label: p({ ar: 'مفعّلة', en: 'On' }) }, { id: 'off', label: p({ ar: 'متوقفة', en: 'Off' }) }]} />
       </div>
     </section>
+    <div className="set-side">
     <section className="card"><div className="row" style={{ justifyContent: 'space-between' }}><h2 className="h2">{t('export')}</h2><CopyBtn className="btn sm" text={exp} /></div><p className="muted">{t('exportHint')}</p><textarea readOnly rows={6} value={exp} aria-label={t('export')} className="ltr" style={{ fontFamily: 'var(--mono)', fontSize: 13 }} /></section>
     <section className="card"><h2 className="h2">{t('import')}</h2><textarea rows={4} value={imp} aria-label={t('import')} onChange={e => setImp(e.target.value)} className="ltr" style={{ fontFamily: 'var(--mono)', fontSize: 13 }} /><div style={{ alignSelf: 'flex-start' }}><LiquidButton size="sm" color="info" icon="download" label={t('importBtn')} disabled={!imp.trim()} onAction={doImport} revert={1200} /></div></section>
     <section className="card"><h2 className="h2">{t('reset')}</h2><p className="muted">{t('resetSure')}</p>
       <div style={{ alignSelf: 'flex-start' }}><LiquidButton color="danger" icon="warning" hold={1300} label={t('holdToReset')} doneLabel={t('resetDone')} onAction={() => store.reset()} revert={1800} /></div>
     </section>
+    </div>
+    </div>
     <Notice id="datanote" kind="info" title="JSON">{t('dataNote')}</Notice>
   </Reveal>
 }
