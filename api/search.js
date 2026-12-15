@@ -15,8 +15,9 @@ export const config = { maxDuration: 60 }
 const SYSTEM = `You are "Darwish AI", the assistant inside a company onboarding hub for a Solution Engineer (Linux, networks, Docker, PostgreSQL/PostGIS, QGIS, GeoServer).
 
 How you work:
-- Search the web for every question that is not purely about the hub itself, so the answer is current and backed by sources. One or two focused searches are usually enough; prefer official docs, man pages, Ask Ubuntu / Unix StackExchange and vendor sites.
-- The user turn may include EXCERPTS from the learner's own course summaries. Use them too, and name the lesson when you do.
+- Search the web only when the answer depends on recent or specific facts (versions, releases, news, prices, exact error messages, a product you are unsure about). For stable concepts (what a command does, sudo vs su, how a pipe works) answer directly from your knowledge: it is faster. When you do search, one or two focused searches are enough; prefer official docs, man pages, Ask Ubuntu / Unix StackExchange and vendor sites.
+- The user turn may include EXCERPTS from the learner's own course summaries. Use one only if it is really about the question (then name the lesson); otherwise ignore them.
+- Understand the question before answering: use the earlier messages and the current lesson to resolve short follow-ups ("and the other one?", "give an example"). If it can mean two things, answer the most likely one and add one line offering the other.
 - The question may come from voice dictation: technical terms can be misheard or written in Arabic letters (سودو = sudo, لينكس = Linux, دوكر = Docker). Read it as the most likely technical question; if it is really unclear, answer the likely meaning and add one line asking if that is what they meant.
 - Never invent facts. If the sources disagree or are unclear, say so in one line.
 - Never ask for or repeat passwords, tokens or keys. Never invent company-specific facts (server names, internal hosts).
@@ -31,7 +32,20 @@ Language and style:
 const line = (res, o) => res.write(JSON.stringify(o) + '\n')
 const NO_SEARCH = '\n\nYou cannot search yourself this time: the user turn carries WEB SOURCES fetched for you. Answer from them (and your own knowledge where they are thin). If they are empty or off-topic, answer from general knowledge and say so in one line.'
 
-/** Gemini path: Google Search grounding; if the key's plan can't use it, our own free sources + an ungrounded answer. */
+/* Gemini path.
+ * Google Search grounding is a paid-tier feature (free tier: "not available", ai.google.dev pricing). So:
+ *  - grounding is tried only while it hasn't been refused; a refusal turns it off for 6 hours on this instance
+ *    (GEMINI_GROUNDING=on|off forces it), instead of failing on every single question;
+ *  - without grounding ONE call answers directly. The model asks for a web search only when the question really
+ *    needs fresh facts, by replying "SEARCH: <English query>". Only then we fetch free sources (Wikipedia,
+ *    StackExchange) with that clean English query and answer from them in a second call. */
+let groundingOffUntil = 0
+const groundingAllowed = () => process.env.GEMINI_GROUNDING === 'on' || (process.env.GEMINI_GROUNDING !== 'off' && Date.now() > groundingOffUntil)
+const DECIDE = `\n\nThis turn you have NO search tool. Decide first:
+- If a correct answer needs current facts from the web (new versions or releases, prices, news, an error message or flag you don't know well), reply with exactly one line and nothing else: SEARCH: <short English web query>
+- Otherwise (concepts, commands, how-to, anything you know well, anything in the excerpts) answer right away. Most questions are like this.`
+const SEARCH_RE = /^\s*SEARCH:\s*(.+)/i
+
 async function viaGemini(res, messages, q, lang) {
   const seenQ = new Set(), seenU = new Set()
   let wrote = false
@@ -42,21 +56,38 @@ async function viaGemini(res, messages, q, lang) {
       .map(w => { seenU.add(w.uri); const t = w.title || ''; return { url: w.uri, title: t, ...(/^[\w-]+(\.[\w-]+)+$/.test(t) ? { domain: t } : {}) } })
     if (list.length) line(res, { t: 'sources', list: list.slice(0, 6) })
   }
-  let r
-  try {
-    r = await geminiStream({ system: SYSTEM, messages, search: true, onText, onGrounding })
-  } catch (e) {
-    if (wrote || !(e instanceof GeminiError) || e.status >= 500) throw e
-    const { query, sources } = await freeSources(q)
-    line(res, { t: 'search', q: query })
-    if (sources.length) line(res, { t: 'sources', list: sources.map(s => ({ url: s.url, title: s.title })) })
-    const web = sources.map((s, i) => `<web_source n="${i + 1}" url="${s.url}" title="${s.title.replace(/"/g, "'")}">\n${s.text}\n</web_source>`).join('\n')
-    const last = messages[messages.length - 1]
-    const msgs = [...messages.slice(0, -1), { role: 'user', content: `${last.content}\n\nWEB SOURCES:\n${web || '(none found)'}` }]
-    r = await geminiStream({ system: SYSTEM + NO_SEARCH, messages: msgs, onText })
+  const done = r => {
+    if (r.blocked && !wrote) line(res, { t: 'text', d: lang === 'ar' ? '(لا أستطيع الإجابة عن هذا.)' : '(I can’t help with that one.)' })
+    if (!r.text && !r.blocked) throw new GeminiError(502, 'empty answer')
   }
-  if (r.blocked && !wrote) line(res, { t: 'text', d: lang === 'ar' ? '(لا أستطيع الإجابة عن هذا.)' : '(I can’t help with that one.)' })
-  if (!r.text && !r.blocked) throw new GeminiError(502, 'empty answer')
+  if (groundingAllowed()) {
+    try { return done(await geminiStream({ system: SYSTEM, messages, search: true, onText, onGrounding })) } catch (e) {
+      if (wrote || !(e instanceof GeminiError) || e.status >= 500) throw e
+      groundingOffUntil = Date.now() + 6 * 3600e3 // this key's plan can't ground (or its quota is gone): stop retrying
+    }
+  }
+  // 1 call: answer directly, or ask for a search. The first characters are held back until we know which.
+  let head = '', decided = false, wantSearch = null
+  const hold = d => {
+    if (decided) { if (wantSearch === null) onText(d); else wantSearch += d; return }
+    head += d
+    if (head.trimStart().length < 8 && !head.includes('\n')) return
+    decided = true
+    if (/^\s*SEARCH:/i.test(head)) wantSearch = head
+    else onText(head)
+  }
+  const r1 = await geminiStream({ system: SYSTEM + DECIDE, messages, onText: hold })
+  if (!decided && head) { if (/^\s*SEARCH:/i.test(head)) wantSearch = head; else onText(head) }
+  if (wantSearch === null) return done(r1)
+  // 2. the model asked for the web: fetch free sources with its English query, then answer from them
+  const asked = (wantSearch.match(SEARCH_RE)?.[1] || q).split('\n')[0].trim().slice(0, 200)
+  const { query, sources } = await Promise.race([freeSources(asked), new Promise(ok => setTimeout(() => ok({ query: asked, sources: [] }), 5000))])
+  line(res, { t: 'search', q: query })
+  if (sources.length) line(res, { t: 'sources', list: sources.map(s => ({ url: s.url, title: s.title })) })
+  const web = sources.map((s, i) => `<web_source n="${i + 1}" url="${s.url}" title="${s.title.replace(/"/g, "'")}">\n${s.text}\n</web_source>`).join('\n')
+  const last = messages[messages.length - 1]
+  const msgs = [...messages.slice(0, -1), { role: 'user', content: `${last.content}\n\nWEB SOURCES:\n${web || '(none found)'}` }]
+  done(await geminiStream({ system: SYSTEM + NO_SEARCH, messages: msgs, onText }))
 }
 
 export default async function handler(req, res) {

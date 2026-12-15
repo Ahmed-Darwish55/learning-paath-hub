@@ -403,6 +403,7 @@ function Research({ r }) {
   const { p } = useT()
   const live = r.phase !== 'done' && r.phase !== 'write'
   if (!live) {
+    if (!r.steps.length && !r.sources.length) return null // answered directly, no search
     const n = r.steps.length || 1, k = r.sources.length
     const times = n === 1 ? 'بحثتُ في الويب' : n === 2 ? 'بحثتُ في الويب مرتين' : `بحثتُ في الويب ${n} مرات`
     const read = k === 0 ? '' : k === 1 ? ' · قرأتُ مصدرًا واحدًا' : k === 2 ? ' · قرأتُ مصدرين' : ` · قرأتُ ${k} ${k <= 10 ? 'مصادر' : 'مصدرًا'}`

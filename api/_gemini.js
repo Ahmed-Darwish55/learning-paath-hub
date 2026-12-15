@@ -33,7 +33,8 @@ const modelMissing = e => e instanceof GeminiError && (e.status === 404 || (e.st
 async function withModel(fn) {
   let last
   for (const m of GEMINI_MODELS) {
-    try { return await fn(m) } catch (e) { last = e; if (!modelMissing(e)) throw e }
+    // a model this key can't use, or whose free quota is used up (429), hands over to the next one
+    try { return await fn(m) } catch (e) { last = e; if (!modelMissing(e) && !(e instanceof GeminiError && e.status === 429)) throw e }
   }
   throw last
 }
