@@ -11,9 +11,9 @@ const getJSON = (url, ms = 7000, signal) => withTimeout(fetch(url, { signal }).t
 export const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
 
 /** Ask the server (Claude + web search). Resolves with the full answer text. */
-export async function webAskAI({ question, history = [], context = [], lang, lessonTitle, onEvent, signal }) {
+export async function webAskAI({ question, history = [], context = [], lang, lessonTitle, profile, onEvent, signal }) {
   const r = await fetch('/api/search', { method: 'POST', headers: { 'content-type': 'application/json' }, signal,
-    body: JSON.stringify({ question, history: history.slice(-6), context: context.slice(0, 4), lang, lessonTitle }) })
+    body: JSON.stringify({ question, history: history.slice(-6), context: context.slice(0, 4), lang, lessonTitle, profile }) })
   if (!r.ok || !r.body) throw new Error((await r.text().catch(() => '')) || 'search ' + r.status)
   const rd = r.body.getReader(), dec = new TextDecoder()
   let buf = '', all = '', got = false

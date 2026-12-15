@@ -92,9 +92,9 @@ export function aiStatus() {
 }
 
 /** Stream an answer. onToken gets each text piece. Returns the full text. */
-export async function ask({ question, history = [], context = [], lang = 'ar', mode = 'explain', lessonTitle, image, onToken, signal }) {
+export async function ask({ question, history = [], context = [], lang = 'ar', mode = 'explain', lessonTitle, profile, image, onToken, signal }) {
   const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal,
-    body: JSON.stringify({ question, history: history.slice(-8), context: context.map(c => ({ title: pick(c.title, lang), text: c.text.slice(0, 2400) })), lang, mode, lessonTitle, image }) })
+    body: JSON.stringify({ question, history: history.slice(-8), context: context.map(c => ({ title: pick(c.title, lang), text: c.text.slice(0, 2400) })), lang, mode, lessonTitle, profile, image }) })
   if (!r.ok || !r.body) throw new Error((await r.text().catch(() => '')) || 'AI ' + r.status)
   const rd = r.body.getReader(), dec = new TextDecoder(); let all = ''
   for (;;) { const { value, done } = await rd.read(); if (done) break; const s = dec.decode(value, { stream: true }); all += s; onToken?.(s, all) }

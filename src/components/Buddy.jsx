@@ -10,6 +10,8 @@ import { webAskAI, webAskFree, host } from '../lib/webSearch.js'
 import { toast } from './ui.jsx'
 import { lessonsOf } from '../lib/data.js'
 import { reduce } from '../lib/motion.js'
+import { learnerProfile } from '../lib/learner.js'
+import { useAccount } from '../lib/cloud.js'
 
 /** Tiny markdown: "- " bullets, **bold**, `code`, blank-line paragraphs. Code spans stay LTR. */
 export function MiniMd({ text }) {
@@ -31,8 +33,10 @@ export function MiniMd({ text }) {
   return <div className="md">{blocks}</div>
 }
 
-export default function Buddy({ data, route }) {
+export default function Buddy({ data, route, store }) {
   const { p, lang } = useT()
+  const acct = useAccount()
+  const profile = () => (store ? learnerProfile({ data, state: store.state, acct, route, lang }) : '')
   const index = useMemo(() => buildIndex(data), [data])
   const [status, setStatus] = useState({ ai: false, checked: false })
   const [mode, setMode] = useState('explain')
@@ -81,7 +85,7 @@ export default function Buddy({ data, route }) {
     const ctxOut = ctx.map(c => ({ title: p(c.title), text: c.text.slice(0, 1800) }))
     try {
       if (status.ai) {
-        try { full = await webAskAI({ question, history, context: ctxOut, lang, lessonTitle, onEvent, signal }); via = 'ai' }
+        try { full = await webAskAI({ question, history, context: ctxOut, lang, lessonTitle, profile: profile(), onEvent, signal }); via = 'ai' }
         catch (e) { if (signal.aborted) throw e; patchMsg(id, m => ({ ...m, text: '', research: { ...m.research, phase: 'search' } })) }
       }
       if (!full) full = await webAskFree({ question, lang, onEvent, signal })
@@ -143,7 +147,7 @@ export default function Buddy({ data, route }) {
     abort.current = new AbortController()
     const history = msgs.filter(x => x.text && !x.pending).map(x => ({ role: x.role, text: x.text }))
     try {
-      const full = await ask({ question, history, context: ctx, lang, mode: image ? 'screen' : m, lessonTitle, image: image && { media_type: image.media_type, data: image.data }, signal: abort.current.signal, onToken: (_, all) => patchLast(all) })
+      const full = await ask({ question, history, context: ctx, lang, mode: image ? 'screen' : m, lessonTitle, profile: profile(), image: image && { media_type: image.media_type, data: image.data }, signal: abort.current.signal, onToken: (_, all) => patchLast(all) })
       if (speakOn) say(full)
     } catch (e) {
       const a = offlineAnswer(question || lessonTitle || '')

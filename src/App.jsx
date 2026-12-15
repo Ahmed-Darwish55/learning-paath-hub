@@ -177,7 +177,7 @@ export default function App() {
       </AppShell>
       <LivePill data={full} store={store} route={route} />
       <ImportDock store={store} route={route} />
-      <Buddy data={full} route={route} />
+      <Buddy data={full} route={route} store={store} />
       <WordPop data={full} store={store} />
       <MotivationRuntime data={full} store={store} />
       {WRONG_LINK && <a className="wrong-link" href={OFFICIAL} role="alert">
