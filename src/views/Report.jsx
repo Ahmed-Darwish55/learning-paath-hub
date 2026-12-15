@@ -1,3 +1,4 @@
+import { dayStreak } from '../lib/xp.js'
 import { useMemo } from 'react'
 import { useT } from '../lib/i18n.jsx'
 import { Reveal, Ring, Count, copyText, EmptyState } from '../components/ui.jsx'
@@ -54,7 +55,7 @@ export default function Report({ data, store }) {
   const totalDays = Math.max(1, daysBetween(hub.path.start, hub.path.deadline))
   const qa = quizAvg(st)
   const fq = firstQuiz(data, st)
-  const stk = streak(st.done)
+  const stk = dayStreak(st)
   const minutes = minutesByDay(data, st)
   const totalMin = Object.values(minutes).reduce((a, b) => a + b, 0)
   const task = data.tasks.find(x => x.id === step.task)

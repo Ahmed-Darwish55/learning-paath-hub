@@ -1,3 +1,4 @@
+import { dayStreak } from '../../lib/xp.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../../lib/i18n.jsx'
@@ -147,7 +148,7 @@ export default function ProfileMenu({ data, store }) {
   }
 
   const all = overall(data, store.state)
-  const days = streak(store.state.done || {})
+  const days = dayStreak(store.state)
   const synced = a.syncedAt ? new Date(a.syncedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : null
   const label = p({ ar: 'حسابك', en: 'Your account' })
 

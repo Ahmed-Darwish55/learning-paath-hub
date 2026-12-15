@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { schedulePush, mergeState } from './cloud.js'
 
 const KEY = 'learningHub.v1'
-const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, ch: {}, tools: {}, fix: {}, last: null, where: null, owner: null, lang: null, theme: null }
+const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, ch: {}, tools: {}, fix: {}, mo: {}, last: null, where: null, owner: null, lang: null, theme: null }
 
 let storageOk = true
 function read() {
@@ -22,6 +22,8 @@ function migrate(s) {
 function write(s) {
   try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { storageOk = false }
 }
+/** Tell the celebration overlay (and teammates) that something was just finished on THIS device. */
+const win = detail => { if (typeof window !== 'undefined') setTimeout(() => window.dispatchEvent(new CustomEvent('hub:win', { detail })), 0) }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 
@@ -35,10 +37,10 @@ export function useStore() {
     state,
     storageOk,
     set: (k, v) => update(() => ({ [k]: v })),
-    toggleDone: id => update(s => { const d = { ...s.done }; d[id] ? delete d[id] : (d[id] = today()); return { done: d } }),
+    toggleDone: id => { if (!state.done[id]) win({ kind: 'lesson', id, prev: state }); update(s => { const d = { ...s.done }; d[id] ? delete d[id] : (d[id] = today()); return { done: d } }) },
     setNote: (id, text) => update(s => ({ notes: { ...s.notes, [id]: text } })),
     // `ans` = the answers of the best attempt, so a finished quiz reopens finished (score, right/wrong, explanations)
-    setQuiz: (id, score, total, ans) => update(s => { const o = s.quiz[id] || { best: 0, attempts: 0 }; const keep = ans && (score >= o.best || !o.ans) ? ans : o.ans; return { quiz: { ...s.quiz, [id]: { best: Math.max(o.best, score), last: score, total, attempts: o.attempts + 1, date: today(), ...(keep ? { ans: keep } : {}) } } } }),
+    setQuiz: (id, score, total, ans) => { win({ kind: 'quiz', id, score, total, prev: state }); update(s => { const o = s.quiz[id] || { best: 0, attempts: 0 }; const keep = ans && (score >= o.best || !o.ans) ? ans : o.ans; return { quiz: { ...s.quiz, [id]: { best: Math.max(o.best, score), last: score, total, attempts: o.attempts + 1, date: today(), ...(keep ? { ans: keep } : {}) } } } }) },
     toggleTask: id => update(s => ({ tasks: { ...s.tasks, [id]: !s.tasks[id] } })),
     setCard: (id, v) => update(s => ({ card: { ...s.card, [id]: v } })),
     addEntry: (key, e) => update(s => ({ book: { ...s.book, [key]: [{ id: uid(), at: new Date().toISOString(), ...e }, ...(s.book[key] || [])] } })),
@@ -49,6 +51,8 @@ export function useStore() {
     resetChapters: key => update(s => { const ch = { ...s.ch }; delete ch[key]; return { ch } }),
     /** Tool setup: tools[toolId] = { s: 'yes' | 'no', step: n, at } — global, a tool installed once counts everywhere. */
     setTool: (id, patch) => update(s => ({ tools: { ...s.tools, [id]: { ...(s.tools?.[id] || {}), ...patch, at: today() } } })),
+    /** Motivation state (shields, goal, chest, bonus points, room sessions…): patch object or fn(mo) → patch. */
+    setMo: patch => update(s => { const m = s.mo || {}; return { mo: { ...m, ...(typeof patch === 'function' ? patch(m) : patch) } } }),
     setPlan: plan => update(() => ({ plan })),
     // "Fix the server" missions: best score per mission { stars, score, secs, at }
     setFix: (id, r) => update(s => { const o = s.fix?.[id]; if (o && o.score >= r.score) return { fix: { ...s.fix, [id]: { ...o, runs: (o.runs || 1) + 1 } } }; return { fix: { ...s.fix, [id]: { ...r, runs: (o?.runs || 0) + 1, at: today() } } } }),

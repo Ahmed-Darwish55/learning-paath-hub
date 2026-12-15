@@ -25,6 +25,9 @@ import WordPop from './components/WordPop.jsx'
 import { topoBg } from './components/contour/Topo.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { toast } from './components/ui.jsx'
+import { MotivationRuntime } from './components/motivation/Motivation.jsx'
+import { startLive, stopLive, setWhere } from './lib/live.js'
+import { routeInfo } from './lib/trail.js'
 
 // A deployment built without the Supabase keys (a second Vercel project, an old preview) looks identical but has no
 // accounts and saves nothing. Say so on screen and point to the real site instead of failing silently.
@@ -51,9 +54,12 @@ const InstallView = lazyView(() => import('./views/InstallView.jsx'))
 const FixView = lazyView(() => import('./views/FixView.jsx'))
 const TaskView = lazyView(() => import('./views/TaskView.jsx'))
 const PathView = lazyView(() => import('./views/PathView.jsx'))
-const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, FixView, TaskView, PathView].forEach(v => v.preload().catch(() => {}))
+const LeagueView = lazyView(() => import('./views/LeagueView.jsx'))
+const RoomView = lazyView(() => import('./views/RoomView.jsx'))
+const BadgesView = lazyView(() => import('./views/BadgesView.jsx'))
+const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, FixView, TaskView, PathView, LeagueView, RoomView, BadgesView].forEach(v => v.preload().catch(() => {}))
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView, fix: FixView }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView, fix: FixView, league: LeagueView, room: RoomView, badges: BadgesView }
 
 export default function App() {
   const [data, setData] = useState(null)
@@ -129,6 +135,13 @@ export default function App() {
     h.style.setProperty('--ct-topo-img', topoBg(theme === 'light' ? 'rgba(47,111,94,.16)' : 'rgba(198,244,50,.10)'))
   }, [lang, theme, store.state.motion, store.state.palette, store.state.design])
   useEffect(() => { if (route.view === 'lesson') store.set('last', location.hash) }, [route.view, route.lesson])
+  // live presence: join the team channel once signed in, then tell it which page I'm on (mentor view, "teammates now")
+  useEffect(() => { if (acct.user && acct.profile) startLive(acct.profile, acct.user.id); else stopLive() }, [acct.user?.id, acct.profile?.team, acct.profile?.name])
+  useEffect(() => {
+    if (!full || !acct.user || route.view === 'room') return
+    const info = routeInfo(location.hash, full, 'ar'), en = routeInfo(location.hash, full, 'en')
+    setWhere({ label: route.view === 'home' ? null : { ar: info.label, en: en.label }, room: null })
+  }, [location.hash, !!full, acct.user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (data) document.title = pick(data.ui.appName, lang) + ' · ' + pick(data.hub.path.title, lang) }, [data, lang])
   // boot splash (lives in index.html so it animates before any JS): fill the bar, then lift it off like a sheet
   useEffect(() => {
@@ -164,6 +177,7 @@ export default function App() {
       <ImportDock store={store} route={route} />
       <Buddy data={full} route={route} />
       <WordPop data={full} store={store} />
+      <MotivationRuntime data={full} store={store} />
       {WRONG_LINK && <a className="wrong-link" href={OFFICIAL} role="alert">
         <b>{lang === 'ar' ? 'هذا رابط تجريبي: لا توجد حسابات ولا حفظ هنا.' : 'This is a test link: no accounts, nothing is saved here.'}</b>
         <span>{lang === 'ar' ? 'افتح الرابط الرسمي ←' : 'Open the official link →'}</span>

@@ -10,7 +10,10 @@ import FeatureHero from '../components/FeatureHero.jsx'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { JellyPopover, useJelly } from '../components/JellyMenu.jsx'
 import { Avatar } from './Account.jsx'
-import { MODE, useAccount, account, teamMembers, teamSubmissions, review, setRole } from '../lib/cloud.js'
+import { MODE, useAccount, account, teamMembers, teamSubmissions, review, setRole, listMessages, sendMessage, markRead } from '../lib/cloud.js'
+import { useLive, sendTeam, BOT_IDS } from '../lib/live.js'
+import { lessonsOf } from '../lib/data.js'
+import { dayStreak, todayXp, weekXp } from '../lib/xp.js'
 import { overall, currentStep, courseStats, quizAvg } from '../lib/progress.js'
 import { streak, today, daysBetween } from '../lib/store.js'
 import { download } from '../lib/notebook.js'
@@ -38,7 +41,7 @@ export function memberStats(m, data) {
   const st = { done: {}, quiz: {}, ...m.state }
   const all = overall(data, st), exp = expectedRatio(data)
   const gap = Math.round((all.ratio - exp) * all.total)
-  return { ...m, all, gap, status: gap <= -3 ? 'behind' : gap >= 5 ? 'ahead' : 'track', step: currentStep(data.hub.path, st, data.courses), quiz: quizAvg(st), labs: labsDone(st), streak: streak(st.done || {}), last: lastActive(st) }
+  return { ...m, all, gap, status: gap <= -3 ? 'behind' : gap >= 5 ? 'ahead' : 'track', step: currentStep(data.hub.path, st, data.courses), quiz: quizAvg(st), labs: labsDone(st), streak: dayStreak(st), last: lastActive(st), wk: weekXp(st), today: todayXp(st) }
 }
 
 export default function TeamView({ data, store, route }) {
@@ -75,6 +78,15 @@ function Manager({ data, stats, subs, reload, managers = [] }) {
   const shown = stats.filter(s => filter === 'all' || (filter === 'behind' ? s.status === 'behind' : s.status !== 'behind'))
   const names = Object.fromEntries(stats.map(s => [s.id, s]))
   const labs = useSkillLabs()
+  // live: who is in the hub right now, and on which page (presence from lib/live.js)
+  const live = useLive()
+  const now = Object.fromEntries(live.people.filter(x => !x.away).map(x => [x.uid, x]))
+  const onlineN = stats.filter(s => now[s.id]).length
+  const liveOf = s => now[s.id] || null
+  const [msgs, setMsgs] = useState([])
+  const loadMsgs = () => listMessages().then(r => setMsgs(r.missing ? null : r.rows || []))
+  useEffect(() => { loadMsgs(); const f = () => loadMsgs(); addEventListener('hub:msg', f); return () => removeEventListener('hub:msg', f) }, [])
+  const sorted = [...shown].sort((a, b) => (liveOf(b) ? 1 : 0) - (liveOf(a) ? 1 : 0))
 
   const option = useMemo(() => ({
     grid: { left: 8, right: 16, top: 28, bottom: 8, containLabel: true },
@@ -105,7 +117,7 @@ function Manager({ data, stats, subs, reload, managers = [] }) {
       <button type="button" className="btn ghost" onClick={csv}><Icon name="download" size={16} />CSV</button>
     </FeatureHero>
     <div className="kpis">
-      <Kpi icon="group" tone="sky" label={p({ ar: 'في الفريق', en: 'In the team' })} value={stats.length} />
+      <Kpi icon="group" tone="sky" label={p({ ar: 'في الفريق', en: 'In the team' })} value={stats.length} sub={p({ ar: `${onlineN} متصل الآن`, en: `${onlineN} online now` })} />
       <Kpi icon="path" tone="lime" label={p({ ar: 'متوسط التقدم', en: 'Average progress' })} value={Math.round(avg * 100)} suffix="%" sub={p({ ar: `المتوقع ${Math.round(exp * 100)}%`, en: `Expected ${Math.round(exp * 100)}%` })} />
       <Kpi icon="warning" tone="rose" label={p({ ar: 'متأخرون', en: 'Behind' })} value={behind.length} />
       <Kpi icon="task" tone="amber" label={p({ ar: 'بانتظار المراجعة', en: 'To review' })} value={pending.length} onClick={() => document.getElementById('team-inbox')?.scrollIntoView({ behavior: 'smooth' })} />
@@ -119,7 +131,7 @@ function Manager({ data, stats, subs, reload, managers = [] }) {
         <Seg value={filter} onChange={setFilter} items={[{ id: 'all', label: p({ ar: 'الكل', en: 'All' }) }, { id: 'behind', label: p({ ar: 'متأخرون', en: 'Behind' }) }, { id: 'ok', label: p({ ar: 'على المسار', en: 'On track' }) }]} /></div>
       {managers.length > 0 && <div className="tm-mgrs"><small className="muted">{p({ ar: 'المديرون', en: 'Managers' })}</small>{managers.map(m => <span key={m.id} className="chip sm gold"><Icon name="shield" size={13} />{p(m.name)}{m.me ? p({ ar: ' (أنت)', en: ' (you)' }) : ''}</span>)}</div>}
       <div className="tm-list">
-        {shown.map(s => <MemberRow key={s.id} s={s} data={data} labs={labs} open={open === s.id} onToggle={() => setOpen(o => (o === s.id ? null : s.id))} canPromote={!s.me} onPromoted={reload} />)}
+        {sorted.map(s => <MemberRow key={s.id} s={s} data={data} labs={labs} open={open === s.id} onToggle={() => setOpen(o => (o === s.id ? null : s.id))} canPromote={!s.me} onPromoted={reload} live={liveOf(s)} msgs={msgs} reloadMsgs={loadMsgs} />)}
         {!shown.length && <EmptyState compact icon="group" title={p({ ar: 'لا يوجد أحد ضمن هذا الفلتر', en: 'Nobody in this filter' })} lines={[p({ ar: 'جرّب "الكل".', en: 'Try “All”.' })]} />}
       </div>
     </section>
@@ -138,8 +150,9 @@ function Kpi({ icon, tone, label, value, suffix = '', sub, onClick }) {
   return <Tag type={onClick ? 'button' : undefined} onClick={onClick} className={'card kpi tone-' + tone + (onClick ? ' link' : '')}><span className={'kpi-ic tone-' + tone}><Icon name={icon} size={22} /></span><span className="kpi-v num"><Count to={value} suffix={suffix} /></span><span className="kpi-l">{label}</span>{sub && <small className="muted">{sub}</small>}</Tag>
 }
 
-function MemberRow({ s, data, labs, open, onToggle, canPromote, onPromoted }) {
+function MemberRow({ s, data, labs, open, onToggle, canPromote, onPromoted, live, msgs, reloadMsgs }) {
   const { p } = useT()
+  const unread = (msgs || []).filter(m => m.from_id === s.id && !m.read_at).length
   const [ask, setAsk] = useState(false)
   const promote = async () => {
     if (!ask) { setAsk(true); setTimeout(() => setAsk(false), 4000); return }
@@ -155,7 +168,8 @@ function MemberRow({ s, data, labs, open, onToggle, canPromote, onPromoted }) {
   const cs = data.hub.courses.map(c => data.courses[c.id]).filter(c => c?.sections?.length)
   return <div className={'tm-row' + (open ? ' open' : '')}>
     <button type="button" className="tm-main" onClick={onToggle} aria-expanded={open}>
-      <span className="tm-who"><span className="tm-ava"><Avatar name={p(s.name)} hue={s.hue} size={42} />{s.me && <i className="tm-me">{p({ ar: 'أنت', en: 'you' })}</i>}</span><span className="stack" style={{ gap: 0 }}><b>{p(s.name)}</b><small className="muted">{p({ ar: 'خطوة', en: 'Step' })} {s.step.n} · {p(s.step.title)}</small></span></span>
+      <span className="tm-who"><span className={'tm-ava mo-face' + (live ? ' on' : '')}><Avatar name={p(s.name)} hue={s.hue} size={42} />{s.me && <i className="tm-me">{p({ ar: 'أنت', en: 'you' })}</i>}</span><span className="stack" style={{ gap: 0 }}><b>{p(s.name)}{unread > 0 && <span className="chip sm gold tm-unread"><Icon name="envelope" size={12} />{unread}</span>}</b>
+        {live ? <small className="tm-now"><i className="mo-dot" />{nowLabel(live, data, p)}</small> : <small className="muted">{p({ ar: 'خطوة', en: 'Step' })} {s.step.n} · {p(s.step.title)}{s.last ? ' · ' + p({ ar: 'آخر نشاط ', en: 'last active ' }) + s.last : ''}</small>}</span></span>
       <span className="tm-bar"><Bar value={s.all.ratio} /><small className="num muted">{s.all.done}/{s.all.total}</small></span>
       <span className={'chip sm ' + chip[0]}>{chip[1]}</span>
       <Icon name="chevron" size={16} className={'schev' + (open ? ' open' : '')} />
@@ -167,6 +181,7 @@ function MemberRow({ s, data, labs, open, onToggle, canPromote, onPromoted }) {
         <span><Icon name="streak" size={16} />{p({ ar: 'أيام متتالية', en: 'Streak' })}<b className="num">{s.streak}</b></span>
         <span><Icon name="clock" size={16} />{p({ ar: 'آخر نشاط', en: 'Last active' })}<b className="num">{s.last || p({ ar: 'ليس بعد', en: 'not yet' })}</b></span>
       </div>
+      <MentorBox s={s} data={data} live={live} msgs={msgs} reloadMsgs={reloadMsgs} />
       {skills.length > 0 && <div className="tm-skills">
         <b>{p({ ar: 'خريطة المهارات', en: 'Skills map' })}</b>
         <div className="tm-sk">{skills.map(k => <span key={k.id} className={'tm-sk-i lvl-' + k.level} title={p(LEVEL[k.level])}><small>{p(k.title)}</small><span className="sk-meter sm"><i style={{ '--v': k.score / 100 }} /></span><b className="num">{k.score}%</b></span>)}</div>
@@ -179,6 +194,67 @@ function MemberRow({ s, data, labs, open, onToggle, canPromote, onPromoted }) {
       {canPromote && <div className="tm-admin"><small className="muted">{p({ ar: 'يرى المدير الفريق كله ويراجع التسليمات.', en: 'A manager sees the whole team and reviews hand-ins.' })}</small>
         <button type="button" className={'btn sm ' + (ask ? 'gold' : 'ghost')} onClick={promote}><Icon name="shield" size={16} />{ask ? p({ ar: 'هل أنت متأكد؟ اضغط مرة أخرى', en: 'Sure? Press again' }) : p({ ar: 'اجعله مديرًا', en: 'Make manager' })}</button></div>}
     </div>}
+  </div>
+}
+
+/* ======================================================================= mentor: now, timeline, messages */
+const nmx = (n, p) => (n && typeof n === 'object' ? p(n) : n || '')
+/** "Reading lesson 2.3 · …", "Quiz · Section 2", "In a study room"… from a presence entry. */
+function nowLabel(live, data, p) {
+  if (live.label) return nmx(live.label, p)
+  const h = live.h || ''
+  let m
+  if ((m = h.match(/^#lesson-([a-z0-9]+)-(.+)$/))) { const c = data.courses[m[1]]; const l = c && lessonsOf(c).find(x => x.id === m[2]); if (l) return p({ ar: `يقرأ درس ${l.si + 1}.${l.li + 1}: ${l.ar}`, en: `Reading ${l.si + 1}.${l.li + 1}: ${l.title}` }) }
+  if ((m = h.match(/^#quiz-([a-z0-9]+)-(.+)$/))) { const s = data.courses[m[1]]?.sections.find(x => x.id === m[2]); return p({ ar: 'يحلّ اختبار: ', en: 'Taking quiz: ' }) + (s ? p(s.title) : '') }
+  if (/^#room/.test(h)) return p({ ar: 'في غرفة المذاكرة', en: 'In a study room' })
+  if (/^#(lab|fix|gis|install)/.test(h)) return p({ ar: 'يتدرّب في المعمل', en: 'Practising in the lab' })
+  return p({ ar: 'يتصفّح المنصة', en: 'Browsing the hub' })
+}
+/** What the learner did lately, newest first, from their synced progress. */
+function timeline(st, data, p) {
+  const ev = []
+  for (const [k, d] of Object.entries(st.done || {})) { const [lid, cid] = k.split('@'); const l = data.courses[cid] && lessonsOf(data.courses[cid]).find(x => x.id === lid); ev.push({ at: d, ic: 'check', t: p({ ar: 'أنهى «' + (l?.ar || lid) + '»', en: 'Finished “' + (l?.title || lid) + '”' }) }) }
+  for (const [k, q] of Object.entries(st.quiz || {})) if (q?.date) { const [cid, ...r] = k.split('-'); const s = data.courses[cid]?.sections.find(x => x.id === r.join('-')); ev.push({ at: q.date, ic: 'quiz', t: p({ ar: `اختبار ${s ? p(s.title) : ''}: ${q.best} من ${q.total}`, en: `Quiz ${s ? p(s.title) : ''}: ${q.best}/${q.total}` }) }) }
+  for (const l of Object.values(st.lab || {})) for (const d of Object.values(l?.done || {})) ev.push({ at: d, ic: 'terminal', t: p({ ar: 'أنجز مهمة في المعمل', en: 'Did a lab task' }) })
+  if (st.where?.at) ev.push({ at: st.where.at, ic: 'clock', t: p({ ar: 'آخر صفحة فتحها', en: 'Last page opened' }), h: st.where.h })
+  return ev.sort((a, b) => (b.at > a.at ? 1 : -1)).slice(0, 6)
+}
+function MentorBox({ s, data, live, msgs, reloadMsgs }) {
+  const { p, lang } = useT()
+  const [txt, setTxt] = useState('')
+  const [about, setAbout] = useState('')
+  const [busy, setBusy] = useState(false)
+  const st = s.state || {}
+  const tl = timeline(st, data, p)
+  const thread = (msgs || []).filter(m => m.to_id === s.id || m.from_id === s.id)
+  const unread = thread.filter(m => m.from_id === s.id && !m.read_at)
+  useEffect(() => { if (unread.length) markRead(unread.map(m => m.id)).then(reloadMsgs) }, [unread.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  // what a comment can be about: the page they are on now, or their last lesson
+  const refs = [live?.h, st.last].filter((h, i, a) => h && /^#(lesson|quiz|task)-/.test(h) && a.indexOf(h) === i)
+  const when = at => { const d = new Date(at.length > 10 ? at : at + 'T12:00:00'); return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) + (at.length > 10 ? ' · ' + d.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) : '') }
+  const send = async body => {
+    body = String(body || '').trim(); if (!body || busy) return
+    setBusy(true)
+    const r = await sendMessage({ to: s.id, body, ref: about || null })
+    setBusy(false)
+    if (!r.ok) { toast(r.error); return }
+    setTxt(''); sendTeam({ t: 'msg', to: s.id }); toast(p({ ar: `أُرسلت إلى ${p(s.name).split(' ')[0]}`, en: `Sent to ${p(s.name).split(' ')[0]}` })); reloadMsgs()
+  }
+  return <div className="tm-mentor">
+    <div className="tm-now-box"><small className="ct-k">{p({ ar: 'الآن', en: 'Right now' })}</small><b>{live ? nowLabel(live, data, p) : p({ ar: 'غير متصل', en: 'Offline' })}</b>
+      <span className="row" style={{ gap: 6 }}><span className="chip sm"><Icon name="sparkle" size={12} />{s.today} {p({ ar: 'نقطة اليوم', en: 'pts today' })}</span><span className="chip sm"><Icon name="trophy" size={12} />{s.wk} {p({ ar: 'هذا الأسبوع', en: 'this week' })}</span>{live?.h && <a className="chip sm info" href={live.h}><Icon name="external" size={12} />{p({ ar: 'افتح نفس الصفحة', en: 'Open the same page' })}</a>}</span></div>
+    <div className="tm-tl"><small className="ct-k">{p({ ar: 'آخر ما فعل', en: 'Latest activity' })}</small>
+      {tl.length ? <ol>{tl.map((e, i) => <li key={i}><Icon name={e.ic} size={14} /><span>{e.t}<small className="muted">{when(e.at)}</small></span></li>)}</ol> : <p className="muted">{p({ ar: 'لا نشاط بعد.', en: 'No activity yet.' })}</p>}</div>
+    <div className="tm-msgs"><small className="ct-k">{p({ ar: 'رسائلك وتعليقاتك', en: 'Your messages and comments' })}</small>
+      {msgs === null ? <p className="callout warn">{p({ ar: 'الرسائل تحتاج إلى خطوة واحدة في قاعدة البيانات: شغّل الملف supabase/messages.sql في Supabase.', en: 'Messages need one database step: run supabase/messages.sql in Supabase.' })}</p>
+        : <div className="tm-thread">{thread.map(m => <div key={m.id} className={'tm-msg' + (m.from_id === s.id ? ' them' : '')}><p dir="auto">{m.body}</p><small className="muted">{m.from_id === s.id ? p(s.name).split(' ')[0] : p({ ar: 'أنت', en: 'You' })} · {when(m.created_at)}{m.ref && <> · <a href={m.ref}>{p({ ar: 'عن درس', en: 'about a lesson' })}</a></>}{m.from_id !== s.id && m.read_at ? ' · ' + p({ ar: 'قُرئت', en: 'read' }) : ''}</small></div>)}
+          {!thread.length && <p className="muted">{p({ ar: 'لا رسائل بعد.', en: 'No messages yet.' })}</p>}</div>}
+      {msgs !== null && <>
+        {refs.length > 0 && <div className="row tm-about"><small className="muted">{p({ ar: 'عن:', en: 'About:' })}</small><button type="button" className={'chip sm' + (!about ? ' ok' : '')} onClick={() => setAbout('')}>{p({ ar: 'رسالة عامة', en: 'General' })}</button>{refs.map(h => <button key={h} type="button" className={'chip sm' + (about === h ? ' ok' : '')} onClick={() => setAbout(h)}>{nowLabel({ h }, data, p).replace(/^(يقرأ |Reading )/, '')}</button>)}</div>}
+        <form className="mo-compose" onSubmit={e => { e.preventDefault(); send(txt) }}><input value={txt} onChange={e => setTxt(e.target.value)} placeholder={p({ ar: `اترك رسالة أو تعليقًا لـ${p(s.name).split(' ')[0]}…`, en: `Leave ${p(s.name).split(' ')[0]} a message or comment…` })} aria-label={p({ ar: 'رسالة', en: 'Message' })} dir="auto" maxLength={2000} /><button className="btn sm" disabled={busy} aria-label={p({ ar: 'إرسال', en: 'Send' })}><Icon name="reply" size={16} /></button></form>
+        <div className="row tm-quick">{[{ ar: 'أحسنت، استمر!', en: 'Great work, keep going!' }, { ar: 'أين توقفت؟ هل تحتاج إلى مساعدة؟', en: 'Where did you stop? Need help?' }, { ar: 'راجع هذا الدرس مرة أخرى قبل الاختبار.', en: 'Review this lesson again before the quiz.' }].map(q => <button key={q.en} type="button" className="btn sm ghost" onClick={() => send(p(q))}>{p(q)}</button>)}</div>
+      </>}
+    </div>
   </div>
 }
 
@@ -235,7 +311,7 @@ function Cohort({ data, stats, me }) {
   const peak = Math.max(1, ...week.map(w => w.n))
   return <Reveal className="view">
     <FeatureHero art="team" icon="group" eyebrow={p({ ar: 'دفعتك', en: 'Your cohort' })} badge={MODE === 'demo' ? 'Demo' : null}
-      title={p({ ar: 'نذاكر معًا', en: 'Learning together' })} lead={p({ ar: 'شاهد إلى أين وصل زملاؤك. لا ترتيب ولا مقارنة، بل تشجيع فقط.', en: 'See where your teammates are. No ranking, just momentum.' })} />
+      title={p({ ar: 'نذاكر معًا', en: 'Learning together' })} lead={p({ ar: 'شاهد إلى أين وصل زملاؤك، وشجّعهم، وتنافسوا وديًّا في دوري الأسبوع.', en: 'See where your teammates are, cheer them on, and compete kindly in the weekly league.' })}><a className="btn" href="#room"><Icon name="group" size={16} />{p({ ar: 'غرف المذاكرة', en: 'Study rooms' })}</a><a className="btn ghost" href="#league"><Icon name="trophy" size={16} />{p({ ar: 'دوري الأسبوع', en: 'Weekly league' })}</a></FeatureHero>
     <div className="kpis">
       <div className="card kpi tone-amber"><span className="kpi-ic tone-amber"><Icon name="streak" size={22} /></span><span className="kpi-v num"><Count to={teamStreak} /></span><span className="kpi-l">{p({ ar: 'أيام الفريق المتتالية', en: 'Team streak (days)' })}</span></div>
       <div className="card kpi tone-lime"><span className="kpi-ic tone-lime"><Icon name="check-circle" size={22} /></span><span className="kpi-v num"><Count to={todayN} /></span><span className="kpi-l">{p({ ar: 'درس أُنجز اليوم', en: 'Lessons done today' })}</span></div>

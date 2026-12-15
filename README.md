@@ -87,3 +87,8 @@ The serverless functions live in `/api` (`health`, `chat`, `generate`). Without 
 - **Darwish AI (web answers)**: in "Explain" mode the assistant searches the web. With `ANTHROPIC_API_KEY`, `/api/search` runs Claude with the web search tool and streams searches, sources and the answer (NDJSON). Without it, the browser searches Wikipedia + StackExchange (free) and types out a short answer with sources; if that fails it falls back to your summaries. Quiz mode and screenshots still use `/api/chat`.
 - **Voice**: dictation and read-aloud use the browser's Web Speech APIs (best in Chrome); nothing is sent to a server for it.
 - **Weekly manager report**: preview, copy, mail or download it from the dashboard. Automatic email every Sunday 06:00 UTC via `vercel.json` cron → `/api/weekly-report`. Set in Vercel: `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY` (resend.com), `REPORT_FROM` (a verified sender, e.g. `Hub <hub@yourdomain.com>`), `CRON_SECRET` (any long random string). Without them the function sends nothing.
+
+## Motivation and group study (Dec 2026)
+- Points, daily goal, ranks, streak shields, daily quests and badges are computed from saved progress (`src/lib/xp.js`); extra bits live in `state.mo`.
+- Live presence, study rooms and duels use Supabase Realtime channels (`src/lib/live.js`); no table needed.
+- Mentor messages need the `messages` table: run `supabase/messages.sql` once in the Supabase SQL editor.

@@ -30,6 +30,11 @@ export default function ToolsFab({ isActive, asTab = false }) {
       { v: 'gis', ic: 'map', label: 'GIS Lab', d: p({ ar: 'تمارين SQL و PostGIS', en: 'SQL and PostGIS exercises' }) },
       { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), d: p({ ar: 'حوّل أي كورس إلى ملخص', en: 'Turn any course into a summary' }) },
     ] },
+    { id: 'together', title: p({ ar: 'معًا', en: 'Together' }), items: [
+      { v: 'room', ic: 'group', label: p({ ar: 'غرف المذاكرة', en: 'Study rooms' }), d: p({ ar: 'ذاكر مع زملائك بمؤقّت واحد', en: 'Study with teammates on one timer' }) },
+      { v: 'league', ic: 'trophy', label: p({ ar: 'دوري الأسبوع', en: 'Weekly league' }), d: p({ ar: 'منافسة ودّية وهدف مشترك', en: 'Friendly ranking and a team goal' }) },
+      { v: 'badges', ic: 'flag', label: p({ ar: 'الأوسمة', en: 'Badges' }), d: p({ ar: 'رتبتك وكل ما جمعته', en: 'Your rank and everything you earned' }) },
+    ] },
     { id: 'track', title: p({ ar: 'متابعة', en: 'Track' }), items: [
       { v: 'path', ic: 'path', label: p({ ar: 'المسار', en: 'Path' }), d: p({ ar: 'الخطوات السبع كاملة', en: 'All seven steps' }) },
       { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), d: p({ ar: 'ما أتقنته وما بقي', en: 'What you know, what is left' }) },

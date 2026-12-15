@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الحماس والمذاكرة الجماعية</title>
+<meta name="claude:search" content="Interactive mockup of motivation and group-study features for an Arabic learning hub: daily goal ring, streak flame with a shield, elevation ranks, daily quests, a lesson-complete celebration, a weekly team league, a live study room with a shared focus timer, and a mentor dashboard showing who is online. Dark contour-line design with lime accents, similar to gamified language-learning apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050b09;--s:#17201d;--s2:#1d2824;--line:rgba(255,255,255,.08);--rim:rgba(198,242,77,.34);--ink:#e9f0ec;--mut:#93a19b;--lime:#c6f24d;--onl:#10200a;--amber:#ffb347;--rose:#ff6b7a;--sky:#7cc8ff;--violet:#b9a2ff;--topo:rgba(198,242,77,.13);--lt:#c6f24d}
+:root[data-theme=light]{color-scheme:light;--bg:#e9eeec;--s:#ffffff;--s2:#f4f7f5;--line:rgba(16,32,24,.1);--rim:rgba(46,110,40,.3);--ink:#14211b;--mut:#4d5a55;--lime:#b7e83a;--onl:#10200a;--amber:#d77a00;--topo:rgba(46,110,40,.14);--lt:#3a7a12}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#e9eeec;--s:#ffffff;--s2:#f4f7f5;--line:rgba(16,32,24,.1);--rim:rgba(46,110,40,.3);--ink:#14211b;--mut:#4d5a55;--lime:#b7e83a;--amber:#d77a00;--topo:rgba(46,110,40,.14);--lt:#3a7a12}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.num,.mono{font-family:"IBM Plex Mono","IBM Plex Sans Arabic",monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.bgtopo{position:fixed;inset:0;z-index:-1;color:var(--topo);pointer-events:none}
+.bgtopo svg{width:100%;height:100%}
+header{position:sticky;top:0;z-index:20;padding:14px 16px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.hd{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.hd h1{font-size:20px;margin:0;font-weight:700}
+.hd p{margin:0;color:var(--mut);font-size:13.5px}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:5px;border-radius:99px;background:var(--s);border:1.5px solid var(--rim);scrollbar-width:none;max-width:100%}
+.tabs button{flex:none;border:0;background:none;padding:9px 16px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mut);min-height:40px;transition:background .25s,color .25s}
+.tabs button[aria-selected=true]{background:var(--lime);color:var(--onl)}
+main{max-width:1180px;margin:auto;padding:8px 16px 60px}
+.view{display:none}.view.on{display:block;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
+@keyframes rise2{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.note{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:14px;margin:4px 0 18px;padding:12px 16px;border-radius:16px;border:1px dashed var(--rim)}
+.note b{color:var(--ink)}
+.card{position:relative;background:var(--s);border:1.5px solid var(--rim);border-radius:26px;padding:22px;overflow:hidden}
+.in{background:var(--s2);border:1px solid var(--line);border-radius:18px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;margin:0 0 4px;line-height:1.25}
+h3{font-size:17px;margin:0;line-height:1.3}
+.k{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.big{font-size:34px;font-weight:600;line-height:1.1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:13px;font-weight:600;background:var(--s2);border:1px solid var(--line)}
+.chip.l{background:var(--lime);color:var(--onl);border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:99px;border:0;font-weight:700;background:var(--lime);color:var(--onl);box-shadow:0 14px 30px -14px var(--lime);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.btn:active{transform:scale(.95)}
+.btn.g{background:var(--s2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.topo-in{position:absolute;inset:0;color:var(--topo);pointer-events:none;z-index:0}
+.card>*:not(.topo-in){position:relative;z-index:1}
+
+/* ---------- home: today's fire ---------- */
+.fire{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:600px){.fire{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.goal{position:relative;width:190px;height:190px}
+.goal svg{width:100%;height:100%;transform:rotate(-90deg)}
+.goal .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.goal .c b{font-size:40px;line-height:1}
+.goal .c small{color:var(--mut);font-size:13px}
+.arc{transition:stroke-dashoffset 1.4s cubic-bezier(.22,1,.36,1)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:600px){.facts{grid-template-columns:minmax(0,1fr)}}
+.fact{padding:14px;display:flex;gap:12px;align-items:center}
+.fact .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;flex:none}
+.flame{color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,transparent)}
+.flame svg{width:28px;height:28px;animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08,1.12) rotate(2deg)}}
+.shield{color:var(--sky);background:color-mix(in srgb,var(--sky) 15%,transparent)}
+.peak{color:var(--onl);background:var(--lime)}
+.fact b{font-size:22px;display:block;line-height:1.15}
+.fact small{color:var(--mut);font-size:13px}
+.week{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.week i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;background:var(--s2);border:1px solid var(--line);color:var(--mut)}
+.week i.on{background:var(--amber);color:#201000;border-color:transparent}
+.week i.sh{background:color-mix(in srgb,var(--sky) 25%,transparent);color:var(--sky);border-color:var(--sky)}
+.week i.td{border:2px dashed var(--amber);color:var(--amber);background:none}
+/* elevation */
+.elev{display:flex;align-items:flex-end;gap:6px;height:120px;margin:14px 0 8px}
+.elev div{flex:1;border-radius:12px 12px 4px 4px;background:var(--s2);border:1px solid var(--line);position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px;color:var(--mut);font-weight:600;transition:height 1s cubic-bezier(.22,1,.36,1)}
+.elev div.done{background:color-mix(in srgb,var(--lime) 28%,var(--s2));color:var(--ink)}
+.elev div.cur{background:var(--lime);color:var(--onl);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 25%,transparent)}
+.elev div.cur::after{content:"أنت هنا";position:absolute;top:-30px;font-size:12px;white-space:nowrap;background:var(--ink);color:var(--bg);padding:2px 9px;border-radius:99px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.bar{height:10px;border-radius:99px;background:var(--s2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--lime);transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+/* quests */
+.quest{display:flex;align-items:center;gap:14px;padding:14px;margin-top:10px}
+.quest .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--s);border:1px solid var(--line);flex:none}
+.quest .t{flex:1}
+.quest .t b{display:block;font-size:15px}
+.quest .bar{margin-top:6px;height:8px}
+.quest.ok .ic{background:var(--lime);color:var(--onl)}
+.chest{display:flex;gap:16px;align-items:center;margin-top:14px;padding:14px}
+.chest .box{width:64px;height:56px;flex:none;position:relative}
+.chest .box .lid{transform-origin:10% 100%;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.chest.open .box .lid{transform:rotate(-38deg) translateY(-4px)}
+.chest .box .glow{opacity:0;transition:opacity .4s}
+.chest.open .box .glow{opacity:1}
+/* live strip */
+.live{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.faces{display:flex}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#0b1410;border:3px solid var(--s);position:relative;flex:none}
+.faces .av+.av{margin-inline-start:-12px}
+.av.on::after{content:"";position:absolute;bottom:-1px;inset-inline-end:-1px;width:12px;height:12px;border-radius:50%;background:var(--lime);border:2px solid var(--s);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lime) 70%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+
+/* ---------- celebration ---------- */
+.stage{position:relative;min-height:620px;border-radius:30px;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,color-mix(in srgb,var(--lime) 16%,var(--s)),var(--bg) 75%);border:1.5px solid var(--rim);display:grid;place-items:center;text-align:center;padding:30px 18px}
+.ripples{position:absolute;inset:0;pointer-events:none}
+.ripples span{position:absolute;left:50%;top:38%;width:120px;height:90px;border:1.5px solid var(--lime);border-radius:47% 53% 44% 56%/52% 45% 55% 48%;transform:translate(-50%,-50%) scale(0);opacity:0}
+.stage.go .ripples span{animation:rip 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rip{0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:.9}100%{transform:translate(-50%,-50%) scale(9) rotate(25deg);opacity:0}}
+.medal{width:150px;height:150px;margin:0 auto 8px;transform:scale(0) rotate(-140deg)}
+.stage.go .medal{animation:medal .9s .15s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes medal{to{transform:none}}
+.stage h2{font-size:34px;opacity:0}
+.stage.go h2{animation:rise2 .6s .5s both}
+.xpline{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 22px;opacity:0}
+.stage.go .xpline{animation:rise2 .6s .8s both}
+.pill{padding:12px 18px;border-radius:20px;background:var(--s);border:1.5px solid var(--rim);min-width:120px}
+.pill b{display:block;font-size:28px;line-height:1.1}
+.pill small{color:var(--mut);font-size:13px}
+.pill.a b{color:var(--amber)}
+.pill.l b{color:var(--lt)}
+.combo{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;background:var(--amber);color:#201000;font-weight:700;font-size:14px;opacity:0;transform:scale(.6)}
+.stage.go .combo{animation:pop .5s 1.4s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.conf{position:absolute;top:-20px;width:9px;height:14px;border-radius:3px;opacity:0}
+.stage.go .conf{animation:fall 2.8s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),680px) rotate(var(--r))}}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;opacity:0}
+.stage.go .acts{animation:rise2 .6s 1.6s both}
+.mini{display:flex;gap:10px;justify-content:center;margin-top:12px;opacity:0}
+.stage.go .mini{animation:rise2 .6s 1.9s both}
+
+/* ---------- league ---------- */
+.lg-row{display:grid;grid-template-columns:40px 46px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px;margin-top:8px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.lg-row .rk{font-weight:700;font-size:18px;text-align:center;color:var(--mut)}
+.lg-row.me{border:1.5px solid var(--lime);background:color-mix(in srgb,var(--lime) 10%,var(--s2))}
+.lg-row .nm b{display:block}
+.lg-row .nm small{color:var(--mut);font-size:13px}
+.lg-row .xp{font-weight:600;font-size:17px}
+.zone{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:14px 4px 0;color:var(--lt)}
+.zone::after{content:"";flex:1;border-top:1.5px dashed currentColor;opacity:.5}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;height:200px;margin:8px 0 6px}
+.pod{width:92px;border-radius:18px 18px 6px 6px;background:var(--s2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;gap:6px;transform:scaleY(0);transform-origin:bottom}
+.view.on .pod{animation:grow .9s cubic-bezier(.34,1.56,.64,1) forwards}
+.view.on .pod:nth-child(1){animation-delay:.25s}.view.on .pod:nth-child(3){animation-delay:.45s}
+@keyframes grow{to{transform:none}}
+.pod.p1{height:170px;background:color-mix(in srgb,var(--lime) 30%,var(--s2));border-color:var(--rim)}
+.pod.p2{height:130px}.pod.p3{height:100px}
+.pod b{font-size:13px}
+.teamq{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.mount{flex:1;min-width:240px;height:150px}
+.mount svg{width:100%;height:100%;overflow:visible}
+
+/* ---------- room ---------- */
+.room{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.room{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.room .table{aspect-ratio:auto;height:440px;min-height:0}.room .timer{width:130px;height:130px}.timer .c b{font-size:24px}.seat{width:100px}}
+.table{position:relative;aspect-ratio:1.35;min-height:380px;border-radius:26px;overflow:hidden;background:var(--s2);border:1px solid var(--line)}
+.table .seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;width:120px}
+.seat .av{width:58px;height:58px;font-size:20px}
+.seat .bub{font-size:12px;background:var(--s);border:1px solid var(--line);padding:2px 9px;border-radius:99px;white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.seat .ring{position:absolute;top:-6px;width:70px;height:70px;border-radius:50%;border:2px solid var(--lime);opacity:.0;animation:speak 2.4s infinite}
+@keyframes speak{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+.timer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:170px;height:170px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.timer .c b{font-size:32px;line-height:1}
+.timer .c small{color:var(--mut);font-size:12.5px}
+.floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.floaters span{position:absolute;bottom:10px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--lime);color:var(--onl);animation:up 2.6s ease-out forwards}
+@keyframes up{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1;transform:translateY(-20px) scale(1)}100%{opacity:0;transform:translateY(-260px)}}
+.reacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.reacts button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--s2);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.reacts button:active{transform:scale(.92)}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg .av{width:32px;height:32px;font-size:12px;border-width:2px}
+.msg p{margin:0;padding:8px 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);font-size:14px}
+.msg p small{display:block;color:var(--mut);font-size:12px}
+.duel{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px}
+.vs{font-weight:700;font-size:20px;color:var(--amber)}
+
+/* ---------- mentor ---------- */
+.mt-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.mt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mt-kpis .in{padding:14px}
+.mt-kpis b{font-size:28px;display:block;line-height:1.15}
+.mt-list{display:grid;gap:10px;margin-top:14px}
+.mt{display:grid;grid-template-columns:52px minmax(0,1fr) 170px auto;gap:14px;align-items:center;padding:14px;cursor:pointer;text-align:start;width:100%;border:1px solid var(--line);transition:border-color .2s}
+.mt:hover,.mt.sel{border-color:var(--lime)}
+@media(max-width:760px){.mt{grid-template-columns:46px minmax(0,1fr) auto}.mt .prog{grid-column:2/-1}}
+.mt .av{width:48px;height:48px}
+.mt .nm b{display:block}
+.mt .nm small{color:var(--mut);font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.st{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.st.ok{background:color-mix(in srgb,var(--lime) 22%,transparent);color:var(--lt)}
+.st.bad{background:color-mix(in srgb,var(--rose) 18%,transparent);color:var(--rose)}
+.st.up{background:color-mix(in srgb,var(--sky) 18%,transparent);color:var(--sky)}
+.panel{position:sticky;top:90px}
+.tl{list-style:none;margin:10px 0 0;padding:0;border-inline-start:2px dashed var(--line);padding-inline-start:16px}
+.tl li{position:relative;margin-bottom:12px;font-size:14px}
+.tl li::before{content:"";position:absolute;inset-inline-start:-22px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--lime)}
+.tl li small{display:block;color:var(--mut);font-size:12.5px}
+.compose{display:flex;gap:8px;margin-top:12px}
+.compose input{flex:1;min-height:46px;border-radius:99px;border:1px solid var(--line);background:var(--s2);color:var(--ink);padding:0 16px;font:inherit;font-size:16px}
+.cmt{margin-top:10px;padding:10px 14px;border-radius:16px;border:1px solid var(--rim);background:color-mix(in srgb,var(--lime) 8%,var(--s2));font-size:14px}
+.cmt small{display:block;color:var(--mut);font-size:12px}
+
+/* ---------- badges ---------- */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.bdg{padding:18px 12px;text-align:center;perspective:600px}
+.bdg .m{width:92px;height:92px;margin:0 auto 10px;transition:transform .8s cubic-bezier(.34,1.56,.64,1);transform-style:preserve-3d}
+.bdg:hover .m{transform:rotateY(180deg)}
+.bdg b{display:block;font-size:15px}
+.bdg small{color:var(--mut);font-size:12.5px}
+.bdg.lock{opacity:.5;filter:grayscale(1)}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.stage .medal,.stage h2,.xpline,.combo,.acts,.mini,.pod{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<div class="bgtopo" id="bgtopo"></div>
+<header>
+  <div class="hd">
+    <div><h1>الحماس والمذاكرة الجماعية</h1><p>تصوّر مبدئي تفاعلي للمراجعة قبل البناء. البيانات هنا أمثلة.</p></div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+  </div>
+</header>
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="view" id="v-home" data-t="الرئيسية">
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>أين يظهر؟</b> شريط جديد في الرئيسية تحت بطاقة «ابدأ رحلتك»، بنفس شكل Contour. الشريط الجانبي والحركات الحالية لا تتغير.</span></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="topo-in" data-topo="7"></div>
+      <div class="fire">
+        <div class="goal" id="goal">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="var(--s2)" stroke-width="12" fill="none"/><circle class="arc" id="goalArc" cx="60" cy="60" r="52" stroke="var(--lime)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+          <div class="c"><b class="num" id="goalN">0</b><small>من 50 نقطة اليوم</small></div>
+        </div>
+        <div>
+          <span class="k">هدفك اليومي</span>
+          <h2>بقي درس واحد لتكمل هدف اليوم</h2>
+          <p style="margin:4px 0 12px;color:var(--mut)">كل درس يعطيك نقاطًا، والاختبار الكامل يضاعفها.</p>
+          <button class="btn" data-go="win"><svg class="i"><use href="#i-play"/></svg>أكمل الدرس التالي</button>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="in fact"><span class="ic flame"><svg class="i" viewBox="0 0 24 24"><use href="#i-flame"/></svg></span><span><b class="num">12</b><small>يومًا متتاليًا</small></span></div>
+        <div class="in fact"><span class="ic shield"><svg class="i"><use href="#i-shield"/></svg></span><span><b class="num">2</b><small>درع يحمي السلسلة</small></span></div>
+        <div class="in fact"><span class="ic peak"><svg class="i"><use href="#i-peak"/></svg></span><span><b class="num">1,240</b><small>نقطة كلها</small></span></div>
+      </div>
+      <div class="week" id="week" style="margin-top:14px"></div>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--mut)">الدائرة الزرقاء = يوم غبت فيه فحماك الدرع. تكسب درعًا كل 7 أيام متتالية.</p>
+    </div>
+    <div class="card">
+      <span class="k">ارتفاعك على الخريطة</span>
+      <h2>رتبتك: <span style="color:var(--lt)">هضبة</span></h2>
+      <div class="elev" id="elev"></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--mut)"><span>1,240 نقطة</span><span>الجبل عند 2,000</span></div>
+      <div class="bar" style="margin-top:6px"><i id="elevBar" style="width:0"></i></div>
+      <p style="margin:12px 0 0;font-size:14px;color:var(--mut)">النقاط = أمتار تصعدها نحو قمة المشروع النهائي. كل رتبة تفتح وسامًا جديدًا.</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <div class="sec"><h3>مهام اليوم</h3><span class="chip">تتجدد بعد <span class="num">09:42</span></span></div>
+      <div id="quests"></div>
+      <div class="in chest" id="chest">
+        <svg class="box" viewBox="0 0 64 56"><circle class="glow" cx="32" cy="22" r="22" fill="var(--lime)" opacity=".35"/><rect x="6" y="24" width="52" height="28" rx="6" fill="var(--amber)"/><rect x="6" y="34" width="52" height="5" fill="rgba(0,0,0,.18)"/><g class="lid"><path d="M6 26 Q6 10 32 10 Q58 10 58 26 Z" fill="#ffc66b"/></g><rect x="28" y="30" width="8" height="10" rx="2" fill="#5a3500"/></svg>
+        <div style="flex:1"><b>صندوق المكافأة</b><br><small style="color:var(--mut)">أكمل المهام الثلاث لتفتحه: درع أو نقاط مضاعفة لمدة 15 دقيقة.</small></div>
+        <button class="btn g" id="openChest">افتحه</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="topo-in" data-topo="4"></div>
+      <div class="sec"><h3>زملاؤك الآن</h3><span class="chip l"><span class="dot" style="background:var(--onl)"></span>3 يذاكرون</span></div>
+      <div class="live"><div class="faces" id="faces"></div><span style="font-size:14px;color:var(--mut)">سارة في «أوامر الشبكة»، عمر في اختبار Docker.</span></div>
+      <div class="in" style="padding:14px;margin-top:14px">
+        <span class="k">هدف الفريق هذا الأسبوع</span>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 8px"><b class="num" style="font-size:22px">3,180 / 5,000</b><small style="color:var(--mut)">نقطة معًا</small></div>
+        <div class="bar"><i style="width:64%"></i></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn" data-go="room"><svg class="i"><use href="#i-group"/></svg>ادخل غرفة المذاكرة</button>
+        <button class="btn g" data-go="league">دوري الأسبوع</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CELEBRATION ============ -->
+<section class="view" id="v-win" data-t="لحظة الفوز">
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>متى تظهر؟</b> بعد إنهاء أي درس أو اختبار. خطوط الخريطة تتموّج من الوسام، والأصوات من مكتبة الأصوات الحالية (رنين الإنجاز). اضغط «أعد التشغيل» لترى الحركة.</span></div>
+  <div class="stage" id="stage">
+    <div class="ripples" id="ripples"></div>
+    <div id="confs"></div>
+    <div>
+      <svg class="medal" viewBox="0 0 150 150" aria-hidden="true">
+        <defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0" stop-color="#f2ffb8"/><stop offset=".55" stop-color="#c6f24d"/><stop offset="1" stop-color="#6c9a12"/></radialGradient></defs>
+        <circle cx="75" cy="75" r="66" fill="url(#mg)"/>
+        <circle cx="75" cy="75" r="54" fill="none" stroke="#10200a" stroke-opacity=".25" stroke-width="2"/>
+        <path d="M30 92 Q52 70 66 80 T96 66 T122 74" fill="none" stroke="#10200a" stroke-opacity=".25" stroke-width="2"/>
+        <path d="M40 104 Q60 88 76 96 T118 88" fill="none" stroke="#10200a" stroke-opacity=".2" stroke-width="2"/>
+        <path d="M48 88 L68 56 L80 70 L92 50 L110 88 Z" fill="#10200a"/>
+        <path d="M88 50 v-16 l12 5 -12 5" fill="#10200a"/>
+      </svg>
+      <h2>أحسنت! أنهيت «تثبيت Ubuntu Server»</h2>
+      <div class="xpline">
+        <div class="pill l"><b class="num" id="xpN">+0</b><small>نقطة</small></div>
+        <div class="pill a"><b class="num">13</b><small>يومًا متتاليًا</small></div>
+        <div class="pill"><b class="num">100%</b><small>إجابات صحيحة</small></div>
+      </div>
+      <div class="combo"><svg class="i"><use href="#i-bolt"/></svg>علامة كاملة: النقاط مضاعفة</div>
+      <div class="acts" style="margin-top:20px">
+        <button class="btn"><svg class="i"><use href="#i-play"/></svg>الدرس التالي</button>
+        <button class="btn g" id="replay">أعد التشغيل</button>
+      </div>
+      <div class="mini"><span class="chip">سارة صفّقت لك</span><span class="chip">تقدّمت إلى المركز 2 في الدوري</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEAGUE ============ -->
+<section class="view" id="v-league" data-t="دوري الأسبوع">
+  <style>#v-league .g2{align-items:start}</style>
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>منافسة ودّية</b> بين زملاء الفريق فقط، تبدأ كل أحد. الثلاثة الأوائل يأخذون وسامًا، والكل يربح من هدف الفريق المشترك. يمكن للمدير إخفاء الترتيب إن أراد مذاكرة بلا منافسة.</span></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="sec"><div><span class="k">دوري الأسبوع 3</span><h2>ينتهي بعد يومين و5 ساعات</h2></div><span class="chip l">أنت في المركز 2</span></div>
+      <div class="podium">
+        <div class="pod p2"><span class="av" style="background:var(--lime)">أ</span><b>أحمد</b><span class="num" style="font-size:13px">410</span></div>
+        <div class="pod p1"><span class="av" style="background:var(--sky)">س</span><b>سارة</b><span class="num" style="font-size:13px">465</span></div>
+        <div class="pod p3"><span class="av" style="background:var(--violet)">ع</span><b>عمر</b><span class="num" style="font-size:13px">350</span></div>
+      </div>
+      <div id="lg"></div>
+    </div>
+    <div class="card">
+      <div class="topo-in" data-topo="6"></div>
+      <span class="k">هدف الفريق المشترك</span>
+      <h2>نصعد القمة معًا</h2>
+      <div class="teamq">
+        <div class="mount"><svg viewBox="0 0 300 150" id="mount"></svg></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><b class="num">3,180 / 5,000</b><span style="color:var(--mut)">إذا وصلنا: درع لكل فرد</span></div>
+      <div class="bar" style="margin-top:8px"><i style="width:64%"></i></div>
+      <div class="in" style="padding:14px;margin-top:16px">
+        <b>من ساهم اليوم</b>
+        <div id="contrib" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROOM ============ -->
+<section class="view" id="v-room" data-t="غرفة المذاكرة">
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>ذاكر مع زملائك مباشرة.</b> مؤقّت تركيز واحد للجميع، وترى من حاضر وأي درس يفتحه، وترسل تشجيعًا بضغطة. الرابط يُشارك مع أي زميل في الفريق.</span></div>
+  <div class="room">
+    <div class="card">
+      <div class="sec"><div><span class="k">غرفة «أسبوع الشبكات»</span><h2>جلسة تركيز 25 دقيقة</h2></div><button class="btn g" id="invite"><svg class="i"><use href="#i-link"/></svg>انسخ رابط الدعوة</button></div>
+      <div class="table" id="table">
+        <div class="topo-in" data-topo="9"></div>
+        <div class="timer"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="var(--s)" stroke-width="10" fill="none"/><circle id="tArc" cx="60" cy="60" r="52" stroke="var(--lime)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="90"/></svg><div class="c"><b class="num" id="tN">18:12</b><small>تركيز معًا</small></div></div>
+        <div class="floaters" id="floaters"></div>
+      </div>
+      <div class="reacts" id="reacts"></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <h3>رسائل الغرفة</h3>
+        <div class="chat" id="chat"></div>
+        <form class="compose" id="chatF"><input id="chatI" placeholder="اكتب رسالة قصيرة…" aria-label="رسالة"><button class="btn" aria-label="إرسال"><svg class="i"><use href="#i-send"/></svg></button></form>
+      </div>
+      <div class="card">
+        <h3>تحدٍّ ثنائي</h3>
+        <div class="in duel"><span class="av" style="background:var(--lime)">أ</span><span class="vs">ضد</span><span class="av" style="background:var(--violet)">ع</span><div style="flex:1"><b>5 أسئلة عن Docker</b><br><small style="color:var(--mut)">أسرع إجابة صحيحة تأخذ النقطة.</small></div><button class="btn">تحدَّ عمر</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MENTOR ============ -->
+<section class="view" id="v-mentor" data-t="لوحة المنتور">
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>للمنتور فقط.</b> يرى من دخل الآن، وأين وصل كل متدرّب، وماذا يفعل في هذه اللحظة، ويترك له رسالة أو تعليقًا على درس أو مهمة. المتدرّب يرى الرسالة كإشعار على الجرس.</span></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="mt-kpis">
+        <div class="in"><span class="k">متصل الآن</span><b class="num" style="color:var(--lt)">3</b></div>
+        <div class="in"><span class="k">في الموعد</span><b class="num">3</b></div>
+        <div class="in"><span class="k">متأخر</span><b class="num" style="color:var(--rose)">1</b></div>
+        <div class="in"><span class="k">مهام تنتظرك</span><b class="num" style="color:var(--amber)">2</b></div>
+      </div>
+      <div class="mt-list" id="mtList"></div>
+    </div>
+    <div class="card panel" id="mtPanel"></div>
+  </div>
+</section>
+
+<!-- ============ BADGES ============ -->
+<section class="view" id="v-badges" data-t="الأوسمة">
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>مجموعة الأوسمة</b> تظهر في ملفك الشخصي. مرّر على أي وسام ليدور ويريك ظهره.</span></div>
+  <div class="card"><div class="sec"><h2>أوسمتك</h2><span class="chip">6 من 12</span></div><div class="badges" id="badges"></div></div>
+</section>
+</main>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2c1.2 3.6 5.2 5.4 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.1.9-3.5 1.9-4.4.3 1.5 1.1 2.3 1.8 2.7C10.1 7.6 9.6 4.8 12 2z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-peak" viewBox="0 0 24 24"><path d="M3 19l6-10 4 6 3-4 5 8z"/><path d="M13 7V3l4 1.5-4 1.5"/></symbol>
+  <symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6 0 5 1.6 5 4.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4L3 11l7 2 2 7z"/><path d="M10 13l10-9"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</svg>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/* contour lines, drawn procedurally */
+function topo(n,seed=1){let r=seed;const rnd=()=>(r=(r*9301+49297)%233280)/233280
+  const cx=30+rnd()*40,cy=30+rnd()*40;let p=''
+  for(let k=1;k<=n;k++){const R=k*11;let d='';for(let a=0;a<=36;a++){const t=a/36*Math.PI*2,w=R*(1+.16*Math.sin(t*3+k*.7+seed)+.08*Math.sin(t*5+seed*2));d+=(a?'L':'M')+(cx+Math.cos(t)*w*1.5).toFixed(1)+' '+(cy+Math.sin(t)*w).toFixed(1)}p+=`<path vector-effect="non-scaling-stroke" d="${d}Z"/>`}
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><g fill="none" stroke="currentColor" stroke-width="1">${p}</g></svg>`}
+$('#bgtopo').innerHTML=topo(16,3)
+$$('[data-topo]').forEach((e,i)=>e.innerHTML=topo(+e.dataset.topo,i+5))
+
+/* sound: same synthesised voices as the hub's sfx.js (chime, ping, key) */
+let ac=null
+function snd(kind){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const tone=(f,t,d,g)=>{const o=ac.createOscillator(),v=ac.createGain(),t0=ac.currentTime+t;o.frequency.value=f;v.gain.setValueAtTime(.0001,t0);v.gain.exponentialRampToValueAtTime(g,t0+.01);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v);v.connect(ac.destination);o.start(t0);o.stop(t0+d+.05)}
+  if(kind==='chime'){tone(659.3,0,1.3,.12);tone(987.8,.12,1.2,.1);tone(1975,.12,.5,.02)}
+  if(kind==='ping'){tone(2481,0,.09,.05);tone(3261,.05,.08,.03)}
+  if(kind==='tick'){tone(1340,0,.05,.03)}}catch(e){}}
+
+/* tabs + hash routing */
+const views=$$('.view')
+$('#tabs').innerHTML=views.map(v=>`<button role="tab" data-v="${v.id.slice(2)}">${v.dataset.t}</button>`).join('')
+function show(id){if(!$('#v-'+id))id='home';views.forEach(v=>v.classList.toggle('on',v.id==='v-'+id));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);enter[id]&&enter[id]();scrollTo({top:0})}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){snd('tick');show(b.dataset.v)}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){snd('tick');show(g.dataset.go)}})
+addEventListener('hashchange',()=>show(location.hash.slice(1)))
+
+const count=(el,to,ms=1200,pre='')=>{if(RM){el.textContent=pre+to.toLocaleString('en');return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(to*e).toLocaleString('en');k<1&&requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+/* ---- home ---- */
+const days=['س','ح','ن','ث','ر','خ','ج']
+$('#week').innerHTML=days.map((d,i)=>`<i class="${i===2?'sh':i===6?'td':'on'}">${d}</i>`).join('')
+const ranks=[['سفح',0],['تل',300],['هضبة',800],['جبل',2000],['قمة',4000]]
+$('#elev').innerHTML=ranks.map((r,i)=>`<div class="${i<2?'done':i===2?'cur':''}" style="height:${30+i*18}%">${r[0]}</div>`).join('')
+const quests=[['i-book','أكمل درسين',2,2],['i-quiz','أجب 10 أسئلة صحيحة',7,10],['i-term','نفّذ 5 أوامر في الطرفية',5,5]]
+$('#quests').innerHTML=quests.map(q=>`<div class="in quest ${q[2]>=q[3]?'ok':''}"><span class="ic"><svg class="i"><use href="#${q[2]>=q[3]?'i-check':q[0]}"/></svg></span><span class="t"><b>${q[1]}</b><div class="bar"><i style="width:${q[2]/q[3]*100}%"></i></div></span><span class="num" style="font-size:14px;color:var(--mut)">${q[2]}/${q[3]}</span></div>`).join('')
+$('#openChest').onclick=()=>{$('#chest').classList.add('open');snd('chime');$('#openChest').textContent='+1 درع'}
+const team=[['س','سارة','var(--sky)',1],['ع','عمر','var(--violet)',1],['م','منى','var(--amber)',1],['ك','كريم','var(--rose)',0]]
+$('#faces').innerHTML=team.map(t=>`<span class="av ${t[3]?'on':''}" style="background:${t[2]}" title="${t[1]}">${t[0]}</span>`).join('')
+
+/* ---- league ---- */
+const lg=[['م','منى','var(--amber)',290,'درس الشبكات 2.3'],['ك','كريم','var(--rose)',120,'آخر ظهور أمس'],['ي','يوسف','var(--sky)',60,'انضم هذا الأسبوع']]
+$('#lg').innerHTML=`<div class="zone">منطقة الوسام: المراكز 1 إلى 3</div>`+[['ع','عمر','var(--violet)',350,'يذاكر الآن'],...lg].map((r,i)=>`<div class="in lg-row"><span class="rk num">${i+3}</span><span class="av" style="background:${r[2]}">${r[0]}</span><span class="nm"><b>${r[1]}</b><small>${r[4]}</small></span><span class="xp num">${r[3]}</span></div>`).join('').replace('<div class="in lg-row">','<div class="in lg-row">')
+$('#lg').querySelector('.zone').insertAdjacentHTML('afterend',`<div class="in lg-row me"><span class="rk num" style="color:var(--lt)">2</span><span class="av" style="background:var(--lime)">أ</span><span class="nm"><b>أنت</b><small>تحتاج 56 نقطة لتسبق سارة</small></span><span class="xp num">410</span></div>`)
+$('#contrib').innerHTML=[['أنت',60,'var(--lime)'],['سارة',45,'var(--sky)'],['عمر',30,'var(--violet)'],['منى',15,'var(--amber)']].map(c=>`<div style="display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px"><span style="width:52px">${c[0]}</span><div class="bar" style="flex:1"><i style="width:${c[1]/60*100}%;background:${c[2]}"></i></div><span class="num">+${c[1]}</span></div>`).join('')
+$('#mount').innerHTML=`<path d="M0 150 L60 100 L95 118 L150 30 L205 95 L240 80 L300 150Z" fill="var(--s2)" stroke="var(--line)"/>
+<path d="M150 30 L150 8 L168 14 L150 20" fill="var(--lime)"/>
+<path id="trail" d="M10 145 Q60 112 95 118 T150 34" fill="none" stroke="var(--lime)" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 7"/>
+${team.slice(0,3).map((t,i)=>`<g transform="translate(${[40,78,112][i]} ${[128,116,88][i]})"><circle r="11" fill="${t[2]}" stroke="var(--s)" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#0b1410">${t[0]}</text></g>`).join('')}
+<g transform="translate(128 62)"><circle r="12" fill="var(--lime)" stroke="var(--s)" stroke-width="2"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#10200a">أ</text></g>`
+
+/* ---- room ---- */
+const seats=[['أ','أنت','var(--lime)','قراءة: عناوين IP',50,12],['س','سارة','var(--sky)','أوامر الشبكة 2.3',86,50],['ع','عمر','var(--violet)','اختبار Docker',50,88],['م','منى','var(--amber)','استراحة قصيرة',14,50]]
+$('#table').insertAdjacentHTML('beforeend',seats.map((s,i)=>`<div class="seat" style="left:${s[4]}%;top:${s[5]}%">${i===1?'<span class="ring"></span>':''}<span class="av on" style="background:${s[2]}">${s[0]}</span><b style="font-size:13px">${s[1]}</b><span class="bub">${s[3]}</span></div>`).join(''))
+const rx=['صفّق','استمر','أحسنت','ركّز']
+$('#reacts').innerHTML=rx.map(r=>`<button>${r}</button>`).join('')
+$('#reacts').onclick=e=>{const b=e.target.closest('button');if(!b)return;snd('ping');const s=document.createElement('span');s.textContent=b.textContent;s.style.left=(20+Math.random()*60)+'%';$('#floaters').append(s);setTimeout(()=>s.remove(),2700)}
+let left=18*60+12
+setInterval(()=>{if(left>0)left--;$('#tN').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('#tArc').setAttribute('stroke-dashoffset',326.7*(1-left/1500))},1000)
+const chat=[['س','var(--sky)','سارة','أحد فهم الفرق بين TCP و UDP؟'],['ع','var(--violet)','عمر','TCP يتأكد أن الرسالة وصلت، UDP يرسل فقط.'],['م','var(--amber)','منى','سأعود بعد 5 دقائق']]
+const drawChat=()=>$('#chat').innerHTML=chat.map(c=>`<div class="msg"><span class="av" style="background:${c[1]}">${c[0]}</span><p><small>${c[2]}</small>${c[3].replace(/[<>&]/g,'')}</p></div>`).join('')
+drawChat()
+$('#chatF').onsubmit=e=>{e.preventDefault();const v=$('#chatI').value.trim();if(!v)return;chat.push(['أ','var(--lime)','أنت',v]);chat.length>5&&chat.shift();$('#chatI').value='';snd('ping');drawChat()}
+$('#invite').onclick=async()=>{try{await navigator.clipboard.writeText('learning-paath-hub.vercel.app/#room-net-week')}catch(e){}$('#invite').lastChild.textContent='نُسخ الرابط'}
+
+/* ---- mentor ---- */
+const L=[
+ {i:'س',n:'سارة',c:'var(--sky)',on:1,now:'تقرأ «أوامر الشبكة» · المحطة 3 من 5',p:58,st:['ok','في الموعد'],tl:[['أنهت «عناوين IP»','قبل 12 دقيقة'],['اختبار الشبكات 1: 9 من 10','قبل ساعة'],['دخلت المنصة','10:02 صباحًا']]},
+ {i:'ع',n:'عمر',c:'var(--violet)',on:1,now:'يحلّ اختبار Docker · السؤال 4',p:47,st:['ok','في الموعد'],tl:[['بدأ اختبار Docker','قبل 3 دقائق'],['سلّم المهمة العملية 1','أمس']]},
+ {i:'م',n:'منى',c:'var(--amber)',on:1,now:'في غرفة المذاكرة · استراحة',p:31,st:['up','قريبة من الموعد'],tl:[['دخلت غرفة «أسبوع الشبكات»','قبل 20 دقيقة']]},
+ {i:'ك',n:'كريم',c:'var(--rose)',on:0,now:'آخر ظهور أمس 9:40 مساءً',p:12,st:['bad','متأخر 6 دروس'],tl:[['توقّف عند «تثبيت Ubuntu»','منذ 3 أيام']]}]
+let sel=0
+const cm={0:[['المنتور','ممتاز في اختبار الشبكات، راجعي سؤال الـ subnet.','أمس']]}
+function drawMentor(){
+ $('#mtList').innerHTML=L.map((l,k)=>`<button class="in mt ${k===sel?'sel':''}" data-k="${k}"><span class="av ${l.on?'on':''}" style="background:${l.c}">${l.i}</span><span class="nm"><b>${l.n}</b><small><span class="dot" style="background:${l.on?'var(--lime)':'var(--mut)'}"></span>${l.now}</small></span><span class="prog"><div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)"><span>التقدّم</span><span class="num">${l.p}%</span></div><div class="bar" style="height:8px"><i style="width:${l.p}%"></i></div></span><span class="st ${l.st[0]}">${l.st[1]}</span></button>`).join('')
+ const l=L[sel]
+ $('#mtPanel').innerHTML=`<div style="display:flex;gap:14px;align-items:center"><span class="av ${l.on?'on':''}" style="background:${l.c};width:60px;height:60px;font-size:22px">${l.i}</span><div><h2>${l.n}</h2><span class="st ${l.st[0]}">${l.st[1]}</span></div></div>
+ <div class="in" style="padding:12px 14px;margin-top:14px"><span class="k">الآن</span><b>${l.now}</b></div>
+ <span class="k" style="margin-top:14px">آخر ما فعل</span><ul class="tl">${l.tl.map(t=>`<li>${t[0]}<small>${t[1]}</small></li>`).join('')}</ul>
+ <span class="k">رسائلك وتعليقاتك</span><div id="cms">${(cm[sel]||[]).map(c=>`<div class="cmt"><small>${c[0]} · ${c[2]}</small>${c[1].replace(/[<>&]/g,'')}</div>`).join('')||'<p style="color:var(--mut);font-size:14px;margin:6px 0">لا رسائل بعد.</p>'}</div>
+ <form class="compose" id="cmF"><input id="cmI" placeholder="اترك رسالة أو تعليقًا لـ${l.n}…" aria-label="رسالة"><button class="btn" aria-label="إرسال"><svg class="i"><use href="#i-send"/></svg></button></form>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn g" data-q="أحسنت، استمر!">أحسنت، استمر!</button><button class="btn g" data-q="أين توقفت؟ هل تحتاج مساعدة؟">هل تحتاج مساعدة؟</button></div>`
+ $('#cmF').onsubmit=e=>{e.preventDefault();addCm($('#cmI').value)}
+ $$('#mtPanel [data-q]').forEach(b=>b.onclick=()=>addCm(b.dataset.q))
+}
+function addCm(v){v=v.trim();if(!v)return;(cm[sel]=cm[sel]||[]).push(['أنت',v,'الآن']);snd('ping');drawMentor()}
+$('#mtList').onclick=e=>{const b=e.target.closest('.mt');if(b){sel=+b.dataset.k;snd('tick');drawMentor()}}
+drawMentor()
+
+/* ---- badges ---- */
+const B=[['أول خطوة','أول درس',1,'var(--lime)'],['أسبوع نار','7 أيام متتالية',1,'var(--amber)'],['علامة كاملة','اختبار 100%',1,'var(--sky)'],['سيد الطرفية','100 أمر',1,'var(--violet)'],['رفيق الغرفة','5 جلسات جماعية',1,'var(--rose)'],['هضبة','800 نقطة',1,'var(--lime)'],['شهر كامل','30 يومًا متتاليًا',0,'var(--amber)'],['جبل','2,000 نقطة',0,'var(--lime)'],['المنقذ','ساعد زميلًا 10 مرات',0,'var(--sky)'],['بطل الدوري','المركز 1 في أسبوع',0,'var(--amber)'],['الخريطة الأولى','أول طبقة في QGIS',0,'var(--violet)'],['القمة','أنهى المشروع النهائي',0,'var(--rose)']]
+$('#badges').innerHTML=B.map((b,i)=>`<div class="in bdg ${b[2]?'':'lock'}"><svg class="m" viewBox="0 0 92 92"><path d="M46 4 L84 26 V66 L46 88 L8 66 V26Z" fill="${b[3]}" opacity=".22"/><path d="M46 12 L77 30 V62 L46 80 L15 62 V30Z" fill="${b[3]}"/><path d="M22 60 Q34 46 44 52 T70 46" fill="none" stroke="#10200a" stroke-opacity=".35" stroke-width="2"/><path d="M28 54 L40 36 L48 46 L56 32 L66 54Z" fill="#10200a" opacity=".8"/></svg><b>${b[0]}</b><small>${b[1]}</small></div>`).join('')
+
+/* ---- celebration ---- */
+const cols=['var(--lime)','var(--amber)','var(--sky)','var(--violet)','#fff']
+$('#ripples').innerHTML=Array.from({length:6},(_, i)=>`<span style="animation-delay:${i*.18}s"></span>`).join('')
+function celebrate(){const st=$('#stage');st.classList.remove('go');void st.offsetWidth
+ $('#confs').innerHTML=Array.from({length:44},()=>`<i class="conf" style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*5)]};--dx:${(Math.random()-.5)*200}px;--r:${Math.random()*720}deg;animation-delay:${.3+Math.random()*.5}s"></i>`).join('')
+ st.classList.add('go');setTimeout(()=>count($('#xpN'),30,900,'+'),800);setTimeout(()=>snd('chime'),200)}
+$('#replay').onclick=celebrate
+
+const enter={home(){$('#goalArc').setAttribute('stroke-dashoffset',326.7*(1-.7));count($('#goalN'),35);setTimeout(()=>$('#elevBar').style.width='62%',200)},win:celebrate}
+show(location.hash.slice(1)||'home')
+}
+</script>
+</body>
+</html>
