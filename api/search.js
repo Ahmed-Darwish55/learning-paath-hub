@@ -8,6 +8,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { ai, guard, MODEL, useGemini } from './_lib.js'
 import { geminiStream, GeminiError } from './_gemini.js'
+import { GUIDE } from './_guide.js'
 import { freeSources } from './_websrc.js'
 
 export const config = { maxDuration: 60 }
@@ -15,6 +16,7 @@ export const config = { maxDuration: 60 }
 const SYSTEM = `You are "Darwish AI", the assistant inside a company onboarding hub for a Solution Engineer (Linux, networks, Docker, PostgreSQL/PostGIS, QGIS, GeoServer).
 
 How you work:
+- The user turn starts with a LEARNER PROFILE: facts about this learner and this platform (who they are, the account they are signed in with, the page and lesson open now, where to continue, progress, the weekly path and every course with its lesson counts, deadline). Questions about themselves, their account, their progress, their lessons/courses or how to use this platform are answered ONLY from that profile, exactly and briefly (quote the lesson number and title, the counts, the email). Never search the web for those. If the profile does not contain the fact, say so in one line and point to the page that shows it.
 - Search the web only when the answer depends on recent or specific facts (versions, releases, news, prices, exact error messages, a product you are unsure about). For stable concepts (what a command does, sudo vs su, how a pipe works) answer directly from your knowledge: it is faster. When you do search, one or two focused searches are enough; prefer official docs, man pages, Ask Ubuntu / Unix StackExchange and vendor sites.
 - The user turn may include EXCERPTS from the learner's own course summaries. Use one only if it is really about the question (then name the lesson); otherwise ignore them.
 - Understand the question before answering: use the earlier messages and the current lesson to resolve short follow-ups ("and the other one?", "give an example"). If it can mean two things, answer the most likely one and add one line offering the other.
@@ -28,6 +30,7 @@ Language and style:
 - Start with a one-line direct answer labelled **الخلاصة:** (or **In short:** in English), then the bullets.
 - Commands go in \`backticks\`; a multi-line example goes in a \`\`\` fenced block.
 - Be brief: at most ~8 bullets unless the learner asks for more. Don't list the sources at the end; the app shows them.`
+const SYS = SYSTEM + '\n\n' + GUIDE
 
 const line = (res, o) => res.write(JSON.stringify(o) + '\n')
 const NO_SEARCH = '\n\nYou cannot search yourself this time: the user turn carries WEB SOURCES fetched for you. Answer from them (and your own knowledge where they are thin). If they are empty or off-topic, answer from general knowledge and say so in one line.'
@@ -43,7 +46,7 @@ let groundingOffUntil = 0
 const groundingAllowed = () => process.env.GEMINI_GROUNDING === 'on' || (process.env.GEMINI_GROUNDING !== 'off' && Date.now() > groundingOffUntil)
 const DECIDE = `\n\nThis turn you have NO search tool. Decide first:
 - If a correct answer needs current facts from the web (new versions or releases, prices, news, an error message or flag you don't know well), reply with exactly one line and nothing else: SEARCH: <short English web query>
-- Otherwise (concepts, commands, how-to, anything you know well, anything in the excerpts) answer right away. Most questions are like this.`
+- Otherwise (concepts, commands, how-to, anything you know well, anything in the excerpts, and ANY question about the learner, their account, progress, lessons or this platform, which the learner profile answers) answer right away. Most questions are like this.`
 const SEARCH_RE = /^\s*SEARCH:\s*(.+)/i
 
 async function viaGemini(res, messages, q, lang) {
@@ -61,7 +64,7 @@ async function viaGemini(res, messages, q, lang) {
     if (!r.text && !r.blocked) throw new GeminiError(502, 'empty answer')
   }
   if (groundingAllowed()) {
-    try { return done(await geminiStream({ system: SYSTEM, messages, search: true, onText, onGrounding })) } catch (e) {
+    try { return done(await geminiStream({ system: SYS, messages, search: true, onText, onGrounding })) } catch (e) {
       if (wrote || !(e instanceof GeminiError) || e.status >= 500) throw e
       // this key's plan can't ground: stop retrying for 6 hours; quota/busy: try grounding again in 10 minutes
       groundingOffUntil = Date.now() + (e.status === 429 ? 10 * 60e3 : 6 * 3600e3)
@@ -77,7 +80,7 @@ async function viaGemini(res, messages, q, lang) {
     if (/^\s*SEARCH:/i.test(head)) wantSearch = head
     else onText(head)
   }
-  const r1 = await geminiStream({ system: SYSTEM + DECIDE, messages, onText: hold })
+  const r1 = await geminiStream({ system: SYS + DECIDE, messages, onText: hold })
   if (!decided && head) { if (/^\s*SEARCH:/i.test(head)) wantSearch = head; else onText(head) }
   if (wantSearch === null) return done(r1)
   // 2. the model asked for the web: fetch free sources with its English query, then answer from them
@@ -88,18 +91,18 @@ async function viaGemini(res, messages, q, lang) {
   const web = sources.map((s, i) => `<web_source n="${i + 1}" url="${s.url}" title="${s.title.replace(/"/g, "'")}">\n${s.text}\n</web_source>`).join('\n')
   const last = messages[messages.length - 1]
   const msgs = [...messages.slice(0, -1), { role: 'user', content: `${last.content}\n\nWEB SOURCES:\n${web || '(none found)'}` }]
-  done(await geminiStream({ system: SYSTEM + NO_SEARCH, messages: msgs, onText }))
+  done(await geminiStream({ system: SYS + NO_SEARCH, messages: msgs, onText }))
 }
 
 export default async function handler(req, res) {
   if (!guard(req, res, { max: 30 })) return
-  const { question = '', history = [], context = [], lang = 'ar', lessonTitle } = req.body || {}
+  const { question = '', history = [], context = [], lang = 'ar', lessonTitle, profile = '' } = req.body || {}
   const q = String(question).trim()
   if (!q) return res.status(400).send('empty question')
   const excerpts = context.slice(0, 4).map((c, i) => `<excerpt n="${i + 1}" lesson="${String(c.title || '').slice(0, 120)}">\n${String(c.text || '').slice(0, 1800)}\n</excerpt>`).join('\n')
   const messages = [
     ...history.filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.text).slice(-6).map(m => ({ role: m.role, content: String(m.text).slice(0, 3000) })),
-    { role: 'user', content: `language: ${lang}\n${lessonTitle ? `current lesson: ${String(lessonTitle).slice(0, 160)}\n` : ''}${excerpts ? `\n${excerpts}\n` : ''}\nquestion: ${q.slice(0, 2000)}` }
+    { role: 'user', content: `${profile ? `<learner_profile>\n${String(profile).slice(0, 24000)}\n</learner_profile>\n\n` : ''}language: ${lang}\n${lessonTitle ? `current lesson: ${String(lessonTitle).slice(0, 160)}\n` : ''}${excerpts ? `\n${excerpts}\n` : ''}\nquestion: ${q.slice(0, 2000)}` }
   ]
   while (messages.length && messages[0].role !== 'user') messages.shift()
 
@@ -114,7 +117,7 @@ export default async function handler(req, res) {
       const stream = ai().beta.messages.stream({
         model: MODEL,
         max_tokens: 8000,
-        system: SYSTEM,
+        system: SYS,
         output_config: { effort: 'low' },
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
