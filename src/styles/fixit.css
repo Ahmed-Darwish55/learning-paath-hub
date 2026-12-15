@@ -106,6 +106,57 @@ html[data-motion=less] .dw-face i, html[data-motion=less] .dw-dots i { animation
 @media (prefers-reduced-motion: reduce) { .dw-face i, .dw-dots i { animation: none; } }
 
 /* solved: the card takes the window (the prompt shrinks to one line) so the buttons are always in view */
-.ft-win:has(.fx-done) .ft-body, .ft-win:has(.fx-done) .fx-tx p, .ft-win:has(.fx-done) .ft-ex { display: none; }
+.ft-win:has(.fx-done) .fx-rtw, .ft-win:has(.fx-done) .ft-body, .ft-win:has(.fx-done) .fx-tx p, .ft-win:has(.fx-done) .ft-ex { display: none; }
 .ft-win:has(.fx-done) .fx-done { flex: 1 1 auto; max-height: none; min-height: 0; }
 .ft-win:has(.fx-done) .ft-keys { display: none; }
+
+/* #fix: real Ubuntu vs quick machine */
+.fx-kind { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.fx-k { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 14px 16px; text-align: start; border-radius: 20px; border: 1.5px solid var(--line); background: var(--glass-solid); color: var(--text); cursor: pointer; font: inherit; transition: border-color .25s, transform .35s var(--ease-spring, ease), box-shadow .25s; }
+.fx-k:hover { transform: translateY(-2px); }
+.fx-k.on { border-color: var(--lime-line); box-shadow: 0 0 0 3px var(--lime-soft); }
+.fx-k:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+.fx-k-ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--glass-solid-2, var(--glass-solid)); border: 1px solid var(--line); }
+.fx-k.on .fx-k-ic { background: var(--lime); color: var(--on-lime); --icon-accent: var(--on-lime); border-color: transparent; }
+.fx-k-t { display: grid; gap: 2px; min-width: 0; }
+.fx-k-t small { color: var(--text-2); font-size: 12.5px; line-height: 1.55; }
+.fx-k-n { font-weight: 800; font-size: 13px; color: var(--text-2); }
+.fx-real { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--lime-line); color: var(--lime-ink); }
+.fx-note { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-2); }
+/* the terminal while Darwish prepares the real server */
+.fx-prep { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: color-mix(in srgb, var(--term-bg, #0b1210) 92%, transparent); backdrop-filter: blur(6px); }
+.fx-prep-c { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 18px; color: var(--term-ink); max-width: 340px; }
+.fx-prep-c small { color: var(--term-dim); line-height: 1.6; }
+.fx-prep-bar { width: 180px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.08); overflow: hidden; }
+.fx-prep-bar i { display: block; height: 100%; width: 40%; border-radius: 9px; background: var(--lime); animation: fxPrep 1.2s ease-in-out infinite; }
+@keyframes fxPrep { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+[dir=rtl] .fx-prep-bar i { animation-direction: reverse; }
+.fx-badge-real { font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--lime); color: var(--on-lime); }
+@media (prefers-reduced-motion: reduce) { .fx-prep-bar i { animation: none; width: 100%; } }
+.fx-rtw { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fx-tnote { color: var(--term-dim); }
+
+/* ── First-run tour ── */
+.tour { position: fixed; inset: 0; z-index: calc(var(--z-drawer, 60) + 40); }
+.tour-scrim { position: absolute; inset: 0; }
+.tour-hole { position: fixed; left: 50%; top: 50%; width: 0; height: 0; border-radius: 24px; pointer-events: none;
+  box-shadow: 0 0 0 9999px color-mix(in srgb, #020806 66%, transparent), 0 0 0 2px var(--lime), 0 0 32px 4px color-mix(in srgb, var(--lime) 35%, transparent); }
+:root[data-theme=light] .tour-hole { box-shadow: 0 0 0 9999px color-mix(in srgb, #0d1a15 48%, transparent), 0 0 0 2px var(--lime-ink), 0 0 30px 4px color-mix(in srgb, var(--lime) 40%, transparent); }
+.tour-card { position: fixed; left: 50%; top: 50%; width: min(360px, calc(100vw - 24px)); display: grid; gap: 12px; padding: 18px 18px 16px; border-radius: 24px;
+  background: var(--glass-solid); border: 1.5px solid var(--rim, var(--lime-line)); box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); color: var(--text); }
+.tour-h { display: flex; align-items: center; gap: 10px; }
+.tour-ic { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: var(--lime); color: var(--on-lime); --icon-accent: var(--on-lime); }
+.tour-n { margin-inline-start: auto; font-size: 12px; font-weight: 800; color: var(--text-2); }
+.tour-card h2 { margin: 0; font-size: 19px; line-height: 1.35; }
+.tour-card p { margin: 6px 0 0; font-size: 14px; line-height: 1.8; color: var(--text-2); }
+.tour-dots { display: flex; gap: 5px; }
+.tour-dots i { height: 5px; flex: 1; border-radius: 9px; background: var(--line); transition: background .3s; }
+.tour-dots i.past { background: color-mix(in srgb, var(--lime) 45%, var(--line)); }
+.tour-dots i.on { background: var(--lime); }
+.tour-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.tour-acts .btn { min-height: 40px; }
+.tour-skip { margin-inline-end: auto; }
+.tour-acts .btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.tour-hole { transition: box-shadow .4s ease; }
+.tour-hole.none { box-shadow: 0 0 0 9999px color-mix(in srgb, #020806 66%, transparent); }
+:root[data-theme=light] .tour-hole.none { box-shadow: 0 0 0 9999px color-mix(in srgb, #0d1a15 48%, transparent); }

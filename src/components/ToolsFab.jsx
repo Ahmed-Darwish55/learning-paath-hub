@@ -35,6 +35,7 @@ export default function ToolsFab({ isActive, asTab = false }) {
       { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), d: p({ ar: 'ما أتقنته وما بقي', en: 'What you know, what is left' }) },
       { v: 'report', ic: 'report', label: p({ ar: 'التقرير', en: 'Report' }), d: p({ ar: 'تقدّمك بالأرقام', en: 'Your progress in numbers' }) },
       { v: 'team', ic: 'group', label: mgr ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), d: mgr ? p({ ar: 'تابع الفريق والتسليمات', en: 'Follow the team and hand-ins' }) : p({ ar: 'زملاؤك في المسار نفسه', en: 'Colleagues on the same path' }) },
+      { v: 'tour', ev: 'hub:tour', ic: 'flag', label: p({ ar: 'جولة تعريفية', en: 'Platform tour' }), d: p({ ar: 'تعرّف على المنصة في دقيقة', en: 'Get to know the platform in a minute' }) },
       { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), d: p({ ar: 'تُفتح عند الإنهاء', en: 'Unlocks when you finish' }) },
     ] },
   ]
@@ -66,7 +67,10 @@ export default function ToolsFab({ isActive, asTab = false }) {
     {groups.map(g => <section key={g.id} className={'tf-group g-' + g.id}>
       <h3 className="tf-gt">{g.title}</h3>
       <div className="tf-grid" role="group" aria-label={g.title}>
-        {g.items.map(x => <JellyItem key={x.v} as="a" href={'#' + x.v} className={'tf-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined}>
+        {g.items.map(x => x.ev ? <JellyItem key={x.v} as="button" className="tf-tile" onSelect={() => setTimeout(() => window.dispatchEvent(new Event(x.ev)), 380)}>
+          <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
+          <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
+        </JellyItem> : <JellyItem key={x.v} as="a" href={'#' + x.v} className={'tf-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined}>
           <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
           <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
         </JellyItem>)}

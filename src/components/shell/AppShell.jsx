@@ -1,3 +1,4 @@
+import Tour from '../Tour.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Stage from './Stage.jsx'
@@ -94,6 +95,7 @@ export default function AppShell({ data, store, route, children }) {
     </div>
     {!mobile && <><div className="edge-dock" aria-hidden="true" /><ToolsFab isActive={isActive} /></>}
     <FloatTerm data={data} route={route} hidden={mobile && drawer} store={store} />
+    <Tour store={store} route={route} data={data} />
     {mobile && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} tools={<ToolsFab asTab isActive={isActive} />} />}
     {mobile && drawer && <>
       <div className="scrim" onClick={closeDrawer} />
