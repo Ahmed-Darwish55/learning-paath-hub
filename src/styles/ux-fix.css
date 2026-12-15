@@ -1,8 +1,8 @@
 /* ux-fix.css — 13 Dec strict-audit fixes. Loaded last. Tokens only. */
 
-/* 1. Phones: nothing floats over reading text. Darwish AI and the terminal open from the Tools tab. */
+/* 1. Phones: the terminal opens from the Tools tab. Darwish AI stays VISIBLE (Ahmed, 16 Dec): it rests half
+   tucked at the screen edge (.rest in premium.css) so it covers no text, and the Tools tab still opens it too. */
 @media (max-width: 899px) {
-  .bd-fab:not(.summon):not(.open) { opacity: 0; pointer-events: none; scale: .35; translate: 0 48px; }
   .bd-fab { transition: scale .5s var(--ease-spring), translate .45s var(--ease-spring), opacity .25s ease; }
 }
 
