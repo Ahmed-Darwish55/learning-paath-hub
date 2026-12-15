@@ -1,13 +1,13 @@
 // Shared helpers for the Vercel functions. Files starting with "_" are not routes.
 import Anthropic from '@anthropic-ai/sdk'
-import { hasGemini, GEMINI_MODELS } from './_gemini.js'
+import { hasGemini, activeModel } from './_gemini.js'
 
 export const MODEL = process.env.AI_MODEL || 'claude-opus-5-5'
 export const hasKey = () => !!process.env.ANTHROPIC_API_KEY
 /** Claude first; Gemini when only GEMINI_API_KEY is set. */
 export const provider = () => (hasKey() ? 'claude' : hasGemini() ? 'gemini' : null)
 export const useGemini = () => !hasKey() && hasGemini()
-export const modelName = () => (hasKey() ? MODEL : hasGemini() ? GEMINI_MODELS[0] : null)
+export const modelName = () => (hasKey() ? MODEL : hasGemini() ? activeModel() : null)
 let client
 export const ai = () => (client ||= new Anthropic())
 
@@ -34,7 +34,7 @@ export function limited(req, max = 40) {
 
 export function guard(req, res, { max } = {}) {
   if (req.method !== 'POST') { res.status(405).send('POST only'); return false }
-  if (!provider()) { res.status(503).send('AI is not configured (set ANTHROPIC_API_KEY or GEMINI_API_KEY)'); return false }
+  if (!provider()) { res.status(503).send('AI is not configured (set ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY or OPENROUTER_API_KEY)'); return false }
   if (!allowed(req)) { res.status(403).send('origin not allowed'); return false }
   if (limited(req, max)) { res.status(429).send('Too many requests, try again in a few minutes'); return false }
   return true

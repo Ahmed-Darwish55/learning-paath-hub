@@ -63,7 +63,8 @@ async function viaGemini(res, messages, q, lang) {
   if (groundingAllowed()) {
     try { return done(await geminiStream({ system: SYSTEM, messages, search: true, onText, onGrounding })) } catch (e) {
       if (wrote || !(e instanceof GeminiError) || e.status >= 500) throw e
-      groundingOffUntil = Date.now() + 6 * 3600e3 // this key's plan can't ground (or its quota is gone): stop retrying
+      // this key's plan can't ground: stop retrying for 6 hours; quota/busy: try grounding again in 10 minutes
+      groundingOffUntil = Date.now() + (e.status === 429 ? 10 * 60e3 : 6 * 3600e3)
     }
   }
   // 1 call: answer directly, or ask for a search. The first characters are held back until we know which.
