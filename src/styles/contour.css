@@ -67,7 +67,6 @@ html[data-design="contour"] .ct-sec { margin-block: 10px 0; align-items: center;
 html[data-design="contour"] .ct-sec a { font-size: var(--fs-sm); }
 
 /* ---- course covers: contour lines instead of the grid pattern --------- */
-html[data-design="contour"] .ccv-art .topo { position: absolute; inset: 0; width: 100%; height: 100%; color: currentColor; opacity: .35; }
 
 /* ---- phones ------------------------------------------------------------ */
 @media (max-width: 899px) {
@@ -80,13 +79,9 @@ html[data-design="contour"] .ccv-art .topo { position: absolute; inset: 0; width
   html[data-design="contour"] :is(.ct-here, .ct-here i, .ct-flame svg) { animation: none; }
 }
 html[data-design="contour"][data-motion="less"] :is(.ct-here, .ct-here i, .ct-flame svg) { animation: none; }
-/* status badges sit on the (always dark) contour covers: one dark glass pill, readable in both themes */
-html[data-design="contour"] .ccard-badge.gold { background: color-mix(in srgb, var(--night) 72%, transparent); color: var(--ink-dark); border-color: transparent; }
 
 /* ---- every page header gets the contour lines (CSS background, no view changes) ---- */
-html[data-design="contour"] :is(.page-hero, .hero-glass:not(.ct-hero), .rep-head, .course-head, .qz-head, .lesson-head, .nb-hero, .pl-hero):is(.glass, .card) {
-  background: var(--ct-topo-img) center / cover no-repeat padding-box, var(--lg-sheen) padding-box, var(--lg-fill) padding-box, var(--lg-rim) border-box;
-}
+html[data-design="contour"] .ct-hero > .topo { display: none; }
 
 /* ---- the 7-week route on the Courses header ---- */
 html[data-design="contour"] .ct-route { position: relative; height: 130px; margin-top: 18px; }
@@ -110,9 +105,6 @@ html[data-design="contour"] .cg-week.current .cg-week-h { box-shadow: none; bord
 html[data-design="contour"] .cg-week-title { font-size: var(--fs-xl); }
 
 /* ---- covers: stronger colour glow under the lines ---- */
-html[data-design="contour"] .ccv-art { background: radial-gradient(120% 130% at 50% 110%, color-mix(in srgb, var(--tone) 42%, var(--night)), color-mix(in srgb, var(--tone) 10%, var(--night)) 75%); }
-html[data-design="contour"] .ccv-art .topo { opacity: .5; }
-html[data-design="contour"] .ccv-ic { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tone) 55%, transparent)); }
 
 @media (max-width: 899px) {
   html[data-design="contour"] .ct-route { height: 96px; }

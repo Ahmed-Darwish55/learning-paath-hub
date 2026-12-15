@@ -1,3 +1,4 @@
+import { isContour } from '../contour/Topo.jsx'
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useT } from '../../lib/i18n.jsx'
@@ -79,6 +80,11 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
     gsap.to(tip.current, { opacity: 0, y: -4, duration: 0.16, ease: 'power2.in' })
     if (it) gsap.to(it, { y: 0, scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.55)', clearProps: 'transform' })
   }
+  const openSearch = () => {
+    const go = () => document.querySelector('.sb-search input')?.focus()
+    if (document.querySelector('.sb-search input')) return go()
+    document.querySelector('.sb-collapse')?.click(); setTimeout(go, 450)
+  }
   return <header className="island-wrap">
     <div ref={dock} className="island-dock" onPointerOver={over} onPointerLeave={leave}>
     <div className="island-goo" aria-hidden><svg width="0" height="0" style={{ position: 'absolute' }}><defs><filter id="island-goo-f" x="-10%" y="-60%" width="120%" height="220%" colorInterpolationFilters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="g" /><feComposite in="SourceGraphic" in2="g" operator="atop" /></filter></defs></svg>
@@ -93,6 +99,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
         return <span key={i} className={'crumb' + (last ? ' last' : '') + (x.grow ? ' grow' : '')}>{i > 0 && <Icon name="chevron" size={12} className="sep" />}{x.href && (!last || x.linkLast) ? <a href={x.href} title={x.title}>{inner}</a> : <span className="cur" title={x.title} aria-current="page">{inner}</span>}</span>
       })}</nav>
       {slot && <><i className="island-div" aria-hidden /><div className="tb-slot">{slot}</div></>}
+      {!mobile && isContour() && <button type="button" className="island-act ct-tb-search" onClick={openSearch} aria-label={p({ ar: 'ابحث في الدروس', en: 'Search lessons' })}><Icon name="search" size={15} /><span>{p({ ar: 'بحث', en: 'Search' })}</span></button>}
     </div>
     <span ref={tip} className="island-tip" aria-hidden />
     </div>

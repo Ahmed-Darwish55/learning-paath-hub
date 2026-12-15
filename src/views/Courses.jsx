@@ -74,17 +74,22 @@ export default function Courses({ data, store, route }) {
         ? p({ ar: 'المقررات التي استوردتها من Udemy. اضغط على أي مقرر لتدخل إليه.', en: 'Courses you imported from Udemy. Open any card to start.' })
         : wk ? p({ ar: 'مقررات هذا الأسبوع جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه وتجد أقسامه ودروسه في الشريط الجانبي.', en: 'This week\'s courses side by side. Open any card to see its sections and lessons in the sidebar.' })
         : p({ ar: 'كل أسبوع في المسار ومقرراته جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه.', en: 'Every week of the path with its courses side by side. Open any card to start.' })}</p>
-      {isContour() && tab === 'path' && !wk && <Route steps={hub.path.steps} states={Object.fromEntries(shown.map(x => [x.s.id, x.state]))} current={cur.id} label={p({ ar: 'أنت هنا', en: 'You are here' })} />}
+      {isContour() && tab === 'path' && <>{<div className="cg-stats ct-hero-chips">
+          <span className="chip"><Icon name="courses" size={14} />{p({ ar: 'الجاهز للدراسة:', en: 'Ready to study:' })} <b className="num">{readyN}/{pathList.length}</b></span>
+          <span className="chip"><Icon name="calendar" size={14} />{p({ ar: 'الأسبوع الحالي', en: 'This week' })}: <b className="num">{cur.n}</b></span>
+          <a className="chip link" href={wk ? '#courses-path' : '#path'}><Icon name="path" size={14} />{wk ? p({ ar: 'كل أسابيع المسار', en: 'All weeks' }) : p({ ar: 'عرض المسار كاملًا', en: 'See the whole path' })}<Icon name="chevron" size={12} className="ic-flip" /></a>
+        </div>}</>}
+      {isContour() && tab === 'path' && !wk && <Route steps={hub.path.steps} states={Object.fromEntries(shown.map(x => [x.s.id, x.state]))} current={cur.id} label={p({ ar: 'أنت هنا', en: 'You are here' })} name={s => p(s.title).split(' ').slice(-2).join(' ')} />}
       {/* the «مقرراتي» tab is hidden for now (13 Dec); #courses-mine still opens the imported courses */}
     </header>
 
     <div ref={root} className="cg-body">
       {tab === 'path' ? <>
-        <div className="cg-stats">
+        {!isContour() && <><div className="cg-stats">
           <span className="chip"><Icon name="courses" size={14} />{p({ ar: 'الجاهز للدراسة:', en: 'Ready to study:' })} <b className="num">{readyN}/{pathList.length}</b></span>
           <span className="chip"><Icon name="calendar" size={14} />{p({ ar: 'الأسبوع الحالي', en: 'This week' })}: <b className="num">{cur.n}</b></span>
           <a className="chip link" href={wk ? '#courses-path' : '#path'}><Icon name="path" size={14} />{wk ? p({ ar: 'كل أسابيع المسار', en: 'All weeks' }) : p({ ar: 'عرض المسار كاملًا', en: 'See the whole path' })}<Icon name="chevron" size={12} className="ic-flip" /></a>
-        </div>
+        </div></>}
         {shown.map(({ s, items, state, tot, dn }) => <section key={s.id} className={'cg-week ' + state} id={'week-' + s.n}>
           <div className="cg-week-h">
             <StepNode state={state} n={s.n} size={34} />

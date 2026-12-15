@@ -55,7 +55,7 @@ export function topoBg(color, seed = 11) {
 }
 
 /** The 7-week route: a dashed trail with one stop per week (done / current / locked). Each stop opens its week. */
-export function Route({ steps, states, current, label }) {
+export function Route({ steps, states, current, label, name }) {
   const n = steps.length, W = 1000, H = 130
   const rtl = typeof document !== 'undefined' && document.dir === 'rtl'
   const pt = i => { const x0 = 40 + (W - 80) * i / Math.max(1, n - 1), x = rtl ? W - x0 : x0; const y = 78 - Math.sin(i / (n - 1) * Math.PI * 1.6) * 34 - i * 4; return [x, y] }
@@ -65,7 +65,7 @@ export function Route({ steps, states, current, label }) {
   return <nav className="ct-route" aria-label={label}>
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><path className="ct-route-all" d={d} /><path className="ct-route-done" d={d} pathLength="1" style={{ '--p': n > 1 ? ci / (n - 1) : 1 }} /></svg>
     {steps.map((s, i) => <a key={s.id} href={'#week-' + s.n} className={'ct-stop ' + (states[s.id] || 'locked')} style={{ left: (pts[i][0] / W * 100) + '%', top: (pts[i][1] / H * 100) + '%' }} title={s.title?.ar || ''}>
-      <i className="num">{s.n}</i>{s.id === current && <span>{label}</span>}
+      <i className="num">{s.n}</i>{s.id === current && <span>{label}</span>}{name && <em>{name(s)}</em>}
     </a>)}
   </nav>
 }

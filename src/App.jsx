@@ -133,6 +133,8 @@ export default function App() {
     h.dataset.palette = store.state.palette || 'forest'
     h.dataset.design = store.state.design === 'classic' ? 'classic' : 'contour'
     h.style.setProperty('--ct-topo-img', topoBg(theme === 'light' ? 'rgba(47,111,94,.16)' : 'rgba(198,244,50,.10)'))
+    h.style.setProperty('--ct-topo-page', topoBg(theme === 'light' ? 'rgba(23,64,40,.07)' : 'rgba(198,244,50,.055)', 7))
+    h.style.setProperty('--ct-topo-hero', topoBg('rgba(198,244,50,.09)', 3))
   }, [lang, theme, store.state.motion, store.state.palette, store.state.design])
   useEffect(() => { if (route.view === 'lesson') store.set('last', location.hash) }, [route.view, route.lesson])
   // live presence: join the team channel once signed in, then tell it which page I'm on (mentor view, "teammates now")

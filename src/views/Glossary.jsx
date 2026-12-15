@@ -1,3 +1,4 @@
+import { isContour } from '../components/contour/Topo.jsx'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
@@ -58,16 +59,21 @@ export default function Glossary({ data }) {
     if (line) gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: 'power3.out', transformOrigin: '50% 0' })
     return () => tw.kill()
   }, [tab, f])
-  return <div className="view gl-view">
-    <header className="page-hero glass"><h1 className="h1">{t('nav.glossary')}</h1><p className="lead">{p({ ar: 'معنى كل مصطلح وكل أمر في المسار، مع مثال.', en: 'Every term and command in the path, with an example.' })}</p></header>
-    <div className="gl-tools">
+  const ct = isContour()
+  const tools = <div className="gl-tools">
       <Seg value={tab} onChange={setTab} items={[{ id: 'terms', label: t('terms'), count: data.glossary.terms.length }, { id: 'commands', label: t('cmdSheet'), count: data.glossary.commands.length }]} />
       <GlossSearch value={q} onChange={setQ} placeholder={t('search')} count={rows.length} countLabel={t('matches')} />
     </div>
+  const jump = L => { const el = list.current?.querySelector(`[data-letter="${L}"]`); if (el) el.scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' }) }
+  return <div className="view gl-view">
+    <header className="page-hero glass"><h1 className="h1">{t('nav.glossary')}</h1><p className="lead">{p({ ar: 'معنى كل مصطلح وكل أمر في المسار، مع مثال.', en: 'Every term and command in the path, with an example.' })}</p>{ct && tools}</header>
+    {!ct && tools}
+    <div className="gl-body">
+    {ct && groups.length > 1 && <nav className="ct-gl-index" aria-label={p({ ar: 'الحروف', en: 'Letters' })}>{[...new Set(groups.map(g => g.L))].map(L => <button key={L} type="button" onClick={() => jump(L)}>{L}</button>)}</nav>}
     <div ref={list} className="gl-timeline" key={tab}>
       <i className="gl-line" aria-hidden />
       {rows.length === 0 && <p className="muted gl-empty">{t('noResults')}</p>}
-      {groups.map(g => <section key={g.L} className="gl-group">
+      {groups.map(g => <section key={g.L} className="gl-group" data-letter={g.L}>
         <span className="gl-letter" aria-hidden><span>{g.L}</span></span>
         {g.items.map((x, i) => {
           const L = x.lesson && lessonMap[x.lesson]
@@ -89,6 +95,7 @@ export default function Glossary({ data }) {
           </article>
         })}
       </section>)}
+    </div>
     </div>
   </div>
 }

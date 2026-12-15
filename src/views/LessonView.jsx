@@ -1,3 +1,4 @@
+import { isContour } from '../components/contour/Topo.jsx'
 import NotFound from './NotFound.jsx'
 import { Suspense, useEffect, useState } from 'react'
 import Loader from '../components/Loader.jsx'
@@ -40,6 +41,8 @@ export default function LessonView({ data, store, route }) {
   const chapters = l.chapters || []
   const marks = store.state.ch?.[key] || {}
   const js = journeyState(chapters, marks)
+  // Contour design: on wide screens the lesson notebook sits in the side rail (mock-up layout)
+  const railAgenda = isContour() && typeof matchMedia !== 'undefined' && matchMedia('(min-width: 1240px)').matches
   const allDone = () => { if (!isDone(store.state, c.id, l.id)) store.toggleDone(key) }
   return <div className="view lesson-grid">
     <article className="stack" style={{ gap: 'var(--sp-6)' }}>
@@ -96,14 +99,16 @@ export default function LessonView({ data, store, route }) {
           {l.work && <Callout kind="warn" title={t('work')} icon="briefcase"><Rich text={p(l.work)} /></Callout>}
         </div>}
         {!chapters.length && l.tryIt && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('tryIt')}</h2></div><Steps steps={p(l.tryIt).map(x => ({ ar: x, en: x }))} p={p} /></section>}
-        <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
-          onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />
+        {!railAgenda && <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
+          onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />}
       </Reveal>
       <NextUp data={data} store={store} c={c} l={l} ready={!chapters.length || js.all || done} onBefore={() => { if (!chapters.length && !done) toggle() }} />
       {prev && <a className="prevlink" href={`#lesson-${c.id}-${prev.id}`}><Icon name="chevron" size={16} className="ic-back" />{t('prev')}: {p({ ar: prev.ar, en: prev.title })}</a>}
       <StudyDock lessonKey={doneKey(c.id, l.id)} title={p({ ar: l.ar, en: l.title })} minutes={l.min} done={done} onDone={() => { if (!done) toggle() }} />
     </article>
     <aside className="lesson-rail noprint">
+      {railAgenda && <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
+          onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />}
       <div className="card" style={{ gap: 10 }}>
         <div className="sec-h"><b>{p(sec.title)}</b><span className="chip ok num">{secDone}/{sec.lessons.length}</span></div>
         <ol className="rail-list">{sec.lessons.map((x, i) => { const d = isDone(store.state, c.id, x.id), cur = x.id === l.id
