@@ -41,6 +41,12 @@ export default function Settings({ store }) {
         </div>
       </div>
       <div className="set-item set-motion">
+        <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'شكل المنصة', en: 'Platform look' })}</b>
+          <small className="muted">{p({ ar: 'الجديد: خطوط الخرائط والترتيب الجديد.', en: 'New: map contour lines and the new layout.' })}</small>
+          <small className="muted">{p({ ar: 'الكلاسيكي: الشكل السابق كما كان.', en: 'Classic: the previous look, as it was.' })}</small></span>
+        <Seg value={store.state.design === 'classic' ? 'classic' : 'contour'} onChange={v => store.set('design', v)} ariaLabel={p({ ar: 'شكل المنصة', en: 'Platform look' })} items={[{ id: 'contour', label: p({ ar: 'الجديد', en: 'New' }) }, { id: 'classic', label: p({ ar: 'الكلاسيكي', en: 'Classic' }) }]} />
+      </div>
+      <div className="set-item set-motion">
         <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'حركة أقل', en: 'Reduce motion' })}</b>
           <small className="muted">{p({ ar: 'يوقف الحركات الكبيرة.', en: 'Turns off the big animations.' })}</small>
           <small className="muted">{p({ ar: 'مريح للاستخدام اليومي الطويل.', en: 'Easier for long daily use.' })}</small>

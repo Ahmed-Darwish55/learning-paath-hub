@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Contour design (approved 15 Dec v2). Loaded LAST. Every rule is scoped to
+   html[data-design="contour"], so Settings › «شكل المنصة» › الكلاسيكي brings
+   the previous look back untouched.
+   RULE: this file changes surfaces and layout only. It never touches the motion
+   of JellyMenu / JellyPopover / ToolsFab / ProfileMenu / LessonCounter / sidebar
+   (no transform, transition or animation overrides on those components).
+   ========================================================================== */
+
+html[data-design="contour"] {
+  --ct-topo: color-mix(in srgb, var(--lime) 15%, transparent);
+  --ct-topo-soft: color-mix(in srgb, var(--lime) 8%, transparent);
+}
+html[data-design="contour"][data-theme="light"] {
+  --ct-topo: color-mix(in srgb, var(--green) 20%, transparent);
+  --ct-topo-soft: color-mix(in srgb, var(--green) 10%, transparent);
+}
+
+/* numbers in IBM Plex Mono (Arabic falls back to Plex Sans Arabic) */
+html[data-design="contour"] :is(.ct-v, .lrow .chk.num, .ct-stop i) { font-family: var(--mono), var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+/* ---- topographic lines ------------------------------------------------- */
+html[data-design="contour"] .ct-hero { position: relative; overflow: hidden; isolation: isolate; }
+html[data-design="contour"] .ct-hero > .topo { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ct-topo); z-index: -1; pointer-events: none;
+  -webkit-mask-image: radial-gradient(120% 120% at 20% 40%, #000 30%, transparent 85%); mask-image: radial-gradient(120% 120% at 20% 40%, #000 30%, transparent 85%); }
+html[data-design="contour"] .ct-eb-sub { color: var(--muted); font-weight: 500; margin-inline-start: 6px; }
+html[data-design="contour"] .ct-hero .lead b.num { color: var(--text); }
+html[data-design="contour"] .ct-hero .hero-map { position: relative; }
+html[data-design="contour"] .ct-here { position: absolute; inset-block-start: 6%; inset-inline-end: 8%; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: var(--r-full);
+  background: var(--lime); color: var(--on-lime); font-weight: 700; font-size: var(--fs-xs); box-shadow: 0 6px 18px color-mix(in srgb, var(--lime) 35%, transparent); pointer-events: none; animation: ct-bob 3.2s ease-in-out infinite; }
+html[data-design="contour"] .ct-here i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: ct-pulse 1.6s ease-in-out infinite; }
+@keyframes ct-bob { 50% { transform: translateY(-4px); } }
+@keyframes ct-pulse { 50% { opacity: .35; } }
+
+/* ---- home rows --------------------------------------------------------- */
+html[data-design="contour"] .ct-home { gap: 18px; }
+html[data-design="contour"] .ct-row { display: grid; gap: 18px; align-items: stretch; }
+html[data-design="contour"] .ct-row-a { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+html[data-design="contour"] .ct-row-b { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+html[data-design="contour"] .ct-row > * { margin: 0; min-width: 0; }
+html[data-design="contour"] .ct-k { display: block; color: var(--muted); font-weight: 600; font-size: var(--fs-xs); }
+html[data-design="contour"] .ct-v { display: block; font-size: 30px; font-weight: 600; line-height: 1.15; margin-block: 4px 6px; color: var(--text); }
+html[data-design="contour"] .ct-v small { font-size: 14px; color: var(--muted); font-weight: 500; }
+html[data-design="contour"] .ct-stat .ct-v.ct-v-sm { font-size: var(--fs-md); font-family: var(--font); letter-spacing: 0; }
+
+html[data-design="contour"] .card.ct-streak { display: flex; flex-direction: row; align-items: center; gap: 14px; }
+html[data-design="contour"] .ct-streak .t { flex: 1; min-width: 0; }
+html[data-design="contour"] .ct-week { display: flex; gap: 6px; margin-top: 4px; }
+html[data-design="contour"] .ct-week i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700;
+  background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted); }
+html[data-design="contour"] .ct-week i.on { background: var(--lime); color: var(--on-lime); }
+html[data-design="contour"] .ct-week i.td:not(.on) { box-shadow: inset 0 0 0 1.5px var(--lime); color: var(--text); }
+html[data-design="contour"] .ct-flame { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--amber, #ffc861) 16%, transparent); color: var(--amber, #ffc861); }
+html[data-design="contour"] .ct-flame svg { animation: ct-flick 2.4s ease-in-out infinite; }
+@keyframes ct-flick { 50% { transform: scale(1.08) rotate(-4deg); } }
+
+html[data-design="contour"] .ct-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+html[data-design="contour"] .ct-stat { display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; margin: 0; min-width: 0; }
+html[data-design="contour"] .ct-stat .bar { margin-top: auto; }
+html[data-design="contour"] .ct-home .home-next { margin: 0; }
+html[data-design="contour"] .ct-home .lrow.ct-cur { border-color: var(--rim, var(--lime-line)); background: color-mix(in srgb, var(--lime) 9%, var(--glass-solid, transparent)); }
+html[data-design="contour"] .ct-home .lrow.ct-cur .chk { background: var(--lime); color: var(--on-lime); border-color: transparent; }
+html[data-design="contour"] .ct-home .lrow .chk.num { min-width: 34px; width: auto; padding-inline: 6px; font-size: 12px; }
+html[data-design="contour"] .ct-gauge { text-align: center; }
+html[data-design="contour"] .ct-sec { margin-block: 10px 0; align-items: center; }
+html[data-design="contour"] .ct-sec a { font-size: var(--fs-sm); }
+
+/* ---- course covers: contour lines instead of the grid pattern --------- */
+html[data-design="contour"] .ccv-art .topo { position: absolute; inset: 0; width: 100%; height: 100%; color: currentColor; opacity: .35; }
+
+/* ---- phones ------------------------------------------------------------ */
+@media (max-width: 899px) {
+  html[data-design="contour"] :is(.ct-row-a, .ct-row-b) { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="contour"] .ct-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  html[data-design="contour"] .ct-v { font-size: 24px; }
+  html[data-design="contour"] .ct-week i { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="contour"] :is(.ct-here, .ct-here i, .ct-flame svg) { animation: none; }
+}
+html[data-design="contour"][data-motion="less"] :is(.ct-here, .ct-here i, .ct-flame svg) { animation: none; }
+/* status badges sit on the (always dark) contour covers: one dark glass pill, readable in both themes */
+html[data-design="contour"] .ccard-badge.gold { background: color-mix(in srgb, var(--night) 72%, transparent); color: var(--ink-dark); border-color: transparent; }
+
+/* ---- every page header gets the contour lines (CSS background, no view changes) ---- */
+html[data-design="contour"] :is(.page-hero, .hero-glass:not(.ct-hero), .rep-head, .course-head, .qz-head, .lesson-head, .nb-hero, .pl-hero):is(.glass, .card) {
+  background: var(--ct-topo-img) center / cover no-repeat padding-box, var(--lg-sheen) padding-box, var(--lg-fill) padding-box, var(--lg-rim) border-box;
+}
+
+/* ---- the 7-week route on the Courses header ---- */
+html[data-design="contour"] .ct-route { position: relative; height: 130px; margin-top: 18px; }
+html[data-design="contour"] .ct-route svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+html[data-design="contour"] .ct-route path { fill: none; vector-effect: non-scaling-stroke; }
+html[data-design="contour"] .ct-route-all { stroke: color-mix(in srgb, var(--text) 22%, transparent); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+html[data-design="contour"] .ct-route-done { stroke: var(--lime); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); animation: ct-draw 1.4s cubic-bezier(.22,1,.36,1) both; }
+@keyframes ct-draw { from { stroke-dashoffset: 1; } }
+html[data-design="contour"] .ct-stop { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; }
+html[data-design="contour"] .ct-stop i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px;
+  background: var(--glass-solid, var(--bg-2)); color: var(--muted); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 22%, transparent); transition: transform .25s var(--ease-spring, ease); }
+html[data-design="contour"] .ct-stop:hover i { transform: scale(1.12); }
+html[data-design="contour"] .ct-stop.done i { background: var(--lime); color: var(--on-lime); box-shadow: none; }
+html[data-design="contour"] .ct-stop.current i { background: var(--lime); color: var(--on-lime); box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 22%, transparent); animation: ct-ring 2s ease-in-out infinite; }
+@keyframes ct-ring { 50% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--lime) 8%, transparent); } }
+html[data-design="contour"] .ct-stop span { position: absolute; top: calc(100% + 4px); white-space: nowrap; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: var(--r-full); background: var(--lime); color: var(--on-lime); }
+
+/* ---- Courses: open week headings (no boxed band) ---- */
+html[data-design="contour"] .cg-week-h { background: none; border-color: transparent; box-shadow: none; padding-inline: 4px; }
+html[data-design="contour"] .cg-week.current .cg-week-h { box-shadow: none; border-color: transparent; }
+html[data-design="contour"] .cg-week-title { font-size: var(--fs-xl); }
+
+/* ---- covers: stronger colour glow under the lines ---- */
+html[data-design="contour"] .ccv-art { background: radial-gradient(120% 130% at 50% 110%, color-mix(in srgb, var(--tone) 42%, var(--night)), color-mix(in srgb, var(--tone) 10%, var(--night)) 75%); }
+html[data-design="contour"] .ccv-art .topo { opacity: .5; }
+html[data-design="contour"] .ccv-ic { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tone) 55%, transparent)); }
+
+@media (max-width: 899px) {
+  html[data-design="contour"] .ct-route { height: 96px; }
+  html[data-design="contour"] .ct-stop i { width: 28px; height: 28px; font-size: 12px; }
+}
+html[data-design="contour"][data-motion="less"] :is(.ct-route-done, .ct-stop.current i) { animation: none; }
+@media (prefers-reduced-motion: reduce) { html[data-design="contour"] :is(.ct-route-done, .ct-stop.current i) { animation: none; } }
+
+/* ---- Planner: «أسبوعك» week grid ---- */
+html[data-design="contour"] .ct-wk-grid { display: grid; grid-template-columns: 64px repeat(var(--cols), minmax(0, 1fr)); gap: 6px; overflow-x: auto; }
+html[data-design="contour"] .ct-wk-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-block: 4px 8px; color: var(--muted); }
+html[data-design="contour"] .ct-wk-day small { font-size: 11px; }
+html[data-design="contour"] .ct-wk-day b { font-size: 20px; color: var(--text); font-family: var(--mono), var(--font); }
+html[data-design="contour"] .ct-wk-day.today b { color: var(--lime); }
+html[data-design="contour"] .ct-wk-h { align-self: start; padding-top: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono), var(--font); text-align: center; }
+html[data-design="contour"] .ct-wk-cell { min-height: 54px; border-radius: 12px; padding: 4px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; justify-content: center;
+  background: color-mix(in srgb, var(--text) 4%, transparent); border: 1px solid var(--line-soft); }
+html[data-design="contour"] .ct-wk-cell.off { align-items: center; color: var(--muted); opacity: .6; }
+html[data-design="contour"] .ct-wk-b { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 9px; text-decoration: none; color: var(--text); min-width: 0;
+  background: color-mix(in srgb, var(--tone) 22%, transparent); border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent); transition: transform .3s var(--ease-spring, ease); }
+html[data-design="contour"] .ct-wk-b:hover { transform: translateY(-2px); }
+html[data-design="contour"] .ct-wk-b b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-design="contour"] .ct-wk-b small { font-size: 10.5px; color: var(--muted); }
+@media (max-width: 899px) { html[data-design="contour"] .ct-wk-grid { grid-template-columns: 44px repeat(var(--cols), minmax(92px, 1fr)); } }
+html[data-design="contour"] .ct-wk-r { font-family: var(--mono), var(--font); font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--tone) 70%, var(--text)); }
+html[data-design="contour"] .ct-wk-b small { white-space: nowrap; }
+html[data-design="contour"][data-theme="light"] .ct-wk-day.today b { color: var(--lime-ink, var(--green)); }
+
+/* ---- Quiz: bigger answers, one clear target each ---- */
+html[data-design="contour"] .opts { gap: 10px; }
+html[data-design="contour"] .opts .opt { min-height: 60px; padding: 14px 18px; font-size: var(--fs-md); border-radius: 16px; }
+html[data-design="contour"] .opts .opt .opt-k { width: 32px; height: 32px; border-radius: 10px; font-family: var(--mono), var(--font); }
+html[data-design="contour"] .qz-q { font-size: var(--fs-xl); line-height: 1.5; }
+@media (max-width: 599px) { html[data-design="contour"] .ct-eb-sub { display: none; } }
