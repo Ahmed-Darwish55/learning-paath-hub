@@ -1,7 +1,7 @@
 /* Study planner — pick daily hours, days and time blocks; the hub lays the remaining lessons onto real
  * sessions until the deadline and turns them into alarms on the phone/computer (.ics, Google Calendar)
  * plus in-app/system notifications while the hub is alive. Visual-first: 3D week board, 24h dial, paint-grid. */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../lib/i18n.jsx'
 import { reduce } from '../lib/motion.js'
@@ -13,6 +13,8 @@ import { CELLS, DAY_NAMES, PRESETS, defaultPlan, cellsFrom, slotsOf, dailyOf, mi
 import { support, permission, askPermission, notify, registerSW } from '../lib/reminders.js'
 import { download } from '../lib/notebook.js'
 import { pick } from '../lib/i18n.jsx'
+import { isContour } from '../components/contour/Topo.jsx'
+import { toneOf } from '../components/CourseCard.jsx'
 
 const hubUrl = () => location.href.split('#')[0]
 
@@ -89,6 +91,43 @@ function TimeGrid({ cells, onChange }) {
       </div>
     </div>)}
   </div>
+}
+
+/* ───────────── Contour week grid (approved v2): 7 days × your hours, one coloured block per course in each session */
+function WeekGrid({ assigned, lang, p }) {
+  const [mode, setMode] = useState('week')
+  const days = useMemo(() => {
+    const out = []; const d = new Date(); d.setHours(0, 0, 0, 0)
+    for (let i = 0; i < 7; i++) { const x = new Date(d); x.setDate(d.getDate() + i); const k = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; out.push({ k, d: x, list: assigned.filter(s => s.date === k) }) }
+    return out
+  }, [assigned])
+  const hours = useMemo(() => [...new Set(assigned.filter(s => days.some(d => d.k === s.date)).map(s => s.slot.start.slice(0, 2)))].sort(), [assigned, days])
+  const shown = mode === 'day' ? days.slice(0, 1) : days
+  const groups = s => { const m = new Map(); s.items.forEach(w => { const g = m.get(w.c.id) || { c: w.c, list: [], min: 0 }; g.list.push(w); g.min += w.cost || 0; m.set(w.c.id, g) }); return [...m.values()] }
+  const label = g => { const ls = g.list.filter(w => w.kind === 'lesson'); if (!ls.length) { const w = g.list[0]; return w.part ? `${w.part}/${w.parts}` : '' } const a = ls[0].l, b = ls[ls.length - 1].l; return `${a.si + 1}.${a.li + 1}${ls.length > 1 ? '–' + (b.si + 1) + '.' + (b.li + 1) : ''}` }
+  if (!hours.length) return null
+  return <section className="card ct-wk">
+    <div className="sec-h"><h2 className="h2"><Icon name="calendar" />{p({ ar: 'أسبوعك', en: 'Your week' })}</h2>
+      <Seg size="sm" value={mode} onChange={setMode} ariaLabel={p({ ar: 'العرض', en: 'View' })} items={[{ id: 'week', label: p({ ar: 'أسبوع', en: 'Week' }) }, { id: 'day', label: p({ ar: 'يوم', en: 'Day' }) }]} /></div>
+    <div className="ct-wk-grid" style={{ '--cols': shown.length }}>
+      <span />
+      {shown.map((x, i) => <span key={x.k} className={'ct-wk-day' + (i === 0 ? ' today' : '')}><small>{x.d.toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long' })}</small><b className="num">{x.d.getDate()}</b></span>)}
+      {hours.map(h => <Fragment key={h}>
+        <span className="ct-wk-h num" dir="ltr">{h}:00</span>
+        {shown.map(x => { const ss = x.list.filter(s => s.slot.start.slice(0, 2) === h)
+          return <div key={x.k + h} className={'ct-wk-cell' + (x.list.length ? '' : ' off')}>
+            {ss.flatMap(s => groups(s).map(g => { const first = g.list.find(w => w.kind === 'lesson')
+              const Tag = first ? 'a' : 'span'
+              return <Tag key={s.id + g.c.id} className={'ct-wk-b tone-' + toneOf(g.c.id)} href={first ? `#lesson-${g.c.id}-${first.l.id}` : undefined} title={g.list.map(w => itemTitle(w, lang)).join('\n')}>
+                <b><bdi>{pick(g.c.title, lang).replace(/^(أساسيات|مقدمة في|Intro to|Introduction to)\s+/i, '').split(' ').slice(0, 2).join(' ')}</bdi></b>
+                <span className="num ct-wk-r" dir="ltr">{label(g)}</span>
+                <small>{fmtDur(Math.round(g.min), lang)}</small>
+              </Tag> }))}
+            {!x.list.length && <Icon name="moon" size={14} />}
+          </div> })}
+      </Fragment>)}
+    </div>
+  </section>
 }
 
 /* ───────────── 3D week board: next 7 days with their sessions */
@@ -241,6 +280,8 @@ export default function PlannerView({ data, store }) {
         </div>
       </section>
     </div>
+
+    {isContour() && <WeekGrid assigned={pr.sessions} lang={lang} p={p} />}
 
     <section className={'card pl-proj ' + (pr.ok ? 'ok' : 'late')}>
       <div className="sec-h"><h2 className="h2"><Icon name="flag" />{p({ ar: 'متى ستنتهي؟', en: 'When will you finish?' })}</h2>

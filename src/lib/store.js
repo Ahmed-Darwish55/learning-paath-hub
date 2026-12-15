@@ -61,7 +61,7 @@ export function useStore() {
     /** Merge the account's server copy into this browser. Always works on the CURRENT state (never a stale copy).
      *  If the local data belongs to another account, it is dropped first so two people never mix. */
     absorb: (remote, uid) => setState(s => {
-      const base = s.owner && uid && s.owner !== uid ? { ...blank, lang: s.lang, theme: s.theme, motion: s.motion, palette: s.palette } : s
+      const base = s.owner && uid && s.owner !== uid ? { ...blank, lang: s.lang, theme: s.theme, motion: s.motion, palette: s.palette, design: s.design } : s
       return migrate({ ...blank, ...mergeState(base, remote || {}), owner: uid || base.owner || null })
     }),
     reset: () => setState({ ...blank, lang: state.lang, theme: state.theme, plan: state.plan })

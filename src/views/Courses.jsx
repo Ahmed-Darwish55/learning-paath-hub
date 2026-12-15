@@ -16,10 +16,11 @@ import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import { StepNode, stepState, fmtDay, countWord } from '../components/shell/Sidebar.jsx'
 import { reduce } from '../lib/motion.js'
 import '../styles/courses.css'
+import { Route, isContour } from '../components/contour/Topo.jsx'
 
 const minutes = c => (c.sections || []).reduce((a, s) => a + s.lessons.reduce((b, l) => b + (l.min || 0), 0), 0)
 
-function Card({ c, st }) {
+export function Card({ c, st }) {
   const { t, p } = useT()
   const s = courseStats(c, st), ready = c.status === 'ready', m = minutes(c)
   const badge = ready ? (s.ratio >= 1 ? <><Icon name="check" size={12} />{p({ ar: 'مكتمل', en: 'Finished' })}</> : s.done > 0 ? p({ ar: 'قيد التعلّم', en: 'In progress' }) : t('ready')) : c.status === 'session' ? t('session') : t('soon')
@@ -73,6 +74,7 @@ export default function Courses({ data, store, route }) {
         ? p({ ar: 'المقررات التي استوردتها من Udemy. اضغط على أي مقرر لتدخل إليه.', en: 'Courses you imported from Udemy. Open any card to start.' })
         : wk ? p({ ar: 'مقررات هذا الأسبوع جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه وتجد أقسامه ودروسه في الشريط الجانبي.', en: 'This week\'s courses side by side. Open any card to see its sections and lessons in the sidebar.' })
         : p({ ar: 'كل أسبوع في المسار ومقرراته جنبًا إلى جنب. اضغط على أي مقرر لتدخل إليه.', en: 'Every week of the path with its courses side by side. Open any card to start.' })}</p>
+      {isContour() && tab === 'path' && !wk && <Route steps={hub.path.steps} states={Object.fromEntries(shown.map(x => [x.s.id, x.state]))} current={cur.id} label={p({ ar: 'أنت هنا', en: 'You are here' })} />}
       {/* the «مقرراتي» tab is hidden for now (13 Dec); #courses-mine still opens the imported courses */}
     </header>
 

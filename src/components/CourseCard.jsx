@@ -4,9 +4,11 @@
 import { useRef, useState } from 'react'
 import { useTilt } from './FeatureHero.jsx'
 import { Icon } from '../icons/index.jsx'
+import Topo, { isContour } from './contour/Topo.jsx'
 
 const TONES = ['lime', 'sky', 'violet', 'amber', 'rose', 'teal']
 const ICONS = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group', postgresql: 'database', qgis: 'map', postgis: 'map-pin', 'data-modelling': 'database', dashboards: 'dashboard', geoserver: 'globe', 'maps-apps-admin': 'map', 'office-apps': 'file', field: 'tablet', review: 'quiz', print: 'print', handover: 'briefcase', 'practice-case': 'trophy' }
+export const toneOf = id => TONES[hash(id) % TONES.length]
 const hash = s => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7)
 
 /** Cover: the real image when there is one, otherwise a drawn cover in the course's own colour. */
@@ -14,6 +16,10 @@ export function CourseCover({ id, image, title, icon }) {
   const [bad, setBad] = useState(null)
   if (image && bad !== image) return <img className="ccv-img" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(image)} />
   const h = hash(id || title), tone = TONES[h % TONES.length]
+  if (isContour()) return <span className={'ccv-art tone-' + tone} aria-hidden>
+    <Topo w={400} h={220} seed={19 + (h % 97)} step={12} levels={9} />
+    <span className="ccv-ic"><Icon name={icon || ICONS[id] || 'courses'} size={34} /></span>
+  </span>
   return <span className={'ccv-art tone-' + tone} aria-hidden>
     <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
       <defs><pattern id={'g' + h} width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="currentColor" strokeOpacity=".14" /></pattern></defs>

@@ -22,6 +22,7 @@ bindCloud({ save: saveCourseCloud, load: loadCourseCloud })
 import IdleGuard from './components/IdleGuard.jsx'
 import ImportDock from './components/ImportDock.jsx'
 import WordPop from './components/WordPop.jsx'
+import { topoBg } from './components/contour/Topo.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { toast } from './components/ui.jsx'
 
@@ -117,12 +118,16 @@ export default function App() {
     for (const c of extra) { courses[c.id] = c; if (!list.some(x => x.id === c.id)) list.push({ id: c.id, status: 'ready', provider: c.provider, title: c.title, scope: c.scope, hours: c.hours, url: c.url, icon: 'sparkle', generated: true, auto: c.auto, image: c.image }) }
     return { ...data, courses, hub: { ...data.hub, courses: list } }
   }, [data, shared, store.state.custom, bv])
+  // set before children render so isContour() is right in the same render as a Settings switch
+  if (typeof document !== 'undefined') document.documentElement.dataset.design = store.state.design === 'classic' ? 'classic' : 'contour'
   useEffect(() => {
     const h = document.documentElement
     h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = theme
     h.dataset.motion = store.state.motion === 'less' ? 'less' : 'full'
     h.dataset.palette = store.state.palette || 'forest'
-  }, [lang, theme, store.state.motion, store.state.palette])
+    h.dataset.design = store.state.design === 'classic' ? 'classic' : 'contour'
+    h.style.setProperty('--ct-topo-img', topoBg(theme === 'light' ? 'rgba(47,111,94,.16)' : 'rgba(198,244,50,.10)'))
+  }, [lang, theme, store.state.motion, store.state.palette, store.state.design])
   useEffect(() => { if (route.view === 'lesson') store.set('last', location.hash) }, [route.view, route.lesson])
   useEffect(() => { if (data) document.title = pick(data.ui.appName, lang) + ' · ' + pick(data.hub.path.title, lang) }, [data, lang])
   // boot splash (lives in index.html so it animates before any JS): fill the bar, then lift it off like a sheet
