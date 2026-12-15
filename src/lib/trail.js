@@ -49,6 +49,7 @@ export function routeInfo(hash, data, lang) {
     glossary: [ar ? 'القاموس' : 'Glossary', 'courses'], report: [ar ? 'التقرير' : 'Report', 'report'], settings: [ar ? 'الإعدادات' : 'Settings', 'settings'],
     plan: [ar ? 'جدول المذاكرة' : 'Study planner', 'calendar'], notes: [ar ? 'دفتر الملاحظات' : 'Notebook', 'edit'], lab: [ar ? 'المعمل' : 'Lab', 'terminal'],
     review: [ar ? 'المراجعة' : 'Review', 'quiz'], skills: [ar ? 'المهارات' : 'Skills', 'report'], team: [ar ? 'الفريق' : 'Team', 'group'], account: [ar ? 'حسابي' : 'Account', 'user'],
+    league: [ar ? 'دوري الأسبوع' : 'Weekly league', 'trophy'], room: [ar ? 'غرف المذاكرة' : 'Study rooms', 'group'], badges: [ar ? 'الأوسمة' : 'Badges', 'trophy'],
     gis: ['GIS Lab', 'map'], studio: ['Course Studio', 'sparkle'], cert: [ar ? 'الشهادة' : 'Certificate', 'trophy'], task: [ar ? 'المهمة العملية' : 'Hands-on task', 'task'], rootfs: [ar ? 'خريطة مجلدات Linux' : 'Linux folder map', 'folder'], install: [ar ? 'محاكي التثبيت' : 'Install simulator', 'disk'],
   }
   if (r.view === 'lesson' && c) {

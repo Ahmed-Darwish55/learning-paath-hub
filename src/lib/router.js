@@ -13,6 +13,7 @@ export function parse(h) {
   if ((m = r.match(/^lab-(.+)$/))) return { view: 'lab', lab: m[1] }
   if ((m = r.match(/^gis-(.+)$/))) return { view: 'gis', lab: m[1] }
   if ((m = r.match(/^install-([a-z0-9]+)$/))) return { view: 'install', stage: m[1] }
+  if ((m = r.match(/^room-([a-z0-9-]+)$/))) return { view: 'room', room: m[1] }
   return { view: r }
 }
 export function useRoute() {

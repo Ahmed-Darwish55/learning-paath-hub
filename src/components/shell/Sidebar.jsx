@@ -1,3 +1,4 @@
+import { dayStreak } from '../../lib/xp.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useT } from '../../lib/i18n.jsx'
@@ -167,7 +168,7 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
 
     <a href="#home" className={'sb-ring' + (rail ? ' rail' : '')} onClick={onNav} data-tip={rail ? t('overall') : undefined}>
       <Ring value={all.ratio} size={rail ? 40 : 52} stroke={rail ? 4 : 5} />
-      {!rail && <span className="sb-ring-txt"><b className="num">{all.done}<small>/{all.total}</small></b><span>{p({ ar: 'دروس مكتملة', en: 'lessons done' })} · <Icon name="streak" size={12} /> {p({ ar: `سلسلة الأيام: ${streak(st.done)}`, en: `${streak(st.done)} day streak` })}</span></span>}
+      {!rail && <span className="sb-ring-txt"><b className="num">{all.done}<small>/{all.total}</small></b><span>{p({ ar: 'دروس مكتملة', en: 'lessons done' })} · <Icon name="streak" size={12} /> {p({ ar: `سلسلة الأيام: ${dayStreak(st)}`, en: `${dayStreak(st)} day streak` })}</span></span>}
     </a>
 
     <div ref={panelRef} className="sb-panel">

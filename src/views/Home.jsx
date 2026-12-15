@@ -19,6 +19,8 @@ import { Card as CourseTile } from './Courses.jsx'
 import CourseCard from '../components/CourseCard.jsx'
 import { minutesByDay } from '../lib/charts.js'
 import '../styles/courses.css'
+import MotivationBand from '../components/motivation/Band.jsx'
+import { dayStreak, weekDots, mo } from '../lib/xp.js'
 
 function NextSession({ data, store }) {
   const { p, lang } = useT()
@@ -62,14 +64,13 @@ function HomeContour({ data, store }) {
   const first = p(hub.owner.name).split(' ')[0]
   const hr = new Date().getHours()
   const hello = hr < 12 ? p({ ar: 'صباح الخير', en: 'Good morning' }) : p({ ar: 'مساء الخير', en: 'Good evening' })
-  const sk = streak(st.done)
+  const sk = dayStreak(st)
   const res = resumeLesson(data, st)
   const fq = firstQuiz(data, st)
   const todayMin = minutesByDay(data, st)[now] || 0
   const task = data.tasks?.find(x => x.id === step.task)
   const taskDone = task ? task.items.filter(i => st.tasks[i.id]).length : 0
-  const doneDays = new Set(Object.values(st.done))
-  const wk = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return { k, on: doneDays.has(k), today: i === 6, l: d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'narrow' }) } })
+  const wk = weekDots(st, lang)
   const tilt = e => { if (reduce() || e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; e.currentTarget.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); e.currentTarget.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg') }
   const untilt = e => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg') }
   const weekCourses = step.courses.map(id => courses[id]).filter(Boolean)
@@ -104,10 +105,13 @@ function HomeContour({ data, store }) {
       <NextSession data={data} store={store} />
       <section className="card ct-streak">
         <span className="t"><small className="ct-k">{t('streak')}</small><span className="ct-v num"><Count to={sk} /><small> {p({ ar: 'أيام', en: 'days' })}</small></span>
-          <span className="ct-week" aria-label={t('streak')}>{wk.map(d => <i key={d.k} className={(d.on ? 'on' : '') + (d.today ? ' td' : '')} title={d.k}>{d.l}</i>)}</span></span>
+          <span className="ct-week" aria-label={t('streak')}>{wk.map(d => <i key={d.k} className={(d.on ? 'on' : '') + (d.shield ? ' sh' : '') + (d.today ? ' td' : '')} title={d.shield ? p({ ar: 'حماه الدرع', en: 'Saved by a shield' }) : d.k}>{d.l}</i>)}</span></span>
+        <span className="mo-shields" title={p({ ar: 'دروع تحمي سلسلتك إن غبت يومًا', en: 'Shields protect your streak if you miss a day' })}><Icon name="shield" size={16} /><b className="num">{mo(st).shield ?? 1}</b></span>
         <span className="ct-flame" aria-hidden="true"><Icon name="streak" size={26} /></span>
       </section>
     </div>
+
+    <MotivationBand data={data} store={store} />
 
     <div className="ct-stats">
       <a className="card ct-stat" href="#courses"><small className="ct-k">{t('lessonsDone')}</small><span className="ct-v num"><Count to={all.done} /><small>/{all.total}</small></span><Bar value={all.ratio} /></a>
@@ -156,7 +160,7 @@ function HomeClassic({ data, store }) {
   const optGauge = useMemo(() => daysGauge(left, total, { tokens, lang }), [left, total, tokens, lang])
   const states = Object.fromEntries(hub.path.steps.map(s => [s.id, stepState(s, step, st, courses)]))
   const first = p(hub.owner.name).split(' ')[0]
-  const sk = streak(st.done)
+  const sk = dayStreak(st)
   const res = resumeLesson(data, st)
   const fq = firstQuiz(data, st)
   // light 3D: the resume button leans toward the pointer

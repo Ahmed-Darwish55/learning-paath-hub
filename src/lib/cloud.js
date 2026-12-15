@@ -37,6 +37,7 @@ function demoDb() {
   if (!Array.isArray(d.team) || !d.team.length) { d.team = seedTeam(); d.submissions = [...seedSubmissions(), ...(d.submissions || [])]; demoWrite(d) }
   if (!Array.isArray(d.submissions)) d.submissions = []
   if (!Array.isArray(d.courses)) d.courses = []
+  if (!Array.isArray(d.messages)) { d.messages = [{ id: 'demo-msg-1', from_id: 'demo-mentor', from_name: 'المنتور', to_id: '*me*', body: 'بداية ممتازة في أسبوع Linux. راجع درس الصلاحيات قبل الاختبار.', ref: null, created_at: new Date(Date.now() - 3 * 36e5).toISOString(), read_at: null }]; demoWrite(d) }
   return d
 }
 const demoSave = fn => { const d = demoDb(); fn(d); demoWrite(d); return d }
@@ -198,7 +199,7 @@ export async function updateProfile(patch) {
 }
 
 /* ------------------------------------------------------------------ progress sync */
-const SYNC_KEYS = ['done', 'quiz', 'book', 'tasks', 'card', 'plan', 'lab', 'srs', 'custom', 'last', 'where']
+const SYNC_KEYS = ['done', 'quiz', 'book', 'tasks', 'card', 'plan', 'lab', 'srs', 'custom', 'last', 'where', 'fix', 'mo']
 const pickSync = s => Object.fromEntries(SYNC_KEYS.map(k => [k, s[k]]))
 
 /** Merge two progress states without losing work done on either device. */
@@ -216,10 +217,24 @@ export function mergeState(a = {}, b = {}) {
   out.ch = union(a.ch, b.ch, (x, y) => ({ ...(y || {}), ...(x || {}) }))
   out.tools = union(a.tools, b.tools, (x, y) => ((x?.at || '') >= (y?.at || '') ? x : y))
   out.fix = union(a.fix, b.fix, (x, y) => ((x?.score || 0) >= (y?.score || 0) ? x : y))
+  out.mo = mergeMo(a.mo, b.mo)
   out.plan = a.plan || b.plan
   out.where = (a.where?.at || '') >= (b.where?.at || '') ? a.where || b.where : b.where
   out.last = out.where === a.where ? a.last || b.last : b.last || a.last
   return out
+}
+
+/** Motivation data from two devices: lists are unioned, counters take the larger, the newest single values win. */
+function mergeMo(x = {}, y = {}) {
+  if (!x || !Object.keys(x).length) return y || {}
+  if (!y || !Object.keys(y).length) return x
+  const uni = (a = [], b = []) => [...new Set([...a, ...b])]
+  const bonus = new Map(); [...(x.bonus || []), ...(y.bonus || [])].forEach(b => bonus.set(b.id || b.d + b.why + b.pts, b))
+  const focus = { ...(y.focus || {}) }; for (const [k, v] of Object.entries(x.focus || {})) focus[k] = Math.max(v, focus[k] || 0)
+  return { ...y, ...x, used: uni(x.used, y.used).sort().slice(-60), earned: uni(x.earned, y.earned).slice(-30), wins: uni(x.wins, y.wins),
+    bonus: [...bonus.values()].slice(-300), focus, badges: { ...(y.badges || {}), ...(x.badges || {}) },
+    rooms: Math.max(x.rooms || 0, y.rooms || 0), cheers: Math.max(x.cheers || 0, y.cheers || 0), duels: Math.max(x.duels || 0, y.duels || 0), best: Math.max(x.best || 0, y.best || 0),
+    chest: (x.chest || '') >= (y.chest || '') ? x.chest : y.chest }
 }
 
 let pushTimer, pending = null
@@ -283,6 +298,41 @@ export async function teamMembers(data, myState) {
   if (error) throw new Error(error.message)
   return rows.map(r => ({ id: r.user_id, name: r.name, email: r.email, role: r.role, team: r.team, state: r.user_id === me?.id ? myState : r.state || {}, me: r.user_id === me?.id, updated_at: r.updated_at }))
 }
+
+/* ------------------------------------------------------------------ mentor messages */
+/** Messages between a mentor (manager) and a learner: free notes, or comments about a lesson/task (`ref` = hash like #lesson-linux-l-1-2).
+ *  Needs the `messages` table from supabase/schema.sql. Returns { rows, missing } — missing = the table is not created yet. */
+export async function listMessages(withId) {
+  const uid = snap.user?.id; if (!uid) return { rows: [] }
+  if (MODE === 'demo') {
+    const d = demoDb(); const me = uid
+    const rows = (d.messages || []).map(m => ({ ...m, to_id: m.to_id === '*me*' ? me : m.to_id })).filter(m => (m.to_id === me || m.from_id === me) && (!withId || m.to_id === withId || m.from_id === withId))
+    return { rows: rows.sort((a, b) => (a.created_at > b.created_at ? 1 : -1)) }
+  }
+  const c = await sb()
+  let q = c.from('messages').select('*').order('created_at', { ascending: true }).limit(300)
+  q = withId ? q.or(`and(from_id.eq.${uid},to_id.eq.${withId}),and(from_id.eq.${withId},to_id.eq.${uid})`) : q.or(`from_id.eq.${uid},to_id.eq.${uid}`)
+  const { data, error } = await q
+  if (error) return { rows: [], missing: /messages/.test(error.message) && /(does not exist|schema cache|relation)/i.test(error.message), error: error.message }
+  return { rows: data || [] }
+}
+export async function sendMessage({ to, body, ref = null, fromName = '' }) {
+  const uid = snap.user?.id; if (!uid) return { ok: false, error: 'signin' }
+  const row = { from_id: uid, to_id: to, body: String(body).slice(0, 2000), ref, from_name: fromName || snap.profile?.name || '', created_at: new Date().toISOString(), read_at: null }
+  if (MODE === 'demo') { const id = 'msg-' + Date.now().toString(36); demoSave(d => { d.messages = [...(d.messages || []), { id, ...row }] }); return { ok: true, row: { id, ...row } } }
+  const c = await sb()
+  const r = await c.from('messages').insert({ ...row, team: snap.profile?.team || 'default' }).select().single()
+  return r.error ? { ok: false, error: r.error.message } : { ok: true, row: r.data }
+}
+export async function markRead(ids = []) {
+  if (!ids.length) return
+  const at = new Date().toISOString()
+  if (MODE === 'demo') { demoSave(d => { (d.messages || []).forEach(m => { if (ids.includes(m.id)) m.read_at = at }) }); return }
+  const c = await sb()
+  await c.from('messages').update({ read_at: at }).in('id', ids)
+}
+/** The Supabase client, for realtime channels (live.js). null in demo mode. */
+export const client = () => (MODE === 'cloud' ? sb() : Promise.resolve(null))
 
 /* ------------------------------------------------------------------ submissions */
 export async function mySubmissions(taskId) {
