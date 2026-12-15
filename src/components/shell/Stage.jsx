@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { reduce } from '../../lib/motion.js'
-import Silk from '../crystal/Silk.jsx'
 import Shine from '../crystal/Shine.jsx'
 import Lens from '../crystal/Lens.jsx'
+import Jelly from '../crystal/Jelly.jsx'
 
 /* Faint line illustrations of the subject (server rack, terminal, network, container, folder tree)
    tiled as one big SVG pattern on a solid background. Strokes are 1px, ~6% opacity (see tokens.css). */
@@ -49,9 +49,9 @@ export default function Stage() {
     return () => { document.removeEventListener('visibilitychange', vis); ctx.revert() }
   }, [])
   return <div ref={ref} className="stage" aria-hidden>
-    <Silk />
     <Shine />
     <Lens />
+    <Jelly />
     <svg className="stage-art" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <pattern id="stage-pat" width={TILE} height={TILE} patternUnits="userSpaceOnUse" dangerouslySetInnerHTML={{ __html: ART }} />

@@ -46,7 +46,7 @@ export default function Settings({ store }) {
       <div className="set-item set-motion">
         <span className="stack" style={{ gap: 4, minWidth: 0 }}><b>{p({ ar: 'شكل المنصة', en: 'Platform look' })}</b>
           <small className="muted">{p({ ar: 'الجديد: خطوط الخرائط والترتيب الجديد.', en: 'New: map contour lines and the new layout.' })}</small>
-          <small className="muted">{p({ ar: 'كريستال: زجاج شفاف وحركة ناعمة على خلفية من الحرير.', en: 'Crystal: clear glass and soft motion over a silk backdrop.' })}</small>
+          <small className="muted">{p({ ar: 'كريستال: زجاج مدخّن، وكل ما تضغط عليه يتحرّك كالجيلي.', en: 'Crystal: smoked glass, and everything you press moves like jelly.' })}</small>
           <small className="muted">{p({ ar: 'الكلاسيكي: الشكل السابق كما كان.', en: 'Classic: the previous look, as it was.' })}</small></span>
         <Seg value={['classic', 'crystal'].includes(store.state.design) ? store.state.design : 'contour'} onChange={v => store.set('design', v)} ariaLabel={p({ ar: 'شكل المنصة', en: 'Platform look' })} items={[{ id: 'contour', label: p({ ar: 'الجديد', en: 'New' }) }, { id: 'crystal', label: p({ ar: 'كريستال', en: 'Crystal' }) }, { id: 'classic', label: p({ ar: 'الكلاسيكي', en: 'Classic' }) }]} />
       </div>

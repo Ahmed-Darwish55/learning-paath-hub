@@ -1,103 +1,126 @@
 /* ==========================================================================
-   Crystal — the third platform look (Settings › شكل المنصة › كريستال).
-   Apple-style liquid glass: clear crystal surfaces with a bright 1px rim and a
-   specular top edge, floating over a lit silk backdrop (Silk.jsx).
+   Crystal — the third platform look (top-bar look switcher / Settings › شكل المنصة).
+   "Smoked optical glass": thick smoked glass panes with a bright rim, an inner
+   light from above, a soft coloured glow inside and a deep contact shadow, on a
+   charcoal room lit by slow pastel light pools. Muted palette: sage (primary),
+   lavender (selection), rose (danger), amber (focus).
    It is a SKIN over Contour: html[data-design="contour"][data-skin="crystal"].
-   Layout and JSX are Contour's; every animation (jelly menus, sidebar, counter,
-   tab drop, Seg) is untouched: this file only sets colour, fill, blur and radius.
+   Layout and every existing animation are Contour's; jelly press + glass bubbles
+   come from Jelly.jsx, the pointer light from Shine.jsx, the hero lens from Lens.jsx.
    ========================================================================== */
 
 /* ---------- 1. tokens ---------- */
 html[data-skin="crystal"] {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --cr-blur: blur(28px) saturate(175%);
-  --cr-blur-thick: blur(44px) saturate(180%);
-  --cr-ease: cubic-bezier(.32, .72, 0, 1); /* Apple's sheet curve */
-}
-/* pointer light: Shine.jsx writes --mx/--my on the surface under the pointer; defined per surface so it resolves there */
-html[data-skin="crystal"] :is(.card, .glass, .glass-2, .glass-strong, .ccard, .section-block, .sidebar, .gl-card, .ct-gl-index) {
-  --mx: -999px; --my: -999px;
-  --cr-spot: radial-gradient(260px circle at var(--mx) var(--my), rgba(255,255,255,.09), transparent 70%);
-  --cr-edge: radial-gradient(220px circle at var(--mx) var(--my), rgba(255,255,255,.75), transparent 70%);
+  --cr-blur: blur(26px) saturate(150%);
+  --cr-blur-thick: blur(40px) saturate(160%);
+  --cr-ease: cubic-bezier(.32, .72, 0, 1);
+  --cr-lav: #9a9cf0; --cr-rose: #e08f9c; --cr-amber: #e2bf62; --cr-sky: #86b8e0;
 }
 html[data-skin="crystal"][data-theme="dark"] {
-  --bg: #070b14; --bg-2: #070b14;
-  --text: #f3f6fb; --text-2: #c3ccdb; --muted: #97a3b8;
-  --line: rgba(255,255,255,.09); --line-soft: rgba(255,255,255,.07); --line-strong: rgba(255,255,255,.16);
-  --rim: rgba(255,255,255,.17);
-  --glass-solid: rgba(20,28,46,.36); --glass-solid-2: rgba(255,255,255,.055); --ct-s3: rgba(255,255,255,.09);
-  --surface: rgba(20,28,46,.36);
-  --lg-fill: linear-gradient(rgba(20,28,46,.36), rgba(20,28,46,.36)); --lg-row: rgba(255,255,255,.055); --lg-row-line: rgba(255,255,255,.09);
-  --sb-bg: rgba(16,24,40,.42); --sb-row-on: rgba(255,255,255,.11); --sb-row-line: rgba(255,255,255,.16);
-  --glass-bg: rgba(20,28,46,.36); --glass-bg-2: rgba(20,28,46,.36); --glass-bg-3: rgba(255,255,255,.06);
-  --glass-bg-strong: #18213a; --glass-border-out: rgba(255,255,255,.14); --glass-hi: rgba(255,255,255,.3);
-  --lg-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.04), 0 30px 60px -30px rgba(0,0,0,.65);
-  --lg-shadow-hover: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -1px 0 rgba(255,255,255,.05), 0 36px 70px -30px rgba(0,0,0,.75);
-  /* Apple system green for success and the one primary action */
-  --lime: #34d27f; --lime-hi: #5fe39d; --lime-lo: #1fa560; --on-lime: #03170b; --mint: #34d27f;
-  --accent: #34d27f; --accent-soft: rgba(52,210,127,.16); --ok: #34d27f; --ok-soft: rgba(52,210,127,.16);
-  --ct-lime-text: #74e7a8; --ct-lime-soft: rgba(52,210,127,.15); --ct-chart: #5fe39d;
-  --ct-hero: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+  --bg: #1a1b1f; --bg-2: #1a1b1f;
+  --text: #ededf2; --text-2: #babbc6; --muted: #92939f;
+  --line: rgba(255,255,255,.08); --line-soft: rgba(255,255,255,.06); --line-strong: rgba(255,255,255,.14);
+  --rim: rgba(255,255,255,.16);
+  --cr-fill: linear-gradient(180deg, rgba(74,76,88,.46), rgba(36,37,44,.52));
+  --cr-inner: radial-gradient(90% 70% at 28% 0%, rgba(255,255,255,.10), transparent 62%);
+  --cr-rim: linear-gradient(180deg, rgba(255,255,255,.36), rgba(255,255,255,.09) 28%, rgba(255,255,255,.05) 70%, rgba(255,255,255,.16));
+  --cr-depth: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -12px 26px -10px rgba(0,0,0,.45), inset 0 14px 30px -18px rgba(255,255,255,.10), 0 26px 50px -24px rgba(0,0,0,.9), 0 2px 6px -2px rgba(0,0,0,.55);
+  --cr-pane: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
+  --cr-pane-line: rgba(255,255,255,.08);
+  --glass-solid: rgba(44,45,53,.5); --glass-solid-2: rgba(255,255,255,.045); --ct-s3: rgba(255,255,255,.08);
+  --surface: rgba(44,45,53,.5);
+  --lg-fill: var(--cr-fill); --lg-row: rgba(255,255,255,.045); --lg-row-line: rgba(255,255,255,.08);
+  --sb-bg: rgba(40,41,48,.46); --sb-row-on: rgba(255,255,255,.09); --sb-row-line: rgba(255,255,255,.14);
+  --glass-bg: rgba(44,45,53,.5); --glass-bg-2: rgba(44,45,53,.5); --glass-bg-3: rgba(255,255,255,.05);
+  --glass-bg-strong: #2e2f37; --glass-border-out: rgba(255,255,255,.14); --glass-hi: rgba(255,255,255,.3);
+  --lg-shadow: var(--cr-depth); --lg-shadow-hover: var(--cr-depth);
+  /* sage is the one primary colour; lavender marks "selected" */
+  --lime: #8cc49c; --lime-hi: #aedabb; --lime-lo: #5f9470; --on-lime: #0c1a11; --mint: #8cc49c;
+  --accent: #8cc49c; --accent-soft: rgba(140,196,156,.15); --ok: #8cc49c; --ok-soft: rgba(140,196,156,.15);
+  --ct-lime-text: #a8d6b4; --ct-lime-soft: rgba(140,196,156,.14); --ct-chart: #9fd0ad;
+  --ct-hero: linear-gradient(160deg, rgba(255,255,255,.05), transparent);
   --ct-glow: none; --ct-contour: transparent;
-  --cr-sheen: linear-gradient(180deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 38%, rgba(255,255,255,0) 60%);
-  --cr-rim: linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,255,255,.08) 34%, rgba(255,255,255,.05) 66%, rgba(255,255,255,.22));
-  --cr-menu: rgba(22,30,50,.80);
-  --cr-dock: rgba(18,26,44,.55);
+  --cr-sel: linear-gradient(180deg, rgba(154,156,240,.42), rgba(110,112,196,.30));
+  --cr-sel-line: rgba(190,192,255,.42);
+  --cr-menu: linear-gradient(180deg, rgba(58,60,70,.86), rgba(36,37,44,.9));
+  --cr-dock: linear-gradient(180deg, rgba(66,68,80,.55), rgba(36,37,44,.6));
+  --cr-orbs: radial-gradient(38vmax 30vmax at 18% 22%, rgba(140,142,230,.42), transparent 70%),
+             radial-gradient(34vmax 28vmax at 84% 74%, rgba(120,180,140,.34), transparent 70%),
+             radial-gradient(22vmax 18vmax at 64% 8%, rgba(226,191,98,.24), transparent 70%),
+             radial-gradient(26vmax 22vmax at 6% 92%, rgba(224,143,156,.24), transparent 70%);
 }
 html[data-skin="crystal"][data-theme="light"] {
-  --bg: #dfe4ec; --bg-2: #dfe4ec;
-  --text: #0e1422; --text-2: #39445a; --muted: #56627a;
-  --line: rgba(16,24,44,.09); --line-soft: rgba(16,24,44,.07); --line-strong: rgba(16,24,44,.15);
-  --rim: rgba(255,255,255,.85);
-  --glass-solid: rgba(255,255,255,.52); --glass-solid-2: rgba(255,255,255,.5); --ct-s3: rgba(255,255,255,.66);
-  --surface: rgba(255,255,255,.52);
-  --lg-fill: linear-gradient(rgba(255,255,255,.52), rgba(255,255,255,.52)); --lg-row: rgba(255,255,255,.5); --lg-row-line: rgba(16,24,44,.08);
-  --sb-bg: rgba(255,255,255,.46); --sb-row-on: rgba(255,255,255,.8); --sb-row-line: rgba(16,24,44,.12);
-  --glass-bg: rgba(255,255,255,.52); --glass-bg-2: rgba(255,255,255,.52); --glass-bg-3: rgba(255,255,255,.6);
-  --glass-bg-strong: #eef1f6; --glass-border-out: rgba(255,255,255,.8); --glass-hi: #fff;
-  --lg-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255,255,255,.4), 0 24px 50px -26px rgba(30,40,70,.35);
-  --lg-shadow-hover: inset 0 1px 0 #fff, 0 30px 60px -26px rgba(30,40,70,.42);
-  --lime: #1fb062; --lime-hi: #2cc574; --lime-lo: #168a4c; --on-lime: #ffffff; --mint: #1fb062;
-  --accent: #128a4a; --accent-soft: rgba(31,176,98,.14); --ok: #128a4a; --ok-soft: rgba(31,176,98,.14);
-  --ct-lime-text: #0d7a40; --ct-lime-soft: rgba(31,176,98,.14); --ct-chart: #1fa35c;
-  --ct-hero: linear-gradient(160deg, rgba(255,255,255,.7), rgba(255,255,255,.4));
+  --bg: #e6e7ec; --bg-2: #e6e7ec;
+  --text: #15161c; --text-2: #3e404d; --muted: #5d5f6c;
+  --line: rgba(20,22,40,.08); --line-soft: rgba(20,22,40,.06); --line-strong: rgba(20,22,40,.14);
+  --rim: rgba(255,255,255,.9);
+  --cr-fill: linear-gradient(180deg, rgba(255,255,255,.74), rgba(238,239,245,.56));
+  --cr-inner: radial-gradient(90% 70% at 28% 0%, rgba(255,255,255,.7), transparent 62%);
+  --cr-rim: linear-gradient(180deg, #fff, rgba(255,255,255,.55) 35%, rgba(255,255,255,.35) 70%, rgba(255,255,255,.9));
+  --cr-depth: inset 0 1px 0 #fff, inset 0 -12px 26px -12px rgba(40,44,80,.12), 0 24px 48px -26px rgba(40,44,80,.38), 0 2px 6px -2px rgba(40,44,80,.16);
+  --cr-pane: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
+  --cr-pane-line: rgba(20,22,40,.07);
+  --glass-solid: rgba(255,255,255,.6); --glass-solid-2: rgba(255,255,255,.55); --ct-s3: rgba(255,255,255,.7);
+  --surface: rgba(255,255,255,.6);
+  --lg-fill: var(--cr-fill); --lg-row: rgba(255,255,255,.55); --lg-row-line: rgba(20,22,40,.07);
+  --sb-bg: rgba(255,255,255,.5); --sb-row-on: rgba(255,255,255,.85); --sb-row-line: rgba(20,22,40,.1);
+  --glass-bg: rgba(255,255,255,.6); --glass-bg-2: rgba(255,255,255,.6); --glass-bg-3: rgba(255,255,255,.66);
+  --glass-bg-strong: #f1f2f6; --glass-border-out: rgba(255,255,255,.9); --glass-hi: #fff;
+  --lg-shadow: var(--cr-depth); --lg-shadow-hover: var(--cr-depth);
+  --lime: #3f8a58; --lime-hi: #55a06d; --lime-lo: #2c6b42; --on-lime: #ffffff; --mint: #3f8a58;
+  --accent: #2f7448; --accent-soft: rgba(63,138,88,.13); --ok: #2f7448; --ok-soft: rgba(63,138,88,.13);
+  --ct-lime-text: #2c6b42; --ct-lime-soft: rgba(63,138,88,.13); --ct-chart: #4f9a68;
+  --ct-hero: linear-gradient(160deg, rgba(255,255,255,.4), transparent);
   --ct-glow: none; --ct-contour: transparent;
-  --cr-sheen: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.12) 40%, rgba(255,255,255,0) 62%);
-  --cr-rim: linear-gradient(160deg, #fff, rgba(255,255,255,.55) 35%, rgba(255,255,255,.3) 65%, #fff);
-  --cr-menu: rgba(246,248,252,.86);
-  --cr-dock: rgba(255,255,255,.55);
+  --cr-lav: #6d6fd0;
+  --cr-sel: linear-gradient(180deg, rgba(160,162,240,.38), rgba(130,132,220,.26));
+  --cr-sel-line: rgba(255,255,255,.95);
+  --cr-menu: linear-gradient(180deg, rgba(252,252,255,.9), rgba(240,241,247,.9));
+  --cr-dock: linear-gradient(180deg, rgba(255,255,255,.7), rgba(240,241,247,.6));
+  --cr-orbs: radial-gradient(38vmax 30vmax at 18% 22%, rgba(150,152,240,.40), transparent 70%),
+             radial-gradient(34vmax 28vmax at 84% 74%, rgba(130,196,150,.36), transparent 70%),
+             radial-gradient(22vmax 18vmax at 64% 8%, rgba(236,200,110,.30), transparent 70%),
+             radial-gradient(26vmax 22vmax at 6% 92%, rgba(236,150,164,.26), transparent 70%);
 }
 
-/* ---------- 2. the stage: silk instead of contour lines ---------- */
-.cr-silk { display: none; }
+/* ---------- 2. the room: charcoal (or pearl) with slow pastel light pools ---------- */
 html[data-skin="crystal"] .stage { background: var(--bg) !important; overflow: hidden; }
-html[data-skin="crystal"] .stage::after { background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.35)) !important; }
-html[data-skin="crystal"][data-theme="light"] .stage::after { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(40,50,80,.12)) !important; }
-html[data-skin="crystal"] .cr-silk {
-  display: block; position: absolute; inset: -4%; width: 108%; height: 108%;
-  filter: blur(6px) saturate(1.05); transform-origin: 60% 40%;
-  animation: cr-drift 46s ease-in-out infinite alternate;
+html[data-skin="crystal"] .stage::before {
+  content: ""; position: absolute; inset: -12%; background: var(--cr-orbs); pointer-events: none;
+  animation: cr-pools 38s ease-in-out infinite alternate; will-change: transform;
 }
-@keyframes cr-drift { from { transform: scale(1) translate3d(0,0,0) } to { transform: scale(1.06) translate3d(-1.2%, .8%, 0) } }
-html[data-skin="crystal"][data-motion="less"] .cr-silk { animation: none; }
-@media (prefers-reduced-motion: reduce) { html[data-skin="crystal"] .cr-silk { animation: none; } }
-/* contour lines off everywhere in this look (illustrations stay) */
+html[data-skin="crystal"] .stage::after { background: radial-gradient(130% 100% at 50% 35%, transparent 55%, rgba(0,0,0,.28)) !important; }
+html[data-skin="crystal"][data-theme="light"] .stage::after { background: none !important; }
+@keyframes cr-pools { 0% { transform: translate3d(0,0,0) rotate(0) } 50% { transform: translate3d(3%, -2%, 0) rotate(4deg) } 100% { transform: translate3d(-2%, 3%, 0) rotate(-3deg) } }
+html[data-skin="crystal"][data-motion="less"] .stage::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { html[data-skin="crystal"] .stage::before { animation: none; } }
 html[data-skin="crystal"] { --ct-topo-img: none !important; --ct-topo-page: none !important; --ct-topo-hero: none !important; }
 html[data-skin="crystal"] svg.topo { display: none; }
 
-/* ---------- 3. crystal surfaces ---------- */
-/* level 1: clear glass, gradient rim (border-box), specular top sheen, heavy blur */
-html[data-skin="crystal"] :where(.card:not(.glass):not(.glass-2):not(.glass-strong), .glass, .glass-2, .glass-strong, .ccard, .section-block, .ct-gl-index, .gl-card) {
-  border: 1px solid transparent !important;
-  background: var(--cr-spot) padding-box, var(--cr-sheen) padding-box, var(--glass-solid) padding-box, var(--cr-edge) border-box, var(--cr-rim) border-box !important;
-  box-shadow: var(--lg-shadow) !important;
-  -webkit-backdrop-filter: var(--cr-blur); backdrop-filter: var(--cr-blur);
-  border-radius: 28px;
+/* ---------- 3. smoked glass surfaces ---------- */
+/* per surface: the pointer light (Shine.jsx writes --mx/--my) and its own inner glow tint */
+html[data-skin="crystal"] :is(.card, .glass, .glass-2, .glass-strong, .ccard, .section-block, .sidebar, .gl-card, .ct-gl-index) {
+  --mx: -999px; --my: -999px;
+  --cr-spot: radial-gradient(240px circle at var(--mx) var(--my), rgba(255,255,255,.07), transparent 70%);
+  --cr-edge: radial-gradient(200px circle at var(--mx) var(--my), rgba(255,255,255,.55), transparent 70%);
+  --cr-tintglow: radial-gradient(70% 90% at 85% 105%, color-mix(in srgb, var(--cr-tint, var(--cr-lav)) 16%, transparent), transparent 70%);
 }
-/* hero headers: same crystal, a little brighter, text keeps the theme colour */
+/* each kind of card carries its own soft inner light, like the coloured glow inside the reel's pills */
+html[data-skin="crystal"] :is(.ct-streak, .mo-streak) { --cr-tint: var(--cr-amber); }
+html[data-skin="crystal"] :is(.ct-goal, .ct-rank, .rep-kpi) { --cr-tint: var(--lime); }
+html[data-skin="crystal"] :is(.ccard, .course-head) { --cr-tint: var(--cr-sky); }
+/* level 1: a thick smoked pane */
+html[data-skin="crystal"] :where(.card:not(.glass):not(.glass-2):not(.glass-strong), .glass, .glass-2, .glass-strong, .ccard, .section-block, .ct-gl-index, .gl-card) {
+  border: 1.5px solid transparent !important;
+  background: var(--cr-spot) padding-box, var(--cr-inner) padding-box, var(--cr-tintglow) padding-box, var(--cr-fill) padding-box, var(--cr-edge) border-box, var(--cr-rim) border-box !important;
+  box-shadow: var(--cr-depth) !important;
+  -webkit-backdrop-filter: var(--cr-blur); backdrop-filter: var(--cr-blur);
+  border-radius: 30px;
+}
 html[data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero):is(.glass, .card) {
-  background: var(--cr-spot) padding-box, var(--cr-sheen) padding-box, var(--ct-hero) padding-box, var(--glass-solid) padding-box, var(--cr-edge) border-box, var(--cr-rim) border-box !important;
+  background: var(--cr-spot) padding-box, var(--cr-inner) padding-box, var(--cr-tintglow) padding-box, var(--ct-hero) padding-box, var(--cr-fill) padding-box, var(--cr-edge) border-box, var(--cr-rim) border-box !important;
   color: var(--text); border-color: transparent !important;
 }
 html[data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) {
@@ -108,135 +131,109 @@ html[data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .cou
 html[data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) :is(.lead, p, small, .muted):not(.resume *) { color: var(--text-2); }
 html[data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) :is(.eyebrow, .pl-next b) { color: var(--ct-lime-text); }
 
-/* level 2 (inside a card): a thinner pane of glass, hairline, no blur (the parent already frosts) */
+/* level 2 (inside a pane): a thinner pane, hairline, no second blur */
 html[data-skin="crystal"] :is(.card, .glass, .ccard, .section-block) :is(.card, .glass, .well) {
-  background: var(--glass-solid-2) !important; border: 1px solid var(--line) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.07) !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 18px;
+  background: var(--cr-pane) !important; border: 1px solid var(--cr-pane-line) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 8px 18px -14px rgba(0,0,0,.6) !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 22px;
 }
-html[data-skin="crystal"][data-theme="light"] :is(.card, .glass, .ccard, .section-block) :is(.card, .glass, .well) { box-shadow: inset 0 1px 0 #fff !important; }
-html[data-skin="crystal"] :is(.lrow, .course-mini) { border-radius: 18px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-html[data-skin="crystal"] .chip { border-radius: 999px; }
+html[data-skin="crystal"][data-theme="light"] :is(.card, .glass, .ccard, .section-block) :is(.card, .glass, .well) { box-shadow: inset 0 1px 0 #fff, 0 8px 18px -14px rgba(40,44,80,.3) !important; }
+html[data-skin="crystal"] :is(.lrow, .course-mini) { background: var(--cr-pane) !important; border-radius: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+html[data-skin="crystal"] .chip { border-radius: 999px; background: var(--cr-pane); border-color: var(--cr-pane-line); }
 
-/* ---------- 4. buttons: glass pills; the primary is the green "Delivered" pill ---------- */
-html[data-skin="crystal"] .btn { border-radius: 999px; transition: transform .35s var(--cr-ease), box-shadow .3s ease, background .3s ease; }
-html[data-skin="crystal"] .btn:active { transform: scale(.96); }
+/* ---------- 4. buttons: smoked glass pills; the primary is the sage pill ("Order confirmed") ---------- */
+html[data-skin="crystal"] .btn { border-radius: 999px; }
 html[data-skin="crystal"] .btn.ghost, html[data-skin="crystal"] .btn:not(.primary):not(.ct-pri):not(.danger) {
-  background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)); color: var(--text);
-  border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
-  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
-}
-html[data-skin="crystal"][data-theme="light"] .btn.ghost, html[data-skin="crystal"][data-theme="light"] .btn:not(.primary):not(.ct-pri):not(.danger) {
-  background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.55)); border-color: rgba(255,255,255,.9); box-shadow: inset 0 1px 0 #fff, 0 6px 16px -10px rgba(30,40,70,.35);
+  background: var(--cr-inner) padding-box, var(--cr-fill) padding-box, var(--cr-rim) border-box; color: var(--text);
+  border: 1.5px solid transparent; box-shadow: var(--cr-depth);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
 }
 html[data-skin="crystal"] :is(.btn.primary, .btn.ct-pri) {
-  background: linear-gradient(180deg, var(--lime-hi), var(--lime) 55%, var(--lime-lo)) !important; color: var(--on-lime) !important; border: 1px solid rgba(255,255,255,.28) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.12), 0 12px 28px -12px color-mix(in srgb, var(--lime) 75%, transparent) !important;
+  background: radial-gradient(90% 80% at 30% 0%, rgba(255,255,255,.35), transparent 60%) padding-box, linear-gradient(180deg, var(--lime-hi), var(--lime) 50%, var(--lime-lo)) padding-box, var(--cr-rim) border-box !important;
+  color: var(--on-lime) !important; border: 1.5px solid transparent !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -8px 16px -8px rgba(0,0,0,.25), 0 16px 32px -16px color-mix(in srgb, var(--lime) 80%, transparent) !important;
 }
-html[data-skin="crystal"] :is(.btn.primary, .btn.ct-pri):hover { filter: brightness(1.06); }
-
-/* the "continue" card = the green crystal pill of the reel ("Delivered"), in both themes */
-html[data-skin="crystal"][data-theme="light"] .resume {
-  background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 45%), linear-gradient(160deg, #23b56a, #0e7c41) !important;
-  border: 1px solid rgba(255,255,255,.5) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 22px 44px -22px rgba(14,124,65,.7) !important;
+/* the "continue" card = the big sage pill */
+html[data-skin="crystal"] .resume {
+  border-radius: 34px !important; border: 1.5px solid transparent !important;
+  background: radial-gradient(90% 80% at 25% 0%, rgba(255,255,255,.3), transparent 60%) padding-box, linear-gradient(170deg, var(--lime-hi), var(--lime) 55%, var(--lime-lo)) padding-box, var(--cr-rim) border-box !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -14px 28px -14px rgba(0,0,0,.3), 0 26px 50px -24px color-mix(in srgb, var(--lime) 70%, transparent) !important;
 }
-html[data-skin="crystal"][data-theme="light"] .resume-orb { background: #fff; color: #0e7c41; }
-html[data-skin="crystal"][data-theme="light"] .resume-orb .ic { --icon-accent: #0e7c41; color: #0e7c41; }
-html[data-skin="crystal"][data-theme="light"] .resume-eyebrow { color: #d9ffe9; }
-html[data-skin="crystal"] .resume { border-radius: 30px !important; }
+html[data-skin="crystal"][data-theme="light"] .resume-orb { background: #fff; color: var(--lime-lo); }
+html[data-skin="crystal"][data-theme="light"] .resume-orb .ic { --icon-accent: var(--lime-lo); color: var(--lime-lo); }
+html[data-skin="crystal"][data-theme="light"] .resume-eyebrow { color: #e3f5e8; }
 
-/* ---------- 5. shell: floating crystal sidebar + capsule top bar ---------- */
+/* ---------- 5. shell: floating smoked sidebar + capsule top bar ---------- */
 html[data-skin="crystal"] .sidebar {
-  background: var(--cr-spot) padding-box, var(--cr-sheen) padding-box, var(--sb-bg) padding-box, var(--cr-edge) border-box, var(--cr-rim) border-box !important;
-  border: 1px solid transparent !important; border-radius: 32px;
+  background: var(--cr-spot) padding-box, var(--cr-inner) padding-box, var(--cr-fill) padding-box, var(--cr-edge) border-box, var(--cr-rim) border-box !important;
+  border: 1.5px solid transparent !important; border-radius: 34px;
   -webkit-backdrop-filter: var(--cr-blur-thick); backdrop-filter: var(--cr-blur-thick);
-  box-shadow: var(--lg-shadow) !important;
+  box-shadow: var(--cr-depth) !important;
 }
-/* active row = a raised crystal lens (like the dock's lens) */
+/* the active row = a lavender glass lens */
 html[data-skin="crystal"] .sidebar :is(.srow.on, .srow.cur, .srow[aria-current="page"]) {
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)) !important;
-  border: 1px solid rgba(255,255,255,.2) !important; border-radius: 18px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 8px 20px -12px rgba(0,0,0,.6) !important;
+  background: var(--cr-sel) !important; border: 1px solid var(--cr-sel-line) !important; border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -6px 14px -8px rgba(0,0,0,.3), 0 10px 22px -14px rgba(60,62,150,.8) !important;
 }
-html[data-skin="crystal"][data-theme="light"] .sidebar :is(.srow.on, .srow.cur, .srow[aria-current="page"]) {
-  background: linear-gradient(180deg, #fff, rgba(255,255,255,.7)) !important; border-color: #fff !important; box-shadow: inset 0 1px 0 #fff, 0 8px 20px -12px rgba(30,40,70,.35) !important;
-}
-html[data-skin="crystal"] .sb-me { border-radius: 22px; background: rgba(255,255,255,.06) !important; border: 1px solid var(--line) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
-html[data-skin="crystal"][data-theme="light"] .sb-me { background: rgba(255,255,255,.55) !important; }
-
-/* the top bar silhouette: one clear capsule */
+html[data-skin="crystal"] .sb-me { border-radius: 24px; background: var(--cr-pane) !important; border: 1px solid var(--cr-pane-line) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
 html[data-skin="crystal"] .island-sil {
-  background: var(--cr-sheen), var(--cr-dock) !important; border-radius: 999px !important;
+  background: var(--cr-inner), var(--cr-dock) !important; border-radius: 999px !important;
   -webkit-backdrop-filter: var(--cr-blur-thick); backdrop-filter: var(--cr-blur-thick);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.3), 0 20px 40px -24px rgba(0,0,0,.6) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.3), 0 22px 44px -24px rgba(0,0,0,.8) !important;
 }
-html[data-skin="crystal"][data-theme="light"] .island-sil { box-shadow: inset 0 0 0 1px #fff, 0 16px 34px -22px rgba(30,40,70,.35) !important; }
-html[data-skin="crystal"] .island-btn.island-back { border-radius: 999px; }
-/* the search pill = Spotlight: glass capsule with a ⌘K keycap feel */
-html[data-skin="crystal"] .ct-tb-search { border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
-html[data-skin="crystal"][data-theme="light"] .ct-tb-search { background: rgba(255,255,255,.7); border-color: #fff; }
-html[data-skin="crystal"] .crumbs .crumb:first-child :is(a, .cur) > .ic:first-child { border-radius: 999px; background: linear-gradient(180deg, var(--lime-hi), var(--lime)); }
+html[data-skin="crystal"][data-theme="light"] .island-sil { box-shadow: inset 0 0 0 1.5px #fff, 0 18px 36px -22px rgba(40,44,80,.35) !important; }
+html[data-skin="crystal"] :is(.island-btn.island-back, .island-act, .ct-tb-search) { border-radius: 999px; background: var(--cr-pane); border: 1px solid var(--cr-pane-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+html[data-skin="crystal"] .crumbs .crumb:first-child :is(a, .cur) > .ic:first-child { border-radius: 999px; background: linear-gradient(180deg, var(--lime-hi), var(--lime-lo)); }
 
-/* ---------- 6. menus & popovers: thick frosted crystal (the jelly morph itself is unchanged) ---------- */
+/* ---------- 6. menus & popovers: thick smoked glass (the jelly morph itself unchanged) ---------- */
 html[data-skin="crystal"] .jelly-goo-shape { background: var(--glass-bg-strong); }
 html[data-skin="crystal"] :is(.jelly-panel, .tf-panel, .pm-pop) {
-  background: var(--cr-sheen), var(--cr-menu) !important;
+  background: var(--cr-inner), var(--cr-menu) !important;
   -webkit-backdrop-filter: var(--cr-blur-thick) !important; backdrop-filter: var(--cr-blur-thick) !important;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.28), 0 40px 80px -30px rgba(0,0,0,.7) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.13), inset 0 1px 0 rgba(255,255,255,.28), 0 40px 80px -30px rgba(0,0,0,.85) !important;
 }
-html[data-skin="crystal"][data-theme="light"] :is(.jelly-panel, .tf-panel, .pm-pop) { box-shadow: inset 0 0 0 1px #fff, 0 30px 60px -28px rgba(30,40,70,.4) !important; }
-html[data-skin="crystal"] .jelly-item { border-radius: 14px; }
+html[data-skin="crystal"][data-theme="light"] :is(.jelly-panel, .tf-panel, .pm-pop) { box-shadow: inset 0 0 0 1.5px #fff, 0 30px 60px -28px rgba(40,44,80,.4) !important; }
+html[data-skin="crystal"] .jelly-item { border-radius: 16px; }
+html[data-skin="crystal"] :is(.jelly-item:hover, .jelly-item:focus-visible, .jelly-item[aria-checked="true"]) { background: var(--cr-sel); color: var(--text); }
+html[data-skin="crystal"] .tf-panel .tf-tile { border-radius: 20px; background: var(--cr-pane); border: 1px solid var(--cr-pane-line); }
 
-/* ---------- 7. controls from the reel ---------- */
-/* Seg = glass track, the moving indicator is a crystal lens */
-html[data-skin="crystal"] .seg2 { border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); }
-html[data-skin="crystal"] .seg2 .seg-ind { border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.08)) !important; border: 1px solid rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 14px -6px rgba(0,0,0,.5) !important; }
-html[data-skin="crystal"][data-theme="light"] .seg2 { background: rgba(16,24,44,.06); border-color: rgba(255,255,255,.7); box-shadow: inset 0 1px 2px rgba(16,24,44,.1); }
-html[data-skin="crystal"][data-theme="light"] .seg2 .seg-ind { background: linear-gradient(180deg, #fff, rgba(255,255,255,.8)) !important; border-color: #fff; box-shadow: 0 4px 12px -4px rgba(30,40,70,.3) !important; }
+/* ---------- 7. controls ---------- */
+/* Seg: smoked track, the stretching indicator is a lavender lens */
+html[data-skin="crystal"] .seg2 { border-radius: 999px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.08); box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
+html[data-skin="crystal"] .seg2 .seg-ind { border-radius: 999px; background: var(--cr-sel) !important; border: 1px solid var(--cr-sel-line); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 14px -6px rgba(40,42,120,.7) !important; }
+html[data-skin="crystal"][data-theme="light"] .seg2 { background: rgba(20,22,40,.06); border-color: rgba(255,255,255,.8); box-shadow: inset 0 2px 5px rgba(20,22,40,.1); }
 html[data-skin="crystal"] .seg2 .seg-b.on { color: var(--text); }
-
-/* Live Switch: green track, white glass knob */
-html[data-skin="crystal"] .lq-toggle { border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 3px rgba(0,0,0,.35); }
-html[data-skin="crystal"] .lq-toggle.on { background: linear-gradient(180deg, var(--lime-hi), var(--lime)); }
-html[data-skin="crystal"] .lq-toggle .lq-knob { background: radial-gradient(120% 120% at 30% 25%, #fff, #e8edf5 60%, #c9d2e0); color: #1b2436; box-shadow: 0 3px 8px rgba(0,0,0,.35), inset 0 -1px 2px rgba(0,0,0,.12); }
-
-/* liquid pills, stepper, slide: clear glass with the gradient rim */
+/* switch: sage track, white glass knob */
+html[data-skin="crystal"] .lq-toggle { border-radius: 999px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 2px 5px rgba(0,0,0,.4); }
+html[data-skin="crystal"] .lq-toggle.on { background: linear-gradient(180deg, var(--lime-hi), var(--lime-lo)); }
+html[data-skin="crystal"] .lq-toggle .lq-knob { background: radial-gradient(120% 120% at 30% 25%, #fff, #e6e7ee 60%, #c4c6d2); color: #24252d; box-shadow: 0 3px 8px rgba(0,0,0,.4), inset 0 -1px 2px rgba(0,0,0,.12); }
+/* liquid pills, stepper, slide: smoked glass */
 html[data-skin="crystal"] .lq:not(.lq-search) {
-  border-radius: 999px; border: 1px solid transparent;
-  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)) padding-box, var(--cr-rim) border-box;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 14px 30px -18px rgba(0,0,0,.6);
-  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  border-radius: 999px; border: 1.5px solid transparent;
+  background: var(--cr-inner) padding-box, var(--cr-fill) padding-box, var(--cr-rim) border-box;
+  box-shadow: var(--cr-depth);
 }
-html[data-skin="crystal"][data-theme="light"] .lq:not(.lq-search) { background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.6)) padding-box, var(--cr-rim) border-box; box-shadow: inset 0 1px 0 #fff, 0 12px 26px -16px rgba(30,40,70,.35); }
 html[data-skin="crystal"] .lq-search { border-radius: 999px; }
-html[data-skin="crystal"] .lq-cap { border-radius: 999px; background: radial-gradient(120% 120% at 35% 25%, rgba(255,255,255,.3), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.22); }
-html[data-skin="crystal"] .lq-orb-btn { background: radial-gradient(120% 120% at 35% 25%, rgba(255,255,255,.34), rgba(255,255,255,.08)) !important; border: 1px solid rgba(255,255,255,.3) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html[data-skin="crystal"] .lq-cap { border-radius: 999px; background: radial-gradient(120% 120% at 35% 25%, rgba(255,255,255,.22), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.18); }
+html[data-skin="crystal"] .lq-orb-btn { background: radial-gradient(120% 120% at 35% 25%, rgba(255,255,255,.3), rgba(255,255,255,.06)), var(--cr-fill) !important; border: 1.5px solid rgba(255,255,255,.24) !important; }
+html[data-skin="crystal"] input[type="range"] { accent-color: var(--cr-lav); }
+/* progress = liquid: sage fill with a light top edge */
+html[data-skin="crystal"] :is(.ccard-prog .ct-bar i, .lrow .chk.on) { background: linear-gradient(180deg, var(--lime-hi), var(--lime-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
 
-/* Range Scrubber: blue-white fill, glass thumb */
-html[data-skin="crystal"] input[type="range"] { accent-color: var(--lime); }
-
-/* progress bars + rings in the system green */
-html[data-skin="crystal"] .ccard-prog .ct-bar i, html[data-skin="crystal"] .lrow .chk.on { background: linear-gradient(90deg, var(--lime-lo), var(--lime-hi)); }
-
-/* ---------- 8. phone: Magnetic Dock tab bar (the existing drop motion becomes the glass lens) ---------- */
+/* ---------- 8. phone: the tab bar is a smoked dock; the drop is a lavender mercury lens (goo kept) ---------- */
 html[data-skin="crystal"] .tabbar {
-  border-radius: 999px !important; background: var(--cr-sheen), var(--cr-dock) !important;
+  border-radius: 999px !important; background: var(--cr-inner), var(--cr-dock) !important;
   -webkit-backdrop-filter: var(--cr-blur-thick) !important; backdrop-filter: var(--cr-blur-thick) !important;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,.3), 0 20px 40px -18px rgba(0,0,0,.7) !important;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.3), 0 22px 44px -18px rgba(0,0,0,.85) !important;
 }
-html[data-skin="crystal"] .tabbar .tab-goo > span { filter: none !important; }
-html[data-skin="crystal"] .tabbar .tab-drop {
-  background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.08)) !important;
-  border: 1px solid rgba(255,255,255,.32); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 6px 16px -6px rgba(0,0,0,.5) !important;
-}
-html[data-skin="crystal"][data-theme="light"] .tabbar .tab-drop { background: linear-gradient(180deg, #fff, rgba(255,255,255,.75)) !important; border-color: #fff; box-shadow: 0 6px 16px -6px rgba(30,40,70,.35) !important; }
+html[data-skin="crystal"] .tabbar .tab-drop { background: #6f71c4 !important; box-shadow: none !important; }
+html[data-skin="crystal"][data-theme="light"] .tabbar .tab-drop { background: #c3c5f4 !important; }
 html[data-skin="crystal"] .tabbar .on { color: var(--text) !important; }
 
-/* phones: no backdrop blur on cards (perf) → the glass gets thicker instead */
+/* phones: no blur on cards (perf) → the smoke gets thicker instead */
 @media (max-width: 899px) {
-  html[data-skin="crystal"][data-theme="dark"] { --glass-solid: rgba(20,28,46,.78); --surface: rgba(20,28,46,.78); }
-  html[data-skin="crystal"][data-theme="light"] { --glass-solid: rgba(255,255,255,.82); --surface: rgba(255,255,255,.82); }
-  html[data-skin="crystal"] :where(.card, .glass, .glass-2, .glass-strong, .ccard, .section-block, .gl-card) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: 24px; }
-  html[data-skin="crystal"] .cr-silk { animation: none; }
+  html[data-skin="crystal"][data-theme="dark"] { --cr-fill: linear-gradient(180deg, rgba(62,64,74,.9), rgba(38,39,46,.92)); }
+  html[data-skin="crystal"][data-theme="light"] { --cr-fill: linear-gradient(180deg, rgba(255,255,255,.92), rgba(240,241,246,.86)); }
+  html[data-skin="crystal"] :where(.card, .glass, .glass-2, .glass-strong, .ccard, .section-block, .gl-card) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: 26px; }
 }
 
 /* ---------- 9. reel moments ---------- */
@@ -245,16 +242,15 @@ html[data-skin="crystal"] .tabbar .on { color: var(--text) !important; }
 html[data-skin="crystal"] .cr-lens {
   display: block; position: fixed; top: 0; left: 0; z-index: 40; pointer-events: none; border-radius: 50%;
   opacity: 0; scale: .6; transition: opacity .25s ease, scale .45s var(--cr-ease);
-  -webkit-backdrop-filter: blur(.4px) saturate(1.25) brightness(1.08); backdrop-filter: url(#cr-refract) saturate(1.25) brightness(1.08);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), inset 0 2px 1px rgba(255,255,255,.55), inset 0 -10px 22px rgba(255,255,255,.08), inset 6px 8px 18px rgba(255,255,255,.12), 0 18px 40px -12px rgba(0,0,0,.55);
-  background: radial-gradient(60% 40% at 32% 22%, rgba(255,255,255,.28), transparent 70%);
+  -webkit-backdrop-filter: blur(.4px) saturate(1.25) brightness(1.08); backdrop-filter: url(#cr-refract) saturate(1.2) brightness(1.1);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.3), inset 0 2px 1px rgba(255,255,255,.5), inset 0 -10px 22px rgba(0,0,0,.2), 0 18px 40px -12px rgba(0,0,0,.6);
+  background: radial-gradient(60% 40% at 32% 22%, rgba(255,255,255,.24), transparent 70%);
 }
 html[data-skin="crystal"] .cr-lens.on { opacity: 1; scale: 1; }
 
-/* AirDrop Beam: when a liquid action completes ("أنهيت الدرس", copy, share), two rings beam out of the pill */
-html[data-skin="crystal"] .lq-btn.done::before {
-  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: -1;
-  border: 1.5px solid var(--c, var(--lime)); animation: cr-beam 1.1s var(--cr-ease) 2 both;
-}
-@keyframes cr-beam { from { transform: scale(1); opacity: .85 } to { transform: scale(1.45, 1.9); opacity: 0 } }
-html[data-skin="crystal"][data-motion="less"] .lq-btn.done::before { animation: none; opacity: 0; }
+/* glass bubbles that pop off whatever you press (Jelly.jsx) */
+.cr-bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
+.cr-bub { position: absolute; top: 0; left: 0; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.55);
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), rgba(255,255,255,.06) 45%, transparent 70%);
+  box-shadow: inset 0 -1px 2px rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.25); }
+html[data-theme="light"] .cr-bub { border-color: rgba(70,72,110,.35); background: radial-gradient(circle at 35% 30%, #fff, rgba(255,255,255,.4) 45%, transparent 70%); }

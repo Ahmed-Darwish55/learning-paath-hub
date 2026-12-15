@@ -8,6 +8,7 @@ import { Ring, Bar } from '../ui.jsx'
 import { lessonsOf } from '../../lib/data.js'
 import { courseStats } from '../../lib/progress.js'
 import ProfileMenu from './ProfileMenu.jsx'
+import LookSwitch from './LookSwitch.jsx'
 import { useTrail, goBack, routeInfo } from '../../lib/trail.js'
 import { stepOf } from '../lesson/Wayfinding.jsx'
 
@@ -100,6 +101,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
       })}</nav>
       {slot && <><i className="island-div" aria-hidden /><div className="tb-slot">{slot}</div></>}
       {!mobile && isContour() && <button type="button" className="island-act ct-tb-search" onClick={openSearch} aria-label={p({ ar: 'ابحث في الدروس', en: 'Search lessons' })}><Icon name="search" size={15} /><span>{p({ ar: 'بحث', en: 'Search' })}</span></button>}
+      <LookSwitch store={store} mobile={mobile} />
     </div>
     <span ref={tip} className="island-tip" aria-hidden />
     </div>

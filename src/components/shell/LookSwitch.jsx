@@ -1,0 +1,41 @@
+/* The platform look switcher, right in the top bar so everyone sees that the platform has three looks.
+ * A jelly menu (the button grows into the panel and back, like every menu here). The first time,
+ * a small "new" note under the button says what it does; it goes away after the first open or ✕. */
+import { useState } from 'react'
+import { JellyMenu, JellyItem, JellyHeading } from '../JellyMenu.jsx'
+import { Icon } from '../../icons/index.jsx'
+import { useT } from '../../lib/i18n.jsx'
+
+const SEEN = 'learningHub.lookHint'
+export const LOOKS = [
+  { id: 'contour', ar: 'الجديد', en: 'New', hint: { ar: 'خطوط الخرائط والترتيب الجديد', en: 'Map contour lines, new layout' } },
+  { id: 'crystal', ar: 'كريستال', en: 'Crystal', hint: { ar: 'زجاج مدخّن وحركة جيلي', en: 'Smoked glass, jelly motion' } },
+  { id: 'classic', ar: 'الكلاسيكي', en: 'Classic', hint: { ar: 'الشكل السابق كما كان', en: 'The previous look' } },
+]
+const lookOf = v => (['classic', 'crystal'].includes(v) ? v : 'contour')
+
+export default function LookSwitch({ store, mobile }) {
+  const { p } = useT()
+  const cur = lookOf(store.state.design)
+  const [hint, setHint] = useState(() => { try { return !localStorage.getItem(SEEN) } catch { return false } })
+  const seen = () => { setHint(false); try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
+  const name = p(LOOKS.find(l => l.id === cur))
+  return <span className="look-sw">
+    <JellyMenu align="end" width={250} label={p({ ar: 'شكل المنصة', en: 'Platform look' })} onOpenChange={o => o && hint && seen()}
+      trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="island-act look-btn" {...props} onClick={toggle}
+        title={p({ ar: 'غيّر شكل المنصة', en: 'Change the platform look' })} aria-label={p({ ar: 'شكل المنصة: ', en: 'Platform look: ' }) + name}>
+        <span className="look-sw-dots" aria-hidden="true"><i data-l="contour" /><i data-l="crystal" /><i data-l="classic" /></span>
+        {!mobile && <span className="look-sw-t">{name}</span>}
+      </button>}>
+      <JellyHeading>{p({ ar: 'شكل المنصة', en: 'Platform look' })}</JellyHeading>
+      {LOOKS.map(l => <JellyItem key={l.id} checked={cur === l.id} onSelect={() => store.set('design', l.id)} className="look-item">
+        <span className="look-sw-sw" data-l={l.id} aria-hidden="true" />
+        <span className="look-sw-txt"><b>{p(l)}</b><small>{p(l.hint)}</small></span>
+      </JellyItem>)}
+    </JellyMenu>
+    {hint && <span className="look-hint" role="note">
+      <span>{p({ ar: 'جديد: للمنصة 3 أشكال، بدّل بينها من هنا', en: 'New: the platform has 3 looks, switch here' })}</span>
+      <button type="button" onClick={seen} aria-label={p({ ar: 'إخفاء', en: 'Dismiss' })}><Icon name="close" size={12} /></button>
+    </span>}
+  </span>
+}
