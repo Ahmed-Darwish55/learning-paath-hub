@@ -34,7 +34,7 @@ export function useChartTheme() {
     let raf = 0
     const sync = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setTokens(readTokens())) }
     const mo = new MutationObserver(sync)
-    mo.observe(el, { attributes: true, attributeFilter: ['data-theme', 'data-design', 'dir', 'class', 'style'] })
+    mo.observe(el, { attributes: true, attributeFilter: ['data-theme', 'data-design', 'data-skin', 'dir', 'class', 'style'] })
     // fonts can arrive after first paint; one late sync keeps text metrics right
     if (document.fonts?.ready) document.fonts.ready.then(sync).catch(() => {})
     return () => { mo.disconnect(); cancelAnimationFrame(raf) }
