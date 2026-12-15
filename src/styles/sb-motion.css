@@ -31,9 +31,9 @@
    page never moves; the glass card (--cw) widens / narrows around its own centre. */
 @media (min-width: 900px) {
   .shell.rail { --sb: var(--sidebar-w); }
-  .shell .sidebar { --cw: calc(var(--sidebar-w) - 18px); width: var(--cw); justify-self: start;
-    margin-inline-start: calc(18px + (var(--sidebar-w) - 18px - var(--cw)) / 2); margin-inline-end: 0; will-change: width, margin; }
-  .shell .sidebar.rail { --cw: calc(var(--sidebar-w-rail) - 18px); }
+  .shell .sidebar { --cw: calc(var(--sidebar-w) - var(--sb-gap, 18px)); width: var(--cw); justify-self: start;
+    margin-inline-start: calc(var(--sb-gap, 18px) + (var(--sidebar-w) - var(--sb-gap, 18px) - var(--cw)) / 2); margin-inline-end: 0; will-change: width, margin; }
+  .shell .sidebar.rail { --cw: calc(var(--sidebar-w-rail) - var(--sb-gap, 18px)); }
   html[dir=ltr] body:has(.shell.rail) .shell ~ .edge-dock { left: calc(var(--sidebar-w) + 14px); }
   html[dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w) + 20px); }
 }

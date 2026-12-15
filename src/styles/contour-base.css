@@ -171,13 +171,13 @@ html[data-design="contour"] .lrow .chk.on { background: var(--lime); color: var(
 
 /* ---- Lesson: two columns like the mock-up (reading + rail with the notebook and the stops) ---- */
 @media (min-width: 1240px) {
-  html[data-design="contour"] .shell.full .lesson-grid { grid-template-columns: minmax(0, 1fr) 290px; gap: 26px; align-items: start; }
-  html[data-design="contour"] .shell.full .lesson-rail { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 84px; max-height: calc(100dvh - 100px); overflow: auto; scrollbar-width: none; }
+  html[data-design="contour"] .shell.full .lesson-grid { grid-template-columns: minmax(0, 1fr) 290px; gap: var(--ct-gap); align-items: start; }
+  html[data-design="contour"] .shell.full .lesson-rail { display: flex; flex-direction: column; gap: var(--ct-gap); position: sticky; top: calc(var(--ct-gap) * 2 + 56px); max-height: calc(100dvh - var(--ct-gap) * 3 - 56px); overflow: auto; scrollbar-width: none; }
   html[data-design="contour"] .shell.full .lesson-grid > article { max-width: none; }
   html[data-design="contour"] .lesson-rail .agenda { margin: 0; }
 }
 /* compact notebook in the rail */
-html[data-design="contour"] .lesson-rail .agenda { grid-template-columns: minmax(0, 1fr); margin-inline-end: 0 !important; gap: 12px; }
+html[data-design="contour"] .lesson-rail .agenda { grid-template-columns: minmax(0, 1fr); margin-inline-end: 0 !important; gap: var(--ct-gap); }
 html[data-design="contour"] .lesson-rail .ag-tabs { position: static; flex-direction: row; transform: none; gap: 4px; padding: 4px; border-radius: 12px; background: var(--glass-solid-2); border: 1px solid var(--line); order: 2; }
 html[data-design="contour"] .lesson-rail .ag-tab { flex: 1; justify-content: center; min-height: 30px; padding: 0 6px; border-radius: 9px !important; border: 0 !important; transform: none !important; font-size: 11.5px; }
 html[data-design="contour"] .lesson-rail .ag-tab b { display: none; }
@@ -211,11 +211,10 @@ html[data-design="contour"] .lesson-rail .ag-tab { font-size: 0; gap: 0; min-wid
 html[data-design="contour"] .lesson-rail .ag-tab.on { font-size: 11.5px; gap: 4px; flex: 1.6; }
 
 /* ── Quiz (mock 05): narrow centred column, segmented progress, tile options ── */
-html[data-design="contour"] .view:has(> .qz-head) { max-width: 820px; margin-inline: auto; }
 html[data-design="contour"] .qz-dots { flex-wrap: nowrap; gap: 4px; }
 html[data-design="contour"] .qz-dot { flex: 1; width: auto; min-width: 12px; }
 html[data-design="contour"] .qz-q { font-size: 26px; line-height: 1.55; font-weight: 700; }
-html[data-design="contour"] .qz-card .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+html[data-design="contour"] .qz-card .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--ct-gap); }
 html[data-design="contour"] .qz-card .opts:has(> .opt:nth-child(2):last-child) .opt { flex-direction: column; justify-content: center; min-height: 120px; gap: 10px; font-size: 18px; font-weight: 700; text-align: center; }
 html[data-design="contour"] .qz-card .opts:has(> .opt:nth-child(2):last-child) .opt-k { width: 40px; height: 40px; border-radius: 50%; }
 html[data-design="contour"] .qz-card .opt.ok { background: color-mix(in srgb, var(--lime) 12%, var(--glass-solid-2)); border-color: color-mix(in srgb, var(--lime) 60%, transparent); color: var(--text); }
@@ -229,7 +228,7 @@ html[data-design="contour"] .ct-task-hero > .ring { flex: none; }
 html[data-design="contour"] .ct-task-hero .ring b { font-family: var(--mono), var(--font); font-size: 20px; }
 html[data-design="contour"] .ct-task-hero .ring circle:last-child { stroke: var(--lime); }
 @media (min-width: 1100px) {
-  html[data-design="contour"] .task-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  html[data-design="contour"] .task-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ct-gap); align-items: start; }
   html[data-design="contour"] .task-cols .grid2 { grid-template-columns: minmax(0, 1fr); }
 }
 html[data-design="contour"] .task-cols .lrow { min-height: 56px; border-radius: 16px; }
@@ -237,14 +236,14 @@ html[data-design="contour"] .task-cols .lrow input[type="checkbox"] { order: 3; 
 
 /* ── Glossary (mock 09): tools inside the hero, 3-column card grid, letter index ── */
 .gl-body { display: contents; }
-html[data-design="contour"] .gl-view .page-hero .gl-tools { margin-top: 18px; display: flex; flex-direction: row-reverse; gap: 12px; align-items: center; flex-wrap: wrap; }
+html[data-design="contour"] .gl-view .page-hero .gl-tools { margin-top: var(--ct-gap); display: flex; flex-direction: row-reverse; gap: 12px; align-items: center; flex-wrap: wrap; }
 html[data-design="contour"] .gl-view .page-hero .gl-search { flex: 1; min-width: 240px; }
-html[data-design="contour"] .gl-body { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 16px; align-items: start; }
+html[data-design="contour"] .gl-body { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: var(--ct-gap); align-items: start; }
 html[data-design="contour"] .ct-gl-index { order: 2; position: sticky; top: 90px; display: flex; flex-direction: column; gap: 4px; padding: 8px 4px; border-radius: 22px; background: var(--glass-solid); border: 1px solid var(--rim); max-height: calc(100dvh - 120px); overflow: auto; scrollbar-width: none; }
 html[data-design="contour"] .ct-gl-index button { width: 32px; height: 32px; margin-inline: auto; border: 0; border-radius: 50%; background: none; color: var(--muted); font: 600 12px var(--mono), var(--font); cursor: pointer; }
 html[data-design="contour"] .ct-gl-index button:hover { color: var(--text); background: var(--glass-solid-2); }
 html[data-design="contour"] .ct-gl-index button:first-child { background: var(--lime); color: var(--on-lime); }
-html[data-design="contour"] .gl-timeline { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 14px; padding: 0 !important; margin: 0; }
+html[data-design="contour"] .gl-timeline { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: var(--ct-gap); padding: 0 !important; margin: 0; }
 html[data-design="contour"] .gl-timeline > .gl-line,
 html[data-design="contour"] .gl-letter,
 html[data-design="contour"] .gl-dot { display: none !important; }
@@ -262,7 +261,7 @@ html[data-design="contour"] .gl-open { background: var(--glass-solid-2); border:
 /* ── Notebook (mock 10): end-of-course review beside the notes ── */
 .nb-cols { display: contents; }
 @media (min-width: 1100px) {
-  html[data-design="contour"] .nb-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  html[data-design="contour"] .nb-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--ct-gap); align-items: start; }
   html[data-design="contour"] .nb-cols > section { margin: 0; min-width: 0; }
   html[data-design="contour"] .nb-cols .sec-h { flex-wrap: wrap; }
 }
@@ -278,8 +277,8 @@ html[data-design="contour"] .view:has(.set-cols) > .page-hero :is(.h1, .lead) { 
 html[data-design="contour"] .view:has(.set-cols) > .page-hero .lead { opacity: .72; }
 html[data-design="contour"] .ct-set-h { margin: 0 0 6px; }
 @media (min-width: 1100px) {
-  html[data-design="contour"] .set-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-  html[data-design="contour"] .set-side { display: flex; flex-direction: column; gap: 20px; }
+  html[data-design="contour"] .set-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--ct-gap); align-items: start; }
+  html[data-design="contour"] .set-side { display: flex; flex-direction: column; gap: var(--ct-gap); }
   html[data-design="contour"] .set-cols .set-item { flex-wrap: wrap; }
   html[data-design="contour"] .set-cols .pal-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
   html[data-design="contour"] .set-cols .pal-opt { flex-direction: column; align-items: center; text-align: center; padding: 16px 10px; gap: 10px; }
@@ -309,3 +308,41 @@ html[data-design="contour"] .ct-tb-search { display: inline-flex; align-items: c
 html[data-design="contour"] .ct-tb-search:hover { color: var(--text); border-color: color-mix(in srgb, var(--lime) 40%, transparent); }
 html[data-design="contour"] .tb-slot + .ct-tb-search, html[data-design="contour"] .crumbs + .ct-tb-search { margin-inline-start: auto; }
 html[data-design="contour"] .tb-slot ~ .ct-tb-search { margin-inline-start: 8px; }
+
+/* ══ One spacing rule (Ahmed, 15 Dec): every gap between things = 16px, 24px on very large screens.
+   The page edge, the sidebar, the tools column, the top bar and the content all sit on the same grid,
+   and the top bar spans exactly the content's columns. Motion code untouched (sidebar reads --sb-gap). ══ */
+html[data-design="contour"] { --ct-gap: 16px; --ct-dock-w: 52px; --ct-bar-h: 56px; }
+@media (min-width: 1920px) { html[data-design="contour"] { --ct-gap: 24px; } }
+@media (min-width: 900px) {
+  html[data-design="contour"] { --sb-gap: var(--ct-gap); --ct-dock: calc(var(--ct-gap) * 2 + var(--ct-dock-w)); }
+  /* sidebar: same inset from the screen edge on top, bottom and side */
+  html[data-design="contour"] .shell .sidebar { top: var(--ct-gap); margin-block: var(--ct-gap); height: calc(100dvh - var(--ct-gap) * 2); }
+  /* content fills the space between the tools column and the sidebar */
+  html[data-design="contour"] #main.content { max-width: none; margin: 0; padding: calc(var(--ct-gap) * 2 + var(--ct-bar-h)) var(--ct-gap) 110px var(--ct-dock) !important; }
+  /* the top bar spans exactly the same columns */
+  html[data-design="contour"] .island-wrap { top: var(--ct-gap); padding: 0 var(--ct-gap) 0 var(--ct-dock) !important; }
+  html[data-design="contour"] .island { height: var(--ct-bar-h); }
+  /* tools column: profile on top, tools + terminal centred, all on the same left line */
+  html[data-design="contour"] .island-wrap .pm { left: var(--ct-gap); right: auto; top: calc((var(--ct-bar-h) - 48px) / 2); }
+  html[data-design="contour"] body .tf-fab, html[data-design="contour"][dir] body:has(.ft-peng) .tf-fab { left: calc(var(--ct-gap) + (var(--ct-dock-w) - 52px) / 2) !important; }
+  html[data-design="contour"] body .ft-peng { left: calc(var(--ct-gap) + (var(--ct-dock-w) - 52px) / 2) !important; }
+  html[data-design="contour"][dir=ltr] body:has(.shell.full) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w) + var(--ct-gap) + (var(--ct-dock-w) - 52px) / 2) !important; }
+  html[data-design="contour"][dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w) + var(--ct-gap) + (var(--ct-dock-w) - 52px) / 2) !important; }
+  html[data-design="contour"][dir=ltr] .island-wrap .pm { left: var(--ct-gap); }
+}
+/* gaps between blocks inside every page */
+html[data-design="contour"] body :is(.view, .lesson-grid > article, .view > .stack, .set-side, .lesson-rail, .jstops, .ct-home) { gap: var(--ct-gap); }
+html[data-design="contour"] body :is(.grid12, .grid2, .grid3, .task-cols, .nb-cols, .set-cols, .gl-timeline, .ct-row, .ct-stats, .kpis, .cg-grid) { gap: var(--ct-gap); }
+@media (min-width: 1920px) { html[data-design="contour"] .shell.full .lesson-grid { grid-template-columns: minmax(0, 1fr) 340px; } }
+html[data-design="contour"] body :is(.nb-kpis, .pl-stats, .pl-agenda, .nb-check, .gl-view .page-hero .gl-tools, .set-cols .pal-pick, .mo-quests, .stack:has(> .mo-quest)) { gap: var(--ct-gap); }
+html[data-design="contour"] .mo-quests > .stack { gap: var(--ct-gap) !important; }
+/* phone: same rule (16px). Profile on the left, the bar fills the rest of the row, content starts 16px under it */
+@media (max-width: 899px) {
+  html[data-design="contour"] .island-wrap { top: var(--ct-gap); padding: 0 var(--ct-gap) 0 calc(var(--ct-gap) * 2 + 48px) !important; justify-content: stretch; }
+  html[data-design="contour"] .island-wrap .island-dock { flex: 1; max-width: none; }
+  html[data-design="contour"] .island-wrap .island { width: 100%; height: 48px; }
+  html[data-design="contour"] .island-wrap .pm { left: var(--ct-gap); right: auto; }
+  html[data-design="contour"] .island-wrap .pm-chip { width: 48px; height: 48px; }
+  html[data-design="contour"] #main.content { padding-top: calc(var(--ct-gap) * 2 + 48px) !important; padding-inline: var(--ct-gap) !important; }
+}
