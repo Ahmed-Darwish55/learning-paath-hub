@@ -2,8 +2,9 @@
 // (generativelanguage.googleapis.com); keys stay on the server.
 //
 // The chain, smartest first (Ahmed's choice, 15 Dec):
-//   1. GEMINI_API_KEY (paid through the Google AI Ultra monthly credits): Gemini Pro, then the Flash models.
-//      Pro has no free tier, so on a free key it is refused once and then skipped for a while.
+//   1. GEMINI_API_KEY (paid through the Google AI Ultra monthly credits): Gemini 4 Neon (near Carbon's reasoning,
+//      faster and cheaper), Carbon, 3.1 Pro, then the Flash-class models (4 Hydrogen first).
+//      Paid-only models are refused once on a free key and then skipped for a while; an unknown id rests 6 h.
 //   2. GEMINI_FREE_API_KEY (optional second key from a project WITHOUT billing): the free Flash models.
 //   3. Free backups in ./_providers.js (Groq, OpenRouter) when every Gemini option is out of quota.
 // A model or key that is refused (quota 429, not on this plan 400/403, missing 404) rests for a while instead
@@ -11,10 +12,10 @@
 import { backupStream, backupJSON, backups } from './_providers.js'
 export const hasGemini = () => !!(process.env.GEMINI_API_KEY || process.env.GEMINI_FREE_API_KEY || backups().length)
 const BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta'
-const FLASH = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash']
+const FLASH = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash']
 const list = (env, dflt) => [...new Set([...(process.env[env] || '').split(',').map(s => s.trim()), ...dflt].filter(Boolean))]
 // GEMINI_MODEL(S) puts models in front of the defaults
-export const GEMINI_MODELS = list('GEMINI_MODELS', [process.env.GEMINI_MODEL, 'gemini-3.1-pro-preview', ...FLASH])
+export const GEMINI_MODELS = list('GEMINI_MODELS', [process.env.GEMINI_MODEL, 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.1-pro-preview', ...FLASH])
 const FREE_MODELS = list('GEMINI_FREE_MODELS', ['gemini-2.5-pro', ...FLASH])
 const KEYS = () => [
   ...(process.env.GEMINI_API_KEY ? [{ id: 'main', key: process.env.GEMINI_API_KEY, models: GEMINI_MODELS }] : []),
