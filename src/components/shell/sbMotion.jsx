@@ -60,7 +60,7 @@ function glint(el) {
 export function morphSidebar(shell, fromMode, toMode, commit) {
   const sb = shell.querySelector('.sidebar'), body = sb?.querySelector('.sb-scroll')
   const cs = getComputedStyle(shell)
-  const gap = 18, colW = px(cs.getPropertyValue('--sidebar-w')) || 300
+  const gap = px(cs.getPropertyValue('--sb-gap')) || 18, colW = px(cs.getPropertyValue('--sidebar-w')) || 300
   const W = { full: colW - gap, rail: (px(cs.getPropertyValue('--sidebar-w-rail')) || 72) - gap }
   const from = W[fromMode], to = W[toMode], opening = toMode === 'full'
   const state = { tl: null, enter: null }
