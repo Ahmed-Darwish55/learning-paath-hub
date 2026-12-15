@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -40,23 +40,20 @@ svg{display:block}
 
 /* ---------------- wallpaper (the content the glass bends) ---------------- */
 .wall{position:fixed;inset:0;z-index:0;overflow:hidden;transition:background .6s}
-[data-theme=light] .wall{background:linear-gradient(160deg,#fde7c8 0%,#f9c6d8 32%,#c9d8ff 64%,#c6f0de 100%)}
-[data-theme=dark] .wall{background:linear-gradient(160deg,#0b1030 0%,#1a0f35 40%,#06202a 100%)}
-.shape{position:absolute;border-radius:50%}
-.s1{width:62vmax;height:62vmax;top:-26vmax;right:-14vmax}
-.s2{width:46vmax;height:46vmax;bottom:-20vmax;left:-12vmax}
-.s3{width:30vmax;height:30vmax;top:30vh;left:26vw}
-.s4{width:18vmax;height:18vmax;top:8vh;left:8vw}
-[data-theme=light] .s1{background:radial-gradient(circle at 40% 60%,#ffb35c,#ff7a59 55%,#f0566e)}
-[data-theme=light] .s2{background:radial-gradient(circle at 60% 40%,#7ad7ff,#3b82f6 60%,#4f46e5)}
-[data-theme=light] .s3{background:radial-gradient(circle at 50% 40%,#d9f99d,#9bd31f 55%,#22a06b)}
-[data-theme=light] .s4{background:radial-gradient(circle at 40% 40%,#fff1a8,#ffd60a 60%,#ff9f0a)}
-[data-theme=dark] .s1{background:radial-gradient(circle at 40% 60%,#ff8a4c,#e2365b 55%,#7a1f6b)}
-[data-theme=dark] .s2{background:radial-gradient(circle at 60% 40%,#38bdf8,#2563eb 55%,#312e81)}
-[data-theme=dark] .s3{background:radial-gradient(circle at 50% 40%,#bef264,#4d9a12 55%,#0f5132)}
-[data-theme=dark] .s4{background:radial-gradient(circle at 40% 40%,#fde047,#f59e0b 60%,#b45309)}
-.topo{position:absolute;inset:0;width:100%;height:100%;opacity:.55;mix-blend-mode:soft-light}
-[data-theme=dark] .topo{opacity:.35;mix-blend-mode:screen}
+[data-theme=light] .wall{background:linear-gradient(170deg,#f4f5f9 0%,#eef0f6 55%,#eceff3 100%)}
+[data-theme=dark] .wall{background:linear-gradient(170deg,#0a0c12 0%,#0c0e15 55%,#090b10 100%)}
+/* quiet colour pools, pushed to the corners, soft and dim: only there so the glass has light to bend */
+.shape{position:absolute;border-radius:50%;filter:blur(70px)}
+.s1{width:34vmax;height:34vmax;top:-16vmax;right:-12vmax}
+.s2{width:30vmax;height:30vmax;bottom:-16vmax;left:-12vmax}
+.s3{width:20vmax;height:20vmax;top:42vh;right:-8vmax}
+.s4{width:16vmax;height:16vmax;top:-6vmax;left:18vw}
+[data-theme=light] .shape{opacity:.38}
+[data-theme=dark] .shape{opacity:.22}
+.s1{background:#ff9a62}.s2{background:#4f7cff}.s3{background:#9bd31f}.s4{background:#b48cff}
+.topo{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.topo path{stroke:rgba(20,30,50,.10)}
+[data-theme=dark] .topo path{stroke:rgba(255,255,255,.07)}
 
 /* ---------------- the glass material ---------------- */
 .glass{position:relative;isolation:isolate;
@@ -583,7 +580,7 @@ function topo() {
         const t = a / 64 * Math.PI * 2, j = 1 + .14 * Math.sin(3 * t + k * .5 + hi) + .08 * Math.sin(5 * t - k * .3)
         d += (a ? 'L' : 'M') + (cx + Math.cos(t) * r * j * 1.25).toFixed(1) + ' ' + (cy + Math.sin(t) * r * j).toFixed(1)
       }
-      p += `<path d="${d}Z" fill="none" stroke="#fff" stroke-width="${k % 5 ? 1.4 : 2.6}"/>`
+      p += `<path d="${d}Z" fill="none" stroke-width="${k % 5 ? 1.2 : 2}"/>`
     }
   })
   s.innerHTML = p
@@ -827,7 +824,7 @@ function toast(t) {
   requestAnimationFrame(() => lensify(el))
 }
 $('#themeBtn').onclick = () => { html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light' }
-if (location.hash.includes('dark')) html.dataset.theme = 'dark'
+if (location.hash.includes('light')) html.dataset.theme = 'light'
 $('.searchbtn').onclick = () => toast('بحث في الدروس والمسرد والأدوات')
 $('.w-ai').onclick = () => toast('يفتح Darwish AI بجانب الدرس')
 watchGlass()
