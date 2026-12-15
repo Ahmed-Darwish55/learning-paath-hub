@@ -310,7 +310,55 @@ svg{display:block}
 
 .toast{position:fixed;z-index:60;top:84px;left:50%;translate:-50% 0;height:46px;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:750;opacity:0;pointer-events:none}
 
-@media (prefers-reduced-motion:reduce){.ask::before{animation:none}}
+
+/* now-learning artwork: a floating glass terminal over a night-violet contour map */
+.nowart{background:radial-gradient(120% 90% at 0% 0%,rgba(255,138,76,.55),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(94,92,230,.55),transparent 60%),linear-gradient(150deg,#1a1440,#33175e 45%,#6b2160 80%,#b0434f)}
+.ncont{position:absolute;inset:0;width:100%;height:100%}
+.ncont path{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1}
+.nterm{position:absolute;top:13%;left:5%;width:min(54%,330px);border-radius:18px;overflow:hidden;direction:ltr;
+  background:rgba(14,14,30,.42);-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.8),0 30px 50px -20px rgba(0,0,0,.6);
+  transform:perspective(900px) rotateY(16deg) rotateX(6deg);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:perspective(900px) rotateY(12deg) rotateX(3deg) translateY(-8px)}}
+.nt-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:rgba(255,255,255,.07);font:600 11px ui-monospace,Menlo,monospace;color:rgba(255,255,255,.6)}
+.nt-bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.nt-bar i:nth-child(2){background:#febc2e}.nt-bar i:nth-child(3){background:#28c840}
+.nt-bar span{margin-left:8px}
+.nt-body{padding:10px 14px 14px;font:600 13px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8e6ff;min-height:128px;text-align:left}
+.nt-body .p{color:#b6ff3b}.nt-body .o{color:#9ecbff}
+.nbadge{position:absolute;padding:5px 11px;border-radius:999px;font:700 11px ui-monospace,Menlo,monospace;color:#fff;direction:ltr;
+  background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 1px 1px 0 rgba(255,255,255,.5)}
+.nb1{top:6%;left:44%;animation:float2 5s ease-in-out infinite}
+.nb2{top:auto;bottom:12%;left:4%;animation:float2 7s ease-in-out infinite reverse}
+@keyframes float2{50%{translate:0 -6px}}
+.ntags{position:absolute;top:16px;inset-inline-start:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ntags span{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:750;color:#fff;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3)}
+.nowart .meta b{font-size:30px}
+.nstops{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:750}
+.nstops span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);opacity:.75}
+.nstops span.on{background:#fff;color:#33175e;opacity:1;text-shadow:none}
+.nstops i{width:14px;height:2px;border-radius:2px;background:rgba(255,255,255,.4)}
+@media (max-width:899px){.nterm{width:56%;top:9%;left:4%}.nt-body{font-size:11.5px;min-height:96px}.nb1{display:none}.nb2{display:none}.nowart .meta b{font-size:24px}}
+
+/* today's activity: three liquid levels in glass tubes (our own, not rings) */
+.w .k .alt{margin-inline-start:auto;font-size:12px;font-weight:750;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--text)}
+.levels{flex:1;display:grid;align-content:center;gap:12px;margin-top:8px}
+.lv{display:grid;grid-template-columns:62px 1fr 68px;align-items:center;gap:12px}
+.lv .lbl{font-size:13px;font-weight:750;color:var(--text2)}
+.lv b{font-size:20px;font-weight:850;text-align:end;font-variant-numeric:tabular-nums}
+.lv b small{font-size:12px;color:var(--text3);font-weight:700}
+.tubeh{position:relative;height:28px;border-radius:999px;overflow:hidden;background:rgba(127,127,140,.14);
+  box-shadow:inset 0 0 0 .5px var(--edge),inset 0 2px 5px rgba(0,0,0,.18),inset 0 -1px 0 rgba(255,255,255,.25)}
+.tubeh::after{content:"";position:absolute;inset:3px 12px auto;height:5px;border-radius:9px;z-index:1;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.45));pointer-events:none}
+.liq{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--p,0) * 100%);min-width:28px;border-radius:999px;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.45),transparent 55%),linear-gradient(270deg,var(--c2),var(--c1));
+  box-shadow:0 0 18px -2px var(--c2),inset 0 -3px 6px rgba(0,0,0,.18)}
+.liq::after{content:"";position:absolute;inset-inline-end:-5px;top:50%;width:14px;height:30px;margin-top:-15px;border-radius:50%;background:var(--c1);animation:slosh 1.6s ease-in-out infinite}
+@keyframes slosh{0%,100%{transform:scaleY(.8) translateX(1px)}50%{transform:scaleY(1.05) translateX(-2px)}}
+.liq i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.75);animation:rise 2.4s ease-in infinite;opacity:0}
+.liq i:nth-child(1){inset-inline-start:22%}.liq i:nth-child(2){inset-inline-start:52%;animation-delay:.8s;width:4px;height:4px}.liq i:nth-child(3){inset-inline-start:76%;animation-delay:1.5s}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-20px)}}
+@media (max-width:899px){.lv{grid-template-columns:54px 1fr 60px;gap:10px}.w .k .alt{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.nterm,.nbadge,.liq::after,.liq i{animation:none}.ask::before{animation:none}}
 </style>
 </head>
 <body>
@@ -356,21 +404,27 @@ svg{display:block}
   <section class="widgets">
     <!-- now learning -->
     <button class="w w-now glass lg" id="nowW" data-r="34">
-      <div class="nowart"><div class="cover cover-linux" data-glyph="linux"></div>
-        <div class="meta"><small>تابع من حيث توقفت</small><b>ما هو Linux؟</b><small>أساسيات Ubuntu Linux Server · الدرس 1.3</small></div></div>
+      <div class="nowart">
+        <svg class="ncont" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div class="nterm" aria-hidden="true">
+          <div class="nt-bar"><i></i><i></i><i></i><span>ahmed@hub — bash</span></div>
+          <div class="nt-body" id="ntBody"></div>
+        </div>
+        <span class="nbadge nb1">kernel</span><span class="nbadge nb2">Ubuntu 26.04</span>
+        <div class="ntags"><span>اليوم الأول</span><span>الدرس 3 من 5</span><span>12 دقيقة</span></div>
+        <div class="meta"><small>تابع من حيث توقفت</small><b>ما هو Linux؟</b>
+          <div class="nstops"><span class="on">الفكرة</span><i></i><span>جرّب</span><i></i><span>تحقّق</span></div></div>
+      </div>
       <div class="nowfoot"><div class="bar" style="--v:9%"><i></i><small><span>3 من 33 درسًا</span><span>12 دقيقة</span></small></div><span class="cta">تابع<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></span></div>
     </button>
 
-    <!-- activity rings -->
+    <!-- today's activity: liquid levels -->
     <div class="w w-rings glass lg" data-r="34">
-      <div class="k">نشاطك اليوم</div>
-      <div class="rings-row">
-        <svg class="rings" viewBox="0 0 120 120" id="rings"></svg>
-        <div class="legend">
-          <div class="l1">الدروس<b>1<small>/2</small></b></div>
-          <div class="l2">النقاط<b>10<small>/50</small></b></div>
-          <div class="l3">دقائق التركيز<b>24<small>/60</small></b></div>
-        </div>
+      <div class="k">نشاطك اليوم<span class="alt">⛰ صعدت 10 م · رتبتك «تل»</span></div>
+      <div class="levels" id="levels">
+        <div class="lv" style="--c1:#ff8fb1;--c2:#ff2d55" data-v=".5"><span class="lbl">الدروس</span><span class="tubeh"><span class="liq"><i></i><i></i><i></i></span></span><b>1<small>/2</small></b></div>
+        <div class="lv" style="--c1:#e4ff8a;--c2:#7fb800" data-v=".2"><span class="lbl">النقاط</span><span class="tubeh"><span class="liq"><i></i><i></i><i></i></span></span><b>10<small>/50</small></b></div>
+        <div class="lv" style="--c1:#8fd8ff;--c2:#0a84ff" data-v=".4"><span class="lbl">التركيز</span><span class="tubeh"><span class="liq"><i></i><i></i><i></i></span></span><b>24<small>/60 د</small></b></div>
       </div>
     </div>
 
@@ -619,14 +673,29 @@ const pages = $('#pages')
 pages.addEventListener('scroll', () => { const i = Math.round(Math.abs(pages.scrollLeft) / pages.clientWidth); $$('#pdots button').forEach((b, j) => b.classList.toggle('on', j === i)) }, { passive: true })
 $$('#pdots button').forEach((b, i) => b.onclick = () => pages.scrollTo({ left: -i * pages.clientWidth, behavior: 'smooth' }))
 
-/* ================= activity rings ================= */
-function rings(p = [0, 0, 0]) {
-  const C = [['#ff2d55', '#ff6b9a'], ['#9bd31f', '#d7ff6b'], ['#0a84ff', '#5ac8fa']], R = [52, 38, 24]
-  $('#rings').innerHTML = `<defs>${C.map((c, i) => `<linearGradient id="rg${i}"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')}</defs>` +
-    R.map((r, i) => { const L = 2 * Math.PI * r; return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${C[i][0]}" stroke-opacity=".22" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="url(#rg${i})" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - p[i])}" transform="rotate(-90 60 60)"/>` }).join('')
-}
-const RT = [.5, .2, .4]; rings([0, 0, 0])
-setTimeout(() => spring({ from: 0, to: 1, k: 90, c: 14, on: x => rings(RT.map(t => t * x)) }), 400)
+/* ================= today's activity: liquid levels fill with a jelly overshoot ================= */
+const LV = $$('#levels .lv')
+function levels(p) { LV.forEach((l, i) => l.querySelector('.liq').style.setProperty('--p', Math.max(0, p[i]))) }
+const RT = LV.map(l => +l.dataset.v); levels([0, 0, 0])
+setTimeout(() => spring({ from: 0, to: 1, k: 120, c: 9, on: x => levels(RT.map(t => t * x)) }), 450)
+
+/* now-learning art: contour map + a live terminal that types the lesson's commands */
+;(() => {
+  const sv = $('.ncont'); let p = ''
+  ;[[300, 90, 9], [60, 260, 7]].forEach(([cx, cy, n], h) => { for (let k = 1; k <= n; k++) { let d = ''; for (let a = 0; a <= 48; a++) { const t = a / 48 * Math.PI * 2, j = 1 + .16 * Math.sin(3 * t + k * .6 + h) + .07 * Math.sin(5 * t - k); d += (a ? 'L' : 'M') + (cx + Math.cos(t) * k * 17 * j * 1.3).toFixed(1) + ' ' + (cy + Math.sin(t) * k * 17 * j).toFixed(1) } p += `<path d="${d}Z"/>` } })
+  sv.innerHTML = p
+  const body = $('#ntBody'), script = [['uname -o', 'GNU/Linux'], ['uname -r', '6.17.0-ubuntu'], ['ls /', 'bin  etc  home  usr  var']]
+  let li = 0
+  const run = () => {
+    const [cmd, out] = script[li % script.length]; li++
+    const lines = body.innerHTML.split('<br>').slice(-4).join('<br>')
+    body.innerHTML = (lines ? lines + '<br>' : '') + '<span class="p">$</span> <span class="ty"></span>'
+    const ty = body.querySelector('.ty'); let i = 0
+    const t = () => { if (i <= cmd.length) { ty.textContent = cmd.slice(0, i++) + '▍'; setTimeout(t, 85) } else { ty.textContent = cmd; ty.classList.remove('ty'); body.innerHTML += `<br><span class="o">${out}</span>`; setTimeout(run, 1600) } }
+    t()
+  }
+  RM ? (body.innerHTML = '<span class="p">$</span> uname -o<br><span class="o">GNU/Linux</span>') : setTimeout(run, 700)
+})()
 
 /* ================= interactive glass: press = grow + glow + jelly settle ================= */
 let pressed = null
@@ -800,7 +869,7 @@ function showStop(i, instant) {
   $('#snext').textContent = i === 2 ? 'أنهيت الدرس ✓' : 'التالي'
   if (i === 1) typeTerm()
 }
-$('#snext').onclick = () => { if (stop < 2) showStop(stop + 1); else { closeSheet(); setTimeout(() => { toast('أحسنت! +10 نقاط · اكتملت حلقة الدروس'); spring({ from: 0, to: 1, k: 90, c: 14, on: x => rings([.5 + .5 * x, .2 + .2 * x, .4 + .1 * x]) }) }, 500) } }
+$('#snext').onclick = () => { if (stop < 2) showStop(stop + 1); else { closeSheet(); setTimeout(() => { toast('أحسنت! +10 نقاط · امتلأ مستوى الدروس'); spring({ from: 0, to: 1, k: 120, c: 9, on: x => levels([.5 + .5 * x, .2 + .2 * x, .4 + .1 * x]) }) }, 500) } }
 $('#sprev').onclick = () => stop && showStop(stop - 1)
 function buildStack() {
   $$('.plate').forEach((p, i) => p.animate([{ opacity: 0, transform: 'rotateX(52deg) rotateZ(-8deg) translateZ(140px)' }, { opacity: 1, transform: 'rotateX(52deg) rotateZ(-8deg) translateZ(-6px)', offset: .7 }, { opacity: 1, transform: 'rotateX(52deg) rotateZ(-8deg)' }], { duration: 700, delay: i * 120, easing: 'cubic-bezier(.2,1,.3,1)', fill: 'backwards' }))
