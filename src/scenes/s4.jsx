@@ -324,7 +324,7 @@ export function SceneCron() {
       <Chip on={root} onClick={() => setRoot(v => !v)}>sudo crontab</Chip>
     </>}
     legend={<Note tone={mode === 'daily' ? 'ok' : valid ? 'ok' : 'bad'}>{mode === 'daily' ? p(L('أي سكريبت تضعه في cron.hourly/daily/weekly/monthly يعمل تلقائيًا وبصلاحية root. أسهل طريق إن لم يكن الموعد دقيقًا.', 'Any script dropped in cron.hourly/daily/weekly/monthly runs on its own, as root. The easy route when timing needn’t be exact.'))
-      : <><b>{sentence()}</b>{next.length > 0 && <span className="muted"> · {p(L('المرات القادمة: ', 'next: '))}{next.map(d => d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).join(' · ')}</span>}</>}</Note>}>
+      : <><b>{sentence()}</b>{next.length > 0 && <span className="muted"> · {p(L('المرات القادمة: ', 'next: '))}{next.map(d => d.toLocaleString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).join(' · ')}</span>}</>}</Note>}>
     {mode === 'crontab' ? <g ref={grid}>
       {/* 5-field decoder */}
       {names.map((n, i) => { const ok = valid || (f[i] && FIELD_RE.test(f[i])); return <g key={i}>

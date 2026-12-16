@@ -2,8 +2,9 @@
  * plus a 4th choice: «وضع التركيز» (Focus mode), which plays every lesson as the player (src/player/).
  * Focus mode sits on top of whichever look is chosen, so it is a switch, not one more radio choice.
  * A jelly menu (the button grows into the panel and back, like every menu here). The first time,
- * a small "new" note under the button says what it does; it goes away after the first open or ✕. */
-import { useState } from 'react'
+ * a small "new" note beside the button says what it does. It shows ONCE (marked seen as soon as it
+ * appears) and fades away by itself after 6 s, or on the first open or ✕, so it never sits over content. */
+import { useEffect, useState } from 'react'
 import { JellyMenu, JellyItem, JellyHeading } from '../JellyMenu.jsx'
 import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
@@ -22,6 +23,12 @@ export default function LookSwitch({ store, mobile }) {
   const cur = lookOf(store.state.design)
   const [hint, setHint] = useState(() => { try { return !localStorage.getItem(SEEN) } catch { return false } })
   const seen = () => { setHint(false); try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
+  useEffect(() => {
+    if (!hint) return
+    try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ }
+    const t = setTimeout(() => setHint(false), 6800) // .8 s entrance delay + 6 s on screen
+    return () => clearTimeout(t)
+  }, [hint])
   const name = p(LOOKS.find(l => l.id === cur))
   return <span className="look-sw">
     <JellyMenu align="end" width={290} label={p({ ar: 'شكل المنصة', en: 'Platform look' })} onOpenChange={o => o && hint && seen()}
@@ -43,7 +50,7 @@ export default function LookSwitch({ store, mobile }) {
       </JellyItem>
     </JellyMenu>
     {hint && <span className="look-hint" role="note">
-      <span>{p({ ar: 'جديد: وضع التركيز للدروس، فعّله من هنا', en: 'New: Focus mode for lessons, turn it on here' })}</span>
+      <span>{p({ ar: 'جديد: وضع التركيز', en: 'New: Focus mode' })}</span>
       <button type="button" onClick={seen} aria-label={p({ ar: 'إخفاء', en: 'Dismiss' })}><Icon name="close" size={12} /></button>
     </span>}
   </span>

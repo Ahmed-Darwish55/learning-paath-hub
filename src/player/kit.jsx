@@ -1,10 +1,10 @@
-/* Small glass parts shared by the player screens: an inset sheet that rises from the bottom (floats with a margin,
- * like the new iOS sheets), a press "lens" for every glass control, and a ring. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+/* Small glass parts shared by the player screens: its menus (PopSheet: the button itself becomes the panel, the
+ * Apple jelly morph, landing mid-screen), a press "lens" for every glass control, and a ring. */
+import { useEffect } from 'react'
 import gsap from 'gsap'
 import { reduce } from '../lib/motion.js'
 import { Icon } from '../icons/index.jsx'
+import { JellyPopover, useJelly } from '../components/JellyMenu.jsx'
 
 /** Glass controls swell a little under the finger and the light follows the pointer (CSS uses --mx/--my). */
 export function useLens() {
@@ -26,47 +26,6 @@ export function useLens() {
   }, [])
 }
 
-/** Inset sheet. open/close animate as one continuous move (no pause between the backdrop and the panel). */
-export function Sheet({ open, onClose, title, children, className = '', wide = false }) {
-  const [show, setShow] = useState(open)
-  const panel = useRef(), dim = useRef()
-  useEffect(() => { if (open) setShow(true) }, [open])
-  useLayoutEffect(() => {
-    if (!show) return
-    const p = panel.current, d = dim.current; if (!p) return
-    if (open) {
-      document.documentElement.classList.add('pl-locked')
-      if (reduce()) { gsap.set([p, d], { opacity: 1 }); return }
-      gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: 'power2.out' })
-      gsap.fromTo(p, { yPercent: 18, y: 40, opacity: 0, scale: 0.94, filter: 'blur(8px)' }, { yPercent: 0, y: 0, opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.62, ease: 'expo.out', clearProps: 'filter,transform' })
-      p.querySelector('button,a,input,textarea')?.focus({ preventScroll: true })
-    } else {
-      document.documentElement.classList.remove('pl-locked')
-      if (reduce()) { setShow(false); return }
-      gsap.to(d, { opacity: 0, duration: 0.32, ease: 'power2.in' })
-      gsap.to(p, { yPercent: 14, y: 30, opacity: 0, scale: 0.95, duration: 0.34, ease: 'power3.in', onComplete: () => setShow(false) })
-    }
-  }, [open, show])
-  useEffect(() => () => document.documentElement.classList.remove('pl-locked'), [])
-  useEffect(() => {
-    if (!open) return
-    const k = e => { if (e.key === 'Escape') onClose?.() }
-    addEventListener('keydown', k); return () => removeEventListener('keydown', k)
-  }, [open])
-  if (!show) return null
-  return createPortal(<div className={'pl-sheet-wrap' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
-    <div ref={dim} className="pl-sheet-dim" onClick={onClose} />
-    <section ref={panel} className={'pl-sheet glx ' + className}>
-      <i className="pl-grabber" aria-hidden />
-      {(title || onClose) && <header className="pl-sheet-h">
-        <h2>{title}</h2>
-        <button type="button" className="lg-btn sm" onClick={onClose} aria-label="close"><Icon name="close" size={18} accent="none" /></button>
-      </header>}
-      <div className="pl-sheet-b">{children}</div>
-    </section>
-  </div>, document.body)
-}
-
 export function Ring({ v = 0, size = 44, stroke = 5, children, className = '' }) {
   const r = (size - stroke) / 2, C = 2 * Math.PI * r
   return <span className={'pl-ring ' + className} style={{ width: size, height: size }}>
@@ -85,4 +44,23 @@ export function PlayGlyph({ playing, size = 26 }) {
     <g className="pa"><rect x="6.2" y="4.5" width="4" height="15" rx="1.4" /><rect x="13.8" y="4.5" width="4" height="15" rx="1.4" /></g>
     <g className="pb"><path d="M8 4.9c0-.9 1-1.5 1.8-1l9.6 6.3c.7.5.7 1.5 0 2l-9.6 6.3c-.8.5-1.8-.1-1.8-1z" /></g>
   </svg>
+}
+
+/** The player's menus follow the platform rule: the button itself becomes the panel (the Apple jelly morph of
+ *  JellyMenu.jsx) and the panel lands in the middle of the screen, then shrinks back into the same button.
+ *  `children(close)` gets a close function for rows that act and then dismiss. */
+function PopBody({ title, children }) {
+  const { close } = useJelly()
+  return <>
+    {title && <header className="pl-sheet-h">
+      <h2>{title}</h2>
+      <button type="button" className="lg-btn sm" onClick={close} aria-label="close"><Icon name="close" size={18} accent="none" /></button>
+    </header>}
+    <div className="pl-sheet-b">{typeof children === 'function' ? children(close) : children}</div>
+  </>
+}
+export function PopSheet({ trigger, title, children, width = 440, className = '' }) {
+  return <JellyPopover width={width} side="center" align="center" label={typeof title === 'string' ? title : undefined} className={'pl-pop ' + className} trigger={trigger}>
+    <PopBody title={title}>{children}</PopBody>
+  </JellyPopover>
 }

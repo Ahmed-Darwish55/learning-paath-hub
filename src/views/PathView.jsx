@@ -14,7 +14,7 @@ export default function PathView({ data, store }) {
   const { t, p, lang } = useT()
   const { hub, courses } = data, path = hub.path
   const cur = currentStep(path, store.state, courses)
-  const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' })
+  const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' })
   const steps = path.steps.map(s => {
     const cs = s.courses.map(id => courses[id]).filter(Boolean)
     const ready = cs.filter(c => c.sections?.length)

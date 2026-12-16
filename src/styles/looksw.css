@@ -14,14 +14,15 @@
 .look-sw-sw { display: inline-block; width: 28px; height: 28px; border-radius: 50%; flex: none; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 3px 8px -3px rgba(0,0,0,.45); }
 .look-sw-txt { display: inline-flex; flex-direction: column; line-height: 1.3; }
 .look-sw-txt small { color: var(--muted); font-size: 11.5px; font-weight: 500; }
-/* first-time note under the button */
-.look-hint { position: absolute; top: calc(100% + 12px); inset-inline-end: -6px; z-index: 30; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 240px;
-  padding: 8px 8px 8px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: var(--on-lime); background: var(--lime);
-  box-shadow: 0 12px 28px -12px rgba(0,0,0,.6); animation: look-hint-in .7s cubic-bezier(.34,1.56,.64,1) .8s both; }
+/* first-time note just under the button: small pill, shown once, fades out by itself after 6 s */
+.look-hint { position: absolute; top: calc(100% + 12px); inset-inline-end: -6px; z-index: 30; display: flex; align-items: center; gap: 8px; width: max-content; max-width: 200px;
+  padding: 4px 4px 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--on-lime); background: var(--lime);
+  box-shadow: 0 12px 28px -12px rgba(0,0,0,.6); animation: look-hint-in .7s cubic-bezier(.34,1.56,.64,1) .8s both, look-hint-out .4s ease-in 6.4s both; }
 .look-hint::before { content: ""; position: absolute; top: -5px; inset-inline-end: 22px; width: 12px; height: 12px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
-.look-hint button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--on-lime) 14%, transparent); color: inherit; cursor: pointer; flex: none; }
+.look-hint button { display: grid; place-items: center; width: 24px; height: 24px; min-width: 24px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--on-lime) 14%, transparent); color: inherit; cursor: pointer; flex: none; }
 @keyframes look-hint-in { from { opacity: 0; transform: translateY(-8px) scale(.6); transform-origin: 90% 0 } }
-html[data-motion="less"] .look-hint { animation: none; }
+@keyframes look-hint-out { to { opacity: 0; transform: translateY(-6px) scale(.85) } }
+html[data-motion="less"] .look-hint { animation: look-hint-out .01s linear 6.8s both; }
 @media (max-width: 899px) { .look-sw { margin-inline-start: 4px; } .look-btn { padding-inline: 8px; } .look-hint { inset-inline-end: -40px; } }
 /* the bar hides labels in its buttons on narrow screens: keep the three dots (they ARE the button) */
 .island .look-btn span.look-sw-dots { display: inline-flex !important; }
