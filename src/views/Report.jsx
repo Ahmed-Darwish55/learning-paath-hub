@@ -111,6 +111,12 @@ export default function Report({ data, store }) {
           <span className="chip gold"><span className="num">{p(S.deadline)}: <b>{hub.path.deadline}</b></span></span>
           <span className="chip"><span className="num">{p(S.generated)}: <b>{now}</b></span></span>
         </div>
+        <nav className="row rep-more" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }} aria-label={p({ ar: 'صفحات المتابعة', en: 'Tracking pages' })}>
+          <a className="btn sm ghost" href="#skills"><Icon name="dashboard" size={15} />{p({ ar: 'خريطة المهارات', en: 'Skills map' })}</a>
+          <a className="btn sm ghost" href="#badges"><Icon name="flag" size={15} />{p({ ar: 'الأوسمة', en: 'Badges' })}</a>
+          <a className="btn sm ghost" href="#league"><Icon name="trophy" size={15} />{p({ ar: 'دوري الأسبوع', en: 'Weekly league' })}</a>
+          <a className="btn sm ghost" href="#cert"><Icon name="trophy" size={15} />{p({ ar: 'الشهادة', en: 'Certificate' })}</a>
+        </nav>
       </div>
       <div className="row noprint report-share" style={{ gap: 8 }}>
         <ShareBloom label={t('share')} closeLabel={t('close')} icon="external" color="info" items={[{ icon: 'copy', label: t('copy'), onSelect: () => copyText(text), done: t('copied') }, { icon: 'print', label: p(S.print), onSelect: () => { window.print(); return false } }]} />

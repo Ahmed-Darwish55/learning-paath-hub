@@ -7,43 +7,30 @@ import { useT } from '../lib/i18n.jsx'
 import { reduce } from '../lib/motion.js'
 import { Icon } from '../icons/index.jsx'
 import { JellyPopover, JellyItem, useJelly } from './JellyMenu.jsx'
-import { useAccount } from '../lib/cloud.js'
 import { sfx } from '../lib/sfx.js'
 import { TOOL_VIEWS } from './shell/Tabbar.jsx'
 
 export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
   const { p, t } = useT()
-  const acct = useAccount()
-  const mgr = acct.profile?.role === 'manager'
+    /* 16 Dec (Ahmed): the box held pages, not tools, and repeated the nav. Now only what you USE while studying.
+     Moved out, each still one tap away: path/report (nav), settings/team/tour (account menu), league/badges (home band),
+     skills map/certificate (report page), course studio (courses page). Each tile has its own colour (c = a palette token). */
   const groups = [
     { id: 'study', title: p({ ar: 'مذاكرة', en: 'Study' }), items: [
-      { v: 'path', ic: 'path', label: p({ ar: 'المسار', en: 'Path' }), d: p({ ar: 'الخطوات السبع كاملة', en: 'All seven steps' }) },
-      { v: 'plan', ic: 'calendar', label: p({ ar: 'الجدول', en: 'Planner' }), d: p({ ar: 'مواعيد المذاكرة والتنبيهات', en: 'Study times and reminders' }) },
-      { v: 'notes', ic: 'edit', label: p({ ar: 'ملاحظاتي', en: 'My notes' }), d: p({ ar: 'كل ما كتبته في الدروس', en: 'Everything you wrote in lessons' }) },
-      { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقائق', en: '5-min review' }), d: p({ ar: 'بطاقات سريعة تثبّت المعلومة', en: 'Quick cards that make it stick' }) },
-      { v: 'rootfs', ic: 'folder', label: p({ ar: 'مجلدات Linux', en: 'Linux folders' }), d: p({ ar: 'شجرة الـ root وشرح كل مجلد', en: 'The root tree, every folder explained' }) },
-      { v: 'glossary', ic: 'glossary', label: p({ ar: 'القاموس', en: 'Glossary' }), d: p({ ar: 'معنى كل مصطلح', en: 'What every term means' }) },
+      { v: 'plan', ic: 'calendar', c: 'sky', label: p({ ar: 'الجدول', en: 'Planner' }), d: p({ ar: 'مواعيد المذاكرة والتنبيهات', en: 'Study times and reminders' }) },
+      { v: 'notes', ic: 'edit', c: 'gold-hi', label: p({ ar: 'ملاحظاتي', en: 'My notes' }), d: p({ ar: 'كل ما كتبته في الدروس', en: 'Everything you wrote in lessons' }) },
+      { v: 'review', ic: 'bulb', c: 'lime', label: p({ ar: 'مراجعة 5 دقائق', en: '5-min review' }), d: p({ ar: 'بطاقات سريعة تثبّت المعلومة', en: 'Quick cards that make it stick' }) },
+      { v: 'glossary', ic: 'glossary', c: 'blue-soft', label: p({ ar: 'القاموس', en: 'Glossary' }), d: p({ ar: 'معنى كل مصطلح', en: 'What every term means' }) },
+      { v: 'rootfs', ic: 'folder', c: 'green-soft', label: p({ ar: 'مجلدات Linux', en: 'Linux folders' }), d: p({ ar: 'شجرة الـ root وشرح كل مجلد', en: 'The root tree, every folder explained' }) },
+      { v: 'room', ic: 'group', c: 'red-soft', label: p({ ar: 'غرف المذاكرة', en: 'Study rooms' }), d: p({ ar: 'ذاكر مع زملائك بمؤقّت واحد', en: 'Study with teammates on one timer' }) },
     ] },
     { id: 'practice', title: p({ ar: 'تطبيق', en: 'Practice' }), items: [
-      { v: 'exam', ic: 'trophy', label: p({ ar: 'الاختبار النهائي', en: 'Final exam' }), d: p({ ar: 'اختبار Ubuntu Server عملي بشهادة', en: 'Hands-on Ubuntu Server exam + certificate' }) },
-      { v: 'fix', ic: 'server', label: p({ ar: 'أصلح الخادم', en: 'Fix the server' }), d: p({ ar: 'تذاكر أعطال حقيقية بالأوامر', en: 'Real outage tickets, fixed with commands' }) },
-      { v: 'lab', ic: 'terminal', label: 'Linux Lab', d: p({ ar: 'جرّب الأوامر على terminal', en: 'Try commands in a terminal' }) },
-      { v: 'install', ic: 'disk', label: p({ ar: 'محاكي التثبيت', en: 'Install simulator' }), d: p({ ar: 'ثبّت Ubuntu شاشة بشاشة', en: 'Install Ubuntu screen by screen' }) },
-      { v: 'gis', ic: 'map', label: 'GIS Lab', d: p({ ar: 'تمارين SQL و PostGIS', en: 'SQL and PostGIS exercises' }) },
-      { v: 'studio', ic: 'sparkle', label: p({ ar: 'مولّد الكورسات', en: 'Course Studio' }), d: p({ ar: 'حوّل أي كورس إلى ملخص', en: 'Turn any course into a summary' }) },
-    ] },
-    { id: 'together', title: p({ ar: 'معًا', en: 'Together' }), items: [
-      { v: 'room', ic: 'group', label: p({ ar: 'غرف المذاكرة', en: 'Study rooms' }), d: p({ ar: 'ذاكر مع زملائك بمؤقّت واحد', en: 'Study with teammates on one timer' }) },
-      { v: 'league', ic: 'trophy', label: p({ ar: 'دوري الأسبوع', en: 'Weekly league' }), d: p({ ar: 'منافسة ودّية وهدف مشترك', en: 'Friendly ranking and a team goal' }) },
-      { v: 'badges', ic: 'flag', label: p({ ar: 'الأوسمة', en: 'Badges' }), d: p({ ar: 'رتبتك وكل ما جمعته', en: 'Your rank and everything you earned' }) },
-    ] },
-    { id: 'track', title: p({ ar: 'متابعة', en: 'Track' }), items: [
-      { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), d: p({ ar: 'ما أتقنته وما بقي', en: 'What you know, what is left' }) },
-      { v: 'report', ic: 'report', label: p({ ar: 'التقرير', en: 'Report' }), d: p({ ar: 'تقدّمك بالأرقام', en: 'Your progress in numbers' }) },
-      { v: 'team', ic: 'group', label: mgr ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), d: mgr ? p({ ar: 'تابع الفريق والتسليمات', en: 'Follow the team and hand-ins' }) : p({ ar: 'زملاؤك في المسار نفسه', en: 'Colleagues on the same path' }) },
-      { v: 'tour', ev: 'hub:tour', ic: 'flag', label: p({ ar: 'جولة تعريفية', en: 'Platform tour' }), d: p({ ar: 'تعرّف على المنصة في دقيقة', en: 'Get to know the platform in a minute' }) },
-      { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), d: p({ ar: 'تُفتح عند الإنهاء', en: 'Unlocks when you finish' }) },
-      { v: 'settings', ic: 'settings', label: p({ ar: 'الإعدادات', en: 'Settings' }), d: p({ ar: 'الألوان واللغة والتنبيهات', en: 'Colours, language and reminders' }) },
+      { v: 'term', ev: 'hub:term', ic: 'terminal', c: 'lime', label: p({ ar: 'الـ Terminal', en: 'Terminal' }), d: p({ ar: 'جرّب أي أمر دون مغادرة الصفحة', en: 'Try any command without leaving the page' }) },
+      { v: 'lab', ic: 'shell', c: 'sky', label: p({ ar: 'تمارين Linux', en: 'Linux exercises' }), d: p({ ar: 'تمارين موجّهة خطوة بخطوة', en: 'Guided exercises, step by step' }) },
+      { v: 'fix', ic: 'server', c: 'red-soft', label: p({ ar: 'أصلح الخادم', en: 'Fix the server' }), d: p({ ar: 'تذاكر أعطال حقيقية بالأوامر', en: 'Real outage tickets, fixed with commands' }) },
+      { v: 'install', ic: 'disk', c: 'blue-soft', label: p({ ar: 'محاكي التثبيت', en: 'Install simulator' }), d: p({ ar: 'ثبّت Ubuntu شاشة بشاشة', en: 'Install Ubuntu screen by screen' }) },
+      { v: 'gis', ic: 'map', c: 'green-soft', label: 'GIS Lab', d: p({ ar: 'تمارين SQL و PostGIS', en: 'SQL and PostGIS exercises' }) },
+      { v: 'exam', ic: 'trophy', c: 'gold-hi', label: p({ ar: 'الاختبار النهائي', en: 'Final exam' }), d: p({ ar: 'اختبار Ubuntu Server عملي بشهادة', en: 'Hands-on Ubuntu Server exam + certificate' }) },
     ] },
   ]
   /* magnet: when the pointer comes near, the button leans toward it (and its icon a little further), then springs back */
@@ -75,10 +62,10 @@ export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
       <h3 className="tf-gt">{g.title}</h3>
       <div className="tf-grid" role="group" aria-label={g.title}>
         {g.items.map(x => x.ev ? <JellyItem key={x.v} as="button" className="tf-tile" title={x.d} onSelect={() => setTimeout(() => window.dispatchEvent(new Event(x.ev)), 380)}>
-          <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
+          <span className="tf-ic" style={{ '--tc': `var(--${x.c})` }}><Icon name={x.ic} size={22} accent="none" /></span>
           <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
         </JellyItem> : <JellyItem key={x.v} as="a" href={'#' + x.v} title={x.d} className={'tf-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined}>
-          <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
+          <span className="tf-ic" style={{ '--tc': `var(--${x.c})` }}><Icon name={x.ic} size={22} accent="none" /></span>
           <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
         </JellyItem>)}
       </div>
@@ -90,12 +77,8 @@ export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
   const assist = <section className="tf-group g-assist">
     <div className="tf-grid tf-assist" role="group" aria-label="Darwish AI · Terminal">
       <JellyItem as="button" className="tf-tile tf-ai" onSelect={summon('hub:buddy')}>
-        <span className="tf-ic"><Icon name="sparkle" size={18} /></span>
+        <span className="tf-ic"><Icon name="sparkle" size={20} accent="none" /></span>
         <span className="tf-tx"><b dir="ltr">Darwish AI</b><small>{p({ ar: 'اسأل عن أي شيء في الدرس', en: 'Ask anything about the lesson' })}</small></span>
-      </JellyItem>
-      <JellyItem as="button" className="tf-tile tf-term" onSelect={summon('hub:term')}>
-        <span className="tf-ic"><Icon name="terminal" size={18} /></span>
-        <span className="tf-tx"><b>{p({ ar: 'الـ Terminal', en: 'Terminal' })}</b><small>{p({ ar: 'جرّب الأوامر دون مغادرة الدرس', en: 'Try commands without leaving' })}</small></span>
       </JellyItem>
     </div>
   </section>
