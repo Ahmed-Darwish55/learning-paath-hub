@@ -105,10 +105,7 @@ html[data-design] .lesson-rail .ag-actions > .lq-wrap .lq-btn { width: 100%; jus
   html:not([data-skin="crystal"]) .island-wrap::before { position: fixed; inset-inline: 0; top: 0; height: 104px; }
 }
 @media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
-@media (min-width: 1500px) {
-  html[data-design="classic"] #main.content { max-width: none; }
-  html[data-design="classic"] .shell.full .lesson-grid > article { max-width: none; }
-}
+/* (PR 92 let Classic fill the screen; replaced by the shared page container in §13) */
 
 /* ══ 11. Crystal home (Ahmed, 16 Dec: empty areas inside cards, the tab bar sitting on the content while
    scrolling, week icons pushed to one side, a stray little badge, cut labels). ══ */
@@ -156,3 +153,14 @@ html[data-design="contour"] .ct-stop.current em { top: calc(100% + 38px); }
 body:has(.live-pill) .cr-acc { display: none !important; }
 /* the 6-second «جديد: وضع التركيز» note ran under the search button on 1366-1920 screens; Focus mode is no longer new */
 html:root .look-hint { display: none !important; }
+
+/* ===== §13 one page container for the whole platform (Ahmed, 16 Dec night: "make a centred container,
+   don't stretch the page on big screens"). Every page sits in the same centred column, max 1440px of
+   content, with equal space left and right on 1920 / 2560; all three looks. ===== */
+:root { --page-max: 1440px; }
+html #main.content { max-width: none; }
+html #main.content > * { width: 100%; max-width: var(--page-max); margin-inline: auto; box-sizing: border-box; }
+html[data-skin="crystal"] .shell.none .main-col { max-width: calc(var(--page-max) + 48px); }
+html[data-design="classic"] .shell.full .lesson-grid > article { max-width: none; }
+/* Contour: the top bar lines up with the page container instead of running edge to edge */
+@media (min-width: 900px) { html[data-design="contour"]:not([data-skin="crystal"]) .island-wrap .island-dock { max-width: var(--page-max) !important; margin-inline: auto !important; } }
