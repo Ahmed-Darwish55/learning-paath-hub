@@ -63,3 +63,70 @@ html .np-art-t h1 { color: #fff !important; }
 /* 8) Contour light, course page: the «المطلوب: …» pill inside the dark hero kept the light theme's white fill with the
       hero's pale text (1.9:1). Inside Contour's dark heroes pills use the hero's own glass and ink. */
 html[data-design="contour"]:not([data-skin="crystal"]) :is(.ct-hero, .page-hero, .hero-glass, .course-head, .cg-hero) .pill { background: rgba(255,255,255,.08) !important; color: #e6f2c4 !important; border-color: rgba(255,255,255,.16) !important; }
+
+/* 9) Lesson side rail (Ahmed 16 Dec, screenshot): three things were glued.
+      a) The rail scrolls on its own; in Crystal and Classic its lime scrollbar sat flush against the notebook card.
+         The rail keeps scrolling (wheel, touch, keyboard) with no bar drawn, as Contour already did.
+      b) The rail's blocks had no gap in Crystal (filter row touching the outline card): one 16px rhythm everywhere.
+      c) The note filter was five unexplained icons. It is hidden until the lesson has notes; then it is a labelled
+         row («اعرض من ملاحظاتك») of chips with their counts, the chosen one shows its name, each has a tooltip.
+      d) The «إضافة» button was wider than its slot and ran into «بصوتك»: picture and voice share one row,
+         add sits on its own full-width row. */
+.lesson-rail { display: flex; flex-direction: column; gap: 16px; }
+html body .lesson-rail:not(#_) { scrollbar-width: none; }
+html body .lesson-rail::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.lesson-rail > * { margin-block: 0 !important; flex: none; }
+html[data-design] .lesson-rail .agenda { gap: 16px; }
+html[data-design] body .lesson-rail .agenda.ag-none .ag-tabs, .agenda.ag-none .ag-tabs { display: none !important; }
+.ag-tabs-l { display: none; }
+html[data-design] .lesson-rail .ag-tabs { flex-wrap: wrap !important; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 16px; }
+html[data-design] .lesson-rail .ag-tabs-l { display: block; flex: 1 0 100%; font-size: 12px; font-weight: 600; color: var(--text-2); margin-block-end: 2px; }
+html[data-design] .lesson-rail .ag-tab { flex: 1 1 0; min-width: 44px; min-height: 36px; font-size: 0; gap: 4px; padding: 0 8px; }
+html[data-design] .lesson-rail .ag-tab b { display: inline; position: static; min-width: 0; height: auto; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; border-radius: 0; font-size: 12px; font-weight: 700; line-height: 1; color: inherit; }
+html[data-design] .lesson-rail .ag-tab.on { flex: 2 1 0; font-size: 12px; }
+html[data-design] .lesson-rail .ag-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html[data-design] .lesson-rail .ag-actions > :is(button, .ag-pic-btn, .ag-mic) { width: 100%; justify-content: center; min-width: 0; }
+html[data-design] .lesson-rail .ag-actions > .lq-wrap { grid-column: 1 / -1; display: flex; }
+html[data-design] .lesson-rail .ag-actions > .lq-wrap .lq-btn { width: 100%; justify-content: center; }
+
+/* ══ 10. Wide screens (Ahmed, 16 Dec: "a big gap on the right, the left is squeezed, a dark cut-off band on top").
+   a) A collapsed sidebar no longer keeps the open panel's 300px column: the rail sits one gap from the screen
+      edge and the page takes the freed space. The glass still narrows / widens with the same motion; the column
+      follows it with the same sine ease.
+   b) Classic: the page fills the space between the tools column and the sidebar on wide screens (it used to stop
+      at 1240px and float in the middle with empty space on both sides).
+   c) The fade behind the top bar runs the full width of the screen, so it never ends in a visible edge. ══ */
+@media (min-width: 900px) {
+  .shell { transition: grid-template-columns .34s cubic-bezier(.37, 0, .63, 1); }
+  .shell.rail { grid-template-columns: var(--sidebar-w-rail) minmax(0, 1fr); }
+  .shell .sidebar { margin-inline-start: var(--sb-gap, 18px); }
+  html[dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w-rail) + 20px); }
+  html[data-design="contour"][dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w-rail) + var(--ct-gap) + (var(--ct-dock-w) - 52px) / 2) !important; }
+  html:not([data-skin="crystal"]) .island-wrap::before { position: fixed; inset-inline: 0; top: 0; height: 104px; }
+}
+@media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
+@media (min-width: 1500px) {
+  html[data-design="classic"] #main.content { max-width: none; }
+  html[data-design="classic"] .shell.full .lesson-grid > article { max-width: none; }
+}
+
+/* ══ 11. Crystal home (Ahmed, 16 Dec: empty areas inside cards, the tab bar sitting on the content while
+   scrolling, week icons pushed to one side, a stray little badge, cut labels). ══ */
+/* a) what scrolls under the floating bar dissolves into frosted glass instead of showing through it */
+@media (min-width: 900px) {
+  html[data-skin="crystal"] .shell::after { content: ""; position: fixed; inset-inline: 0; top: 0; height: 116px; z-index: 20; pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 86%, transparent) 45%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+  /* b) the chart uses the whole card instead of leaving its lower third empty */
+  html[data-skin="crystal"] .cr-w-chart .chart-wrap > div { height: 296px !important; min-height: 296px !important; }
+  /* c) paired cards share one height: the shorter one spreads its parts instead of ending in a blank block */
+  html[data-skin="crystal"] .cr-band .mo-row > :is(.mo-rank, .mo-team) { justify-content: space-between; }
+  /* d) the courses of a week spread across the row instead of bunching on one side */
+  html[data-skin="crystal"] .cr-icons { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+}
+/* e) a closed note is a small labelled chip, not a bare icon floating under the page (Contour + Crystal) */
+.notice-pin-t { display: none; }
+html[data-design="contour"] .notice-pin { width: auto; min-height: 40px; height: auto; padding: 0 14px 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; }
+html[data-design="contour"] .notice-pin::after { display: none; }
+html[data-design="contour"] .notice-pin-t { display: inline; font: 600 13px var(--font); color: var(--text); }
