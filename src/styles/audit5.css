@@ -162,7 +162,7 @@ html[data-skin="crystal"] .island-wrap .crumbs :is(a, .cur) { padding-inline: 2p
       column, the row stays at the top of the stops and scrolls away with the page (no sticky bar riding over cards). */
 .jbar-fill { transform: scaleX(var(--r, 0)); }
 .lesson-grid > article { container: lart / inline-size; }
-@media (min-width: 900px) { .journey > .jbar { position: relative; top: auto; } }
+.journey > .jbar { position: relative; top: auto; } /* never sticky under the top bar (phone + narrow desk); the side column below re-enables sticky */
 @container lart (min-width: 720px) {
   .journey { display: grid !important; grid-template-columns: 200px minmax(0, 1fr); column-gap: 20px; row-gap: var(--sp-6, 24px); align-items: start; }
   .journey > .jbar { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 104px; z-index: 1; padding: 14px 12px; gap: 12px; max-height: calc(100dvh - 124px); overflow: auto; scrollbar-width: none; }
