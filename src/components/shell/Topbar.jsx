@@ -8,6 +8,7 @@ import { Ring, Bar } from '../ui.jsx'
 import { lessonsOf } from '../../lib/data.js'
 import { courseStats } from '../../lib/progress.js'
 import ProfileMenu from './ProfileMenu.jsx'
+import LookSwitch from './LookSwitch.jsx'
 import { useTrail, goBack, routeInfo } from '../../lib/trail.js'
 import { stepOf } from '../lesson/Wayfinding.jsx'
 
@@ -27,7 +28,7 @@ const shortName = t => {
 }
 
 /** Compact floating glass "island" at the top centre: breadcrumb + a context slot (progress / best score). */
-export default function Topbar({ data, store, route, onMenu, mobile }) {
+export default function Topbar({ data, store, route, onMenu, mobile, bare }) {
   const { t, p, lang } = useT()
   const c = route.course && data.courses[route.course]
   const crumbs = [{ label: t('nav.home'), href: '#home', icon: 'home', title: t('nav.home') }]
@@ -91,7 +92,7 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
       <span style={{ position: 'absolute', inset: 0, filter: 'url(#island-goo-f)' }}><i className="island-sil" /><i ref={bump} className="island-bump" /></span>
     </div>
     <div className="island" role="navigation" aria-label="breadcrumb">
-      {mobile && <button type="button" className="island-btn" onClick={onMenu} aria-label="menu"><Icon name="menu" size={18} /></button>}
+      {mobile && !bare && <button type="button" className="island-btn" onClick={onMenu} aria-label="menu"><Icon name="menu" size={18} /></button>}
       {back && <button type="button" className="island-btn island-back" onClick={goBack} title={p({ ar: 'عُد إلى: ', en: 'Back to: ' }) + back.label} aria-label={p({ ar: 'عُد إلى: ', en: 'Back to: ' }) + back.label}><Icon name="chevron" size={16} className="ic-back" /></button>}
       <nav className="crumbs">{crumbs.map((x, i) => {
         const last = i === crumbs.length - 1
@@ -99,10 +100,11 @@ export default function Topbar({ data, store, route, onMenu, mobile }) {
         return <span key={i} className={'crumb' + (last ? ' last' : '') + (x.grow ? ' grow' : '')}>{i > 0 && <Icon name="chevron" size={12} className="sep" />}{x.href && (!last || x.linkLast) ? <a href={x.href} title={x.title}>{inner}</a> : <span className="cur" title={x.title} aria-current="page">{inner}</span>}</span>
       })}</nav>
       {slot && <><i className="island-div" aria-hidden /><div className="tb-slot">{slot}</div></>}
-      {!mobile && isContour() && <button type="button" className="island-act ct-tb-search" onClick={openSearch} aria-label={p({ ar: 'ابحث في الدروس', en: 'Search lessons' })}><Icon name="search" size={15} /><span>{p({ ar: 'بحث', en: 'Search' })}</span></button>}
+      {!mobile && !bare && isContour() && <button type="button" className="island-act ct-tb-search" onClick={openSearch} aria-label={p({ ar: 'ابحث في الدروس', en: 'Search lessons' })}><Icon name="search" size={15} /><span>{p({ ar: 'بحث', en: 'Search' })}</span></button>}
+      {!bare && <LookSwitch store={store} mobile={mobile} />}
     </div>
     <span ref={tip} className="island-tip" aria-hidden />
     </div>
-    <ProfileMenu data={data} store={store} />
+    {!bare && <ProfileMenu data={data} store={store} />}
   </header>
 }

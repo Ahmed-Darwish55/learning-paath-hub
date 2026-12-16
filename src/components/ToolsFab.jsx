@@ -11,7 +11,7 @@ import { useAccount } from '../lib/cloud.js'
 import { sfx } from '../lib/sfx.js'
 import { TOOL_VIEWS } from './shell/Tabbar.jsx'
 
-export default function ToolsFab({ isActive, asTab = false }) {
+export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
   const { p, t } = useT()
   const acct = useAccount()
   const mgr = acct.profile?.role === 'manager'
@@ -97,7 +97,7 @@ export default function ToolsFab({ isActive, asTab = false }) {
       </JellyItem>
     </div>
   </section>
-  if (asTab) return <JellyPopover align="center" side="top" width={Math.min(372, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel tf-phone" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
+  if (asTab) return <JellyPopover align="center" side={side} width={Math.min(372, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel tf-phone" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
     trigger={({ ref, props, toggle, open }) => <button ref={ref} type="button" data-tab="tools" className={'tab-tools' + (TOOL_VIEWS.some(isActive) ? ' on' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <span className="tab-ic"><Icon name="toolbox" size={22} /></span><span className="tab-t">{p({ ar: 'الأدوات', en: 'Tools' })}</span>
     </button>}>{head}{assist}{sections}</JellyPopover>

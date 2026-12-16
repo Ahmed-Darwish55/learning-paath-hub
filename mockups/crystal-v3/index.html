@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كريستال — Learning Hub</title>
+<style>
+/* ============================================================
+   CRYSTAL v3 — modelled on Apple iOS 27 / iPadOS 27 Liquid Glass
+   - content layer: a living wallpaper + clear-glass widgets
+   - navigation layer: floating lensing glass (tab bar, buttons, sheets)
+   - glass = real refraction at the bezel (SVG displacement), darker edge,
+     bright specular rim (the iOS 27 refinement)
+   ============================================================ */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Arabic","Geeza Pro","IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
+  --lime:#9bd31f; --mint:#30d158; --blue:#0a84ff; --cyan:#5ac8fa; --indigo:#5e5ce6; --pink:#ff375f; --orange:#ff9f0a; --yellow:#ffd60a;
+  --r-widget:34px; --r-icon:22px;
+}
+[data-theme=light]{
+  --text:#0b0d12; --text2:rgba(11,13,18,.66); --text3:rgba(11,13,18,.45);
+  --tint:rgba(255,255,255,.34); --tint-nav:rgba(255,255,255,.42); --tint-sheet:rgba(250,251,253,.84);
+  --edge:rgba(0,0,0,.16); --spec:rgba(255,255,255,.95);
+  --sep:rgba(0,0,0,.08); --fill:rgba(118,118,128,.14);
+  --shadow:0 18px 40px -18px rgba(30,40,80,.35),0 2px 6px -2px rgba(30,40,80,.12);
+}
+[data-theme=dark]{
+  --text:#f5f7fb; --text2:rgba(235,240,250,.72); --text3:rgba(235,240,250,.5);
+  --tint:rgba(18,20,28,.30); --tint-nav:rgba(28,30,40,.42); --tint-sheet:rgba(22,24,32,.84);
+  --edge:rgba(0,0,0,.55); --spec:rgba(255,255,255,.55);
+  --sep:rgba(255,255,255,.1); --fill:rgba(120,120,128,.26);
+  --shadow:0 18px 44px -16px rgba(0,0,0,.7),0 2px 8px -2px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:var(--font);color:var(--text);background:#888;overflow-x:hidden;-webkit-font-smoothing:antialiased;font-size:15px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+svg{display:block}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* ---------------- wallpaper (the content the glass bends) ---------------- */
+.wall{position:fixed;inset:0;z-index:0;overflow:hidden;transition:background .6s}
+[data-theme=light] .wall{background:linear-gradient(170deg,#f4f5f9 0%,#eef0f6 55%,#eceff3 100%)}
+[data-theme=dark] .wall{background:linear-gradient(170deg,#0a0c12 0%,#0c0e15 55%,#090b10 100%)}
+/* quiet colour pools, pushed to the corners, soft and dim: only there so the glass has light to bend */
+.shape{position:absolute;border-radius:50%;filter:blur(70px)}
+.s1{width:34vmax;height:34vmax;top:-16vmax;right:-12vmax}
+.s2{width:30vmax;height:30vmax;bottom:-16vmax;left:-12vmax}
+.s3{width:20vmax;height:20vmax;top:42vh;right:-8vmax}
+.s4{width:16vmax;height:16vmax;top:-6vmax;left:18vw}
+[data-theme=light] .shape{opacity:.38}
+[data-theme=dark] .shape{opacity:.22}
+.s1{background:#ff9a62}.s2{background:#4f7cff}.s3{background:#9bd31f}.s4{background:#b48cff}
+.topo{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.topo path{stroke:rgba(20,30,50,.10)}
+[data-theme=dark] .topo path{stroke:rgba(255,255,255,.07)}
+
+/* ---------------- the glass material ---------------- */
+.glass{position:relative;isolation:isolate;
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  background:var(--tint);
+  box-shadow:
+    inset 0 0 0 .5px var(--edge),               /* iOS 27 darker edge */
+    inset 1.5px 1.5px 1px -1px var(--spec),      /* bright specular rim, light from top */
+    inset -1px -1px 1px -.5px rgba(255,255,255,.35),
+    inset 0 0 18px -6px rgba(255,255,255,.35),   /* inner glow */
+    var(--shadow)}
+/* specular sheen that follows the pointer */
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+  background:radial-gradient(160px circle at var(--px,50%) var(--py,-60%),rgba(255,255,255,.38),transparent 65%);
+  opacity:var(--po,0);transition:opacity .3s}
+.glass.lensed{-webkit-backdrop-filter:none} /* Chromium: real refraction set per element in JS */
+.nav{background:var(--tint-nav)}
+.sheet-glass{background:var(--tint-sheet)}
+
+/* ---------------- layout ---------------- */
+.page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:96px 28px 150px}
+.date{font-size:13px;font-weight:700;color:var(--text2);letter-spacing:.02em}
+.title{font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:2px 0 22px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:34px 4px 14px}
+.sec-h h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sec-h small{color:var(--text2);font-weight:600;font-size:13px}
+
+/* top floating controls (iPadOS 27: tab bar floats at the top centre) */
+.top{position:fixed;z-index:30;top:16px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;height:48px;padding:0 6px 0 16px;border-radius:999px}
+.brand i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#1a2600;background:radial-gradient(circle at 35% 28%,#fff 0 8%,#dcff7a 18%,var(--lime) 55%,#5d8c00)}
+.cluster{display:flex;gap:10px}
+.circle{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.circle svg{width:22px;height:22px}
+.lookbtn{height:48px;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 16px 0 14px;font-weight:700;font-size:14px}
+.dots{display:flex}.dots b{width:12px;height:12px;border-radius:50%;margin-inline-start:-4px;box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}.dots b:first-child{margin:0}
+.dots b:nth-child(1){background:#9bd31f}.dots b:nth-child(2){background:conic-gradient(from 200deg,#7ad7ff,#f0a6ff,#fff3a8,#7ad7ff)}.dots b:nth-child(3){background:#1f8a4c}
+
+/* tab bar — floating capsule with a liquid droplet selector */
+.tabwrap{position:fixed;z-index:31;display:flex;gap:10px;align-items:center}
+.tabbar{position:relative;display:flex;padding:5px;border-radius:999px;touch-action:none;user-select:none}
+.tab{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:86px;height:54px;border-radius:999px;font-size:11px;font-weight:650;color:var(--text);transition:color .25s}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--blue)}
+[data-theme=dark] .tab.on{color:#64b5ff}
+.drop{position:absolute;z-index:1;top:5px;height:54px;border-radius:999px;pointer-events:none;
+  background:var(--fill);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3)}
+.drop.lift{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 .5px var(--edge),inset 1.5px 1.5px 1px -1px #fff,inset -1px -1px 1px -.5px rgba(255,255,255,.6),0 10px 24px -8px rgba(0,0,0,.35)}
+.searchbtn{width:64px;height:64px}
+@media (min-width:900px){
+  .tabwrap{top:16px;left:50%;translate:-50% 0}
+  .tab{flex-direction:row;gap:8px;width:auto;padding:0 18px;height:48px;font-size:14px}.tab svg{width:20px;height:20px}
+  .drop{height:48px}.searchbtn{width:58px;height:58px}
+}
+@media (max-width:899px){
+  .tabwrap{bottom:calc(14px + env(safe-area-inset-bottom));left:14px;right:14px;transition:translate .45s cubic-bezier(.3,1.3,.5,1)}
+  .tabbar{flex:1;justify-content:space-between}.tab{flex:1;width:auto}
+  .brand span{display:none}.brand{padding:0 6px}.lookbtn .lbl{display:none}.lookbtn{padding:0 14px}
+  .top{top:10px;padding:0 14px}
+  .c-hero h1{font-size:26px}.c-hero{height:250px}
+  .page{padding:76px 16px 190px}.title{font-size:32px}
+  body.mini .tabbar .tab:not(.on){display:none} body.mini .tabbar{flex:0 0 auto}
+  body.mini .tab.on{width:64px;flex:none}
+}
+/* bottom accessory: "now learning" mini player, iOS 26/27 style */
+.acc{position:fixed;z-index:31;display:none;align-items:center;gap:12px;height:56px;padding:0 8px 0 8px;border-radius:999px}
+.acc .art{width:40px;height:40px;border-radius:12px;flex:none}
+.acc b{font-size:14px;display:block}.acc small{font-size:12px;color:var(--text2)}
+.acc .play{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+@media (max-width:899px){.acc{display:flex;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));transition:all .45s cubic-bezier(.3,1.3,.5,1)}
+  body.mini .acc{bottom:calc(14px + env(safe-area-inset-bottom));left:96px}}
+
+/* ---------------- widgets ---------------- */
+.widgets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:178px;gap:18px}
+.w{border-radius:var(--r-widget);padding:18px;display:flex;flex-direction:column;overflow:hidden;text-align:start}
+.w .k{font-size:13px;font-weight:750;color:var(--text2);display:flex;align-items:center;gap:6px}
+.w-now{grid-column:span 3;grid-row:span 2;padding:0}
+.w-rings{grid-column:span 3}
+.w-s{grid-column:span 1}
+.w-ai{grid-column:span 3}
+.w-week{grid-column:span 3}
+@media (max-width:899px){.widgets{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:162px;gap:14px}
+  .rings{width:104px;height:104px}.rings-row{gap:14px}.legend{grid-template-columns:repeat(3,auto);gap:10px}.legend b{font-size:18px}.w-rings .rings-row{flex-direction:row}
+  .w-now{grid-column:span 2}.w-rings,.w-ai,.w-week{grid-column:span 2}.w-s:last-of-type{grid-column:span 2}}
+
+/* now learning: big artwork */
+.nowart{position:relative;flex:1;border-radius:var(--r-widget) var(--r-widget) 0 0;overflow:hidden;margin:6px 6px 0;border-radius:28px}
+.cover{position:absolute;inset:0}
+.cover-linux{background:radial-gradient(circle at 88% 14%,#ffe27a 0 54px,transparent 55px),radial-gradient(90% 80% at 10% 100%,#1fb37a,transparent 60%),linear-gradient(135deg,#ff8a3d,#e5484d 45%,#7b2ff7)}
+.cover-net{background:radial-gradient(70% 70% at 80% 20%,#a5f3fc,transparent 60%),linear-gradient(140deg,#0ea5e9,#2563eb 50%,#1e1b4b)}
+.cover-docker{background:radial-gradient(60% 60% at 20% 20%,#c7d2fe,transparent 60%),linear-gradient(140deg,#60a5fa,#4f46e5 55%,#1e1b4b)}
+.cover-task{background:radial-gradient(70% 70% at 80% 80%,#fde68a,transparent 60%),linear-gradient(140deg,#fbbf24,#f97316 50%,#be123c)}
+.cover-gis{background:radial-gradient(70% 70% at 30% 30%,#bbf7d0,transparent 60%),linear-gradient(140deg,#34d399,#0d9488 55%,#134e4a)}
+.cover-db{background:linear-gradient(140deg,#f0abfc,#a855f7 50%,#3b0764)}
+.cover-web{background:linear-gradient(140deg,#67e8f9,#06b6d4 50%,#155e75)}
+.cover-field{background:linear-gradient(140deg,#d9f99d,#65a30d 50%,#1a2e05)}
+.cover-final{background:linear-gradient(140deg,#fecaca,#ef4444 50%,#450a0a)}
+.cover svg.glyph{position:absolute;inset-inline-end:8%;top:12%;width:44%;height:76%;opacity:.95;filter:drop-shadow(0 12px 24px rgba(0,0,0,.25))}
+.nowart .meta{position:absolute;inset-inline-start:18px;bottom:16px;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.nowart .meta small{font-size:12px;font-weight:750;opacity:.9}
+.nowart .meta b{display:block;font-size:26px;font-weight:850;letter-spacing:-.02em;margin-top:2px}
+.nowfoot{display:flex;align-items:center;gap:14px;padding:14px 18px 16px}
+.nowfoot .bar{flex:1}
+.nowfoot .bar i{display:block;height:6px;border-radius:9px;background:var(--fill);overflow:hidden}
+.nowfoot .bar i::before{content:"";display:block;height:100%;width:var(--v);border-radius:9px;background:linear-gradient(90deg,var(--mint),var(--lime))}
+.nowfoot .bar small{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text2);font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:999px;font-weight:800;font-size:15px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 50%),var(--blue);
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.9),0 10px 22px -10px rgba(10,132,255,.8)}
+
+/* activity rings */
+.rings-row{display:flex;align-items:center;gap:20px;flex:1}
+.rings{width:126px;height:126px;flex:none}
+.legend{display:grid;gap:8px}
+.legend div{font-size:13px;color:var(--text2);font-weight:650}
+.legend b{display:block;font-size:20px;font-weight:850;letter-spacing:-.01em}
+.legend b small{font-size:13px;color:var(--text3);font-weight:700}
+.l1 b{color:#d81b60}.l2 b{color:#5aa300}.l3 b{color:#0a84ff}
+[data-theme=dark] .l1 b{color:#ff4f8b}[data-theme=dark] .l2 b{color:#b6ff3b}[data-theme=dark] .l3 b{color:#5ac8fa}
+
+.big{font-size:38px;font-weight:850;letter-spacing:-.03em;line-height:1;margin-top:auto}
+.big small{font-size:14px;font-weight:700;color:var(--text2);margin-inline-start:4px;letter-spacing:0}
+.week7{display:flex;gap:4px;margin-top:10px}
+.week7 i{flex:1;height:7px;border-radius:9px;background:var(--fill)}.week7 i.on{background:var(--orange)}
+.mini-ring{width:58px;height:58px;margin-top:auto}
+
+/* Darwish AI with Apple-Intelligence glow */
+.ask{position:relative;display:flex;align-items:center;gap:10px;height:52px;margin-top:auto;padding:0 6px 0 16px;border-radius:999px;color:var(--text2);font-size:14px;background:var(--fill)}
+.ask::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;z-index:-1;background:conic-gradient(from var(--a,0deg),#ff9f0a,#ff375f,#bf5af2,#5e5ce6,#0a84ff,#30d158,#ff9f0a);
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:blur(.5px);animation:spin 4s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.ask .go{margin-inline-start:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:var(--bg,#fff)}
+[data-theme=light] .ask .go{color:#fff}[data-theme=dark] .ask .go{color:#000}
+.bot{width:40px;height:40px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 25%,#fff,#e6ebf2 50%,#a9b4c2);display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
+.bot i{width:24px;height:12px;border-radius:7px;background:#101622;display:flex;align-items:center;justify-content:space-around;padding:0 3px}
+.bot i::before,.bot i::after{content:"";width:5px;height:7px;border-radius:50%;background:#b6ff3b;box-shadow:0 0 5px #b6ff3b}
+
+/* weekly plan chart */
+.bars{display:flex;align-items:flex-end;gap:10px;flex:1;margin-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars .col{width:100%;max-width:30px;border-radius:9px;position:relative;background:rgba(10,132,255,.16);box-shadow:inset 0 0 0 1px rgba(10,132,255,.25);height:var(--plan)}
+.bars .col i{position:absolute;bottom:0;left:0;right:0;border-radius:9px;height:var(--done);background:linear-gradient(180deg,#64d2ff,#0a84ff)}
+.bars span{font-size:11px;color:var(--text2);font-weight:700}
+.bars .today span{color:var(--blue)}
+
+/* ---------------- course icons (home-screen pages = weeks) ---------------- */
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0;margin:0 -8px}
+.pages::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;padding:6px 8px}
+.pg-h{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:750;margin-bottom:16px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:22px 14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.icon{position:relative;width:84px;height:84px;border-radius:var(--r-icon);overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.9),0 12px 24px -12px rgba(0,0,0,.5)}
+.icon .cover svg.glyph{inset:16%;width:68%;height:68%}
+.icon .lay{position:absolute;inset:18%;border-radius:16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(255,255,255,.2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.8),inset -1px -1px 0 rgba(255,255,255,.2);display:grid;place-items:center}
+.icon .lay svg{width:60%;height:60%;color:#fff;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.app b{font-size:13px;font-weight:700;line-height:1.3;text-shadow:0 1px 8px rgba(255,255,255,.5)}
+[data-theme=dark] .app b{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.app small{font-size:11px;color:var(--text2);font-weight:650}
+.badge{position:absolute;top:-6px;inset-inline-start:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.iconwrap{position:relative}
+.locked .icon{filter:saturate(.25) brightness(.95)}
+.locked .icon::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.15)}
+.lockpin{position:absolute;bottom:-6px;inset-inline-end:-6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.pdots{display:flex;justify-content:center;gap:8px;margin-top:22px}
+.pdots button{height:8px;width:8px;border-radius:9px;background:var(--text3);opacity:.5;transition:all .45s cubic-bezier(.3,1.4,.5,1)}
+.pdots button.on{width:24px;opacity:1;background:var(--text)}
+.pdots-wrap{display:flex;justify-content:center}.pdots-wrap .pdots{padding:8px 12px;border-radius:999px;margin-top:22px}
+
+/* ---------------- overlays ---------------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+/* course app (opens by zooming out of its icon) */
+.zoom{position:fixed;z-index:45;overflow:hidden;display:none;background:var(--tint-sheet);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--shadow)}
+.zoom .cover{transition:opacity .2s}
+.zoom-in{position:absolute;inset:0;overflow-y:auto;opacity:0}
+.c-hero{position:relative;height:300px}
+.c-hero .meta{position:absolute;inset-inline-start:24px;bottom:22px;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.35)}
+.c-hero .meta small{font-weight:750;font-size:13px;opacity:.9}
+.c-hero h1{font-size:34px;font-weight:850;letter-spacing:-.02em}
+.c-hero .cover svg.glyph{width:36%;inset-inline-end:6%}
+.c-top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;padding:14px;margin-bottom:-76px}
+.c-body{max-width:760px;margin:0 auto;padding:20px 20px 60px}
+.c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.c-stats div{border-radius:22px;padding:14px;background:var(--fill)}
+.c-stats b{display:block;font-size:22px;font-weight:850}
+.c-stats small{font-size:12px;color:var(--text2);font-weight:650}
+.list-h{font-size:13px;font-weight:750;color:var(--text2);margin:22px 16px 8px}
+.list{border-radius:24px;overflow:hidden;background:var(--fill)}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;position:relative;width:100%;text-align:start}
+.row+.row::before{content:"";position:absolute;top:0;inset-inline-start:58px;inset-inline-end:0;height:.5px;background:var(--sep)}
+.row .st{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:800}
+.st.done{background:var(--mint);color:#fff}.st.cur{background:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(10,132,255,.25)}.st.next{background:var(--fill);color:var(--text2)}
+.row b{font-size:15px;font-weight:650;flex:1}.row small{color:var(--text2);font-size:13px}
+.c-cta{position:sticky;bottom:16px;display:flex;justify-content:center;margin-top:20px}
+
+/* lesson sheet (morphs out of the Now-Learning widget) */
+.sheet{position:fixed;z-index:46;display:none;overflow:hidden;border-radius:38px}
+.sheet.glass{-webkit-backdrop-filter:blur(34px) saturate(1.8);backdrop-filter:blur(34px) saturate(1.8)}
+.sheet-in{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--text3);margin:8px auto 0;flex:none}
+.s-top{display:flex;align-items:center;gap:10px;padding:10px 16px 6px}
+.s-top h3{flex:1;font-size:17px;font-weight:800;text-align:center}
+.story{display:flex;gap:5px;padding:4px 20px 10px}
+.story i{flex:1;height:4px;border-radius:9px;background:var(--fill);overflow:hidden}
+.story i::before{content:"";display:block;height:100%;width:0;background:var(--text);transition:width .5s cubic-bezier(.3,1,.4,1)}
+.story i.on::before{width:100%}
+.stops{flex:1;position:relative;overflow:hidden}
+.stop{position:absolute;inset:0;padding:6px 22px 20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.stop h4{font-size:26px;font-weight:850;letter-spacing:-.02em}
+.stop p{color:var(--text2);line-height:1.75;font-size:15.5px;max-width:58ch}
+.stop p b{color:var(--text)}
+/* layered-glass diagram: how Linux is stacked */
+.stack{position:relative;height:250px;perspective:900px;margin:6px 0}
+.plate{position:absolute;left:50%;width:min(380px,82%);height:64px;margin-left:calc(min(380px,82%) / -2);border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#fff;font-weight:800;font-size:15px;
+  transform:rotateX(52deg) rotateZ(-8deg);transform-style:preserve-3d;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.95),0 22px 30px -18px rgba(0,0,0,.55);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.plate small{font-weight:650;opacity:.85;font-size:12px}
+.p1{bottom:0;background:linear-gradient(135deg,rgba(100,116,139,.85),rgba(51,65,85,.85))}
+.p2{bottom:56px;background:linear-gradient(135deg,rgba(255,159,10,.85),rgba(229,72,77,.85))}
+.p3{bottom:112px;background:linear-gradient(135deg,rgba(94,92,230,.82),rgba(10,132,255,.82))}
+.p4{bottom:168px;background:linear-gradient(135deg,rgba(48,209,88,.8),rgba(155,211,31,.8))}
+.term{border-radius:22px;background:#0d1117;color:#d1fae5;font:600 14px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;padding:16px 18px;direction:ltr;text-align:left;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.15),var(--shadow);min-height:120px}
+.term .p{color:#9bd31f}.term .out{color:#93c5fd}
+.caret{display:inline-block;width:8px;height:16px;background:#d1fae5;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 18px;border-radius:20px;font-weight:700;text-align:start;background:var(--fill);transition:background .3s}
+.opt i{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px var(--text3);display:grid;place-items:center;font-style:normal;font-size:14px;color:#fff}
+.opt.good{background:rgba(48,209,88,.22)}.opt.good i{background:var(--mint);box-shadow:none}
+.opt.bad{background:rgba(255,55,95,.16)}.opt.bad i{background:var(--pink);box-shadow:none}
+.s-foot{display:flex;gap:10px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center}
+.capsule{height:50px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;font-weight:750}
+
+/* morphing menu (look switcher) & control centre */
+.morph{position:fixed;z-index:50;display:none;overflow:hidden}
+.morph-in{opacity:0;padding:8px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:18px;font-weight:700;font-size:15px;text-align:start}
+.mi:hover{background:var(--fill)}
+.mi .sw{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25),inset 1px 1px 0 rgba(255,255,255,.8)}
+.mi small{display:block;font-size:12px;color:var(--text2);font-weight:600}
+.mi .chk{margin-inline-start:auto;color:var(--blue);font-weight:900;opacity:0}.mi.on .chk{opacity:1}
+.cc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
+.cc .tile{border-radius:26px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:1;font-size:12px;font-weight:700;text-align:center;padding:6px}
+.cc .tile svg{width:26px;height:26px}
+.cc .tile.on{background:var(--blue);color:#fff}
+.cc .wide{grid-column:span 2;aspect-ratio:auto;flex-direction:row;justify-content:flex-start;padding:0 16px;gap:12px}
+.cc .slider{grid-column:span 4;height:56px;border-radius:999px;background:var(--fill);position:relative;overflow:hidden;display:flex;align-items:center;padding:0 18px;font-weight:700;font-size:14px;touch-action:none}
+.cc .slider i{position:absolute;inset-block:0;inset-inline-start:0;width:var(--v,40%);background:rgba(255,255,255,.85);border-radius:999px}
+[data-theme=dark] .cc .slider i{background:rgba(255,255,255,.75)}
+.cc .slider span{position:relative;z-index:1;mix-blend-mode:difference;color:#fff}
+
+.toast{position:fixed;z-index:60;top:84px;left:50%;translate:-50% 0;height:46px;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:750;opacity:0;pointer-events:none}
+
+
+/* now-learning artwork: a floating glass terminal over a night-violet contour map */
+.nowart{background:radial-gradient(120% 90% at 0% 0%,rgba(255,138,76,.55),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(94,92,230,.55),transparent 60%),linear-gradient(150deg,#1a1440,#33175e 45%,#6b2160 80%,#b0434f)}
+.ncont{position:absolute;inset:0;width:100%;height:100%}
+.ncont path{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1}
+.nterm{position:absolute;top:13%;left:5%;width:min(54%,330px);border-radius:18px;overflow:hidden;direction:ltr;
+  background:rgba(14,14,30,.42);-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),inset 1.5px 1.5px 1px -1px rgba(255,255,255,.8),0 30px 50px -20px rgba(0,0,0,.6);
+  transform:perspective(900px) rotateY(16deg) rotateX(6deg);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:perspective(900px) rotateY(12deg) rotateX(3deg) translateY(-8px)}}
+.nt-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:rgba(255,255,255,.07);font:600 11px ui-monospace,Menlo,monospace;color:rgba(255,255,255,.6)}
+.nt-bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.nt-bar i:nth-child(2){background:#febc2e}.nt-bar i:nth-child(3){background:#28c840}
+.nt-bar span{margin-left:8px}
+.nt-body{padding:10px 14px 14px;font:600 13px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8e6ff;min-height:128px;text-align:left}
+.nt-body .p{color:#b6ff3b}.nt-body .o{color:#9ecbff}
+.nbadge{position:absolute;padding:5px 11px;border-radius:999px;font:700 11px ui-monospace,Menlo,monospace;color:#fff;direction:ltr;
+  background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35),inset 1px 1px 0 rgba(255,255,255,.5)}
+.nb1{top:6%;left:44%;animation:float2 5s ease-in-out infinite}
+.nb2{top:auto;bottom:12%;left:4%;animation:float2 7s ease-in-out infinite reverse}
+@keyframes float2{50%{translate:0 -6px}}
+.ntags{position:absolute;top:16px;inset-inline-start:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.ntags span{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:750;color:#fff;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3)}
+.nowart .meta b{font-size:30px}
+.nstops{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:750}
+.nstops span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);opacity:.75}
+.nstops span.on{background:#fff;color:#33175e;opacity:1;text-shadow:none}
+.nstops i{width:14px;height:2px;border-radius:2px;background:rgba(255,255,255,.4)}
+@media (max-width:899px){.nterm{width:56%;top:9%;left:4%}.nt-body{font-size:11.5px;min-height:96px}.nb1{display:none}.nb2{display:none}.nowart .meta b{font-size:24px}}
+
+/* today's activity: three liquid levels in glass tubes (our own, not rings) */
+.w .k .alt{margin-inline-start:auto;font-size:12px;font-weight:750;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--text)}
+.levels{flex:1;display:grid;align-content:center;gap:12px;margin-top:8px}
+.lv{display:grid;grid-template-columns:62px 1fr 68px;align-items:center;gap:12px}
+.lv .lbl{font-size:13px;font-weight:750;color:var(--text2)}
+.lv b{font-size:20px;font-weight:850;text-align:end;font-variant-numeric:tabular-nums}
+.lv b small{font-size:12px;color:var(--text3);font-weight:700}
+.tubeh{position:relative;height:28px;border-radius:999px;overflow:hidden;background:rgba(127,127,140,.14);
+  box-shadow:inset 0 0 0 .5px var(--edge),inset 0 2px 5px rgba(0,0,0,.18),inset 0 -1px 0 rgba(255,255,255,.25)}
+.tubeh::after{content:"";position:absolute;inset:3px 12px auto;height:5px;border-radius:9px;z-index:1;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.45));pointer-events:none}
+.liq{position:absolute;inset-block:0;inset-inline-start:0;width:calc(var(--p,0) * 100%);min-width:28px;border-radius:999px;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.45),transparent 55%),linear-gradient(270deg,var(--c2),var(--c1));
+  box-shadow:0 0 18px -2px var(--c2),inset 0 -3px 6px rgba(0,0,0,.18)}
+.liq::after{content:"";position:absolute;inset-inline-end:-5px;top:50%;width:14px;height:30px;margin-top:-15px;border-radius:50%;background:var(--c1);animation:slosh 1.6s ease-in-out infinite}
+@keyframes slosh{0%,100%{transform:scaleY(.8) translateX(1px)}50%{transform:scaleY(1.05) translateX(-2px)}}
+.liq i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.75);animation:rise 2.4s ease-in infinite;opacity:0}
+.liq i:nth-child(1){inset-inline-start:22%}.liq i:nth-child(2){inset-inline-start:52%;animation-delay:.8s;width:4px;height:4px}.liq i:nth-child(3){inset-inline-start:76%;animation-delay:1.5s}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-20px)}}
+@media (max-width:899px){.lv{grid-template-columns:54px 1fr 60px;gap:10px}.w .k .alt{font-size:11px}}
+@media (prefers-reduced-motion:reduce){.nterm,.nbadge,.liq::after,.liq i{animation:none}.ask::before{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<!-- the wallpaper: crisp colour fields + GIS contour lines, so the glass has something to bend -->
+<div class="wall" aria-hidden="true">
+  <i class="shape s1"></i><i class="shape s2"></i><i class="shape s3"></i><i class="shape s4"></i>
+  <svg class="topo" id="topo" preserveAspectRatio="xMidYMid slice"></svg>
+</div>
+
+<!-- floating controls -->
+<header class="top">
+  <div class="brand glass nav lg" data-r="999"><i>LH</i><span>Learning Hub</span></div>
+  <div class="cluster">
+    <button class="lookbtn glass nav lg" id="lookBtn" data-r="999" aria-haspopup="menu"><span class="dots"><b></b><b></b><b></b></span><span class="lbl">كريستال</span></button>
+    <button class="circle glass nav lg" id="ccBtn" data-r="999" aria-label="الأدوات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg></button>
+    <button class="circle glass nav lg" id="themeBtn" data-r="999" aria-label="فاتح / داكن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+  </div>
+</header>
+
+<div class="tabwrap">
+  <nav class="tabbar glass nav lg" id="tabbar" data-r="999" aria-label="التنقل">
+    <i class="drop" id="drop"></i>
+    <button class="tab on" data-t="0"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 3.3a1 1 0 0 1 1.4 0l8 7.4c.6.6.2 1.6-.6 1.6H19v7a1.7 1.7 0 0 1-1.7 1.7H15v-5.5a1.3 1.3 0 0 0-1.3-1.3h-3.4A1.3 1.3 0 0 0 9 15.5V21H6.7A1.7 1.7 0 0 1 5 19.3v-7H3.9c-.8 0-1.2-1-.6-1.6z"/></svg>الرئيسية</button>
+    <button class="tab" data-t="1"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>المقررات</button>
+    <button class="tab" data-t="2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20h3V11H4zm6.5 0h3V4h-3zM17 20h3v-6h-3z"/></svg>التقرير</button>
+    <button class="tab" data-t="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="18" r="2.4" fill="currentColor"/><circle cx="18" cy="6" r="2.4" fill="currentColor"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>المسار</button>
+  </nav>
+  <button class="circle searchbtn glass nav lg" data-r="999" aria-label="بحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+</div>
+
+<button class="acc glass nav lg" id="acc" data-r="999">
+  <span class="art cover cover-linux"></span>
+  <span><b>ما هو Linux؟</b><small>الدرس 1.3 · أساسيات Ubuntu</small></span>
+  <span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></span>
+</button>
+
+<main class="page" id="page">
+  <div class="date">الثلاثاء، 16 ديسمبر · الأسبوع 1 من 7</div>
+  <h1 class="title">مساء الخير، أحمد</h1>
+
+  <section class="widgets">
+    <!-- now learning -->
+    <button class="w w-now glass lg" id="nowW" data-r="34">
+      <div class="nowart">
+        <svg class="ncont" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div class="nterm" aria-hidden="true">
+          <div class="nt-bar"><i></i><i></i><i></i><span>ahmed@hub — bash</span></div>
+          <div class="nt-body" id="ntBody"></div>
+        </div>
+        <span class="nbadge nb1">kernel</span><span class="nbadge nb2">Ubuntu 26.04</span>
+        <div class="ntags"><span>اليوم الأول</span><span>الدرس 3 من 5</span><span>12 دقيقة</span></div>
+        <div class="meta"><small>تابع من حيث توقفت</small><b>ما هو Linux؟</b>
+          <div class="nstops"><span class="on">الفكرة</span><i></i><span>جرّب</span><i></i><span>تحقّق</span></div></div>
+      </div>
+      <div class="nowfoot"><div class="bar" style="--v:9%"><i></i><small><span>3 من 33 درسًا</span><span>12 دقيقة</span></small></div><span class="cta">تابع<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></span></div>
+    </button>
+
+    <!-- today's activity: liquid levels -->
+    <div class="w w-rings glass lg" data-r="34">
+      <div class="k">نشاطك اليوم<span class="alt">⛰ صعدت 10 م · رتبتك «تل»</span></div>
+      <div class="levels" id="levels">
+        <div class="lv" style="--c1:#ff8fb1;--c2:#ff2d55" data-v=".5"><span class="lbl">الدروس</span><span class="tubeh"><span class="liq"><i></i><i></i><i></i></span></span><b>1<small>/2</small></b></div>
+        <div class="lv" style="--c1:#e4ff8a;--c2:#7fb800" data-v=".2"><span class="lbl">النقاط</span><span class="tubeh"><span class="liq"><i></i><i></i><i></i></span></span><b>10<small>/50</small></b></div>
+        <div class="lv" style="--c1:#8fd8ff;--c2:#0a84ff" data-v=".4"><span class="lbl">التركيز</span><span class="tubeh"><span class="liq"><i></i><i></i><i></i></span></span><b>24<small>/60 د</small></b></div>
+      </div>
+    </div>
+
+    <div class="w w-s glass lg" data-r="34"><div class="k">🔥 أيام متتالية</div><div class="big">4<small>أيام</small></div><div class="week7"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+    <div class="w w-s glass lg" data-r="34"><div class="k">حتى التسليم</div><svg class="mini-ring" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="var(--fill)" stroke-width="7"/><circle cx="30" cy="30" r="25" fill="none" stroke="var(--indigo)" stroke-width="7" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="28" transform="rotate(-90 30 30)"/></svg><div class="big" style="margin-top:8px">45<small>يومًا</small></div></div>
+    <div class="w w-s glass lg" data-r="34"><div class="k">الترتيب في الفريق</div><div class="big">#3<small>من 12</small></div><div class="week7"><i class="on" style="background:var(--mint)"></i><i class="on" style="background:var(--mint)"></i><i class="on" style="background:var(--mint)"></i><i></i><i></i><i></i><i></i></div></div>
+
+    <div class="w w-ai glass lg" data-r="34">
+      <div class="k"><span class="bot"><i></i></span>Darwish AI</div>
+      <p style="margin-top:8px;font-weight:700;font-size:17px">اسألني عن أي شيء في درسك أو في المنصة.</p>
+      <div class="ask"><span>مثلًا: ما الفرق بين cp و mv؟</span><span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span></div>
+    </div>
+
+    <div class="w w-week glass lg" data-r="34">
+      <div class="k">جدول المذاكرة · هذا الأسبوع <span style="margin-inline-start:auto;color:var(--blue)">ساعة يوميًا</span></div>
+      <div class="bars">
+        <div><div class="col" style="--plan:70%;--done:70%"><i></i></div><span>س</span></div>
+        <div><div class="col" style="--plan:70%;--done:55%"><i></i></div><span>ح</span></div>
+        <div class="today"><div class="col" style="--plan:70%;--done:28%"><i></i></div><span>ن</span></div>
+        <div><div class="col" style="--plan:70%;--done:0"><i></i></div><span>ث</span></div>
+        <div><div class="col" style="--plan:40%;--done:0"><i></i></div><span>ر</span></div>
+        <div><div class="col" style="--plan:70%;--done:0"><i></i></div><span>خ</span></div>
+        <div><div class="col" style="--plan:0%;--done:0"><i></i></div><span>ج</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-h"><h2>مسار التدريب</h2><small>اسحب لترى الأسابيع التالية</small></div>
+  <div class="pages" id="pages"></div>
+  <div class="pdots-wrap"><div class="pdots glass nav lg" id="pdots" data-r="999"></div></div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- course app -->
+<div class="zoom" id="zoom">
+  <div class="cover" id="zcover"></div>
+  <div class="zoom-in" id="zin">
+    <div class="c-top"><button class="circle glass nav lg" id="zclose" data-r="999" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button><button class="circle glass nav lg" data-r="999" aria-label="المزيد"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+    <div class="c-hero"><div class="cover" id="zhero"></div><div class="meta"><small id="zweek">الأسبوع 1 · المقرر 1</small><h1 id="ztitle">أساسيات Ubuntu Linux Server</h1></div></div>
+    <div class="c-body">
+      <div class="c-stats"><div><b>9%</b><small>مكتمل</small></div><div><b>3/33</b><small>درسًا</small></div><div><b>5 س</b><small>المتبقي تقريبًا</small></div></div>
+      <div class="list-h">اليوم الأول</div>
+      <div class="list">
+        <button class="row"><span class="st done">✓</span><b>مرحبًا بك في المقرر</b><small>4 د</small></button>
+        <button class="row"><span class="st done">✓</span><b>كيف تستفيد من هذا المقرر</b><small>6 د</small></button>
+        <button class="row" id="rowCur"><span class="st cur">3</span><b>ما هو Linux؟</b><small>12 د</small></button>
+        <button class="row"><span class="st next">4</span><b>توزيعات Linux و Ubuntu</b><small>9 د</small></button>
+        <button class="row"><span class="st next">5</span><b>اختبار قصير</b><small>5 أسئلة</small></button>
+      </div>
+      <div class="list-h">اليوم الثاني</div>
+      <div class="list">
+        <button class="row"><span class="st next">6</span><b>تثبيت Ubuntu Server</b><small>15 د</small></button>
+        <button class="row"><span class="st next">7</span><b>أول دخول عبر SSH</b><small>11 د</small></button>
+        <button class="row"><span class="st next">8</span><b>التنقل بين المجلدات</b><small>10 د</small></button>
+      </div>
+      <div class="list-h">اليوم الثالث</div>
+      <div class="list">
+        <button class="row"><span class="st next">9</span><b>الصلاحيات والمستخدمون</b><small>14 د</small></button>
+        <button class="row"><span class="st next">10</span><b>المختبر: أنشئ مستخدمًا</b><small>تمرين</small></button>
+      </div>
+      <div class="c-cta"><button class="cta" id="zgo">تابع الدرس 1.3</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- lesson sheet -->
+<div class="sheet glass sheet-glass" id="sheet">
+  <div class="sheet-in" id="sin">
+    <div class="grab"></div>
+    <div class="s-top"><button class="circle glass nav" style="width:40px;height:40px" id="sclose" aria-label="إغلاق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3>ما هو Linux؟</h3><span style="width:40px;font-size:13px;color:var(--text2);font-weight:700">1.3</span></div>
+    <div class="story" id="story"><i class="on"></i><i></i><i></i></div>
+    <div class="stops" id="stops">
+      <section class="stop" data-s="0">
+        <h4>الفكرة في طبقات</h4>
+        <p><b>Linux</b> هو <b>النواة</b>: الطبقة التي تتحدث مع العتاد نيابةً عن كل البرامج. فوقها <b>الصدفة</b> التي تكتب فيها الأوامر، ثم التطبيقات.</p>
+        <div class="stack" id="stack">
+          <div class="plate p1">العتاد<small>المعالج · الذاكرة · القرص</small></div>
+          <div class="plate p2">النواة Linux<small>تدير الموارد</small></div>
+          <div class="plate p3">الصدفة Bash<small>تفسّر أوامرك</small></div>
+          <div class="plate p4">التطبيقات<small>nginx · PostGIS</small></div>
+        </div>
+      </section>
+      <section class="stop" data-s="1" style="display:none">
+        <h4>جرّب بنفسك</h4>
+        <p>اكتب هذا الأمر في الطرفية لتعرف اسم النواة التي تعمل عليها:</p>
+        <div class="term" id="term"></div>
+        <p>النتيجة <b>GNU/Linux</b> تعني: نواة Linux + أدوات مشروع GNU. هذا ما نسمّيه عادةً «لينكس».</p>
+      </section>
+      <section class="stop" data-s="2" style="display:none">
+        <h4>تحقّق سريع</h4>
+        <p>ما هو Linux تحديدًا؟</p>
+        <div class="opts" id="opts">
+          <button class="opt"><i></i>نظام تشغيل كامل بواجهة رسومية</button>
+          <button class="opt" data-ok="1"><i></i>النواة التي تدير العتاد والموارد</button>
+          <button class="opt"><i></i>لغة برمجة للخوادم</button>
+        </div>
+      </section>
+    </div>
+    <div class="s-foot">
+      <button class="capsule glass nav" id="sprev">السابق</button>
+      <button class="cta" id="snext">التالي</button>
+    </div>
+  </div>
+</div>
+
+<!-- morph surfaces -->
+<div class="morph glass nav" id="lookMenu" role="menu">
+  <div class="morph-in">
+    <button class="mi" data-l="contour"><span class="sw" style="background:#9bd31f"></span><span>الجديد<small>خطوط الكنتور والأخضر</small></span><span class="chk">✓</span></button>
+    <button class="mi on" data-l="crystal"><span class="sw" style="background:conic-gradient(from 200deg,#7ad7ff,#f0a6ff,#fff3a8,#7ad7ff)"></span><span>كريستال<small>زجاج سائل مثل iOS</small></span><span class="chk">✓</span></button>
+    <button class="mi" data-l="classic"><span class="sw" style="background:#1f8a4c"></span><span>الكلاسيكي<small>الشكل الأول للمنصة</small></span><span class="chk">✓</span></button>
+  </div>
+</div>
+<div class="morph glass nav" id="ccMenu" aria-label="الأدوات">
+  <div class="morph-in cc">
+    <button class="tile wide on"><span class="bot" style="width:34px;height:34px"><i style="width:20px;height:10px"></i></span>Darwish AI</button>
+    <button class="tile wide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M12 15h5"/></svg>الطرفية</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/></svg>المختبر</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>الدفتر</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>المسرد</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="13" height="15" rx="2"/><path d="M8 2h13v15"/></svg>المراجعة</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>المؤقّت</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5h5"/></svg>الخطة</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>اسأل الشاشة</button>
+    <button class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg>مختبر GIS</button>
+    <div class="slider" id="focus" style="--v:40%"><i></i><span>مدة جلسة التركيز · 25 دقيقة</span></div>
+  </div>
+</div>
+
+<div class="toast glass nav" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches
+const html = document.documentElement
+const NS = 'http://www.w3.org/2000/svg'
+
+/* ================= spring engine (Apple-like: response + bounce) ================= */
+function spring({ from, to, v = 0, k = 300, c = 24, eps = .001, on, done }) {
+  let x = from, last = performance.now(), id, alive = true
+  if (RM) { on(to, 0); done && done(); return { stop() {} } }
+  const f = t => {
+    if (!alive) return
+    const dt = Math.min(.034, (t - last) / 1000); last = t
+    for (let i = 0; i < 6; i++) { const h = dt / 6, a = -k * (x - to) - c * v; v += a * h; x += v * h }
+    on(x, v)
+    if (Math.abs(v) < eps * 10 && Math.abs(x - to) < eps) { on(to, 0); done && done(); return }
+    id = requestAnimationFrame(f)
+  }
+  id = requestAnimationFrame(f)
+  return { stop() { alive = false; cancelAnimationFrame(id) } }
+}
+const lerp = (a, b, t) => a + (b - a) * t
+
+/* ================= real refraction: per-element bezel displacement map ================= */
+const LENS = /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent) || /Edg\//.test(navigator.userAgent)
+const defs = $('#defs'); let fid = 0
+function bezelMap(w, h, r, bez) {
+  const s = .5, W = Math.max(2, Math.round(w * s)), H = Math.max(2, Math.round(h * s)), R = Math.min(r, w / 2, h / 2) * s, B = bez * s
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H
+  const ctx = cv.getContext('2d'), im = ctx.createImageData(W, H), d = im.data
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const px = x + .5 - W / 2, py = y + .5 - H / 2
+    const qx = Math.abs(px) - (W / 2 - R), qy = Math.abs(py) - (H / 2 - R)
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0)
+    const sd = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - R
+    const depth = -sd
+    let nx = 0, ny = 0
+    if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l } else if (qx > qy) nx = 1; else ny = 1
+    nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1
+    const t = Math.max(0, Math.min(1, 1 - depth / B)), m = t * t * (3 - 2 * t) // smooth convex bezel
+    const i = (y * W + x) * 4
+    d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255
+  }
+  ctx.putImageData(im, 0, 0); return cv.toDataURL()
+}
+function lensify(el) {
+  if (!LENS) return
+  const b = el.getBoundingClientRect(), w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight)
+  if (w < 4 || h < 4) return
+  const r = Math.min(+el.dataset.r || 24, h / 2, w / 2), big = Math.min(w, h) > 120
+  const bez = big ? 22 : Math.min(16, h / 2.4), scale = big ? 46 : 30, blur = big ? 7 : 4
+  const id = el._fid || (el._fid = 'lg' + (++fid))
+  let f = document.getElementById(id)
+  if (!f) { f = document.createElementNS(NS, 'filter'); f.id = id; defs.appendChild(f) }
+  f.setAttribute('x', 0); f.setAttribute('y', 0); f.setAttribute('width', w); f.setAttribute('height', h)
+  f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('primitiveUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB')
+  f.innerHTML = `<feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="b"/>
+    <feImage href="${bezelMap(w, h, r, bez)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
+    <feDisplacementMap in="b" in2="m" scale="${scale}" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="d" type="saturate" values="1.9"/>`
+  el.style.backdropFilter = `url(#${id})`; el.classList.add('lensed')
+}
+const ro = new ResizeObserver(es => es.forEach(e => lensify(e.target)))
+function watchGlass(root = document) { $$('.lg').forEach(el => { if (!el._ro) { el._ro = 1; ro.observe(el) } }) }
+
+/* ================= wallpaper contour lines (GIS identity) ================= */
+function topo() {
+  const s = $('#topo'), W = 1600, H = 1000; s.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  let p = ''
+  const hills = [[1150, 260, 15], [380, 760, 12], [820, 520, 8]]
+  hills.forEach(([cx, cy, n], hi) => {
+    for (let k = 1; k <= n; k++) {
+      const r = k * 38; let d = ''
+      for (let a = 0; a <= 64; a++) {
+        const t = a / 64 * Math.PI * 2, j = 1 + .14 * Math.sin(3 * t + k * .5 + hi) + .08 * Math.sin(5 * t - k * .3)
+        d += (a ? 'L' : 'M') + (cx + Math.cos(t) * r * j * 1.25).toFixed(1) + ' ' + (cy + Math.sin(t) * r * j).toFixed(1)
+      }
+      p += `<path d="${d}Z" fill="none" stroke-width="${k % 5 ? 1.2 : 2}"/>`
+    }
+  })
+  s.innerHTML = p
+}
+topo()
+
+/* ================= course glyphs + covers ================= */
+const G = {
+  linux: '<svg class="glyph" viewBox="0 0 100 100"><rect x="8" y="16" width="84" height="68" rx="14" fill="rgba(255,255,255,.22)" stroke="#fff" stroke-width="4"/><path d="M24 40l12 10-12 10" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 62h28" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>',
+  net: '<svg class="glyph" viewBox="0 0 100 100"><g stroke="#fff" stroke-width="4"><path d="M50 22 22 70M50 22l28 48M22 70h56M50 22v26M50 48 22 70M50 48l28 22"/></g><g fill="#fff"><circle cx="50" cy="22" r="10"/><circle cx="22" cy="70" r="10"/><circle cx="78" cy="70" r="10"/><circle cx="50" cy="48" r="7"/></g></svg>',
+  docker: '<svg class="glyph" viewBox="0 0 100 100"><g fill="rgba(255,255,255,.9)"><rect x="14" y="44" width="16" height="14" rx="3"/><rect x="33" y="44" width="16" height="14" rx="3"/><rect x="52" y="44" width="16" height="14" rx="3"/><rect x="33" y="27" width="16" height="14" rx="3"/><rect x="52" y="27" width="16" height="14" rx="3"/><rect x="52" y="10" width="16" height="14" rx="3"/></g><path d="M8 62h80c-4 16-20 26-42 26C24 88 12 78 8 62z" fill="#fff"/></svg>',
+  task: '<svg class="glyph" viewBox="0 0 100 100"><rect x="18" y="12" width="64" height="78" rx="12" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="4"/><path d="m30 38 7 7 13-13M30 64l7 7 13-13M60 40h10M60 66h10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  db: '<svg class="glyph" viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="5"><ellipse cx="50" cy="24" rx="30" ry="11"/><path d="M20 24v52c0 6 13 11 30 11s30-5 30-11V24M20 50c0 6 13 11 30 11s30-5 30-11"/></g></svg>',
+  gis: '<svg class="glyph" viewBox="0 0 100 100"><path d="M10 26l26-10 28 10 26-10v58L64 84 36 74 10 84z" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M36 16v58M64 26v58" stroke="#fff" stroke-width="4"/><circle cx="50" cy="46" r="8" fill="#fff"/></svg>',
+  web: '<svg class="glyph" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="4"/><path d="M14 50h72M50 14c12 12 12 60 0 72M50 14c-12 12-12 60 0 72" fill="none" stroke="#fff" stroke-width="4"/></svg>',
+  field: '<svg class="glyph" viewBox="0 0 100 100"><path d="M50 10c16 0 28 12 28 28 0 22-28 50-28 50S22 60 22 38c0-16 12-28 28-28z" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="4"/><circle cx="50" cy="38" r="10" fill="#fff"/></svg>',
+  final: '<svg class="glyph" viewBox="0 0 100 100"><path d="M10 84 40 30l14 22 10-14 26 46z" fill="rgba(255,255,255,.3)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M40 30V10l16 6-16 6" fill="#fff" stroke="#fff" stroke-width="3"/></svg>'
+}
+$$('[data-glyph]').forEach(el => el.innerHTML = G[el.dataset.glyph])
+$('.acc .art').innerHTML = ''
+
+const WEEKS = [
+  { t: 'أساسيات الأنظمة والشبكات', c: [['أساسيات Ubuntu Linux Server', 'linux', '3/33', 1], ['أساسيات شبكات الحاسوب', 'net', 'قيد الإعداد'], ['مقدمة في Docker', 'docker', 'قيد الإعداد'], ['المهمة العملية', 'task', 'للتسليم']] },
+  { t: 'قواعد البيانات ونظم المعلومات الجغرافية', c: [['PostgreSQL و PostGIS', 'db'], ['مقدمة في GIS', 'gis'], ['المهمة العملية', 'task']] },
+  { t: 'البيانات المكانية ولوحات المعلومات', c: [['تحليل البيانات المكانية', 'gis'], ['لوحات المعلومات', 'web'], ['المهمة العملية', 'task']] },
+  { t: 'نشر الخرائط عبر الويب', c: [['خوادم الخرائط', 'web'], ['المهمة العملية', 'task']] },
+  { t: 'إدارة الخرائط والتطبيقات', c: [['إدارة التطبيقات', 'web'], ['المهمة العملية', 'task']] },
+  { t: 'العمل الميداني والجودة والتسليم', c: [['جمع البيانات الميدانية', 'field'], ['ضبط الجودة', 'task']] },
+  { t: 'المشروع التطبيقي الختامي', c: [['المشروع الختامي', 'final']] }
+]
+const CV = { linux: 'cover-linux', net: 'cover-net', docker: 'cover-docker', task: 'cover-task', db: 'cover-db', gis: 'cover-gis', web: 'cover-web', field: 'cover-field', final: 'cover-final' }
+$('#pages').innerHTML = WEEKS.map((w, i) => `<div class="pg"><span class="pg-h glass nav lg" data-r="999">${i ? '🔒 ' : ''}الأسبوع ${i + 1} · ${w.t}</span><div class="icons">${w.c.map(([n, g, s, badge], j) =>
+  `<button class="app ${i ? 'locked' : ''}" data-w="${i}" data-c="${j}" data-g="${g}"><span class="iconwrap"><span class="icon"><span class="cover ${CV[g]}"></span><span class="lay">${G[g].replace('class="glyph"', '')}</span></span>${badge ? '<span class="badge">30</span>' : ''}${i ? '<span class="lockpin glass nav">🔒</span>' : ''}</span><b>${n}</b>${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div></div>`).join('')
+$('#pdots').innerHTML = WEEKS.map((_, i) => `<button class="${i ? '' : 'on'}" aria-label="الأسبوع ${i + 1}"></button>`).join('')
+const pages = $('#pages')
+pages.addEventListener('scroll', () => { const i = Math.round(Math.abs(pages.scrollLeft) / pages.clientWidth); $$('#pdots button').forEach((b, j) => b.classList.toggle('on', j === i)) }, { passive: true })
+$$('#pdots button').forEach((b, i) => b.onclick = () => pages.scrollTo({ left: -i * pages.clientWidth, behavior: 'smooth' }))
+
+/* ================= today's activity: liquid levels fill with a jelly overshoot ================= */
+const LV = $$('#levels .lv')
+function levels(p) { LV.forEach((l, i) => l.querySelector('.liq').style.setProperty('--p', Math.max(0, p[i]))) }
+const RT = LV.map(l => +l.dataset.v); levels([0, 0, 0])
+setTimeout(() => spring({ from: 0, to: 1, k: 120, c: 9, on: x => levels(RT.map(t => t * x)) }), 450)
+
+/* now-learning art: contour map + a live terminal that types the lesson's commands */
+;(() => {
+  const sv = $('.ncont'); let p = ''
+  ;[[300, 90, 9], [60, 260, 7]].forEach(([cx, cy, n], h) => { for (let k = 1; k <= n; k++) { let d = ''; for (let a = 0; a <= 48; a++) { const t = a / 48 * Math.PI * 2, j = 1 + .16 * Math.sin(3 * t + k * .6 + h) + .07 * Math.sin(5 * t - k); d += (a ? 'L' : 'M') + (cx + Math.cos(t) * k * 17 * j * 1.3).toFixed(1) + ' ' + (cy + Math.sin(t) * k * 17 * j).toFixed(1) } p += `<path d="${d}Z"/>` } })
+  sv.innerHTML = p
+  const body = $('#ntBody'), script = [['uname -o', 'GNU/Linux'], ['uname -r', '6.17.0-ubuntu'], ['ls /', 'bin  etc  home  usr  var']]
+  let li = 0
+  const run = () => {
+    const [cmd, out] = script[li % script.length]; li++
+    const lines = body.innerHTML.split('<br>').slice(-4).join('<br>')
+    body.innerHTML = (lines ? lines + '<br>' : '') + '<span class="p">$</span> <span class="ty"></span>'
+    const ty = body.querySelector('.ty'); let i = 0
+    const t = () => { if (i <= cmd.length) { ty.textContent = cmd.slice(0, i++) + '▍'; setTimeout(t, 85) } else { ty.textContent = cmd; ty.classList.remove('ty'); body.innerHTML += `<br><span class="o">${out}</span>`; setTimeout(run, 1600) } }
+    t()
+  }
+  RM ? (body.innerHTML = '<span class="p">$</span> uname -o<br><span class="o">GNU/Linux</span>') : setTimeout(run, 700)
+})()
+
+/* ================= interactive glass: press = grow + glow + jelly settle ================= */
+let pressed = null
+addEventListener('pointerdown', e => {
+  const t = e.target.closest('button, .w, [role=menuitem]')
+  if (!t || t.closest('.tabbar') || t.classList.contains('slider')) return
+  pressed = t; t._sp?.stop()
+  const r = t.getBoundingClientRect(), big = Math.max(r.width, r.height) > 200
+  t.style.setProperty('--px', e.clientX - r.left + 'px'); t.style.setProperty('--py', e.clientY - r.top + 'px'); t.style.setProperty('--po', 1)
+  const to = big ? 1.02 : 1.1
+  t._sp = spring({ from: t._s || 1, to, k: 520, c: 26, on: x => { t._s = x; t.style.scale = `${x}` } })
+})
+const up = () => {
+  const t = pressed; if (!t) return; pressed = null; t._sp?.stop(); t.style.setProperty('--po', 0)
+  t._sp = spring({ from: t._s || 1, to: 1, v: -2.2, k: 380, c: 11, eps: .0005, on: (x) => { t._s = x; const d = x - 1; t.style.scale = `${1 + d * 1.25} ${1 - d * .6}` }, done: () => t.style.scale = '' })
+}
+addEventListener('pointerup', up); addEventListener('pointercancel', up)
+addEventListener('pointermove', e => {
+  if (!pressed) return; const r = pressed.getBoundingClientRect()
+  pressed.style.setProperty('--px', e.clientX - r.left + 'px'); pressed.style.setProperty('--py', e.clientY - r.top + 'px')
+})
+
+/* ================= tab bar: liquid droplet you can drag between tabs ================= */
+const bar = $('#tabbar'), drop = $('#drop'), tabs = $$('.tab')
+let cur = 0, dx = 0, dw = 0, dragging = false, startX = 0, lastX = 0, lastT = 0, vel = 0, sx, sw, ss
+function rectOf(i) { const b = bar.getBoundingClientRect(), r = tabs[i].getBoundingClientRect(); return { x: r.left - b.left, w: r.width } }
+function paintDrop(x, w, scale = 1, stretch = 0) { drop.style.left = x + 'px'; drop.style.width = w + 'px'; drop.style.transform = `scale(${scale * (1 + stretch)}, ${scale * (1 - stretch * .6)})` }
+function settle(i, v = 0) {
+  cur = i; tabs.forEach((t, j) => t.classList.toggle('on', j === i))
+  const { x, w } = rectOf(i), fx = dx, fw = dw
+  sx?.stop(); sx = spring({ from: 0, to: 1, v, k: 340, c: 22, on: (p, vv) => { dx = lerp(fx, x, p); dw = lerp(fw, w, p); paintDrop(dx, dw, curScale, Math.min(.25, Math.abs(vv) * .03)) } })
+}
+let curScale = 1
+function lift(on) { drop.classList.toggle('lift', on); ss?.stop(); const from = curScale; ss = spring({ from, to: on ? 1.22 : 1, k: 420, c: on ? 20 : 14, on: s => { curScale = s; paintDrop(dx, dw, s) } }) }
+addEventListener('load', () => { const r = rectOf(0); dx = r.x; dw = r.w; paintDrop(dx, dw) })
+bar.addEventListener('pointerdown', e => {
+  dragging = true; bar.setPointerCapture(e.pointerId); sx?.stop(); lift(true)
+  const b = bar.getBoundingClientRect(); startX = e.clientX; lastX = e.clientX; lastT = performance.now()
+  const target = e.clientX - b.left - dw / 2; sx = spring({ from: dx, to: target, k: 500, c: 30, eps: .3, on: x => { dx = x; paintDrop(dx, dw, curScale) } })
+})
+bar.addEventListener('pointermove', e => {
+  if (!dragging) return; sx?.stop()
+  const b = bar.getBoundingClientRect(), now = performance.now()
+  vel = (e.clientX - lastX) / Math.max(1, now - lastT); lastX = e.clientX; lastT = now
+  dx = Math.max(0, Math.min(b.width - dw, e.clientX - b.left - dw / 2))
+  paintDrop(dx, dw, curScale, Math.min(.3, Math.abs(vel) * .35))
+})
+const endDrag = e => {
+  if (!dragging) return; dragging = false; lift(false)
+  const b = bar.getBoundingClientRect(), mid = dx + dw / 2
+  let best = 0, bd = 1e9; tabs.forEach((t, i) => { const r = rectOf(i), d = Math.abs(r.x + r.w / 2 - mid); if (d < bd) { bd = d; best = i } })
+  settle(best)
+  const names = ['الرئيسية', 'المقررات', 'التقرير', 'المسار']; if (best !== 0) toast('ينتقل إلى: ' + names[best])
+}
+bar.addEventListener('pointerup', endDrag); bar.addEventListener('pointercancel', endDrag)
+addEventListener('resize', () => { const r = rectOf(cur); dx = r.x; dw = r.w; paintDrop(dx, dw) })
+
+/* tab bar minimises on scroll down (phone), like iOS 26/27 */
+let lastY = 0
+addEventListener('scroll', () => {
+  const y = scrollY; if (innerWidth < 900) document.body.classList.toggle('mini', y > lastY && y > 120); lastY = y
+  requestAnimationFrame(() => { const r = rectOf(cur); dx = r.x; dw = r.w; paintDrop(dx, dw, curScale) })
+}, { passive: true })
+
+/* ================= generic morph: a glass shape grows out of its source ================= */
+function morph(src, el, target, { onOpen, radius = 30 } = {}) {
+  const a = src.getBoundingClientRect(), inner = el.firstElementChild
+  const ar = parseFloat(getComputedStyle(src).borderRadius) || 24
+  el.style.display = 'block'; el.style.left = a.left + 'px'; el.style.top = a.top + 'px'; el.style.width = a.width + 'px'; el.style.height = a.height + 'px'; el.style.borderRadius = ar + 'px'
+  src.style.visibility = 'hidden'; inner.style.opacity = 0
+  el._sp?.stop()
+  el._sp = spring({ from: 0, to: 1, k: 260, c: 21, on: p => {
+    const t = target(); el.style.left = lerp(a.left, t.x, p) + 'px'; el.style.top = lerp(a.top, t.y, p) + 'px'
+    el.style.width = Math.max(10, lerp(a.width, t.w, p)) + 'px'; el.style.height = Math.max(10, lerp(a.height, t.h, p)) + 'px'
+    el.style.borderRadius = lerp(ar, radius, Math.min(1, p)) + 'px'; inner.style.opacity = Math.max(0, Math.min(1, (p - .35) / .5))
+  }, done: () => { onOpen && onOpen() } })
+  el._close = () => {
+    el._sp?.stop(); const b = el.getBoundingClientRect(), a2 = src.getBoundingClientRect()
+    el._sp = spring({ from: 0, to: 1, k: 340, c: 27, on: p => {
+      el.style.left = lerp(b.left, a2.left, p) + 'px'; el.style.top = lerp(b.top, a2.top, p) + 'px'; el.style.width = lerp(b.width, a2.width, p) + 'px'; el.style.height = lerp(b.height, a2.height, p) + 'px'
+      el.style.borderRadius = lerp(radius, ar, p) + 'px'; inner.style.opacity = Math.max(0, 1 - p * 2.5)
+    }, done: () => { el.style.display = 'none'; src.style.visibility = '' } })
+  }
+}
+let openEl = null
+function closeOpen() { if (openEl) { openEl._close(); openEl = null; $('#scrim').classList.remove('on') } }
+$('#scrim').onclick = closeOpen
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeOpen(); closeZoom(); closeSheet() } })
+
+$('#lookBtn').onclick = e => {
+  const src = $('#lookBtn'), m = $('#lookMenu'); openEl = m; $('#scrim').classList.add('on')
+  morph(src, m, () => { const a = src.getBoundingClientRect(), w = Math.min(290, innerWidth - 24); return { x: Math.max(12, a.right - w), y: a.top, w, h: 222 } }, { radius: 30 })
+}
+$$('#lookMenu .mi').forEach(b => b.onclick = () => { $$('#lookMenu .mi').forEach(x => x.classList.toggle('on', x === b)); setTimeout(closeOpen, 220); if (b.dataset.l !== 'crystal') setTimeout(() => toast('في المنصة: يتحوّل الشكل فورًا'), 500) })
+$('#ccBtn').onclick = () => {
+  const src = $('#ccBtn'), m = $('#ccMenu'); openEl = m; $('#scrim').classList.add('on')
+  morph(src, m, () => { const w = Math.min(420, innerWidth - 24), a = src.getBoundingClientRect(); return { x: Math.max(12, Math.min(a.right - w, innerWidth - w - 12)), y: a.top, w, h: Math.round(w / 4 * 3 + 32 + 68 + 24) } }, { radius: 38 })
+}
+$$('#ccMenu .tile').forEach(t => t.onclick = () => t.classList.toggle('on'))
+/* focus slider (drag) */
+const fs = $('#focus'); let fd = false
+fs.addEventListener('pointerdown', e => { fd = true; fs.setPointerCapture(e.pointerId); setF(e) })
+fs.addEventListener('pointermove', e => fd && setF(e)); fs.addEventListener('pointerup', () => fd = false)
+function setF(e) { const r = fs.getBoundingClientRect(), v = Math.max(.08, Math.min(1, (r.right - e.clientX) / r.width)); fs.style.setProperty('--v', v * 100 + '%'); fs.querySelector('span').textContent = `مدة جلسة التركيز · ${Math.round(v * 12) * 5 || 5} دقيقة` }
+
+/* ================= course opens by zooming out of its icon ================= */
+const zoom = $('#zoom'); let zsrc = null, zsp = null
+function openZoom(app) {
+  const icon = app.querySelector('.icon'), a = icon.getBoundingClientRect(), g = app.dataset.g
+  zsrc = icon; $('#zcover').className = 'cover ' + CV[g]; $('#zhero').className = 'cover ' + CV[g]; $('#zhero').innerHTML = G[g]
+  $('#ztitle').textContent = app.querySelector('b').textContent; $('#zweek').textContent = `الأسبوع ${+app.dataset.w + 1} · المقرر ${+app.dataset.c + 1}`
+  zoom.style.display = 'block'; icon.style.visibility = 'hidden'; $('#scrim').classList.add('on')
+  const tgt = () => innerWidth < 900 ? { x: 0, y: 0, w: innerWidth, h: innerHeight, r: 0 } : { x: (innerWidth - Math.min(900, innerWidth - 48)) / 2, y: 24, w: Math.min(900, innerWidth - 48), h: innerHeight - 48, r: 40 }
+  zsp?.stop(); zsp = spring({ from: 0, to: 1, k: 210, c: 22, on: p => {
+    const t = tgt(); zoom.style.left = lerp(a.left, t.x, p) + 'px'; zoom.style.top = lerp(a.top, t.y, p) + 'px'; zoom.style.width = lerp(a.width, t.w, p) + 'px'; zoom.style.height = lerp(a.height, t.h, p) + 'px'
+    zoom.style.borderRadius = lerp(22, t.r, Math.min(1, p)) + 'px'
+    $('#zcover').style.opacity = 1 - Math.min(1, p * 1.6); $('#zin').style.opacity = Math.max(0, Math.min(1, (p - .25) / .5))
+  } })
+  setTimeout(() => lensify($('#zclose')), 600)
+}
+function closeZoom() {
+  if (!zsrc || zoom.style.display !== 'block') return
+  const b = zoom.getBoundingClientRect(), a = zsrc.getBoundingClientRect(); $('#scrim').classList.remove('on')
+  zsp?.stop(); zsp = spring({ from: 0, to: 1, k: 300, c: 26, on: p => {
+    zoom.style.left = lerp(b.left, a.left, p) + 'px'; zoom.style.top = lerp(b.top, a.top, p) + 'px'; zoom.style.width = lerp(b.width, a.width, p) + 'px'; zoom.style.height = lerp(b.height, a.height, p) + 'px'
+    zoom.style.borderRadius = lerp(innerWidth < 900 ? 0 : 40, 22, p) + 'px'; $('#zcover').style.opacity = Math.min(1, p * 2); $('#zin').style.opacity = Math.max(0, 1 - p * 3)
+  }, done: () => { zoom.style.display = 'none'; zsrc.style.visibility = ''; $('#zin').scrollTop = 0 } })
+}
+$('#pages').addEventListener('click', e => { const a = e.target.closest('.app'); if (!a) return; if (a.classList.contains('locked')) { toast('يُفتح هذا الأسبوع بعد إنهاء الأسبوع ' + a.dataset.w); jiggle(a); return } openZoom(a) })
+$('#zclose').onclick = closeZoom
+function jiggle(el) { el.animate([{ translate: '0' }, { translate: '-8px' }, { translate: '7px' }, { translate: '-4px' }, { translate: '2px' }, { translate: '0' }], { duration: 420, easing: 'ease-out' }) }
+
+/* ================= lesson sheet morphs out of the Now-Learning widget / accessory ================= */
+const sheet = $('#sheet'); let ssrc = null, ssp = null, stop = 0
+function openSheet(src) {
+  ssrc = src; const a = src.getBoundingClientRect(), ar = parseFloat(getComputedStyle(src).borderRadius) || 30
+  sheet.style.display = 'block'; src.style.visibility = 'hidden'; $('#scrim').classList.add('on'); showStop(0, true)
+  const tgt = () => innerWidth < 900 ? { x: 8, y: 54, w: innerWidth - 16, h: innerHeight - 54 } : { x: (innerWidth - 620) / 2, y: 40, w: 620, h: Math.min(760, innerHeight - 80) }
+  ssp?.stop(); ssp = spring({ from: 0, to: 1, k: 230, c: 22, on: p => {
+    const t = tgt(); sheet.style.left = lerp(a.left, t.x, p) + 'px'; sheet.style.top = lerp(a.top, t.y, p) + 'px'; sheet.style.width = lerp(a.width, t.w, p) + 'px'; sheet.style.height = lerp(a.height, t.h, p) + 'px'
+    sheet.style.borderRadius = lerp(Math.min(ar, 60), 38, Math.min(1, p)) + 'px'; $('#sin').style.opacity = Math.max(0, Math.min(1, (p - .3) / .5))
+  }, done: () => buildStack() })
+}
+function closeSheet() {
+  if (!ssrc || sheet.style.display !== 'block') return
+  const b = sheet.getBoundingClientRect(), a = ssrc.getBoundingClientRect(), ar = parseFloat(getComputedStyle(ssrc).borderRadius) || 30; $('#scrim').classList.remove('on')
+  ssp?.stop(); ssp = spring({ from: 0, to: 1, k: 320, c: 27, on: p => {
+    sheet.style.left = lerp(b.left, a.left, p) + 'px'; sheet.style.top = lerp(b.top, a.top, p) + 'px'; sheet.style.width = lerp(b.width, a.width, p) + 'px'; sheet.style.height = lerp(b.height, a.height, p) + 'px'
+    sheet.style.borderRadius = lerp(38, Math.min(ar, 60), p) + 'px'; $('#sin').style.opacity = Math.max(0, 1 - p * 3)
+  }, done: () => { sheet.style.display = 'none'; ssrc.style.visibility = '' } })
+}
+$('#nowW').onclick = () => openSheet($('#nowW'))
+$('#acc').onclick = () => openSheet($('#acc'))
+$('#zgo').onclick = () => { closeZoom(); setTimeout(() => openSheet($('#nowW')), 380) }
+$('#rowCur').onclick = $('#zgo').onclick
+$('#sclose').onclick = closeSheet
+/* drag the sheet down to dismiss */
+let sdrag = null
+$('#sin .grab').parentElement.addEventListener('pointerdown', e => { if (!e.target.closest('.grab,.s-top')) return; sdrag = { y: e.clientY, top: sheet.getBoundingClientRect().top } })
+addEventListener('pointermove', e => { if (!sdrag) return; const d = Math.max(0, e.clientY - sdrag.y); sheet.style.top = sdrag.top + d * .9 + 'px' })
+addEventListener('pointerup', e => { if (!sdrag) return; const d = e.clientY - sdrag.y, t0 = sdrag.top; sdrag = null; if (d > 120) closeSheet(); else { const from = sheet.getBoundingClientRect().top; spring({ from, to: t0, k: 400, c: 24, eps: .3, on: y => sheet.style.top = y + 'px' }) } })
+
+function showStop(i, instant) {
+  const all = $$('.stop'), prev = stop; stop = i
+  $$('#story i').forEach((s, j) => s.classList.toggle('on', j <= i))
+  all.forEach((s, j) => {
+    if (j === i) { s.style.display = 'flex'; if (!instant) s.animate([{ opacity: 0, transform: `translateX(${i > prev ? -40 : 40}px) scale(.97)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.2,.4,1)' }) }
+    else s.style.display = 'none'
+  })
+  $('#sprev').style.visibility = i ? '' : 'hidden'
+  $('#snext').textContent = i === 2 ? 'أنهيت الدرس ✓' : 'التالي'
+  if (i === 1) typeTerm()
+}
+$('#snext').onclick = () => { if (stop < 2) showStop(stop + 1); else { closeSheet(); setTimeout(() => { toast('أحسنت! +10 نقاط · امتلأ مستوى الدروس'); spring({ from: 0, to: 1, k: 120, c: 9, on: x => levels([.5 + .5 * x, .2 + .2 * x, .4 + .1 * x]) }) }, 500) } }
+$('#sprev').onclick = () => stop && showStop(stop - 1)
+function buildStack() {
+  $$('.plate').forEach((p, i) => p.animate([{ opacity: 0, transform: 'rotateX(52deg) rotateZ(-8deg) translateZ(140px)' }, { opacity: 1, transform: 'rotateX(52deg) rotateZ(-8deg) translateZ(-6px)', offset: .7 }, { opacity: 1, transform: 'rotateX(52deg) rotateZ(-8deg)' }], { duration: 700, delay: i * 120, easing: 'cubic-bezier(.2,1,.3,1)', fill: 'backwards' }))
+}
+let typing
+function typeTerm() {
+  clearTimeout(typing); const t = $('#term'), cmd = 'uname -o'; let i = 0
+  t.innerHTML = '<span class="p">ahmed@hub:~$</span> <span id="tc"></span><span class="caret"></span>'
+  const step = () => { if (i <= cmd.length) { $('#tc').textContent = cmd.slice(0, i++); typing = setTimeout(step, 90) } else typing = setTimeout(() => { t.innerHTML += '<br><span class="out">GNU/Linux</span><br><span class="p">ahmed@hub:~$</span> <span class="caret"></span>'; t.querySelector('.caret').remove() }, 350) }
+  typing = setTimeout(step, 400)
+}
+$('#opts').addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (!o) return
+  if (o.dataset.ok) { o.classList.add('good'); o.querySelector('i').textContent = '✓' } else { o.classList.add('bad'); o.querySelector('i').textContent = '✕'; jiggle(o) }
+})
+
+/* ================= misc ================= */
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.getAnimations().forEach(a => a.cancel())
+  el.animate([{ opacity: 0, transform: 'translateY(-20px) scale(.6,.4)' }, { opacity: 1, transform: 'translateY(0) scale(1.06,.94)', offset: .4 }, { opacity: 1, transform: 'scale(.98,1.03)', offset: .6 }, { opacity: 1, transform: 'none', offset: .75 }, { opacity: 1, transform: 'none', offset: .92 }, { opacity: 0, transform: 'translateY(-10px) scale(.9)' }], { duration: 2600, easing: 'ease-out' })
+  requestAnimationFrame(() => lensify(el))
+}
+$('#themeBtn').onclick = () => { html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light' }
+if (location.hash.includes('light')) html.dataset.theme = 'light'
+$('.searchbtn').onclick = () => toast('بحث في الدروس والمسرد والأدوات')
+$('.w-ai').onclick = () => toast('يفتح Darwish AI بجانب الدرس')
+watchGlass()
+// QA hooks: #sheet, #zoom, #look, #cc open a surface on load
+addEventListener('load', () => setTimeout(() => {
+  const h = location.hash
+  if (h.includes('sheet')) openSheet($('#nowW'))
+  if (h.includes('zoom')) openZoom($('.app'))
+  if (h.includes('look')) $('#lookBtn').click()
+  if (h.includes('cc')) $('#ccBtn').click()
+  if (h.includes('stop2')) setTimeout(() => showStop(1), 700)
+}, 300))
+</script>
+</body>
+</html>
