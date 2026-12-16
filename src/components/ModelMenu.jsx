@@ -41,23 +41,20 @@ export default function ModelMenu({ store }) {
     refreshAiStatus()
     toast(p({ ar: `Darwish AI يعمل الآن بـ ${m.name}`, en: `Darwish AI now runs on ${m.name}` }))
   }
-  return <JellyMenu side="top" align="end" width={300} label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
+  return <JellyMenu side="top" align="end" width={216} className="mm-panel" label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
     trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="mm-chip" {...props} onClick={toggle}
       aria-label={p({ ar: 'غيّر النموذج. الحالي: ', en: 'Change the model. Now: ' }) + live.name}>
       {chip}{chev}
     </button>}>
-    <JellyHeading>{p({ ar: 'النموذج', en: 'Model' })}</JellyHeading>
     {MODELS.map(m => {
       const off = !st.available?.[m.id]
-      return <JellyItem key={m.id} checked={wanted.id === m.id} onSelect={() => pick(m)} className={'mm-item' + (off ? ' mm-off' : '')}>
-        <span className="mm-sw" data-m={m.id}><Glyph id={m.id} /></span>
-        <span className="mm-txt">
-          <b><span dir="ltr">{m.brand} {m.name}</span>{m.best && <i className="mm-tag">{p({ ar: 'موصى به', en: 'Best pick' })}</i>}</b>
-          <small>{p(m.hint)}</small>
-          {off && <small className="mm-cost">{p({ ar: 'يعمل بعد إضافة مفتاحه في إعدادات الموقع', en: 'Works once its key is set on the site' })}</small>}
-        </span>
+      return <JellyItem key={m.id} checked={wanted.id === m.id} onSelect={() => pick(m)} className={'mm-row' + (off ? ' mm-off' : '')}
+        title={p(m.hint) + (off ? ' · ' + p({ ar: 'يعمل بعد إضافة مفتاحه', en: 'Needs its key' }) : '')}>
+        <Glyph id={m.id} />
+        <b dir="ltr">{m.name}</b>
+        <small>{p(m.tiny)}</small>
       </JellyItem>
     })}
-    {st.note === 'no-claude-key' && <p className="mm-note" role="note">{p({ ar: `اخترتَ ${wanted.name}، لكن مفتاح Claude غير مضاف بعد، لذلك يجيب Gemini الآن.`, en: `You chose ${wanted.name}, but the Claude key is not set yet, so Gemini answers for now.` })}</p>}
+    {st.note === 'no-claude-key' && <p className="mm-note" role="note">{p({ ar: 'مفتاح Claude غير مضاف، فيجيب Gemini الآن.', en: 'No Claude key yet, so Gemini answers.' })}</p>}
   </JellyMenu>
 }
