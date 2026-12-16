@@ -7,13 +7,13 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { accessToken, account, useAccount } from './cloud.js'
 
 export const MODELS = [
-  { id: 'opus', name: 'Opus 5.5', brand: 'Claude', tier: 3,
+  { id: 'opus', tiny: { ar: 'الأذكى', en: 'Smartest' }, name: 'Opus 5.5', brand: 'Claude', tier: 3,
     hint: { ar: 'الأذكى: للأسئلة الصعبة والشرح العميق', en: 'Smartest: hard questions, deep explanations' }, },
-  { id: 'sonnet', name: 'Sonnet 5.5', brand: 'Claude', tier: 2, best: true,
+  { id: 'sonnet', tiny: { ar: 'متوازن', en: 'Balanced' }, name: 'Sonnet 5.5', brand: 'Claude', tier: 2, best: true,
     hint: { ar: 'متوازن: ذكاء عالٍ وسرعة جيدة', en: 'Balanced: very smart and quick' }, },
-  { id: 'haiku', name: 'Haiku 5.5', brand: 'Claude', tier: 1,
+  { id: 'haiku', tiny: { ar: 'الأسرع', en: 'Fastest' }, name: 'Haiku 5.5', brand: 'Claude', tier: 1,
     hint: { ar: 'الأسرع: للأسئلة القصيرة والسريعة', en: 'Fastest: short, quick questions' }, },
-  { id: 'gemini', name: 'Gemini', brand: 'Google', tier: 0,
+  { id: 'gemini', tiny: { ar: 'Google', en: 'Google' }, name: 'Gemini', brand: 'Google', tier: 0,
     hint: { ar: 'من Google: سريع ويبحث في الويب', en: 'By Google: quick, searches the web' }, },
 ]
 export const modelOf = id => MODELS.find(m => m.id === id) || null
