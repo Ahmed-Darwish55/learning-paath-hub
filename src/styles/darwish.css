@@ -152,3 +152,7 @@
 .mm-chip.mm-static{cursor:default}.mm-chip.mm-static:hover{background:transparent;border-color:transparent}.mm-chip.mm-static:active{transform:none}
 .mm-chip.mm-wait{border-radius:999px}
 .mm-chip[data-open=true] .mm-chev{transform:rotate(180deg)}
+.mm-locked{display:flex;align-items:center;gap:12px;padding:4px 6px 8px;min-width:0}
+.mm-locked .mm-txt{flex:1}
+.mm-locked .mm-txt b{font-size:13.5px}
+.mm-chip .ic{color:var(--muted);flex:none}

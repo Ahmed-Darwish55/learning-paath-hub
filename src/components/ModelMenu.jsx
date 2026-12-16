@@ -1,7 +1,8 @@
 /* The Darwish AI brain switch, in the panel header under the name.
  * Managers: the small pill morphs into a jelly menu (same JellyMenu as every menu here) with the four brains;
  * the pick is saved for the whole team. Everyone else: the same pill as a plain label of who is answering. */
-import { JellyMenu, JellyItem, JellyHeading } from './JellyMenu.jsx'
+import { JellyMenu, JellyPopover, JellyItem, JellyHeading } from './JellyMenu.jsx'
+import { Icon } from '../icons/index.jsx'
 import { useT } from '../lib/i18n.jsx'
 import { MODELS, modelOf, noteChoice, refreshAiStatus, useAiStatus } from '../lib/aiModel.js'
 import { toast } from './ui.jsx'
@@ -22,7 +23,17 @@ export default function ModelMenu({ store }) {
   const live = modelOf(st.provider === 'gemini' ? 'gemini' : st.choice) || modelOf('sonnet')
   const wanted = modelOf(st.wanted) || live
   const chip = <><Glyph id={live.id} /><span className="mm-name" dir="ltr">{live.name}</span></>
-  if (!st.manager) return <span className="mm-chip mm-static" title={p({ ar: 'النموذج الذي يجيب', en: 'The model answering' })}>{chip}</span>
+  const chev = <svg className="mm-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  // not a manager: the chip still opens (same morph) and says why it can't be changed here, instead of looking broken
+  if (!st.manager) return <JellyPopover side="top" align="end" width={310} label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
+    trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="mm-chip" {...props} onClick={toggle}
+      aria-label={p({ ar: 'النموذج الحالي: ', en: 'Current model: ' }) + live.name}>{chip}<Icon name="lock" size={12} /></button>}>
+    <JellyHeading>{p({ ar: 'النموذج', en: 'Model' })}</JellyHeading>
+    <div className="mm-locked">
+      <span className="mm-sw" data-m={live.id}><Glyph id={live.id} /></span>
+      <span className="mm-txt"><b><span dir="ltr">{live.brand} {live.name}</span></b><small>{p({ ar: 'يختار مدير الفريق النموذج للفريق كله. حسابك الآن بصلاحية متدرّب.', en: 'The team manager picks the model for everyone. Your account is a learner.' })}</small></span>
+    </div>
+  </JellyPopover>
 
   const pick = m => {
     noteChoice(m.id)
@@ -33,7 +44,7 @@ export default function ModelMenu({ store }) {
   return <JellyMenu side="top" align="end" width={300} label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
     trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="mm-chip" {...props} onClick={toggle}
       aria-label={p({ ar: 'غيّر النموذج. الحالي: ', en: 'Change the model. Now: ' }) + live.name}>
-      {chip}<svg className="mm-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      {chip}{chev}
     </button>}>
     <JellyHeading>{p({ ar: 'النموذج', en: 'Model' })}</JellyHeading>
     {MODELS.map(m => {
