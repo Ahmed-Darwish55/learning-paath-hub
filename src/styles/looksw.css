@@ -26,3 +26,17 @@ html[data-motion="less"] .look-hint { animation: none; }
 /* the bar hides labels in its buttons on narrow screens: keep the three dots (they ARE the button) */
 .island .look-btn span.look-sw-dots { display: inline-flex !important; }
 @media (max-width: 1200px) { .island .look-btn { width: auto; padding-inline: 8px; } .island .look-btn .look-sw-dots i { width: 12px; height: 12px; } }
+/* 4th choice: Focus mode (a switch on top of the look) */
+:is(.look-sw-dots i, .look-sw-sw)[data-l="focus"] { background: radial-gradient(circle at 35% 30%, #ffd7a8, #f2675a 52%, #8a2347); }
+.look-sw-dots i[data-l="focus"]:not(.on) { filter: saturate(.25) brightness(.85); }
+.look-btn:hover .look-sw-dots i:nth-child(4) { animation-delay: .18s }
+.look-sw-sw[data-l="focus"] { display: grid; place-items: center; color: #fff; }
+.look-focus .look-sw-txt { flex: 1; min-width: 0; }
+.look-focus .look-sw-txt small { white-space: normal; }
+.look-focus .jelly-check { display: none; }
+.look-tg { position: relative; flex: none; width: 40px; height: 24px; border-radius: 12px; background: var(--line-strong, rgba(127,127,127,.35)); transition: background .23s cubic-bezier(.37,0,.63,1); }
+.look-tg i { position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: transform .23s cubic-bezier(.37,0,.63,1); }
+.look-focus[aria-checked="true"] .look-tg { background: #f2675a; }
+.look-focus[aria-checked="true"] .look-tg i { transform: translateX(16px); }
+[dir=rtl] .look-focus[aria-checked="true"] .look-tg i { transform: translateX(-16px); }
+.look-focus .jelly-label { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; white-space: normal; }

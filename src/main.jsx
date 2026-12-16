@@ -38,6 +38,7 @@ import './styles/sb-motion.css'
 import './styles/contour-base.css'
 import './styles/contour.css'
 import './styles/looksw.css'
+import './styles/autoscroll.css'
 import './styles/crystal.css'
 // apply the learner's "less motion" choice before the first paint
 try { const s0 = JSON.parse(localStorage.getItem('learningHub.v1') || '{}'); if (s0.motion === 'less') document.documentElement.dataset.motion = 'less'; if (s0.palette) document.documentElement.dataset.palette = s0.palette } catch {}

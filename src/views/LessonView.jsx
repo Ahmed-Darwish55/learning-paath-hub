@@ -19,6 +19,7 @@ import { LiquidButton } from '../components/liquid/Liquid.jsx'
 import LessonCounter from '../components/LessonCounter.jsx'
 import Agenda from '../components/Agenda.jsx'
 import { MobileStudyButton, StudyDock } from '../components/StudyDock.jsx'
+import { focusMode } from '../player/focus.js'
 import { openSide, follow, focusSide, closeSide, useStudyMode, isMobile } from '../lib/studyMode.js'
 
 export default function LessonView({ data, store, route }) {
@@ -62,6 +63,7 @@ export default function LessonView({ data, store, route }) {
           {isMobile()
             ? <MobileStudyButton url={lessonUrl(c, l)} lessonKey={doneKey(c.id, l.id)} label={p({ ar: 'شغّل الفيديو', en: 'Play video' })} />
             : <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>}
+          <button type="button" className="btn as-start" onClick={() => focusMode.set(true)} title={p({ ar: 'الدرس يُعرض فكرةً فكرة، ويُقرأ بصوت مسموع، والأسئلة عند كل محطة', en: 'The lesson plays one idea at a time, read aloud, with a question at each stop' })}><Icon name="focus" size={17} />{p({ ar: 'وضع التركيز', en: 'Focus mode' })}</button>
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ رابط الدرس', en: 'Copy lesson link' })}</JellyItem>
             <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{l.video ? p({ ar: 'افتح الفيديو', en: 'Open video' }) : t('openUdemy')}</JellyItem>

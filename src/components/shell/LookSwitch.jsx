@@ -1,12 +1,15 @@
-/* The platform look switcher, right in the top bar so everyone sees that the platform has three looks.
+/* The platform look switcher, right in the top bar so everyone sees that the platform has three looks,
+ * plus a 4th choice: «وضع التركيز» (Focus mode), which plays every lesson as the player (src/player/).
+ * Focus mode sits on top of whichever look is chosen, so it is a switch, not one more radio choice.
  * A jelly menu (the button grows into the panel and back, like every menu here). The first time,
  * a small "new" note under the button says what it does; it goes away after the first open or ✕. */
 import { useState } from 'react'
 import { JellyMenu, JellyItem, JellyHeading } from '../JellyMenu.jsx'
 import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
+import { focusMode } from '../../player/focus.js'
 
-const SEEN = 'learningHub.lookHint'
+const SEEN = 'learningHub.lookHint2' // 2 = shown again once for Focus mode
 export const LOOKS = [
   { id: 'contour', ar: 'الجديد', en: 'New', hint: { ar: 'خطوط الخرائط والترتيب الجديد', en: 'Map contour lines, new layout' } },
   { id: 'crystal', ar: 'كريستال', en: 'Crystal', hint: { ar: 'زجاج مدخّن وحركة جيلي', en: 'Smoked glass, jelly motion' } },
@@ -21,10 +24,10 @@ export default function LookSwitch({ store, mobile }) {
   const seen = () => { setHint(false); try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } }
   const name = p(LOOKS.find(l => l.id === cur))
   return <span className="look-sw">
-    <JellyMenu align="end" width={250} label={p({ ar: 'شكل المنصة', en: 'Platform look' })} onOpenChange={o => o && hint && seen()}
+    <JellyMenu align="end" width={290} label={p({ ar: 'شكل المنصة', en: 'Platform look' })} onOpenChange={o => o && hint && seen()}
       trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="island-act look-btn" {...props} onClick={toggle}
         title={p({ ar: 'غيّر شكل المنصة', en: 'Change the platform look' })} aria-label={p({ ar: 'شكل المنصة: ', en: 'Platform look: ' }) + name}>
-        <span className="look-sw-dots" aria-hidden="true"><i data-l="contour" /><i data-l="crystal" /><i data-l="classic" /></span>
+        <span className="look-sw-dots" aria-hidden="true"><i data-l="contour" /><i data-l="crystal" /><i data-l="classic" /><i data-l="focus" className={store.state.focus ? 'on' : ''} /></span>
         {!mobile && <span className="look-sw-t">{name}</span>}
       </button>}>
       <JellyHeading>{p({ ar: 'شكل المنصة', en: 'Platform look' })}</JellyHeading>
@@ -32,9 +35,15 @@ export default function LookSwitch({ store, mobile }) {
         <span className="look-sw-sw" data-l={l.id} aria-hidden="true" />
         <span className="look-sw-txt"><b>{p(l)}</b><small>{p(l.hint)}</small></span>
       </JellyItem>)}
+      <JellyHeading>{p({ ar: 'طريقة عرض الدروس', en: 'How lessons play' })}</JellyHeading>
+      <JellyItem checked={!!store.state.focus} className="look-item look-focus" onSelect={() => { focusMode.set(null); store.set('focus', !store.state.focus) }}>
+        <span className="look-sw-sw" data-l="focus" aria-hidden="true"><Icon name="focus" size={16} accent="none" /></span>
+        <span className="look-sw-txt"><b>{p({ ar: 'وضع التركيز', en: 'Focus mode' })}</b><small>{p({ ar: 'الدرس فكرةً فكرة، بصوت مسموع، وسؤال في كل محطة', en: 'One idea at a time, read aloud, a question at each stop' })}</small></span>
+        <span className="look-tg" aria-hidden="true"><i /></span>
+      </JellyItem>
     </JellyMenu>
     {hint && <span className="look-hint" role="note">
-      <span>{p({ ar: 'جديد: للمنصة 3 أشكال، بدّل بينها من هنا', en: 'New: the platform has 3 looks, switch here' })}</span>
+      <span>{p({ ar: 'جديد: وضع التركيز للدروس، فعّله من هنا', en: 'New: Focus mode for lessons, turn it on here' })}</span>
       <button type="button" onClick={seen} aria-label={p({ ar: 'إخفاء', en: 'Dismiss' })}><Icon name="close" size={12} /></button>
     </span>}
   </span>
