@@ -76,3 +76,19 @@ html[dir=ltr] :is(.resume-meta, .dotlist) { clip-path: inset(-6px 0 -6px 14px); 
 .jelly-panel.pl-pop .pl-sheet-h { padding-top: 14px; }
 .jelly-panel.pl-pop .pl-sheet-h h2 { font-size: 18px; }
 .jelly-panel.pl-pop .pl-sheet-b { flex: 1; min-height: 0; padding-bottom: 18px; }
+
+/* 7. Readable floor: interface text is at least 12px (labels in drawings and the tiny ring number excepted). */
+:is(.tg-h, .ct-wk-b small, .ct-week i, .ccard-badge, .cr-app b, .cr-app small, .mo-elev em, .look-hint span) { font-size: max(12px, 1em) !important; }
+ul li small.num { font-size: max(12px, 1em); }
+.tabbar .tab-t, .cr-tabs > :is(a, button) > span:not(.cr-ring) { font-size: 11.5px; }
+.cr-app small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+:is(.cg-lock, .cg-here, .fx-lv, .fx-real, .fx-total, .fx-card cite, .cm-no, .lq-label, .pl-badge, .ag-kseg .seg-t, .ag-fseg .seg-t) { font-size: max(12px, 1em) !important; }
+.ag-fseg .seg-n, .ag-kseg .seg-n, .ag-date-bot { font-size: 12px !important; }
+
+/* 8. Tap targets ≥ 24px: the week dots on Crystal home keep their 8px look inside a 24px button; task checkboxes 24px. */
+.cr-pdots { gap: 0; padding: 1px 5px; }
+.cr-pdots button { width: 24px !important; height: 24px; background: none; opacity: 1; display: grid; place-items: center; }
+.cr-pdots button::before { content: ""; width: 8px; height: 8px; border-radius: 9px; background: var(--text); opacity: .3; transition: width .45s cubic-bezier(.3,1.4,.5,1), opacity .3s; }
+.cr-pdots button.on { width: 34px !important; }
+.cr-pdots button.on::before { width: 24px; opacity: 1; }
+.lrow > input[type="checkbox"] { width: 24px !important; height: 24px !important; flex: none; }

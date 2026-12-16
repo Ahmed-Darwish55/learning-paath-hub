@@ -240,7 +240,7 @@ export default function PlannerView({ data, store }) {
         <span className="eyebrow"><Icon name="calendar" size={16} />{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</span>
         <h1 className="h1 display">{p({ ar: 'حدّد وقتك، ويرتّب الـ Hub الباقي', en: 'Pick your time, the hub plans the rest' })}</h1>
         <p className="lead">{p({ ar: 'اختر ساعاتك اليومية، والأيام، والأوقات. سنوزّع الدروس المتبقية على مواعيدك ونضعها تنبيهات على الهاتف والكمبيوتر.', en: 'Choose your daily hours, days and time blocks. Remaining lessons are laid onto your sessions and become alarms on your phone and computer.' })}</p>
-        {nx && <div className="pl-next"><span className="pulse" aria-hidden /><span className="dotlist"><b>{p({ ar: 'الجلسة التالية', en: 'Next session' })}</b><span>{fmtDate(nx.start, lang)}</span><span className="num" dir="ltr">{fmtTime(nx.start, lang)}</span><span>{fmtDur(nx.min, lang)}</span></span></div>}
+        {nx && <div className="pl-next"><span className="pulse" aria-hidden /><span className="dotlist"><b>{p({ ar: 'الجلسة التالية', en: 'Next session' })}</b><span>{fmtDate(nx.start, lang)}</span><span className="num"><bdi>{fmtTime(nx.start, lang)}</bdi></span><span className="num">{fmtDur(nx.min, lang)}</span></span></div>}
       </div>
       <WeekBoard assigned={pr.sessions} lang={lang} />
     </section>
