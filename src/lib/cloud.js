@@ -378,7 +378,7 @@ export async function teamCourses() {
   const c = await sb()
   const { data } = await c.from('courses').select('json')
   // imported Udemy courses are private and compressed (json.z): they load on demand through courseStore
-  return (data || []).map(r => r.json).filter(j => j && !j.z)
+  return (data || []).map(r => r.json).filter(j => j && !j.z && !j.img)
 }
 
 /** Imported course → my account on the server (compressed; private to me). */
@@ -399,6 +399,25 @@ export async function loadCourseCloud(id) {
   return unpack(data.json.z)
 }
 export async function deleteCourseCloud(id) {
+  if (MODE === 'demo' || !snap.user) return
+  const c = await sb(); await c.from('courses').delete().eq('id', id).eq('owner', snap.user.id)
+}
+
+/** Note pictures → my account (private row in the same table as imported courses, so no new table is needed). */
+export async function saveImgCloud(id, src) {
+  if (MODE === 'demo' || !snap.user) return { ok: false }
+  const c = await sb()
+  const json = { id, private: true, img: true, src, updated: new Date().toISOString() }
+  const r = await c.from('courses').upsert({ id, owner: snap.user.id, team: snap.profile?.team, json, updated_at: json.updated })
+  return r.error ? { ok: false, error: r.error.message } : { ok: true }
+}
+export async function loadImgCloud(id) {
+  if (MODE === 'demo' || !snap.user) return null
+  const c = await sb()
+  const { data } = await c.from('courses').select('json').eq('id', id).eq('owner', snap.user.id).maybeSingle()
+  return data?.json?.src || null
+}
+export async function deleteImgCloud(id) {
   if (MODE === 'demo' || !snap.user) return
   const c = await sb(); await c.from('courses').delete().eq('id', id).eq('owner', snap.user.id)
 }

@@ -13,6 +13,7 @@ import { Journey, journeyState } from '../components/lesson/Journey.jsx'
 import ToolSetup from '../components/lesson/ToolSetup.jsx'
 import { SimLauncher } from '../components/InstallSim.jsx'
 import { NextUp } from '../components/lesson/Wayfinding.jsx'
+import CmdReview from '../components/lesson/CmdReview.jsx'
 import { isDone, doneKey } from '../lib/progress.js'
 import { sceneFor } from '../scenes/index.js'
 import { LiquidButton } from '../components/liquid/Liquid.jsx'
@@ -101,6 +102,7 @@ export default function LessonView({ data, store, route }) {
           {l.work && <Callout kind="warn" title={t('work')} icon="briefcase"><Rich text={p(l.work)} /></Callout>}
         </div>}
         {!chapters.length && l.tryIt && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('tryIt')}</h2></div><Steps steps={p(l.tryIt).map(x => ({ ar: x, en: x }))} p={p} /></section>}
+        {!c.generated && <CmdReview key={'cr' + l.id} c={c} l={l} store={store} last={idx === all.length - 1} />}
         {!railAgenda && <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
           onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />}
       </Reveal>

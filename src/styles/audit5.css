@@ -119,3 +119,40 @@ html[data-design="contour"] .ct-week i { width: 26px !important; height: 26px !i
 .cm-no { min-width: 26px; height: 26px; border-radius: 13px; top: -10px; }
 html[data-design="contour"] .ct-week i { min-width: 26px; }
 html[data-skin="crystal"][data-theme="light"] .course-head :is(.pill, .muted, small) { color: rgba(11,13,18,.7); }
+
+/* 12. Nothing rides on anything (Ahmed, 16 Dec screenshots).
+   a) Contour: the account button lives in the 52px tools column, so it stays a circle at every width;
+      the wide name chip slid under the search box and the look button from 1400px up. */
+html[data-design="contour"] .island-wrap .pm-chip:not(.pm-in) { width: 48px !important; height: 48px; padding: 0 !important; gap: 0; display: inline-grid; place-items: center; aspect-ratio: 1; }
+html[data-design="contour"] .island-wrap .pm-chip :is(.pm-who, .pm-chev) { display: none !important; }
+/*  b) The sync dot sat on top of the avatar ring. The avatar stays clean; sync shows in the open panel,
+      and a failed sync tints the button's own outline instead. */
+.pm-chip .pm-dot, .pm-head .pm-dot { display: none; }
+.pm-chip:has(.pm-dot.bad) { border-color: color-mix(in srgb, var(--bad) 70%, transparent) !important; }
+.pm-chip:has(.pm-dot.wait) { border-color: color-mix(in srgb, var(--amber) 60%, transparent) !important; }
+/*  c) Entry-type switch (note / key point / question / task): equal 1fr columns were narrower than
+      «نقطة مهمة», so the label spilled out of its pill. Columns now grow to their label, never below it. */
+.ag-kseg.seg2 { grid-template-columns: repeat(4, auto) !important; }
+.ag-fseg.seg2 { grid-template-columns: repeat(5, auto) !important; }
+.ag-kseg .seg-b, .ag-fseg .seg-b { min-width: max-content !important; padding-inline: 10px !important; }
+html[data-design="contour"] .lesson-rail .ag-kseg :is(button, [role="tab"]) { flex: none; min-width: max-content !important; padding-inline: 8px !important; }
+@media (max-width: 599px) {
+  .ag-kseg .seg-b, .ag-fseg .seg-b { min-width: 0 !important; padding-inline: 3px !important; }
+  .ag-fseg .seg-t, .ag-kseg .seg-t { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; line-height: 1.15; }
+  .ag-kseg.seg2 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .ag-fseg.seg2 { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+}
+/*  d) Lesson rows: a long title wrapped its second line under the 1.5 badge. Badge = its own column now. */
+:is(.st, .sb-row .t, .lrow .t):has(> .lno) { display: flex !important; align-items: flex-start; gap: 6px; }
+:is(.st, .sb-row .t, .lrow .t):has(> .lno) > .lno { flex: none; margin: 1px 0 0; }
+:is(.st, .sb-row .t, .lrow .t):has(> .lno) > .ltx { flex: 1; min-width: 0; }
+/*  e) Crystal: the breadcrumb was a second glass capsule under the tab capsule, so the two looked scattered.
+      Now it is plain text at the top of the page (no box), it scrolls with the page, and only the tab bar is glass. */
+html[data-skin="crystal"] .island-wrap { position: relative !important; top: auto !important; }
+html[data-skin="crystal"] .island-wrap :is(.island-sil, .island-bump) { background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-skin="crystal"] .island-wrap .island { padding-inline: 0 !important; background: none !important; box-shadow: none !important; }
+html[data-skin="crystal"] .island-wrap :is(.island-btn.island-back, .island-act) { background: none !important; box-shadow: none !important; }
+html[data-skin="crystal"] .island-wrap .crumbs { gap: 2px; }
+html[data-skin="crystal"] .island-wrap .crumbs :is(a, span, b) { background: none !important; box-shadow: none !important; }
+html[data-skin="crystal"] .island-wrap .crumbs .ic-home { background: none !important; box-shadow: none !important; color: var(--text-2) !important; width: 16px !important; height: 16px !important; min-width: 0 !important; padding: 0 !important; border-radius: 0 !important; }
+html[data-skin="crystal"] .island-wrap .crumbs :is(a, .cur) { padding-inline: 2px; }
