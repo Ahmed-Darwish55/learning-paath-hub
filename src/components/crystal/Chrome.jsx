@@ -138,7 +138,7 @@ export default function Chrome({ data, store, route, isActive, ratio, onPath, mo
     </div>
     {res && <a className="cr-acc cr-glass" href={`#lesson-${res.c.id}-${res.l.id}`} onClick={e => { e.preventDefault(); zoomTo(e.currentTarget, `#lesson-${res.c.id}-${res.l.id}`) }}>
       <span className="cr-acc-art" aria-hidden="true"><Icon name="terminal" size={20} /></span>
-      <span className="cr-acc-t"><b>{p({ ar: res.l.ar, en: res.l.title })}</b><small><bdi>{p({ ar: `الدرس ${res.l.si + 1}.${res.l.li + 1}`, en: `Lesson ${res.l.si + 1}.${res.l.li + 1}` })}</bdi> · <bdi>{p(res.c.title)}</bdi></small></span>
+      <span className="cr-acc-t"><b>{p({ ar: res.l.ar, en: res.l.title })}</b><small>{p({ ar: `الدرس ${res.l.si + 1}.${res.l.li + 1}`, en: `Lesson ${res.l.si + 1}.${res.l.li + 1}` })}{res.l.min ? p({ ar: ` · ${res.l.min} دقيقة`, en: ` · ${res.l.min} min` }) : ''}</small></span>
       <span className="cr-acc-play" aria-hidden="true"><Icon name="play" size={20} /></span>
     </a>}
   </>

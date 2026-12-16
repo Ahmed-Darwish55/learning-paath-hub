@@ -218,6 +218,15 @@ html[data-skin="crystal"] .lq-toggle { border-radius: 999px; background: var(--c
 html[data-skin="crystal"] .lq-toggle.on { background: var(--cr-green); }
 html[data-skin="crystal"] .lq-toggle .lq-knob { background: #fff; color: #222; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
 html[data-skin="crystal"] .lq:not(.lq-search) { border-radius: 999px; border: 0; background: var(--cr-tint-nav); box-shadow: var(--cr-glass-shadow); }
+html[data-skin="crystal"] .lq-btn { color: var(--text); }
+html[data-skin="crystal"] .lq-btn .ic { color: currentColor; }
+/* the strong buttons (lime/gold/ok in the other looks) are the blue iOS primary here: white text, never dark on dark glass */
+html[data-skin="crystal"] .lq-btn:is([data-tone=lime], [data-tone=gold], [data-tone=ok]) {
+  background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 55%), var(--cr-blue) !important; color: #fff !important;
+  box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2), inset 1.5px 1.5px 1px -1px rgba(255,255,255,.9), 0 10px 22px -10px rgba(10,132,255,.8) !important; }
+html[data-skin="crystal"] .lq-btn:is([data-tone=lime], [data-tone=gold], [data-tone=ok]) :is(.ic, .lq-fill) { color: #fff !important; }
+html[data-skin="crystal"] .lq-btn:is([data-tone=lime], [data-tone=gold], [data-tone=ok]) .lq-fill { background: rgba(255,255,255,.18) !important; }
+html[data-skin="crystal"] .lq-btn[data-tone=ok] { background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 55%), #1f9d55 !important; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.2), inset 1.5px 1.5px 1px -1px rgba(255,255,255,.9), 0 10px 22px -10px rgba(31,157,85,.8) !important; }
 html[data-skin="crystal"] input[type="range"] { accent-color: var(--cr-blue); }
 html[data-skin="crystal"] :is(.ccard-prog .ct-bar i, .lrow .chk.on) { background: linear-gradient(90deg, var(--cr-green), #9bd31f); }
 
@@ -425,7 +434,9 @@ html[data-skin="crystal"] .main-col:has(.island-wrap) #main.content { padding-to
   .cr-top { position: absolute; }
   .cr-brand { height: 46px; padding: 0 5px; }
   /* Darwish AI sits above the "now learning" bar, never on it */
-  body:has(.cr-acc) .bd-fab { bottom: max(var(--bd-b, 0px), calc(172px + env(safe-area-inset-bottom))) !important; }
+  /* Darwish AI docks in the row of the "now learning" bar, at its end, instead of floating over the cards */
+  html[data-skin="crystal"] .bd-fab { bottom: calc(86px + env(safe-area-inset-bottom)) !important; inset-inline-end: 8px !important; inset-inline-start: auto !important; width: 58px !important; height: 72px !important; translate: none !important; }
+  html[data-skin="crystal"] .cr-acc { inset-inline-end: 74px; }
 }
 
 /* ---------- 13. search sheet (Search.jsx) ---------- */
@@ -442,3 +453,47 @@ html[data-skin="crystal"] .main-col:has(.island-wrap) #main.content { padding-to
 .cr-spot-hint .chip { cursor: pointer; border: 0; color: var(--text); }
 .cr-spot-none { padding: 18px 12px; color: var(--text-2); font-size: 14px; }
 .cr-spot-f input { border: 0 !important; box-shadow: none !important; background: none !important; padding: 0 !important; height: 100% !important; border-radius: 0 !important; outline: 0 !important; }
+
+/* ---------- 14. breadcrumb capsule hugs its content (no long empty bar) ---------- */
+html[data-skin="crystal"] .island-wrap .island-dock { flex: 0 1 auto !important; max-width: 100% !important; margin-inline-end: auto; }
+html[data-skin="crystal"] .island-wrap .island { width: auto !important; max-width: 100% !important; }
+html[data-skin="crystal"] .island-wrap { display: flex; justify-content: flex-start; }
+html[data-skin="crystal"] .island-wrap { padding-inline: 0 !important; }
+/* iOS scroll-edge effect: content fades out under the bottom bars instead of showing through them */
+@media (max-width: 899px) {
+  html[data-skin="crystal"] body::after { content: ""; position: fixed; inset-inline: 0; bottom: 0; height: calc(196px + env(safe-area-inset-bottom)); pointer-events: none;
+    z-index: calc(var(--z-topbar, 60) + 1); background: linear-gradient(to top, var(--bg) 52%, color-mix(in srgb, var(--bg) 75%, transparent) 76%, transparent); }
+  html[data-skin="crystal"] body:not(:has(.cr-acc))::after { height: calc(110px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 899px) {
+  /* the Linux terminal penguin sits right above Darwish AI, in the bottom corner, not on the cards' edge */
+  html[data-skin="crystal"] .ft-peng { top: auto !important; bottom: calc(164px + env(safe-area-inset-bottom)) !important; inset-inline-end: 14px !important; inset-inline-start: auto !important; left: auto; z-index: calc(var(--z-topbar, 60) + 2) !important; }
+  html[dir="rtl"][data-skin="crystal"] .ft-peng { left: 14px !important; right: auto !important; }
+}
+/* one spacing rhythm: 16px between the breadcrumb capsule and the first card, chrome on the same 14px phone edge as the content */
+html[data-skin="crystal"] .island-wrap { margin-bottom: 0 !important; }
+@media (max-width: 899px) { .cr-top { inset-inline: 14px; } }
+
+/* ---------- 15. frosted enough to read: what passes behind the floating chrome is a soft blur, never legible text ---------- */
+html[data-skin="crystal"][data-theme="dark"] { --cr-tint-nav: rgba(30,33,45,.74); --cr-tint: rgba(28,31,42,.62); }
+html[data-skin="crystal"][data-theme="light"] { --cr-tint-nav: rgba(255,255,255,.76); --cr-tint: rgba(255,255,255,.7); }
+html[data-skin="crystal"] :is(.cr-tabs, .cr-circle, .cr-acc, .cr-brand, .cr-cluster .look-btn, .cr-cluster .pm-chip, .island-sil) {
+  -webkit-backdrop-filter: blur(26px) saturate(1.6) !important; backdrop-filter: blur(26px) saturate(1.6) !important; }
+html[data-skin="crystal"] .cr-acc { background: var(--cr-tint-nav); }
+@media (max-width: 899px) {
+  html[data-skin="crystal"][data-theme="dark"] { --cr-tint: rgba(30,33,44,.92); }
+  html[data-skin="crystal"][data-theme="light"] { --cr-tint: rgba(255,255,255,.92); }
+  /* the breadcrumb capsule belongs to the page top on phones: it scrolls away, it never sits over a heading */
+  html[data-skin="crystal"] .island-wrap { position: relative !important; top: auto !important; }
+}
+/* touch screens: a tap is a tap. No double-tap-zoom wait, and no hover-only tooltips that make iOS hold the first tap. */
+html[data-skin="crystal"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  html[data-skin="crystal"] :is([data-tip]::after, .lq-orb-tip) { display: none !important; }
+}
+@media (max-width: 899px) {
+  html[data-skin="crystal"] body::before { content: ""; position: fixed; inset-inline: 0; top: 0; height: calc(28px + env(safe-area-inset-top)); pointer-events: none;
+    z-index: calc(var(--z-topbar, 60) + 1); background: linear-gradient(to bottom, var(--bg) 30%, transparent); }
+}
+/* sticky side panels sit under the floating tab bar + breadcrumb, not under the old top bar */
+@media (min-width: 900px) { html[data-skin="crystal"] .rf-tree { top: 164px; max-height: calc(100dvh - 180px); } }
