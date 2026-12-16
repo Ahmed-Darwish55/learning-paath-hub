@@ -4,7 +4,7 @@
  * caller's own sign-in (api/_model.js), so only a manager's choice ever counts.
  * Every call to our own /api carries the sign-in token and, for a manager, the choice itself (instant, no sync wait). */
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { accessToken } from './cloud.js'
+import { accessToken, account, useAccount } from './cloud.js'
 
 export const MODELS = [
   { id: 'opus', name: 'Opus 5.5', brand: 'Claude', tier: 3,
@@ -24,11 +24,12 @@ let mine = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}').a
 export const noteChoice = id => { mine = id; bump() }
 
 /* ------------- status: what answers now, shared by every component ------------- */
-let status = { checked: false, ai: false }, loading = null
+let status = { checked: false, ai: false }, loading = null, statusFor // the signed-in user the status was asked for
 const subs = new Set()
 const bump = () => subs.forEach(f => f())
 const emit = s => { status = s; bump() }
 export function refreshAiStatus() {
+  statusFor = account().user?.id || null
   loading = fetch('/api/health', { cache: 'no-store' }).then(r => (r.ok ? r.json() : { ai: false })).catch(() => null)
     .then(j => {
       if (!j) { if (!status.checked) emit({ ai: false, checked: true }); return status } // offline blip: keep what we knew
@@ -36,10 +37,12 @@ export function refreshAiStatus() {
     })
   return loading
 }
-export const aiStatusOnce = () => loading || refreshAiStatus()
+/* the first check can run before the sign-in is restored (no token → "not a manager"): ask again once the user is known */
+export const aiStatusOnce = () => (loading && statusFor === (account().user?.id || null) ? loading : refreshAiStatus())
 export function useAiStatus() {
   const s = useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb) }, () => status)
-  useEffect(() => { aiStatusOnce() }, [])
+  const uid = useAccount().user?.id || null
+  useEffect(() => { aiStatusOnce() }, [uid])
   return s
 }
 /** Which model wrote the last answer (from the server's reply): 'opus' | 'sonnet' | 'haiku' | 'gemini'. */
