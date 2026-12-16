@@ -140,3 +140,19 @@ html[data-design] .lesson-rail .ag-actions > .lq-wrap .lq-btn { width: 100%; jus
 html[data-design="contour"] .notice-pin { width: auto; min-height: 40px; height: auto; padding: 0 14px 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; }
 html[data-design="contour"] .notice-pin::after { display: none; }
 html[data-design="contour"] .notice-pin-t { display: inline; font: 600 13px var(--font); color: var(--text); }
+
+/* ===== §12 full-platform scan (16 Dec night) ===== */
+/* path route: «أنت هنا» pill and the week name under it had 0px between them */
+html[data-design="contour"] .ct-stop.current em { top: calc(100% + 38px); }
+
+/* motion diet (16 Dec night, Ahmed: "laggy, heavy"): endless decorative loops inside glass cards repainted the
+   blur behind them every frame. They now play a few times on arrival and then rest. */
+.cr-nterm { animation: none !important; }
+.cr-liq::after, .cr-liq i { animation-iteration-count: 2 !important; }
+.cr-ask::before { animation: cr-spin 4s linear 1 !important; }
+:is(.mo-dot, .mo-face.on::after, .mo-elev em, .snode-halo, .ct-stop.current i, .lab-live) { animation-iteration-count: 3 !important; }
+:is(.mo-face.on)::after { animation-iteration-count: 3 !important; }
+/* Crystal: the «وقت المذاكرة» live pill and the «تابع» accessory are the same action; never stack two bars */
+body:has(.live-pill) .cr-acc { display: none !important; }
+/* the 6-second «جديد: وضع التركيز» note ran under the search button on 1366-1920 screens; Focus mode is no longer new */
+html:root .look-hint { display: none !important; }

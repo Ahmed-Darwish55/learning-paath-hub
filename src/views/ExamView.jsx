@@ -57,8 +57,8 @@ function Intro({ ex, onStart, onShowCert }) {
   useLayoutEffect(() => {
     if (!root.current || reduce()) return
     const ctx = gsap.context(() => {
-      gsap.from('.exr-led', { opacity: 0, scale: 0.4, duration: 0.5, ease: 'back.out(2)', stagger: { each: 0.018, from: 'start' } })
-      gsap.from('.exi-dom', { y: 16, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.15 })
+      gsap.from('.exr-led', { opacity: 0, duration: 0.3, stagger: { each: 0.008, from: 'start' } })
+      gsap.from('.exi-dom', { opacity: 0, duration: 0.3, ease: 'power1.out', stagger: 0.04 })
     }, root)
     return () => ctx.revert()
   }, [])

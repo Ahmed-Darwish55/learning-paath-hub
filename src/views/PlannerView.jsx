@@ -145,8 +145,7 @@ function WeekBoard({ assigned, lang }) {
   useLayoutEffect(() => {
     const el = ref.current; if (!el || reduce()) return
     const ctx = gsap.context(() => {
-      gsap.fromTo(el, { rotateX: 48, y: 30, opacity: 0 }, { rotateX: 16, y: 0, opacity: 1, duration: 1.3, ease: 'elastic.out(1, 0.7)' })
-      gsap.from('.wb-block', { scaleY: 0, opacity: 0, transformOrigin: '50% 0%', duration: 0.7, ease: 'back.out(2)', stagger: 0.05, delay: 0.35 })
+      gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out', clearProps: 'opacity' })
     }, el)
     return () => ctx.revert()
   }, [assigned.length])
@@ -179,7 +178,7 @@ function Runway({ start, finish, deadline, lang }) {
   useLayoutEffect(() => {
     if (reduce()) return
     gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power3.out' })
-    gsap.fromTo(pin.current, { y: -26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, delay: 0.7, ease: 'bounce.out' })
+    gsap.fromTo(pin.current, { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.4 })
   }, [finish])
   const ok = f && f <= t1
   return <div className="runway" dir="ltr">

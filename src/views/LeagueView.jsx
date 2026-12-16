@@ -42,7 +42,7 @@ export default function LeagueView({ data, store }) {
     if (Object.keys(patch).length) store.setMo(patch)
   }, [rows.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const pod = useRef()
-  useEffect(() => { if (!pod.current || reduce()) return; const ctx = gsap.context(() => { gsap.from('.lg-pod', { scaleY: 0, transformOrigin: '50% 100%', duration: 0.9, ease: 'back.out(1.5)', stagger: { each: 0.15, from: 'center' } }); gsap.from('.lg-pod .av', { y: -30, opacity: 0, duration: 0.6, delay: 0.5, ease: 'back.out(2)', stagger: 0.12 }) }, pod); return () => ctx.revert() }, [rows.length])
+  useEffect(() => { if (!pod.current || reduce()) return; const ctx = gsap.context(() => { gsap.from('.lg-pod', { scaleY: 0, transformOrigin: '50% 100%', duration: 0.5, ease: 'power2.out', stagger: { each: 0.08, from: 'center' }, clearProps: 'transform' }) }, pod); return () => ctx.revert() }, [rows.length])
   if (!a.user) return <Reveal className="view"><EmptyState icon="trophy" title={p({ ar: 'سجّل الدخول لتدخل دوري الأسبوع', en: 'Sign in to join the weekly league' })} href="#account" cta={p({ ar: 'تسجيل الدخول', en: 'Sign in' })} /></Reveal>
   const online = new Set(live.people.filter(x => !x.away).map(x => x.uid))
   const cheer = m => { sendTeam({ t: 'cheer', to: m.id, text: { ar: 'استمر!', en: 'Keep going!' } }); store.setMo(o => ({ cheers: (o.cheers || 0) + 1 })); sfx.ping(); toast(p({ ar: `شجّعت ${p(m.name).split(' ')[0]}`, en: `You cheered ${p(m.name).split(' ')[0]}` })) }

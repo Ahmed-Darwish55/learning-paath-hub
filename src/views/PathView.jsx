@@ -31,8 +31,7 @@ export default function PathView({ data, store }) {
     const el = root.current; if (!el || reduce()) return
     const ctx = gsap.context(() => {
       gsap.fromTo('.pr-fill', { scaleY: 0 }, { scaleY: 1, duration: 1.2, ease: 'power3.inOut', transformOrigin: '50% 0' })
-      gsap.from('.pr-node', { scale: 0, duration: 0.5, ease: 'back.out(2.6)', stagger: 0.09, delay: 0.15 })
-      gsap.from('.pr-card', { opacity: 0, x: document.dir === 'rtl' ? -18 : 18, filter: 'blur(6px)', duration: 0.55, ease: 'power3.out', stagger: 0.09, delay: 0.2, clearProps: 'filter,transform,opacity' })
+      gsap.from('.pr-card', { opacity: 0, duration: 0.3, ease: 'power1.out', stagger: 0.04, clearProps: 'opacity' })
       gsap.from('.pr-bar i', { scaleX: 0, duration: 0.9, ease: 'power3.out', stagger: 0.09, delay: 0.5, transformOrigin: document.dir === 'rtl' ? '100% 50%' : '0 50%' })
     }, el)
     return () => ctx.revert()

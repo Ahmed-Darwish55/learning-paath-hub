@@ -1,6 +1,6 @@
 /* Courses page (sidebar categories open it): weeks with their courses side by side as a grid. Tokens only. */
 .cg-hero { display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--sp-5); }
-.cg-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); }
+.cg-eyebrow { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); }
 .cg-eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 3px var(--lime-soft); }
 .cg-hero .lead { margin: 0; max-width: 62ch; }
 .cg-seg { align-self: flex-start; margin-top: 6px; }

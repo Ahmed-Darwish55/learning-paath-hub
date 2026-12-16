@@ -39,7 +39,7 @@ export default function Stage() {
   useEffect(() => {
     if (reduce() || !ref.current) return
     const ctx = gsap.context(() => {
-      gsap.to('.stage-art', { x: 18, y: -14, duration: 60, yoyo: true, repeat: -1, ease: 'sine.inOut' })
+      // the background stays still (no drifting art behind content)
     }, ref)
     const vis = () => document.hidden ? ctx.pause?.() : ctx.resume?.()
     document.addEventListener('visibilitychange', vis)

@@ -20,7 +20,7 @@ export default function FixView({ store }) {
   const grid = useRef(null)
   useEffect(() => {
     if (!grid.current || reduce()) return
-    gsap.fromTo(grid.current.children, { y: 26, opacity: 0, rotationX: 8, transformPerspective: 900 }, { y: 0, opacity: 1, rotationX: 0, duration: 0.7, stagger: 0.07, ease: 'back.out(1.4)', clearProps: 'transform,opacity' })
+    gsap.fromTo(grid.current.children, { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.03, ease: 'power1.out', clearProps: 'opacity' })
   }, [kind])
   const start = id => window.dispatchEvent(new CustomEvent('hub:mission', { detail: id }))
   const LV = { 1: p({ ar: 'مبتدئ', en: 'Starter' }), 2: p({ ar: 'متوسط', en: 'Medium' }), 3: p({ ar: 'متقدم', en: 'Advanced' }) }
