@@ -358,7 +358,6 @@ export default function Buddy({ data, route, store }) {
         <CloseBtn />
       </span>
     </div>
-    <ModelMenu store={store} />
     <Seg value={mode === 'check' ? 'quiz' : mode} onChange={v => { setMode(v); if (v === 'quiz') send('', 'quiz') }} ariaLabel="mode" items={[{ id: 'explain', label: p({ ar: 'اشرح لي', en: 'Explain' }) }, { id: 'quiz', label: p({ ar: 'اختبرني', en: 'Quiz me' }) }]} />
     <div ref={list} className="bd-list" aria-live="polite">
       {msgs.length === 0 && <div className="bd-empty">
@@ -380,13 +379,17 @@ export default function Buddy({ data, route, store }) {
     </div>
     {(listening || cleaning) && <div className="dw-dict"><span className="dw-spin" /><span className="dw-shimmer">{cleaning ? p({ ar: 'أُصحّح الكلمات التقنية في كلامك…', en: 'Fixing the tech terms in what you said…' }) : p({ ar: 'أستمع… اضغط الميكروفون عند الانتهاء، ثم راجع النص وأرسله', en: 'Listening… tap the mic when done, then check and send' })}</span></div>}
     {shot && <div className="bd-attach"><img src={shot.url} alt="" /><span><b>{p({ ar: 'الـ Screenshot جاهزة', en: 'Screenshot ready' })}</b><small>{p({ ar: 'اكتب سؤالك أو أرسل مباشرةً', en: 'Add a question or just send' })}</small></span><button type="button" className="ibtn round sm" onClick={() => setShot(null)} aria-label="remove"><Icon name="close" size={14} /></button></div>}
-    <form className={'bd-form' + (listening ? ' rec' : '')} onSubmit={e => { e.preventDefault(); send() }}>
+    <form className={'bd-form bd-composer' + (listening ? ' rec' : '')} onSubmit={e => { e.preventDefault(); send() }}>
       <input ref={fileIn} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) attach(f) }} />
-      <button type="button" className="bd-tool" onClick={() => fileIn.current?.click()} aria-label={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })} title={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })}><Icon name="laptop" size={18} /></button>
-      {listening && <span className="dw-wave" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i }} />)}</span>}
-      <input ref={inputRef} value={q} onChange={e => { touched.current = true; setQ(e.target.value) }} onPaste={onPaste} placeholder={listening ? p({ ar: 'أستمع إليك… تكلّم براحتك', en: 'Listening… take your time' }) : mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك أو الصق صورة…', en: 'Ask, or paste a screenshot…' })} aria-label="message" dir="auto" />
-      <button type="button" className={'bd-tool bd-mic' + (listening ? ' on' : '')} onClick={listen} aria-pressed={listening} aria-label={p({ ar: 'تحدّث', en: 'Speak' })} title={p({ ar: 'تحدّث', en: 'Speak' })}><Icon name="mic" size={18} /></button>
-      <button type="submit" className="bd-send" disabled={busy || (!q.trim() && !shot)} aria-label="send"><Icon name="play" size={18} accent="none" /></button>
+      <input className="bd-input" ref={inputRef} value={q} onChange={e => { touched.current = true; setQ(e.target.value) }} onPaste={onPaste} placeholder={listening ? p({ ar: 'أستمع إليك… تكلّم براحتك', en: 'Listening… take your time' }) : mode === 'check' || quiz ? p({ ar: 'اكتب إجابتك…', en: 'Your answer…' }) : p({ ar: 'اكتب سؤالك أو الصق صورة…', en: 'Ask, or paste a screenshot…' })} aria-label="message" dir="auto" />
+      <div className="bd-row">
+        <button type="button" className="bd-tool" onClick={() => fileIn.current?.click()} aria-label={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })} title={p({ ar: 'اسأل الشاشة: أرسل screenshot', en: 'Ask the screen: send a screenshot' })}><Icon name="laptop" size={18} /></button>
+        <button type="button" className={'bd-tool bd-mic' + (listening ? ' on' : '')} onClick={listen} aria-pressed={listening} aria-label={p({ ar: 'تحدّث', en: 'Speak' })} title={p({ ar: 'تحدّث', en: 'Speak' })}><Icon name="mic" size={18} /></button>
+        {listening && <span className="dw-wave" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ '--i': i }} />)}</span>}
+        <span className="bd-grow" />
+        <ModelMenu store={store} />
+        <button type="submit" className="bd-send" disabled={busy || (!q.trim() && !shot)} aria-label="send"><Icon name="play" size={18} accent="none" /></button>
+      </div>
     </form>
   </JellyPopover>
   </>

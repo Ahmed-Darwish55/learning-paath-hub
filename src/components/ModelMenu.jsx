@@ -17,31 +17,25 @@ function Glyph({ id }) {
 export default function ModelMenu({ store }) {
   const { p } = useT()
   const st = useAiStatus()
-  if (!st.checked) return <div className="mm-bar mm-static mm-wait" aria-hidden="true" />
+  if (!st.checked) return <span className="mm-chip mm-static mm-wait" aria-hidden="true" />
   if (!st.ai) return null
   const live = modelOf(st.provider === 'gemini' ? 'gemini' : st.choice) || modelOf('sonnet')
   const wanted = modelOf(st.wanted) || live
-  const bar = <>
-    <span className="mm-sw sm" data-m={live.id}><Glyph id={live.id} /></span>
-    <span className="mm-now"><small>{p({ ar: 'يجيب الآن', en: 'Answering now' })}</small><b dir="ltr">{live.brand} {live.name}</b></span>
-    <span className="mm-what">{p(live.short)}</span>
-  </>
-  if (!st.manager) return <div className="mm-bar mm-static">{bar}</div>
+  const chip = <><Glyph id={live.id} /><span className="mm-name" dir="ltr">{live.name}</span></>
+  if (!st.manager) return <span className="mm-chip mm-static" title={p({ ar: 'النموذج الذي يجيب', en: 'The model answering' })}>{chip}</span>
 
   const pick = m => {
     noteChoice(m.id)
     store.set('ai', { model: m.id, at: new Date().toISOString() })
     refreshAiStatus()
-    toast(st.available?.[m.id]
-      ? p({ ar: `Darwish AI يعمل الآن بـ ${m.name}، للفريق كله`, en: `Darwish AI now runs on ${m.name}, for the whole team` })
-      : p({ ar: `حُفظ ${m.name}. سيعمل فور إضافة مفتاحه، وحتى ذلك يجيب البديل`, en: `${m.name} saved. It starts once its key is set; until then the backup answers` }))
+    toast(p({ ar: `Darwish AI يعمل الآن بـ ${m.name}`, en: `Darwish AI now runs on ${m.name}` }))
   }
-  return <JellyMenu align="start" width={340} label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
-    trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="mm-bar" {...props} onClick={toggle}
-      aria-label={p({ ar: 'غيّر نموذج Darwish AI. الحالي: ', en: 'Change the Darwish AI model. Now: ' }) + live.name}>
-      {bar}<span className="mm-change">{p({ ar: 'تغيير', en: 'Change' })}<svg className="mm-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+  return <JellyMenu side="top" align="end" width={300} label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
+    trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="mm-chip" {...props} onClick={toggle}
+      aria-label={p({ ar: 'غيّر النموذج. الحالي: ', en: 'Change the model. Now: ' }) + live.name}>
+      {chip}<svg className="mm-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>}>
-    <JellyHeading>{p({ ar: 'عقل Darwish AI · للفريق كله', en: 'Darwish AI brain · whole team' })}</JellyHeading>
+    <JellyHeading>{p({ ar: 'النموذج', en: 'Model' })}</JellyHeading>
     {MODELS.map(m => {
       const off = !st.available?.[m.id]
       return <JellyItem key={m.id} checked={wanted.id === m.id} onSelect={() => pick(m)} className={'mm-item' + (off ? ' mm-off' : '')}>
@@ -49,7 +43,7 @@ export default function ModelMenu({ store }) {
         <span className="mm-txt">
           <b><span dir="ltr">{m.brand} {m.name}</span>{m.best && <i className="mm-tag">{p({ ar: 'موصى به', en: 'Best pick' })}</i>}</b>
           <small>{p(m.hint)}</small>
-          <small className="mm-cost">{off ? p({ ar: 'يعمل بعد إضافة مفتاحه في إعدادات الموقع', en: 'Works once its key is set on the site' }) : p(m.cost)}</small>
+          {off && <small className="mm-cost">{p({ ar: 'يعمل بعد إضافة مفتاحه في إعدادات الموقع', en: 'Works once its key is set on the site' })}</small>}
         </span>
       </JellyItem>
     })}
