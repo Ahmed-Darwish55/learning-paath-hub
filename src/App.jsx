@@ -52,14 +52,15 @@ const CertView = lazyView(() => import('./views/CertView.jsx'))
 const RootFsView = lazyView(() => import('./views/RootFsView.jsx'))
 const InstallView = lazyView(() => import('./views/InstallView.jsx'))
 const FixView = lazyView(() => import('./views/FixView.jsx'))
+const ExamView = lazyView(() => import('./views/ExamView.jsx'))
 const TaskView = lazyView(() => import('./views/TaskView.jsx'))
 const PathView = lazyView(() => import('./views/PathView.jsx'))
 const LeagueView = lazyView(() => import('./views/LeagueView.jsx'))
 const RoomView = lazyView(() => import('./views/RoomView.jsx'))
 const BadgesView = lazyView(() => import('./views/BadgesView.jsx'))
-const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, FixView, TaskView, PathView, LeagueView, RoomView, BadgesView].forEach(v => v.preload().catch(() => {}))
+const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, FixView, ExamView, TaskView, PathView, LeagueView, RoomView, BadgesView].forEach(v => v.preload().catch(() => {}))
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: AutoLesson, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView, fix: FixView, league: LeagueView, room: RoomView, badges: BadgesView }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: AutoLesson, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView, fix: FixView, exam: ExamView, league: LeagueView, room: RoomView, badges: BadgesView }
 
 export default function App() {
   const [data, setData] = useState(null)

@@ -50,7 +50,7 @@ export function routeInfo(hash, data, lang) {
     plan: [ar ? 'جدول المذاكرة' : 'Study planner', 'calendar'], notes: [ar ? 'دفتر الملاحظات' : 'Notebook', 'edit'], lab: [ar ? 'المعمل' : 'Lab', 'terminal'],
     review: [ar ? 'المراجعة' : 'Review', 'quiz'], skills: [ar ? 'المهارات' : 'Skills', 'report'], team: [ar ? 'الفريق' : 'Team', 'group'], account: [ar ? 'حسابي' : 'Account', 'user'],
     league: [ar ? 'دوري الأسبوع' : 'Weekly league', 'trophy'], room: [ar ? 'غرف المذاكرة' : 'Study rooms', 'group'], badges: [ar ? 'الأوسمة' : 'Badges', 'trophy'],
-    gis: ['GIS Lab', 'map'], studio: ['Course Studio', 'sparkle'], cert: [ar ? 'الشهادة' : 'Certificate', 'trophy'], task: [ar ? 'المهمة العملية' : 'Hands-on task', 'task'], rootfs: [ar ? 'خريطة مجلدات Linux' : 'Linux folder map', 'folder'], install: [ar ? 'محاكي التثبيت' : 'Install simulator', 'disk'],
+    gis: ['GIS Lab', 'map'], studio: ['Course Studio', 'sparkle'], cert: [ar ? 'الشهادة' : 'Certificate', 'trophy'], task: [ar ? 'المهمة العملية' : 'Hands-on task', 'task'], rootfs: [ar ? 'خريطة مجلدات Linux' : 'Linux folder map', 'folder'], install: [ar ? 'محاكي التثبيت' : 'Install simulator', 'disk'], exam: [ar ? 'الاختبار النهائي' : 'Final exam', 'trophy'], fix: [ar ? 'أصلح الخادم' : 'Fix the server', 'server'],
   }
   if (r.view === 'lesson' && c) {
     const all = lessonsOf(c), l = all.find(x => x.id === r.lesson)

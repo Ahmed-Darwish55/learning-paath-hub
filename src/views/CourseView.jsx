@@ -58,5 +58,11 @@ export default function CourseView({ data, store, route }) {
           <span className="row lr-end">{l.id === hereId && <span className="pill here-pill"><Icon name="map-pin" size={13} />{p({ ar: 'أنت هنا', en: 'You are here' })}</span>}{l.chapters?.length > 0 && <small className="muted num">{l.chapters.length} {p({ ar: 'محطات', en: 'stops' })}</small>}{l.bonus && <span className="pill gold">{t('bonus')}</span>}<Dur min={l.min} /></span>
         </a>)}
       </Reveal> })}
+    {c.id === 'linux' && <a className="card link nb-cta exam-cta" href="#exam">
+      <span className="nb-cta-ic"><Icon name="trophy" size={26} /></span>
+      <span className="stack" style={{ gap: 2, flex: 1 }}><b>{p({ ar: 'الاختبار النهائي: إدارة خوادم Ubuntu', en: 'Final exam: Ubuntu Server administration' })}</b><small className="muted">{p({ ar: '34 مهمة عملية على خادم Ubuntu حقيقي، مبنية على LFCS و LPIC-1 و Linux+، مع شهادة عند النجاح.', en: '34 hands-on tasks on a real Ubuntu server, based on LFCS, LPIC-1 and Linux+, with a certificate when you pass.' })}</small></span>
+      {st.exam?.best && <span className="chip num" dir="ltr">{st.exam.best.pct}%</span>}
+      <Icon name="chevron" size={18} className="ic-flip" />
+    </a>}
   </div>
 }
