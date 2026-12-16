@@ -32,7 +32,7 @@ async function managers(token) {
   const hit = cache.get(token)
   if (hit && Date.now() - hit.at < 30e3) return hit.rows
   const r = await fetch(`${SB_URL}/rest/v1/team_progress?select=user_id,ai:state->ai&role=eq.manager`, {
-    headers: { apikey: SB_KEY, authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(2500)
+    headers: { apikey: SB_KEY, authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(6000)
   })
   if (!r.ok) throw new Error('supabase ' + r.status)
   const rows = await r.json()
