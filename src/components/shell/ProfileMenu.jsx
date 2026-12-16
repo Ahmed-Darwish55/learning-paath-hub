@@ -58,7 +58,7 @@ export default function ProfileMenu({ data, store }) {
     if (!open || !pop.current || !chip.current) return
     const P = pop.current, head = P.querySelector('.pm-head'), body = P.querySelector('.pm-body'), x = P.querySelector('.pm-x')
     const c = chip.current.getBoundingClientRect()
-    const PW = Math.min(340, window.innerWidth - 24)
+    const PW = Math.min(300, window.innerWidth - 24)
     tl.current?.kill()
     gsap.set(P, { width: PW, height: 'auto', visibility: 'hidden' })
     const PH = Math.min(P.offsetHeight, window.innerHeight - 40)

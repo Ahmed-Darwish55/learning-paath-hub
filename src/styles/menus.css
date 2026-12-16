@@ -1,0 +1,45 @@
+/* Compact menus (16 Dec, Ahmed: "every menu that opens is too big and heavy").
+   Same idea as the Darwish AI model menu: narrow, one short line per choice, light panel,
+   the page behind stays visible. Motion (JellyMenu morph from the button) is untouched.
+   Loaded last so it wins over each look's own menu sizes. */
+
+/* ---- every Jelly menu / popover ---- */
+html:root .jelly-panel { padding: 4px; border-radius: 16px; font-size: 13px; }
+html:root .jelly-content { gap: 1px; }
+html:root .jelly-item { min-height: 36px; padding: 0 10px; gap: 8px; border-radius: 11px; font-size: 13px; }
+html:root .jelly-ico { width: 16px; height: 16px; }
+html:root .jelly-ico .ic { width: 16px; height: 16px; }
+html:root .jelly-check .ic { width: 14px; height: 14px; }
+html:root .jelly-heading { padding: 6px 10px 2px; font-size: 10.5px; letter-spacing: .03em; }
+html:root .jelly-divider { margin: 3px 8px; }
+
+/* ---- platform look menu: one line per look, short hint only on hover (title) ---- */
+html:root .look-item.jelly-item, html:root .look-item[role^="menuitem"] { min-height: 36px; padding-block: 0; }
+html:root .look-item .jelly-label { gap: 8px; white-space: nowrap; }
+html:root .look-item .look-sw-sw { width: 16px; height: 16px; flex: none; }
+html:root .look-item .look-sw-sw .ic { width: 10px; height: 10px; }
+html:root .look-item .look-sw-txt { flex-direction: row; align-items: center; gap: 6px; }
+html:root .look-item .look-sw-txt b { font-size: 13px; font-weight: 700; }
+html:root .look-item .look-sw-txt small { display: none; }
+html:root .look-focus .look-tg { margin-inline-start: auto; transform: scale(.8); transform-origin: center; }
+
+/* ---- tools panel: names only, smaller tiles ---- */
+html:root .tf-panel .jelly-content { gap: 8px; padding: 8px; }
+html:root .tf-head { padding-bottom: 6px; border-bottom: 0; gap: 8px; }
+html:root .tf-head-ic { width: 28px; height: 28px; border-radius: 9px; }
+html:root .tf-head-ic .ic { width: 15px; height: 15px; }
+html:root .tf-head b { font-size: 14px; }
+html:root .tf-head small { display: none; }
+html:root .tf-gt { font-size: 10.5px; }
+html:root .tf-grid { gap: 4px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html:root .tf-panel .tf-tile { min-height: 40px; padding: 4px 8px; gap: 8px; border-radius: 11px; }
+html:root .tf-panel .tf-ic { width: 26px; height: 26px; border-radius: 8px; }
+html:root .tf-panel .tf-ic .ic { width: 15px; height: 15px; }
+html:root .tf-tx b { font-size: 12.5px; }
+html:root .tf-tx small { display: none; }
+
+/* ---- account panel: tighter rows, no second line under each link ---- */
+html:root .pm-body { gap: 8px; padding: 2px 10px 10px; }
+html:root .pm-card { padding: 10px 12px; gap: 12px; border-radius: 16px; }
+html:root .pm-row { min-height: 40px; padding: 4px 8px; }
+html:root .pm-row .pm-rt small { display: none; }
