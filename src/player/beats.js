@@ -10,6 +10,7 @@ export function beatSecs(b, lang) {
     case 'stop': return 2.6
     case 'img': return 5
     case 'shots': return 6
+    case 'fig': return 8
     case 'cmds': return 3.5 + b.cmds.length * 1.6
     case 'check': case 'end': case 'deep': case 'do': return Infinity // waits for the learner
     default: {
@@ -38,6 +39,7 @@ export function buildBeats(c, l, lang) {
       if (ch.tip) out.push({ k: 'tip', text: p(ch.tip), ch: ch.id })
       if (ch.warn) out.push({ k: 'warn', text: p(ch.warn), ch: ch.id })
       if (ch.work) out.push({ k: 'work', text: p(ch.work), ch: ch.id })
+      if (ch.fig) out.push({ k: 'fig', fig: ch.fig, ch: ch.id })
       if (ch.img) out.push({ k: 'img', src: ch.img, cap: ch.cap ? p(ch.cap) : '', ch: ch.id })
       if (ch.shots?.length) out.push({ k: 'shots', shots: ch.shots.map(s => ({ src: s.img, cap: s.cap ? p(s.cap) : '' })), ch: ch.id })
       if (ch.cmds?.length) out.push({ k: 'cmds', cmds: ch.cmds, ch: ch.id })

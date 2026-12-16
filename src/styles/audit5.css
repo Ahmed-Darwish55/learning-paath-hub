@@ -75,7 +75,7 @@ html[dir=ltr] :is(.resume-meta, .dotlist) { clip-path: inset(-6px 0 -6px 14px); 
 ul li small.num { font-size: max(12px, 1em); }
 .tabbar .tab-t, .cr-tabs > :is(a, button) > span:not(.cr-ring) { font-size: 11.5px; }
 .cr-app small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-:is(.cg-lock, .cg-here, .fx-lv, .fx-real, .fx-total, .fx-card cite, .cm-no, .lq-label, .pl-badge, .ag-kseg .seg-t, .ag-fseg .seg-t) { font-size: max(12px, 1em) !important; }
+:is(.cg-lock, .cg-here, .fx-lv, .fx-real, .fx-total, .fx-card cite, .lq-label, .pl-badge, .ag-kseg .seg-t, .ag-fseg .seg-t) { font-size: max(12px, 1em) !important; }
 .ag-fseg .seg-n, .ag-kseg .seg-n, .ag-date-bot { font-size: 12px !important; }
 
 /* 8. Tap targets ≥ 24px: the week dots on Crystal home keep their 8px look inside a 24px button; task checkboxes 24px. */
@@ -110,13 +110,11 @@ ul li small.num { font-size: max(12px, 1em); }
 .tabbar .tab-ring b, .cr-ring b { display: grid !important; place-items: center; line-height: 1 !important; margin: 0; padding: 0; letter-spacing: -.03em; font-size: 8.5px; font-family: var(--mono, ui-monospace), system-ui, sans-serif; text-align: center; }
 .ldot { display: grid !important; place-items: center !important; align-items: center !important; justify-content: center !important; }
 .ldot svg { display: block; margin: 0; }
-.cm-no { min-width: 24px; height: 24px; border-radius: 12px; line-height: 1; top: -9px; }
 .fx-real, .fx-lv { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; padding: 4px 11px; }
 html[data-design="contour"] .ct-week i { width: 26px !important; height: 26px !important; line-height: 1; }
 .pl-badge { line-height: 1.2 !important; padding: 5px 11px; }
 .bd-climb span { justify-content: center; }
 .fx-real { padding-inline: 12px; }
-.cm-no { min-width: 26px; height: 26px; border-radius: 13px; top: -10px; }
 html[data-design="contour"] .ct-week i { min-width: 26px; }
 html[data-skin="crystal"][data-theme="light"] .course-head :is(.pill, .muted, small) { color: rgba(11,13,18,.7); }
 

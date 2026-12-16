@@ -1,4 +1,4 @@
-import ConceptMap from './ConceptMap.jsx'
+import StopFigure from './StopFigure.jsx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import RootMap from '../RootMap.jsx'
@@ -169,7 +169,7 @@ export function Chapter({ ch, i, n, status, open, onToggle, onPass, videoUrl, re
       <div className="jstop-body prose">
         {status === 'locked' && <p className="jpeek"><Icon name="info" size={16} />{p({ ar: 'أنت تشاهد محطة لم تصل إليها بعد. يمكنك قراءتها، لكن الأفضل أن تسير بالترتيب.', en: 'You are peeking ahead. Fine to read, but going in order works best.' })}</p>}
         {ch.body && <Blocks items={p(ch.body)} />}
-        {!ch.img && !ch.shots?.length && !ch.embed && !ch.sim && <ConceptMap ch={ch} title={p(ch.t)} />}
+        {ch.fig && <StopFigure fig={ch.fig} />}
         {ch.img && <figure className="step-img"><img src={BASE + ch.img} alt={ch.cap ? p(ch.cap) : ''} loading="lazy" />{ch.cap && <figcaption>{p(ch.cap)}</figcaption>}</figure>}
         {ch.shots?.length > 0 && <Shots shots={ch.shots} />}
         {ch.embed === 'rootfs' && <div className="j-embed"><RootMap compact start="etc" /><a className="btn ghost sm" href="#rootfs">{p({ ar: 'افتح الخريطة كاملة مع أسئلة «أين تبحث؟»', en: 'Open the full map with the where-to-look quiz' })}</a></div>}
