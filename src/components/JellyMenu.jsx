@@ -165,6 +165,9 @@ export function ghostMorph(fromEl, toEl, { reverse = false, fromRect, toRect, on
 function place(tr, pw, ph, { align, side, gap = GAP }) {
   const vw = window.innerWidth, vh = window.innerHeight
   const rtl0 = isRTL()
+  if (side === 'center') { // a bigger panel (notes, lists): it still grows out of its button, and lands in the middle of the screen
+    return { top: Math.max(MARGIN, Math.round((vh - ph) / 2)), left: Math.max(MARGIN, Math.round((vw - pw) / 2)), side: 'center' }
+  }
   if (side === 'start') { // beside the trigger, bottoms aligned: on its inline-start side, else the other side, else above it
     const roomL = tr.left - MARGIN, roomR = vw - tr.right - MARGIN
     const first = rtl0 ? 'R' : 'L', order = first === 'L' ? ['L', 'R'] : ['R', 'L']

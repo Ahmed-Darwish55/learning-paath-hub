@@ -49,7 +49,7 @@ export default function LessonView({ data, store, route }) {
     <article className="stack" style={{ gap: 'var(--sp-6)' }}>
       <header className="lesson-head glass">
         <div className="row chips-row">
-          <span className="chip"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
+          <span className="chip lh-min"><Icon name="clock" size={14} /><span className="num">{l.min}</span> {t('minutes')}</span>
           {l.bonus && <span className="chip gold"><Icon name="sparkle" size={14} />{t('bonus')}</span>}
           <span className="spacer" />
           <LessonCounter lessons={sec.lessons} index={l.li} sec={c.sections.indexOf(sec) + 1} label={p({ ar: 'القسم', en: 'Section' }) + ' ' + (c.sections.indexOf(sec) + 1) + ' · ' + p(sec.title)} onGo={i => { const tgt = sec.lessons[i]; if (tgt) location.hash = `lesson-${c.id}-${tgt.id}` }} />
@@ -57,7 +57,7 @@ export default function LessonView({ data, store, route }) {
         <h1 className="h1">{p({ ar: l.ar, en: l.title })}</h1>
         {lang !== 'en' && <p className="sub-en ltr">{l.title}</p>}
         {l.learn && <div className="learn"><b>{p({ ar: 'ستتعلّم في هذا الدرس', en: 'In this lesson you will learn' })}</b><ul>{p(l.learn).map((x, i) => <li key={i}><Icon name="check" size={14} /><span><Rich text={x} /></span></li>)}</ul></div>}
-        {chapters.length > 0 && <p className="muted learn-meta num"><Icon name="path" size={14} />{p({ ar: `${chapters.length} محطات · في كل محطة شرح + سؤال أو تجربة`, en: `${chapters.length} stops · each has an explanation + a check or a try-it` })}{js.count > 0 && <> · <b>{p({ ar: `أنهيت ${js.count}`, en: `${js.count} done` })}</b></>}</p>}
+        {chapters.length > 0 && <p className="muted learn-meta num"><Icon name="path" size={14} />{l.min ? <span className="lh-min-m">{p({ ar: `${l.min} دقيقة · `, en: `${l.min} min · ` })}</span> : null}{p({ ar: `${chapters.length} محطات · في كل محطة شرح + سؤال أو تجربة`, en: `${chapters.length} stops · each has an explanation + a check or a try-it` })}{js.count > 0 && <> · <b>{p({ ar: `أنهيت ${js.count}`, en: `${js.count} done` })}</b></>}</p>}
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
           {isMobile()

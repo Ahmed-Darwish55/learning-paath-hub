@@ -231,7 +231,7 @@ function MentorBox({ s, data, live, msgs, reloadMsgs }) {
   useEffect(() => { if (unread.length) markRead(unread.map(m => m.id)).then(reloadMsgs) }, [unread.length]) // eslint-disable-line react-hooks/exhaustive-deps
   // what a comment can be about: the page they are on now, or their last lesson
   const refs = [live?.h, st.last].filter((h, i, a) => h && /^#(lesson|quiz|task)-/.test(h) && a.indexOf(h) === i)
-  const when = at => { const d = new Date(at.length > 10 ? at : at + 'T12:00:00'); return d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) + (at.length > 10 ? ' · ' + d.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) : '') }
+  const when = at => { const d = new Date(at.length > 10 ? at : at + 'T12:00:00'); return d.toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' }) + (at.length > 10 ? ' · ' + d.toLocaleTimeString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) : '') }
   const send = async body => {
     body = String(body || '').trim(); if (!body || busy) return
     setBusy(true)

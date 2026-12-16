@@ -118,13 +118,14 @@ function Tabs({ isActive, ratio, onPath, desktop }) {
 export default function Chrome({ data, store, route, isActive, ratio, onPath, mobile }) {
   const { p } = useT()
   const theme = store.state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-  const res = mobile && !['lesson', 'quiz'].includes(route.view) ? resumeLesson(data, store.state) : null
+  // phones: the mini player is the ONE floating tool above the tab bar. Not on Home (its big card already says «تابع»)
+  const res = mobile && !['home', 'lesson', 'quiz'].includes(route.view) ? resumeLesson(data, store.state) : null
   return <>
     <Wall />
     <Glass />
     <Press />
     <div className="cr-top">
-      <a href="#home" className="cr-brand cr-glass cr-lg" aria-label={p(data.ui.appName)}><i className="cr-orb">LH</i><span>{p(data.ui.appName)}</span></a>
+      <a href="#home" className="cr-brand cr-glass cr-lg" aria-label={p(data.ui.appName)}><i className="cr-orb" aria-hidden="true"><Icon name="server" size={18} accent="none" /></i><span>{p(data.ui.appName)}</span></a>
       <div className="cr-cluster">
         <LookSwitch store={store} mobile={mobile} />
         {!mobile && <button type="button" className="cr-circle cr-glass cr-lg" onClick={onPath} aria-label={p({ ar: 'القائمة الجانبية', en: 'Side panel' })} title={p({ ar: 'القائمة الجانبية: المسار والمقررات والبحث', en: 'Side panel: path, courses, search' })}><Icon name="collapse" size={20} /></button>}

@@ -57,7 +57,7 @@ export function dayStreak(st) {
 /** Last 7 days for the week dots: on | shield | today | off */
 export function weekDots(st, lang = 'ar') {
   const act = activeDays(st), used = new Set(mo(st).used || [])
-  return [...Array(7)].map((_, i) => { const k = addDays(today(), i - 6); const d = new Date(k + 'T00:00:00'); return { k, on: act.has(k), shield: !act.has(k) && used.has(k), today: i === 6, l: d.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'narrow' }) } })
+  return [...Array(7)].map((_, i) => { const k = addDays(today(), i - 6); const d = new Date(k + 'T00:00:00'); return { k, on: act.has(k), shield: !act.has(k) && used.has(k), today: i === 6, l: d.toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'narrow' }) } })
 }
 export const MAX_SHIELDS = 3
 /** What should change in `mo` today (shields used for missed days, shields earned every 7 days). Returns a patch or null. */

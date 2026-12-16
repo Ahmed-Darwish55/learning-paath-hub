@@ -23,7 +23,7 @@ import { droplets } from '../components/liquid/Liquid.jsx'
 import { buildBeats, beatSecs, stopStarts } from './beats.js'
 import Cover, { toneVars } from './Cover.jsx'
 import { np, useNp } from './np.js'
-import { Sheet, Ring, PlayGlyph } from './kit.jsx'
+import { PopSheet, Ring, PlayGlyph } from './kit.jsx'
 
 const BASE = import.meta.env.BASE_URL || './'
 const SPEEDS = [0.75, 1, 1.25, 1.5]
@@ -59,7 +59,6 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
   const [playing, setPlaying] = useState(resume ? (saved.playing || autoplay) : autoplay)
   const nps = useNp()
   const speed = nps.speed || 1, voice = !!nps.voice
-  const [sheet, setSheet] = useState(null) // 'notes' | 'more' | 'list'
   const [answers, setAnswers] = useState({}) // beat index → chosen option
   const marks = store.state.ch?.[key] || {}
   const done = isDone(store.state, c.id, l.id)
@@ -156,14 +155,14 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
   /* keyboard: space, arrows, escape */
   useEffect(() => {
     const k = e => {
-      if (sheet || e.target.closest('input,textarea,[contenteditable]')) return
+      if (document.querySelector('.pl-pop') || e.target.closest('input,textarea,[contenteditable]')) return
       if (e.key === ' ') { e.preventDefault(); setPlaying(v => !v) }
       else if (e.key === 'ArrowDown' || e.key === 'j') go(i + 1)
       else if (e.key === 'ArrowUp' || e.key === 'k') go(i - 1)
       else if (e.key === 'Escape') collapse()
     }
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
-  }, [i, sheet, go])
+  }, [i, go])
 
   /* ---------------------------------------------------------------- grow out of the mini player / fold back into it */
   const root = useRef()
@@ -284,7 +283,18 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
         <Cover c={c} size={44} round={12} playing={playing} />
         <span><b dir="auto">{p({ ar: l.ar, en: l.title })}</b><small>{p(c.title)} · <span className="num">{lessonNo(l.si, l.li)}</span></small></span>
       </a>
-      <button type="button" className="lg-btn" onClick={() => setSheet('more')} aria-label={p({ ar: 'خيارات', en: 'Options' })}><Icon name="more" size={20} accent="none" /></button>
+      <PopSheet width={360} title={p({ ar: l.ar, en: l.title })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="lg-btn" {...props} onClick={toggle} aria-label={p({ ar: 'خيارات', en: 'Options' })}><Icon name="more" size={20} accent="none" /></button>}>{close => <>
+      <div className="pl-menu">
+        <button type="button" className="pl-row" onClick={() => { close(); (onExit ? onExit() : np.set({ page: key })) }}><Icon name="lesson" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'الدرس كاملًا في صفحة', en: 'The full lesson page' })}<small>{p({ ar: 'الرسومات والمحاكاة وكل الأوامر والخطوات', en: 'Drawings, simulators, every command and step' })}</small></span></button>
+        <a className="pl-row" href={videoHref} target="_blank" rel="noreferrer"><Icon name="play" size={20} accent="none" /><span className="pl-row-t">{l.video ? p({ ar: 'افتح الفيديو', en: 'Open the video' }) : p({ ar: 'افتح المحاضرة في Udemy', en: 'Open the lecture on Udemy' })}<small>{chapter?.at ? p({ ar: 'من دقيقة هذه المحطة', en: 'At this stop’s minute' }) : ''}</small></span></a>
+        <a className="pl-row" href={`#quiz-${c.id}-${l.section.id}`}><Icon name="quiz" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'اختبار القسم', en: 'Section quiz' })}<small>{p(l.section.title)}</small></span></a>
+        <a className="pl-row" href={'#notes-' + c.id}><Icon name="edit" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</span></a>
+        <a className="pl-row" href="#plan"><Icon name="calendar" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</span></a>
+        <button type="button" className="pl-row" onClick={async () => { if (await copyText(location.href)) toast(p({ ar: 'نُسخ رابط الدرس', en: 'Link copied' })); close() }}><Icon name="copy" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'انسخ رابط الدرس', en: 'Copy lesson link' })}</span></button>
+        <button type="button" className="pl-row" onClick={() => { store.toggleDone(key); close() }}><Icon name="check-circle" size={20} accent="none" /><span className="pl-row-t">{done ? p({ ar: 'أعِد الدرس غير مكتمل', en: 'Mark as not done' }) : p({ ar: 'علّم الدرس كمكتمل', en: 'Mark as done' })}</span></button>
+        {prev && <a className="pl-row" href={`#lesson-${c.id}-${prev.id}`}><Icon name="arrow-right" size={20} accent="none" className="ic-back-arrow" /><span className="pl-row-t">{p({ ar: 'الدرس السابق', en: 'Previous lesson' })}<small dir="auto">{p({ ar: prev.ar, en: prev.title })}</small></span></a>}
+      </div>
+      </>}</PopSheet>
     </header>
 
     <aside className="np-art">
@@ -319,32 +329,18 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
       </div>
       <div className="np-row2">
         <a className="lg-cap" href={videoHref} target="_blank" rel="noreferrer"><Icon name="play" size={15} accent="none" />{p({ ar: 'الفيديو', en: 'Video' })}{chapter?.at && <span className="num" dir="ltr">{chapter.at}</span>}</a>
-        <button type="button" className="lg-cap" onClick={() => setSheet('list')}><Icon name="lesson" size={15} accent="none" />{p({ ar: 'المحطات', en: 'Stops' })}</button>
-        <button type="button" className="lg-cap" onClick={() => setSheet('notes')}><Icon name="edit" size={15} accent="none" />{p({ ar: 'ملاحظاتي', en: 'My notes' })}{(store.state.book[key] || []).length > 0 && <span className="num pl-count">{store.state.book[key].length}</span>}</button>
+        <PopSheet width={420} title={p({ ar: 'محطات الدرس', en: 'Lesson stops' })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="lg-cap" {...props} onClick={toggle}><Icon name="lesson" size={15} accent="none" />{p({ ar: 'المحطات', en: 'Stops' })}</button>}>{close => <>
+      <ol className="pl-list">{stops.map((s, k) => <li key={s.i}><button type="button" className={'pl-row' + (k === curStopN ? ' cur' : '')} onClick={() => { close(); go(s.i); setPlaying(true) }}>
+        <span className={'pl-dot' + (marks[s.ch] ? ' done' : '')}>{marks[s.ch] ? <Icon name="check" size={14} accent="none" /> : <b className="num">{k + 1}</b>}</span>
+        <span className="pl-row-t" dir="auto">{s.text}</span>{s.at && <span className="num muted" dir="ltr">{s.at}</span>}</button></li>)}</ol>
+        </>}</PopSheet>
+        <PopSheet width={560} className="pl-pop-notes" title={p({ ar: 'ملاحظات الدرس', en: 'Lesson notes' })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="lg-cap" {...props} onClick={toggle}><Icon name="edit" size={15} accent="none" />{p({ ar: 'ملاحظاتي', en: 'My notes' })}{(store.state.book[key] || []).length > 0 && <span className="num pl-count">{store.state.book[key].length}</span>}</button>}>
+      <Agenda entries={store.state.book[key] || []} title={p({ ar: l.ar, en: l.title })} subtitle={p({ ar: 'اكتب سؤالًا أو ملاحظة أو مهمة. تُحفظ مع الدرس وتظهر في دفتر الكورس.', en: 'Write a question, note or to-do. Saved with the lesson and in the course notebook.' })} courseHref={'#notes-' + c.id}
+        onAdd={e => store.addEntry(key, e)} onUpdate={(id, patch) => store.updEntry(key, id, patch)} onDelete={id => store.delEntry(key, id)} />
+        </PopSheet>
       </div>
     </footer>
 
-    <Sheet open={sheet === 'notes'} onClose={() => setSheet(null)} title={p({ ar: 'ملاحظات الدرس', en: 'Lesson notes' })}>
-      <Agenda entries={store.state.book[key] || []} title={p({ ar: l.ar, en: l.title })} subtitle={p({ ar: 'اكتب سؤالًا أو ملاحظة أو مهمة. تُحفظ مع الدرس وتظهر في دفتر الكورس.', en: 'Write a question, note or to-do. Saved with the lesson and in the course notebook.' })} courseHref={'#notes-' + c.id}
-        onAdd={e => store.addEntry(key, e)} onUpdate={(id, patch) => store.updEntry(key, id, patch)} onDelete={id => store.delEntry(key, id)} />
-    </Sheet>
-    <Sheet open={sheet === 'list'} onClose={() => setSheet(null)} title={p({ ar: 'محطات الدرس', en: 'Lesson stops' })}>
-      <ol className="pl-list">{stops.map((s, k) => <li key={s.i}><button type="button" className={'pl-row' + (k === curStopN ? ' cur' : '')} onClick={() => { setSheet(null); go(s.i); setPlaying(true) }}>
-        <span className={'pl-dot' + (marks[s.ch] ? ' done' : '')}>{marks[s.ch] ? <Icon name="check" size={14} accent="none" /> : <b className="num">{k + 1}</b>}</span>
-        <span className="pl-row-t" dir="auto">{s.text}</span>{s.at && <span className="num muted" dir="ltr">{s.at}</span>}</button></li>)}</ol>
-    </Sheet>
-    <Sheet open={sheet === 'more'} onClose={() => setSheet(null)} title={p({ ar: l.ar, en: l.title })}>
-      <div className="pl-menu">
-        <button type="button" className="pl-row" onClick={() => { setSheet(null); (onExit ? onExit() : np.set({ page: key })) }}><Icon name="lesson" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'الدرس كاملًا في صفحة', en: 'The full lesson page' })}<small>{p({ ar: 'الرسومات والمحاكاة وكل الأوامر والخطوات', en: 'Drawings, simulators, every command and step' })}</small></span></button>
-        <a className="pl-row" href={videoHref} target="_blank" rel="noreferrer"><Icon name="play" size={20} accent="none" /><span className="pl-row-t">{l.video ? p({ ar: 'افتح الفيديو', en: 'Open the video' }) : p({ ar: 'افتح المحاضرة في Udemy', en: 'Open the lecture on Udemy' })}<small>{chapter?.at ? p({ ar: 'من دقيقة هذه المحطة', en: 'At this stop’s minute' }) : ''}</small></span></a>
-        <a className="pl-row" href={`#quiz-${c.id}-${l.section.id}`}><Icon name="quiz" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'اختبار القسم', en: 'Section quiz' })}<small>{p(l.section.title)}</small></span></a>
-        <a className="pl-row" href={'#notes-' + c.id}><Icon name="edit" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</span></a>
-        <a className="pl-row" href="#plan"><Icon name="calendar" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</span></a>
-        <button type="button" className="pl-row" onClick={async () => { if (await copyText(location.href)) toast(p({ ar: 'نُسخ رابط الدرس', en: 'Link copied' })); setSheet(null) }}><Icon name="copy" size={20} accent="none" /><span className="pl-row-t">{p({ ar: 'انسخ رابط الدرس', en: 'Copy lesson link' })}</span></button>
-        <button type="button" className="pl-row" onClick={() => { store.toggleDone(key); setSheet(null) }}><Icon name="check-circle" size={20} accent="none" /><span className="pl-row-t">{done ? p({ ar: 'أعِد الدرس غير مكتمل', en: 'Mark as not done' }) : p({ ar: 'علّم الدرس كمكتمل', en: 'Mark as done' })}</span></button>
-        {prev && <a className="pl-row" href={`#lesson-${c.id}-${prev.id}`}><Icon name="arrow-right" size={20} accent="none" className="ic-back-arrow" /><span className="pl-row-t">{p({ ar: 'الدرس السابق', en: 'Previous lesson' })}<small dir="auto">{p({ ar: prev.ar, en: prev.title })}</small></span></a>}
-      </div>
-    </Sheet>
   </div>
 }
 

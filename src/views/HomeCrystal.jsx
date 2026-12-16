@@ -148,7 +148,7 @@ export default function HomeCrystal({ data, store, NextSession }) {
   const task = data.tasks?.find(x => x.id === step.task)
   const taskDone = task ? task.items.filter(i => st.tasks[i.id]).length : 0
   const nowRef = useRef()
-  const dateLine = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+  const dateLine = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
   const openResume = e => { e.preventDefault(); zoomTo(nowRef.current, `#lesson-${res.c.id}-${res.l.id}`) }
   return <Reveal className="view cr-home">
     <header className="cr-hello">

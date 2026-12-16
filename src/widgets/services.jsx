@@ -88,7 +88,7 @@ export function Cron() {
     <div className="chips ltr">{presets.map(x => <button key={x} className="chip mono" aria-pressed={expr === x} onClick={() => setExpr(x)}>{x}</button>)}</div>
     <input type="text" className="ltr" value={expr} onChange={e => setExpr(e.target.value)} style={{ fontFamily: 'var(--mono)', fontSize: 20 }} aria-label="cron expression" />
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', gap: 4 }} className="ltr">{names.map((n, i) => <div key={i} style={{ ...box, padding: 6, textAlign: 'center' }}><b className="mono" style={{ fontSize: 18 }}>{f[i] ?? '?'}</b><div className="muted" style={{ fontSize: 12, lineHeight: 1.3 }} dir={lang === 'ar' ? 'rtl' : 'ltr'}>{p(n)}</div></div>)}</div>
-    <div className={'callout ' + (valid ? 'ok' : 'bad')}><b>{sentence()}</b>{next.length > 0 && <span className="muted">{p(L('المرات القادمة: ', 'Next runs: '))}{next.map(d => d.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).join(' · ')}</span>}</div>
+    <div className={'callout ' + (valid ? 'ok' : 'bad')}><b>{sentence()}</b>{next.length > 0 && <span className="muted">{p(L('المرات القادمة: ', 'Next runs: '))}{next.map(d => d.toLocaleString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).join(' · ')}</span>}</div>
   </Fig>
 }
 

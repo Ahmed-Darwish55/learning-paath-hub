@@ -1,0 +1,78 @@
+/* audit5.css — 16 Dec strict audit (5th round) fixes. Loaded last. Tokens only. */
+
+/* 1. Phones: Darwish AI is a small edge tab, the twin of the terminal penguin tab, sitting just above it.
+   It stays visible (Ahmed: never hide it in Tools) but covers no text, in every look. */
+@media (max-width: 899px) {
+  html:root body .bd-fab.bd-fab {
+    top: auto !important; bottom: calc(var(--tabbar-h, 64px) + 150px + env(safe-area-inset-bottom)) !important;
+    inset-inline-end: auto !important; inset-inline-start: auto !important; left: 0 !important; right: auto !important;
+    width: 32px !important; height: 48px !important; scale: 1 !important; translate: none !important;
+    border-radius: 0 16px 16px 0 !important; overflow: hidden;
+    background: var(--glass-solid) !important; border: 1px solid var(--rim) !important; border-left: 0 !important;
+    box-shadow: 0 10px 22px -12px rgba(0,0,0,.55) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  }
+  html:root body .bd-fab.bd-fab .bd-bot { inset: auto; top: 5px; left: -9px; width: 44px; height: 56px; }
+  html:root body .bd-fab.bd-fab :is(.bd-float, .bd-shadow) { animation: none; }
+  html:root body .bd-fab.bd-fab .bd-shadow { display: none; }
+  html:root body .bd-fab.bd-fab .bd-tilt svg { filter: none; }
+  html:root body .bd-fab.bd-fab:active { scale: .92 !important; }
+  /* Crystal: the penguin tab goes back to the same edge as everywhere else (it floated over the mini player) */
+  html:root[data-skin="crystal"] body .ft-peng:not(.running) { top: auto !important; bottom: calc(var(--tabbar-h, 64px) + 96px + env(safe-area-inset-bottom)) !important;
+    left: 0 !important; right: auto !important; width: 32px; height: 44px; border-radius: 0 14px 14px 0; }
+  /* Crystal: the mini player no longer shares its row with the robot */
+  html:root[data-skin="crystal"] .cr-acc { inset-inline-end: 12px; }
+}
+
+/* 2. «جديد: وضع التركيز» note: a small pill BESIDE the look button (not under it, over the page), shown once,
+   gone by itself after 6 s (LookSwitch.jsx). On phones it drops the ✕ to stay short. */
+.look-sw { position: relative; }
+html:root .look-hint { top: 50%; bottom: auto; inset-inline-start: auto; inset-inline-end: auto; left: calc(100% + 8px); right: auto; translate: 0 -50%; z-index: calc(var(--z-topbar, 60) + 5); white-space: nowrap; }
+html:root .look-hint::before { top: 50%; inset-inline-end: auto; inset-inline-start: auto; right: auto; left: -4px; margin-top: -5px; width: 10px; height: 10px; }
+@keyframes look-hint-in { from { opacity: 0; transform: scale(.6); transform-origin: 0 50% } }
+@media (max-width: 899px) { html:root .look-hint { padding: 5px 10px; font-size: 11.5px; left: calc(100% + 6px); } html:root .look-hint button { display: none; } }
+
+/* 3. Lesson head on phones: the duration moves into the meta line under the title, so the counter row is the only
+   row above the title (was: crumb bar, duration row, counter row). English subtitle follows the Arabic column edge. */
+.lh-min-m { display: none; }
+@media (max-width: 899px) {
+  .lesson-head .chips-row:has(.lh-min) .lh-min { display: none; }
+  .lesson-head:has(.learn-meta) .lh-min-m { display: inline; }
+  .lesson-head:not(:has(.learn-meta)) .chips-row .lh-min { display: inline-flex; }
+}
+html[dir=rtl] .lesson-head .sub-en { text-align: right; align-self: stretch; }
+
+/* 4. Contrast (axe WCAG AA back to 0). Fix the tokens, not each element. */
+html[data-skin="crystal"][data-theme="light"] { --muted: rgba(11,13,18,.64); --text-2: rgba(11,13,18,.76); }
+html[data-skin="crystal"][data-theme="dark"] { --muted: rgba(235,240,250,.68); }
+html[data-skin="crystal"][data-theme="light"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) {
+  --text: #0b0d12; --text-2: rgba(11,13,18,.76); --muted: rgba(11,13,18,.64); }
+.cg-week.locked .cg-week-h { opacity: 1; }
+.sb-sec { opacity: 1; }
+.cr-badge { background: #d70f3f; }
+.ag-kseg.k-note .seg-ind { background: #1f6fcf; }
+html[data-design="contour"] .ct-wk-b small { color: var(--text-2); font-size: 11.5px; }
+html[data-design="contour"] .ct-wk-r { color: color-mix(in srgb, var(--tone) 45%, var(--text)); }
+
+/* 5. Meta lines never leave a lonely «·» or a lonely word at a line end: every item stays whole, the dot belongs to
+   the item after it, and the dot of the first item on each line is clipped away. */
+:is(.resume-meta, .dotlist) { display: flex !important; flex-wrap: wrap; align-items: baseline; row-gap: 2px; margin-inline-start: -14px; clip-path: inset(-6px 14px -6px 0); }
+html[dir=ltr] :is(.resume-meta, .dotlist) { clip-path: inset(-6px 0 -6px 14px); }
+:is(.resume-meta, .dotlist) > i { display: none; }
+:is(.resume-meta, .dotlist) > :is(bdi, span, b) { position: relative; padding-inline-start: 14px; white-space: nowrap; }
+:is(.resume-meta, .dotlist) > :is(bdi, span, b)::before { content: "·"; position: absolute; inset-inline-start: 4px; opacity: .7; }
+.pl-next > .dotlist { flex: 1; min-width: 0; }
+/* headings and short paragraphs: balanced lines, no single-word last line */
+:is(h1, h2, h3, .h1, .h2) { text-wrap: balance; }
+:is(p, li, small, .muted) { text-wrap: pretty; }
+
+/* 6. Focus-mode menus (player/kit.jsx PopSheet): the button becomes the panel and lands mid-screen, above the
+   full-screen player, over a soft dim. Same glass as the player's controls. */
+.jelly-root:has(.pl-pop) { z-index: 95; }
+.jelly-root:has(.pl-pop)::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.42); animation: pl-pop-dim .35s ease both; pointer-events: none; }
+@keyframes pl-pop-dim { from { opacity: 0 } }
+.jelly-panel.pl-pop { max-height: min(86dvh, 760px); display: flex; flex-direction: column; border-radius: 32px; color: var(--text); }
+.jelly-panel.pl-pop .jelly-content { display: flex; flex-direction: column; min-height: 0; max-height: inherit; }
+.jelly-panel.pl-pop .pl-sheet-h { padding-top: 14px; }
+.jelly-panel.pl-pop .pl-sheet-h h2 { font-size: 18px; }
+.jelly-panel.pl-pop .pl-sheet-b { flex: 1; min-height: 0; padding-bottom: 18px; }

@@ -22,7 +22,7 @@ export default function BadgesView({ data, store }) {
   const xp = totalXp(st), rk = rankOf(xp)
   const grid = useRef()
   useEffect(() => { if (!grid.current || reduce()) return; const ctx = gsap.context(() => gsap.from('.bd-card', { y: 24, opacity: 0, rotateX: -25, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.05, clearProps: 'all' }), grid); return () => ctx.revert() }, [])
-  const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long' })
+  const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' })
   return <Reveal className="view bd-view">
     <section className="card ct-hero bd-hero">
       <Topo w={1200} h={360} seed={15} />
