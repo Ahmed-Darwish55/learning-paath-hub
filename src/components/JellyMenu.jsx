@@ -162,8 +162,22 @@ export function ghostMorph(fromEl, toEl, { reverse = false, fromRect, toRect, on
 }
 
 /* ------------------------------------------------------------------ placement */
+/** room inside a panel of outer width pw: its side padding and borders taken off */
+function innerW(p, pw) {
+  const cs = getComputedStyle(p)
+  const cut = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((n, k) => n + (parseFloat(cs[k]) || 0), 0)
+  return Math.max(0, pw - cut)
+}
+/** bottom edge a panel may reach: the top of the phone tab bar when there is one, else the screen's bottom */
+function floorY() {
+  const h = window.innerHeight
+  const n = document.querySelector('.tabbar, .cr-tabs'); if (!n) return h
+  const r = n.getBoundingClientRect()
+  return r.height > 0 && r.top > h * 0.6 && r.top < h && getComputedStyle(n).visibility !== 'hidden' ? r.top + MARGIN - 4 : h
+}
 function place(tr, pw, ph, { align, side, gap = GAP }) {
-  const vw = window.innerWidth, vh = window.innerHeight
+  const vw = window.innerWidth
+  const vh = side === 'center' ? window.innerHeight : floorY()
   const rtl0 = isRTL()
   if (side === 'center') { // a bigger panel (notes, lists): it still grows out of its button, and lands in the middle of the screen
     return { top: Math.max(MARGIN, Math.round((vh - ph) / 2)), left: Math.max(MARGIN, Math.round((vw - pw) / 2)), side: 'center' }
@@ -253,7 +267,10 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     const tr = t.getBoundingClientRect()
     const pw = Math.min(width, window.innerWidth - MARGIN * 2)
     p.style.width = pw + 'px'; p.style.height = ''
-    if (c) c.style.width = pw + 'px'
+    // the content keeps its final width while the box grows. That width is the room INSIDE the panel (its padding and
+    // border taken off): with the panel's outer width the content was 10px too wide and slid under the panel's
+    // inline-end edge, so every menu had less space on one side than on the other (in Arabic: tight on the left).
+    if (c) c.style.width = innerW(p, pw) + 'px'
     const ph = p.offsetHeight
     const pos = place(tr, pw, ph, { align, side, gap })
     p.style.top = pos.top + 'px'; p.style.left = pos.left + 'px'

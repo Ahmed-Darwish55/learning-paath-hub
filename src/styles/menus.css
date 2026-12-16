@@ -23,23 +23,68 @@ html:root .look-item .look-sw-txt b { font-size: 13px; font-weight: 700; }
 html:root .look-item .look-sw-txt small { display: none; }
 html:root .look-focus .look-tg { margin-inline-start: auto; transform: scale(.8); transform-origin: center; }
 
-/* ---- tools panel: names only, smaller tiles ---- */
-html:root .tf-panel .jelly-content { gap: 8px; padding: 8px; }
-html:root .tf-head { padding-bottom: 6px; border-bottom: 0; gap: 8px; }
-html:root .tf-head-ic { width: 28px; height: 28px; border-radius: 9px; }
-html:root .tf-head-ic .ic { width: 15px; height: 15px; }
-html:root .tf-head b { font-size: 14px; }
+/* ---- tools panel (rebuilt 16 Dec after Ahmed: uneven side padding, tiles cut at the edge, empty cells, list cut at the bottom) ----
+   - equal 14px inside on every side (JellyMenu now sizes the content to the panel's inner width)
+   - every group is a multiple of three, so the 3-column grid never leaves an empty cell
+   - the whole panel fits without scrolling on a phone; on a very short screen it scrolls with a clean edge (no fade cutting a tile)
+   - quiet tiles: no box around each one, the icon carries it; group names sit on a hairline */
+html:root .tf-panel { padding: 0; }
+html:root .tf-panel .jelly-content { gap: 10px; padding: 14px; box-sizing: border-box; max-height: min(calc(100dvh - 132px), 700px);
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scrollbar-gutter: auto; -webkit-mask: none; mask: none; }
+html:root .tf-panel .jelly-content::-webkit-scrollbar { display: none; }
+html:root .tf-head { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0; border: 0; }
+html:root .tf-head .stack { flex: 1; min-width: 0; }
+html:root .tf-head-ic { width: 30px; height: 30px; border-radius: 10px; }
+html:root .tf-head-ic .ic { width: 16px; height: 16px; }
+html:root .tf-head b { font-size: 15px; font-weight: 800; }
 html:root .tf-head small { display: none; }
-html:root .tf-gt { font-size: 10.5px; }
-html:root .tf-grid { gap: 4px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html:root .tf-panel .tf-tile { min-height: 40px; padding: 4px 8px; gap: 8px; border-radius: 11px; }
-html:root .tf-panel .tf-ic { width: 26px; height: 26px; border-radius: 8px; }
+html:root .tf-x { width: 32px; height: 32px; }
+html:root .tf-group { gap: 6px; min-width: 0; }
+html:root .tf-gt { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; font-size: 11px; font-weight: 700; letter-spacing: 0; line-height: 16px; color: var(--muted); }
+html:root .tf-gt::after { content: ""; flex: 1; height: 1px; background: var(--sb-row-line, var(--line)); opacity: .7; }
+html:root .tf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; min-width: 0; }
+html:root .tf-grid > .tf-tile:last-child:nth-child(odd) { grid-column: auto; }
+html:root .tf-panel .tf-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-width: 0; width: 100%; min-height: 58px; padding: 7px 2px; border-radius: 12px; box-sizing: border-box; text-align: center;
+  background: transparent; border: 1px solid transparent; box-shadow: none; }
+html:root .tf-panel .tf-tile .jelly-label { display: contents; }
+html:root .tf-panel .tf-tile:hover, html:root .tf-panel .tf-tile:focus-visible { transform: none; background: var(--sb-row-on, var(--glass-bg-3)); border-color: transparent; }
+html:root .tf-panel .tf-tile:active { transform: scale(.96); }
+html:root .tf-panel .tf-tile.on { background: var(--lime-soft); border-color: var(--lime-line); }
+html:root .tf-panel .tf-ic { width: 26px; height: 26px; border-radius: 9px; }
 html:root .tf-panel .tf-ic .ic { width: 15px; height: 15px; }
-html:root .tf-tx b { font-size: 12.5px; }
+html:root .tf-tx { align-items: center; min-width: 0; max-width: 100%; }
+html:root .tf-tx b { font-size: 11.5px; font-weight: 700; line-height: 15px; text-align: center; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
 html:root .tf-tx small { display: none; }
+/* the two helpers on top stay wide and filled: icon + name on one line */
+html:root .tf-panel .tf-assist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html:root .tf-panel .tf-assist .tf-tile { flex-direction: row; min-height: 44px; padding: 0 10px; gap: 8px; justify-content: flex-start; text-align: start;
+  background: var(--sb-row-on, var(--glass-bg-3)); border-color: var(--lime-line); border-radius: 14px; }
+html:root .tf-panel .tf-assist .tf-tx { align-items: flex-start; }
+html:root .tf-panel .tf-assist .tf-tx b { text-align: start; font-size: 13px; }
+html:root .tf-panel .tf-assist .tf-ic { width: 28px; height: 28px; }
+/* short screens: tighter tiles so the last row is not half hidden */
+@media (max-height: 740px) {
+  html:root .tf-panel .jelly-content { gap: 8px; padding: 12px; }
+  html:root .tf-panel .tf-tile { min-height: 50px; gap: 3px; padding: 5px 2px; }
+  html:root .tf-panel .tf-ic { width: 22px; height: 22px; border-radius: 8px; }
+  html:root .tf-panel .tf-assist .tf-tile { min-height: 40px; }
+  html:root .tf-group { gap: 4px; }
+}
 
 /* ---- account panel: tighter rows, no second line under each link ---- */
 html:root .pm-body { gap: 8px; padding: 2px 10px 10px; }
 html:root .pm-card { padding: 10px 12px; gap: 12px; border-radius: 16px; }
 html:root .pm-row { min-height: 40px; padding: 4px 8px; }
 html:root .pm-row .pm-rt small { display: none; }
+html[data-skin="crystal"]:root .tf-panel .tf-tile.on { background: var(--cr-blue); border-color: transparent; color: var(--on-lime); }
+
+/* ---- Focus-mode popups: same inset on both sides of the header, and the notebook's index tabs stay INSIDE the popup
+   (on wide screens they used to hang 100px outside its edge) ---- */
+html:root .jelly-panel.pl-pop .pl-sheet-h { padding-inline: 22px; }
+@media (min-width: 1100px) {
+  html:root .pl-pop-notes .agenda { grid-template-columns: minmax(0, 1fr); margin-inline-end: 0; }
+  html:root .pl-pop-notes .ag-tabs { display: flex; position: static; flex-direction: row; flex-wrap: wrap; transform: none; gap: 6px; margin: 0 0 10px; }
+  html:root .pl-pop-notes .ag-tab { min-width: 0; min-height: 34px; padding: 0 10px; border-radius: 10px; border-width: 1px; transform: none; }
+  html:root .pl-pop-notes .ag-tab b { margin-inline-start: 0; }
+}

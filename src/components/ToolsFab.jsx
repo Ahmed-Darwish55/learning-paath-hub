@@ -17,6 +17,7 @@ export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
   const mgr = acct.profile?.role === 'manager'
   const groups = [
     { id: 'study', title: p({ ar: 'مذاكرة', en: 'Study' }), items: [
+      { v: 'path', ic: 'path', label: p({ ar: 'المسار', en: 'Path' }), d: p({ ar: 'الخطوات السبع كاملة', en: 'All seven steps' }) },
       { v: 'plan', ic: 'calendar', label: p({ ar: 'الجدول', en: 'Planner' }), d: p({ ar: 'مواعيد المذاكرة والتنبيهات', en: 'Study times and reminders' }) },
       { v: 'notes', ic: 'edit', label: p({ ar: 'ملاحظاتي', en: 'My notes' }), d: p({ ar: 'كل ما كتبته في الدروس', en: 'Everything you wrote in lessons' }) },
       { v: 'review', ic: 'bulb', label: p({ ar: 'مراجعة 5 دقائق', en: '5-min review' }), d: p({ ar: 'بطاقات سريعة تثبّت المعلومة', en: 'Quick cards that make it stick' }) },
@@ -37,12 +38,12 @@ export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
       { v: 'badges', ic: 'flag', label: p({ ar: 'الأوسمة', en: 'Badges' }), d: p({ ar: 'رتبتك وكل ما جمعته', en: 'Your rank and everything you earned' }) },
     ] },
     { id: 'track', title: p({ ar: 'متابعة', en: 'Track' }), items: [
-      { v: 'path', ic: 'path', label: p({ ar: 'المسار', en: 'Path' }), d: p({ ar: 'الخطوات السبع كاملة', en: 'All seven steps' }) },
       { v: 'skills', ic: 'dashboard', label: p({ ar: 'خريطة المهارات', en: 'Skills map' }), d: p({ ar: 'ما أتقنته وما بقي', en: 'What you know, what is left' }) },
       { v: 'report', ic: 'report', label: p({ ar: 'التقرير', en: 'Report' }), d: p({ ar: 'تقدّمك بالأرقام', en: 'Your progress in numbers' }) },
       { v: 'team', ic: 'group', label: mgr ? p({ ar: 'لوحة الفريق', en: 'Team dashboard' }) : p({ ar: 'دفعتك', en: 'Cohort' }), d: mgr ? p({ ar: 'تابع الفريق والتسليمات', en: 'Follow the team and hand-ins' }) : p({ ar: 'زملاؤك في المسار نفسه', en: 'Colleagues on the same path' }) },
       { v: 'tour', ev: 'hub:tour', ic: 'flag', label: p({ ar: 'جولة تعريفية', en: 'Platform tour' }), d: p({ ar: 'تعرّف على المنصة في دقيقة', en: 'Get to know the platform in a minute' }) },
       { v: 'cert', ic: 'trophy', label: p({ ar: 'الشهادة', en: 'Certificate' }), d: p({ ar: 'تُفتح عند الإنهاء', en: 'Unlocks when you finish' }) },
+      { v: 'settings', ic: 'settings', label: p({ ar: 'الإعدادات', en: 'Settings' }), d: p({ ar: 'الألوان واللغة والتنبيهات', en: 'Colours, language and reminders' }) },
     ] },
   ]
   /* magnet: when the pointer comes near, the button leans toward it (and its icon a little further), then springs back */
@@ -73,10 +74,10 @@ export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
     {groups.map(g => <section key={g.id} className={'tf-group g-' + g.id}>
       <h3 className="tf-gt">{g.title}</h3>
       <div className="tf-grid" role="group" aria-label={g.title}>
-        {g.items.map(x => x.ev ? <JellyItem key={x.v} as="button" className="tf-tile" onSelect={() => setTimeout(() => window.dispatchEvent(new Event(x.ev)), 380)}>
+        {g.items.map(x => x.ev ? <JellyItem key={x.v} as="button" className="tf-tile" title={x.d} onSelect={() => setTimeout(() => window.dispatchEvent(new Event(x.ev)), 380)}>
           <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
           <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
-        </JellyItem> : <JellyItem key={x.v} as="a" href={'#' + x.v} className={'tf-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined}>
+        </JellyItem> : <JellyItem key={x.v} as="a" href={'#' + x.v} title={x.d} className={'tf-tile' + (isActive(x.v) ? ' on' : '')} aria-current={isActive(x.v) ? 'page' : undefined}>
           <span className="tf-ic"><Icon name={x.ic} size={18} /></span>
           <span className="tf-tx"><b>{x.label}</b><small>{x.d}</small></span>
         </JellyItem>)}
@@ -98,11 +99,11 @@ export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
       </JellyItem>
     </div>
   </section>
-  if (asTab) return <JellyPopover align="center" side={side} width={Math.min(320, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel tf-phone" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
+  if (asTab) return <JellyPopover align="center" side={side} width={Math.min(352, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel tf-phone" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
     trigger={({ ref, props, toggle, open }) => <button ref={ref} type="button" data-tab="tools" className={'tab-tools' + (TOOL_VIEWS.some(isActive) ? ' on' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <span className="tab-ic"><Icon name="toolbox" size={22} /></span><span className="tab-t">{p({ ar: 'الأدوات', en: 'Tools' })}</span>
     </button>}>{head}{assist}{sections}</JellyPopover>
-  return <JellyPopover align="start" side="start" width={320} gap={14} label={t('sb.tools')} className="tf-panel" onOpenChange={onOpen}
+  return <JellyPopover align="start" side="start" width={352} gap={14} label={t('sb.tools')} className="tf-panel" onOpenChange={onOpen}
     trigger={({ ref, props, toggle, open }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" title={t('sb.tools')} className={'tf-fab' + (here ? ' here' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <Icon name="toolbox" size={24} />
     </button>}>
