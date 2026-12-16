@@ -98,11 +98,11 @@ export default function ToolsFab({ isActive, asTab = false, side = 'top' }) {
       </JellyItem>
     </div>
   </section>
-  if (asTab) return <JellyPopover align="center" side={side} width={Math.min(372, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel tf-phone" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
+  if (asTab) return <JellyPopover align="center" side={side} width={Math.min(320, (typeof innerWidth === 'number' ? innerWidth : 400) - 24)} gap={12} label={t('sb.tools')} className="tf-panel tf-phone" onOpenChange={o => { isOpen.current = o; if (o) sfx.ping() }}
     trigger={({ ref, props, toggle, open }) => <button ref={ref} type="button" data-tab="tools" className={'tab-tools' + (TOOL_VIEWS.some(isActive) ? ' on' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <span className="tab-ic"><Icon name="toolbox" size={22} /></span><span className="tab-t">{p({ ar: 'الأدوات', en: 'Tools' })}</span>
     </button>}>{head}{assist}{sections}</JellyPopover>
-  return <JellyPopover align="start" side="start" width={372} gap={14} label={t('sb.tools')} className="tf-panel" onOpenChange={onOpen}
+  return <JellyPopover align="start" side="start" width={320} gap={14} label={t('sb.tools')} className="tf-panel" onOpenChange={onOpen}
     trigger={({ ref, props, toggle, open }) => <button ref={el => { ref.current = el; fab.current = el }} type="button" title={t('sb.tools')} className={'tf-fab' + (here ? ' here' : '') + (open ? ' open' : '')} {...props} onClick={toggle} aria-label={t('sb.tools')}>
       <Icon name="toolbox" size={24} />
     </button>}>

@@ -44,6 +44,7 @@ import './styles/cmdreview.css'
 import './styles/audit5.css'
 import './styles/pixel.css'
 import './styles/fx.css'
+import './styles/menus.css'
 // apply the learner's "less motion" choice before the first paint
 try { const s0 = JSON.parse(localStorage.getItem('learningHub.v1') || '{}'); if (s0.motion === 'less') document.documentElement.dataset.motion = 'less'; if (s0.palette) document.documentElement.dataset.palette = s0.palette } catch {}
 import { registerSW } from './lib/reminders.js'
