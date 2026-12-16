@@ -4,6 +4,7 @@
  * offline, no key) the buddy still works: it answers with the matching summary passages and runs quizzes locally. */
 import { pick } from './i18n.jsx'
 import { lessonsOf } from './data.js'
+import { aiStatusOnce } from './aiModel.js'
 
 const AR_DIAC = /[ً-ْـ]/g
 export const norm = s => String(s || '').toLowerCase().replace(AR_DIAC, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}\s./-]/gu, ' ')
@@ -84,12 +85,8 @@ export function excerpt(data, ch, lang, q = '') {
   return [...new Set(pickd)].map(x => '- ' + x.replace(/^[-•]\s*/, '')).join('\n')
 }
 
-let health
-/** Does this deployment have the AI endpoints (Vercel + ANTHROPIC_API_KEY)? */
-export function aiStatus() {
-  if (!health) health = fetch('/api/health', { cache: 'no-store' }).then(r => (r.ok ? r.json() : { ai: false })).catch(() => ({ ai: false })).then(j => ({ ai: !!j.ai, model: j.model, provider: j.provider || (j.ai ? 'claude' : null) }))
-  return health
-}
+/** Does this deployment have the AI endpoints, and which model answers this learner? (shared, see aiModel.js) */
+export const aiStatus = () => aiStatusOnce()
 
 /** Stream an answer. onToken gets each text piece. Returns the full text. */
 export async function ask({ question, history = [], context = [], lang = 'ar', mode = 'explain', lessonTitle, profile, image, onToken, signal }) {

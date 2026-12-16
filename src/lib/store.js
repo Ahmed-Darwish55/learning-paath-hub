@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { schedulePush, mergeState } from './cloud.js'
 
 const KEY = 'learningHub.v1'
-const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, ch: {}, tools: {}, fix: {}, mo: {}, last: null, where: null, owner: null, lang: null, theme: null }
+const blank = { version: 1, done: {}, quiz: {}, notes: {}, book: {}, plan: null, tasks: {}, card: {}, lab: {}, srs: {}, custom: {}, ch: {}, tools: {}, fix: {}, mo: {}, ai: null, last: null, where: null, owner: null, lang: null, theme: null }
 
 let storageOk = true
 function read() {

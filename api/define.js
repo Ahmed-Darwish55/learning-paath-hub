@@ -1,7 +1,8 @@
 // Word lookup for the "select a word" popover: translation (EN ↔ AR) + a one-to-two sentence simple explanation,
 // picking the sense that fits the sentence the word was selected from. Small, fast model; JSON only.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, useGemini } from './_lib.js'
+import { ai, guard } from './_lib.js'
+import { choose } from './_model.js'
 import { geminiJSON, GeminiError } from './_gemini.js'
 
 const MODEL = process.env.DEFINE_MODEL || 'claude-haiku-5-5'
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store')
   const USER = `reader language: ${lang === 'en' ? 'en' : 'ar'}\nsentence: ${String(context).slice(0, 400)}\nselection: ${sel}`
   try {
-    if (useGemini()) {
+    if ((await choose(req)).provider === 'gemini') {
       const out = await geminiJSON({ system: SYSTEM, user: USER, schema: SCHEMA, maxTokens: 600 })
       return res.status(200).json(out)
     }

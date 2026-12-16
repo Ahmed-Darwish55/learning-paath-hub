@@ -1,7 +1,8 @@
 // Clean up a voice-dictated question before it is sent: speech recognition (ar-EG) often mishears English tech terms
 // or writes them in Arabic letters (سودو, لينكس, دوكر). Returns the same question with the terms fixed; never answers it.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, useGemini } from './_lib.js'
+import { ai, guard } from './_lib.js'
+import { choose } from './_model.js'
 import { geminiJSON, GeminiError } from './_gemini.js'
 
 const MODEL = process.env.DEFINE_MODEL || 'claude-haiku-5-5'
@@ -20,7 +21,7 @@ export default async function handler(req, res) {
   if (!text) return res.status(400).send('empty')
   res.setHeader('cache-control', 'no-store')
   try {
-    if (useGemini()) return res.status(200).json(await geminiJSON({ system: SYSTEM, user: text, schema: SCHEMA, maxTokens: 1500 }))
+    if ((await choose(req)).provider === 'gemini') return res.status(200).json(await geminiJSON({ system: SYSTEM, user: text, schema: SCHEMA, maxTokens: 1500 }))
     const msg = await ai().messages.create({
       model: MODEL, max_tokens: 800, system: SYSTEM,
       output_config: { format: { type: 'json_schema', schema: SCHEMA } },

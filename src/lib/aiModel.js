@@ -1,0 +1,73 @@
+/* Darwish AI model choice.
+ * A manager picks the brain inside the platform (Claude Opus / Sonnet / Haiku, or Gemini). The choice is saved in the
+ * manager's synced progress (state.ai = { model, at }), so it reaches the whole team; the server reads it with each
+ * caller's own sign-in (api/_model.js), so only a manager's choice ever counts.
+ * Every call to our own /api carries the sign-in token and, for a manager, the choice itself (instant, no sync wait). */
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { accessToken } from './cloud.js'
+
+export const MODELS = [
+  { id: 'opus', name: 'Opus 5.5', brand: 'Claude', tier: 3,
+    hint: { ar: 'الأذكى: للأسئلة الصعبة والشرح العميق', en: 'Smartest: hard questions, deep explanations' },
+    cost: { ar: 'الأبطأ والأعلى تكلفة', en: 'Slowest, highest cost' } },
+  { id: 'sonnet', name: 'Sonnet 5.5', brand: 'Claude', tier: 2, best: true,
+    hint: { ar: 'متوازن: ذكاء عالٍ وسرعة جيدة', en: 'Balanced: very smart and quick' },
+    cost: { ar: 'نصف تكلفة Opus تقريبًا', en: 'About half the cost of Opus' } },
+  { id: 'haiku', name: 'Haiku 5.5', brand: 'Claude', tier: 1,
+    hint: { ar: 'الأسرع: للأسئلة القصيرة والسريعة', en: 'Fastest: short, quick questions' },
+    cost: { ar: 'تكلفة زهيدة جدًا', en: 'Very low cost' } },
+  { id: 'gemini', name: 'Gemini', brand: 'Google', tier: 0,
+    hint: { ar: 'مجاني: لا يستهلك رصيد Claude', en: 'Free: uses no Claude credit' },
+    cost: { ar: 'بلا تكلفة', en: 'No cost' } },
+]
+export const modelOf = id => MODELS.find(m => m.id === id) || null
+
+const KEY = 'learningHub.v1'
+let mine = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}').ai?.model || null } catch { return null } })()
+/** Remember this browser's own choice right away (the store writes localStorage a moment later). */
+export const noteChoice = id => { mine = id; bump() }
+
+/* ------------- status: what answers now, shared by every component ------------- */
+let status = { checked: false, ai: false }, loading = null
+const subs = new Set()
+const bump = () => subs.forEach(f => f())
+const emit = s => { status = s; bump() }
+export function refreshAiStatus() {
+  loading = fetch('/api/health', { cache: 'no-store' }).then(r => (r.ok ? r.json() : { ai: false })).catch(() => null)
+    .then(j => {
+      if (!j) { if (!status.checked) emit({ ai: false, checked: true }); return status } // offline blip: keep what we knew
+      emit({ ...j, ai: !!j.ai, provider: j.provider || (j.ai ? 'claude' : null), checked: true }); return status
+    })
+  return loading
+}
+export const aiStatusOnce = () => loading || refreshAiStatus()
+export function useAiStatus() {
+  const s = useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb) }, () => status)
+  useEffect(() => { aiStatusOnce() }, [])
+  return s
+}
+/** Which model wrote the last answer (from the server's reply): 'opus' | 'sonnet' | 'haiku' | 'gemini'. */
+export function useAnsweredBy() {
+  const [v, set] = useState(null)
+  useEffect(() => { const f = e => set(e.detail); addEventListener('hub:ai-model', f); return () => removeEventListener('hub:ai-model', f) }, [])
+  return v
+}
+export const tellAnsweredBy = id => { if (id) dispatchEvent(new CustomEvent('hub:ai-model', { detail: id })) }
+
+/* ------------- every /api call carries who is asking ------------- */
+export function installAiFetch() {
+  if (typeof window === 'undefined' || window.__aiFetch) return
+  const raw = window.fetch.bind(window)
+  window.__aiFetch = true
+  window.fetch = async (input, init = {}) => {
+    const url = typeof input === 'string' ? input : input?.url || ''
+    if (!/^\/api\//.test(url) && !url.startsWith(location.origin + '/api/')) return raw(input, init)
+    const h = new Headers(init.headers || (typeof input !== 'string' ? input.headers : undefined) || {})
+    const t = await accessToken()
+    if (t && !h.has('authorization')) h.set('authorization', 'Bearer ' + t)
+    if (mine) h.set('x-ai-model', mine)
+    const res = await raw(input, { ...init, headers: h })
+    tellAnsweredBy(res.headers.get('x-ai-model'))
+    return res
+  }
+}

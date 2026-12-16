@@ -48,6 +48,7 @@ import { registerSW } from './lib/reminders.js'
 import { startBidiGuard } from './lib/bidi.js'
 import { MODE, mergeState } from './lib/cloud.js'
 import { watchRelease } from './lib/fresh.js'
+import { installAiFetch } from './lib/aiModel.js'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 /* One site only. A deployment built without the account keys (a duplicate Vercel project, an old link) does not run
@@ -74,6 +75,7 @@ function takeCarry() {
 }
 if (!forwardToOfficial()) {
   takeCarry()
+  installAiFetch() // every /api call says who asks, so the team's chosen Darwish AI model answers
   startBidiGuard() // English words, commands and paths stay in their own LTR island inside Arabic text
   watchRelease() // an open tab moves to the new release instead of asking for files a deploy removed
   createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>)

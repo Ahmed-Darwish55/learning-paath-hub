@@ -2,7 +2,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { hasGemini, activeModel } from './_gemini.js'
 
-export const MODEL = process.env.AI_MODEL || 'claude-opus-5-5'
+export const MODEL = process.env.AI_MODEL || 'claude-sonnet-5-5'
 export const hasKey = () => !!process.env.ANTHROPIC_API_KEY
 /** Claude first; Gemini when only GEMINI_API_KEY is set. */
 export const provider = () => (hasKey() ? 'claude' : hasGemini() ? 'gemini' : null)

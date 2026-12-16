@@ -1,7 +1,8 @@
 // Batch English → Arabic for imported courses ("عرّب كل المقررات"). The browser sends the English lines of ONE lesson
 // at a time; the answer keeps the same order. Modern Standard Arabic, tech terms and code kept exactly as written.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, useGemini } from './_lib.js'
+import { ai, guard } from './_lib.js'
+import { choose } from './_model.js'
 import { geminiJSON, GeminiError } from './_gemini.js'
 
 export const config = { maxDuration: 120 }
@@ -20,7 +21,7 @@ export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store')
   const USER = JSON.stringify(texts)
   try {
-    if (useGemini()) {
+    if ((await choose(req)).provider === 'gemini') {
       const out = await geminiJSON({ system: SYSTEM, user: USER, schema: SCHEMA, maxTokens: 16000 })
       if (!Array.isArray(out.ar) || out.ar.length !== texts.length) return res.status(502).send('length mismatch')
       return res.status(200).json(out)

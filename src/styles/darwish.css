@@ -71,3 +71,40 @@
 @keyframes dw-bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 .bd-panel[data-kb] .bd-list{height:clamp(110px,calc(var(--bd-vvh,100vh) - 300px),420px)}
 @media (prefers-reduced-motion:reduce){.dw-wave i{animation:none;transform:scaleY(.6)}}
+
+/* ---- Darwish AI brain switch (ModelMenu.jsx) ---- */
+.bd-ttl small{flex-wrap:wrap;row-gap:5px}
+.bd-ttl small .mm-pill{margin-inline-start:4px}
+.mm-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 3px;margin-inline-start:2px;border-radius:999px;border:1px solid var(--line);background:var(--glass-bg-strong);color:var(--text);font:700 11px/1 var(--font, inherit);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s,background .2s,transform .2s var(--ease-spring)}
+.mm-pill:hover{border-color:var(--accent-line)}
+.mm-pill:active{transform:scale(.95)}
+.mm-pill:focus-visible{outline:var(--focus-w,2px) solid var(--gold-hi);outline-offset:2px}
+.mm-static{cursor:default;padding-inline-end:9px}
+.mm-static:hover{border-color:var(--line)}
+.mm-name{unicode-bidi:isolate}
+.mm-chev{color:var(--muted);flex:none;transition:transform .25s var(--ease-out)}
+.mm-pill[data-open=true] .mm-chev{transform:rotate(180deg)}
+.mm-glyph{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;flex:none;color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),0 2px 5px -2px rgba(0,0,0,.45)}
+.mm-glyph[data-m=opus]{background:radial-gradient(circle at 35% 30%,#ffc9a3,#d9743f 55%,#7a2f12)}
+.mm-glyph[data-m=sonnet]{background:radial-gradient(circle at 35% 30%,#ffd9bf,#e98a5c 55%,#9a4626)}
+.mm-glyph[data-m=haiku]{background:radial-gradient(circle at 35% 30%,#fff1dc,#e2b98b 55%,#8f6436)}
+.mm-glyph[data-m=gemini]{background:radial-gradient(circle at 35% 30%,#d9e6ff,#6d8dff 50%,#7b4fd6 85%)}
+/* menu rows */
+.jelly-item.mm-item{display:flex;min-height:62px;padding-block:8px;gap:12px;align-items:center}
+.mm-item .jelly-label{display:flex;align-items:center;gap:12px;flex:1;min-width:0;white-space:normal;overflow:visible}
+.mm-item .mm-txt{flex:1}
+.mm-item .jelly-check{margin-inline-start:4px}
+.mm-sw{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;flex:none}
+.mm-sw .mm-glyph{width:34px;height:34px}
+.mm-sw .mm-glyph svg{width:16px;height:16px}
+.mm-txt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.mm-txt b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px}
+.mm-txt small{color:var(--text-2,var(--muted));font-size:11.5px;font-weight:500;white-space:normal}
+.mm-txt small.mm-cost{color:var(--muted);font-size:11px}
+.mm-off .mm-cost{color:var(--warn,#d99a2b)}
+.mm-tag{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);line-height:1.3}
+.mm-item[aria-checked=true] .mm-txt b{color:var(--accent)}
+.mm-note{margin:6px 8px 4px;padding:8px 10px;border-radius:12px;background:var(--gold-soft,var(--accent-soft));color:var(--text);font-size:11.5px;line-height:1.55}
+/* which model wrote an answer */
+.dw-by{display:inline-flex;align-items:center;height:28px;margin-top:6px;margin-inline-end:6px;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font:600 10.5px/1 var(--font, inherit);vertical-align:middle}
+@media (prefers-reduced-motion: reduce){.mm-pill,.mm-chev{transition:none}}
