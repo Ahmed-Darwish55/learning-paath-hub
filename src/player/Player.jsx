@@ -1,5 +1,5 @@
 /* ============================================================================================================
- * «وضع الأوتو سكرول» — the lesson as something you play, not a page you scroll.
+ * «وضع التركيز» (Focus mode) — the lesson as something you play, not a page you scroll.
  * Opened from the lesson page; onExit brings the learner back to the full page.
  * The explanation runs like the words of a song: one idea at a time in the middle of the screen, lit as you read
  * it, the ideas you passed fading up and away, the next one waiting just below. It moves by itself at a reading
@@ -177,14 +177,14 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
         { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 0.7, ease: 'expo.inOut', clearProps: 'clipPath' })
       gsap.fromTo(el.querySelectorAll('.np-top, .np-ctrl, .np-art'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.25, ease: 'power3.out', stagger: 0.05, clearProps: 'all' })
     } else {
-      gsap.fromTo(el, { opacity: 0, scale: 1.02 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out', clearProps: 'all' })
+      gsap.fromTo(el, { opacity: 0, scale: 1.02 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'power3.out', clearProps: 'opacity,transform' }) // not 'all': that would also wipe the course colours in the inline style
     }
   }, [])
   const collapse = () => {
     const el = root.current
     // back to the page underneath (the one the learner came from), or to the course when the lesson was opened by link
     const leave = () => { np.collapsing = true; if (np.depth > 0) history.back(); else location.hash = '#course-' + c.id }
-    if (onExit) { // auto-scroll mode: fade back to the full lesson page underneath
+    if (onExit) { // Focus mode: fade back to the full lesson page underneath
       setPlaying(false)
       if (!el || reduce()) return onExit()
       return gsap.to(el, { opacity: 0, scale: 1.02, duration: 0.4, ease: 'power2.in', onComplete: onExit })
@@ -210,6 +210,17 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
   const prog = beats.length > 1 ? i / (beats.length - 1) : 0
   const stopOf = n => stops.findIndex(s => s.i > n) - 1
   const curStopN = (() => { const k = stopOf(i); return k < 0 ? stops.length - 1 : k })()
+  /* arriving at a stop: its dot on the line lights up and grows, and a small card names the stop */
+  const asks = useMemo(() => new Set(beats.filter(x => x.k === 'check').map(x => x.ch)), [beats])
+  const [arrive, setArrive] = useState(0)
+  const lastStop = useRef(curStopN)
+  useEffect(() => {
+    if (lastStop.current === curStopN) return
+    lastStop.current = curStopN
+    setArrive(a => a + 1)
+    const t = setTimeout(() => setArrive(0), 2600)
+    return () => clearTimeout(t)
+  }, [curStopN])
   const videoHref = chapter?.at ? atUrl(c, l, chapter.at) : lessonUrl(c, l)
   const canRun = useFtAvailable()
 
@@ -268,7 +279,7 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
   return <div ref={root} className={'np' + (playing ? ' is-playing' : '') + (waits ? ' is-waiting' : '')} style={toneVars(c.id)}>
     <div className="np-amb" aria-hidden><i className="a" /><i className="b" /><i className="c" /></div>
     <header className="np-top">
-      <button type="button" className="lg-btn" onClick={collapse} aria-label={onExit ? p({ ar: 'اقفل وضع الأوتو سكرول', en: 'Close auto-scroll mode' }) : p({ ar: 'صغّر المشغّل', en: 'Minimise the player' })}><Icon name={onExit ? 'close' : 'chevron'} size={20} accent="none" className={onExit ? '' : 'ic-down'} /></button>
+      <button type="button" className="lg-btn" onClick={collapse} aria-label={onExit ? p({ ar: 'أغلق وضع التركيز', en: 'Close Focus mode' }) : p({ ar: 'صغّر المشغّل', en: 'Minimise the player' })}><Icon name={onExit ? 'close' : 'chevron'} size={20} accent="none" className={onExit ? '' : 'ic-down'} /></button>
       <a className="np-now" href={'#course-' + c.id}>
         <Cover c={c} size={44} round={12} playing={playing} />
         <span><b dir="auto">{p({ ar: l.ar, en: l.title })}</b><small>{p(c.title)} · <span className="num">{lessonNo(l.si, l.li)}</span></small></span>
@@ -279,7 +290,7 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
     <aside className="np-art">
       <Cover c={c} className="np-cover" playing={playing} round={30} />
       <div className="np-art-t">
-        <span className="np-kicker num">{p({ ar: 'المحطة', en: 'Stop' })} {curStopN + 1}/{stops.length}</span>
+        <span className={'np-kicker num' + (arrive > 0 ? ' lit' : '')} key={'k' + curStopN}>{p({ ar: 'المحطة', en: 'Stop' })} {curStopN + 1}/{stops.length}</span>
         <h1 dir="auto">{p({ ar: l.ar, en: l.title })}</h1>
         <p className="np-ch" dir="auto">{curStop?.text}</p>
       </div>
@@ -293,8 +304,11 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
       <div className="np-scrub" role="slider" aria-label={p({ ar: 'التقدّم في الدرس', en: 'Lesson progress' })} aria-valuemin={0} aria-valuemax={beats.length - 1} aria-valuenow={i}
         onClick={e => { const r = e.currentTarget.getBoundingClientRect(); let f = (e.clientX - r.left) / r.width; if (document.dir === 'rtl') f = 1 - f; const n = Math.round(f * (beats.length - 1)); const s = [...stops].reverse().find(s => s.i <= n); go(s && n - s.i < 3 ? s.i : n) }}>
         <span className="np-track"><i style={{ '--v': prog }} /></span>
-        {stops.map((s, k) => <span key={s.i} className={'np-mark' + (marks[s.ch] ? ' done' : '') + (k === curStopN ? ' cur' : '')} style={{ '--x': s.i / Math.max(1, beats.length - 1) }} title={s.text} />)}
+        {stops.map((s, k) => <span key={s.i} className={'np-mark' + (marks[s.ch] ? ' done' : '') + (k < curStopN ? ' passed' : '') + (k === curStopN ? ' cur' : '') + (asks.has(s.ch) ? ' q' : '') + (k === curStopN && b.k === 'check' ? ' ask' : '')} style={{ '--x': s.i / Math.max(1, beats.length - 1) }} title={s.text}>
+          {k === curStopN && arrive > 0 && <i className="np-ripple" key={arrive} />}
+        </span>)}
       </div>
+      {arrive > 0 && <div className="np-arrive" key={arrive} aria-hidden="true"><span className="num">{p({ ar: 'المحطة', en: 'Stop' })} {curStopN + 1}</span><b dir="auto">{curStop?.text}</b>{asks.has(curStop?.ch) && <small><Icon name="quiz" size={13} accent="none" />{p({ ar: 'فيها سؤال', en: 'Has a question' })}</small>}</div>}
       <div className="np-times"><span className="num">{p({ ar: 'فكرة', en: 'Idea' })} {i + 1}/{beats.length}</span><span dir="auto" className="np-times-ch">{curStop?.text}</span><span className="num"><Icon name="clock" size={12} accent="none" /> {l.min} {p({ ar: 'د', en: 'min' })}</span></div>
       <div className="np-btns">
         <button type="button" className="lg-btn ghost" onClick={() => np.set({ speed: SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] })} aria-label={p({ ar: 'سرعة العرض', en: 'Speed' })}><b className="num">{speed}×</b></button>

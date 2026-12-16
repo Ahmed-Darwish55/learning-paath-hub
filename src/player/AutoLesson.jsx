@@ -1,24 +1,25 @@
-/* «وضع الأوتو سكرول» — the lesson page with a second way to study it.
- * The learner turns it on from the lesson page; the lesson then plays by itself, one idea at a time
- * (see Player.jsx). The mode stays on while they move from lesson to lesson and turns off when they
- * close it or leave the lessons. It is never remembered between visits. */
+/* «وضع التركيز» (Focus mode): the lesson played one idea at a time, read aloud if wanted, with the stops on the
+ * progress line and each stop's question popping up in the flow (see Player.jsx).
+ * It is turned on for every lesson from the look menu in the top bar (the 4th choice), or for one lesson from the
+ * button on the lesson page. ✕ in the player returns to the full lesson page. */
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import LessonView from '../views/LessonView.jsx'
 import Player from './Player.jsx'
-import { autoScroll, useAutoScroll } from './autoscroll.js'
-
+import { focusMode, useFocusOn } from './focus.js'
 
 export default function AutoLesson(props) {
-  const active = useAutoScroll()
+  const active = useFocusOn(props.store)
   useEffect(() => {
     if (!active) return
     const h = document.documentElement
     h.classList.add('as-on')
     return () => h.classList.remove('as-on')
   }, [active])
-  // leaving the lessons (quiz, notes, home…) ends the mode; going to another lesson keeps it
-  useEffect(() => () => { if (!String(location.hash).startsWith('#lesson-')) autoScroll.set(false) }, [])
+  // leaving the lessons (quiz, notes, home…) drops the one-off choice; going to another lesson keeps it
+  useEffect(() => () => { if (!String(location.hash).startsWith('#lesson-')) focusMode.set(null) }, [])
   // while the mode is on only the player is drawn, so the heavy lesson page does not run underneath it
-  if (active) return <Player {...props} onExit={() => { autoScroll.set(false); requestAnimationFrame(() => scrollTo({ top: 0 })) }} />
+  // drawn on <body>, above the app's tab bar and floating buttons (the page stage is its own layer and would trap it)
+  if (active) return createPortal(<Player {...props} onExit={() => { focusMode.set(false); requestAnimationFrame(() => scrollTo({ top: 0 })) }} />, document.body)
   return <LessonView {...props} />
 }

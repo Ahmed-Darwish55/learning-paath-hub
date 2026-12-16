@@ -1,5 +1,5 @@
 /* ==========================================================================================================
- * «وضع الأوتو سكرول» — the lesson played one idea at a time (src/player/Player.jsx).
+ * «وضع التركيز» (Focus mode) — the lesson played one idea at a time (src/player/Player.jsx).
  * Everything here belongs to that mode only: html.as-on is set while it is open, and the player itself (.np) and
  * its sheets (.pl-sheet) carry their own liquid-glass material. The rest of the platform keeps its own look.
  * Text keeps room to breathe, separators are thin but clearly visible, and every animation runs without pauses.
@@ -174,7 +174,7 @@ html.as-on[dir=rtl] .ic.ic-prev2 { transform: none; }
 html.as-on:has(.np) body { overflow: hidden; }
 .np, .pl-sheet-wrap { font-family: var(--as-font); }
 .np :is(h1, h2, h3), .pl-sheet h2 { font-family: var(--as-font-display); letter-spacing: -0.01em; }
-.np { position: fixed; inset: 0; z-index: 60; display: grid; color: #fff; overflow: hidden; background: #0c0c10;
+.np { --np-lit: color-mix(in srgb, var(--ca, #ffb86b) 55%, #fff); position: fixed; inset: 0; z-index: 60; display: grid; color: #fff; overflow: hidden; background: #0c0c10;
   grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top" "lyr" "ctrl";
   padding: calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 12px); gap: 6px; }
 .np-amb { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--ca) 55%, #0b0b10), color-mix(in srgb, var(--cb) 45%, #08080c)); }
@@ -244,6 +244,15 @@ html.as-on:has(.np) body { overflow: hidden; }
 .ly-cmds li > span { grid-column: 1; grid-row: 2; font-size: 14px; font-weight: 550; opacity: .82; line-height: 1.55; }
 .ly-cmds li > .lg-btn { grid-row: 1 / span 2; }
 .ly-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+/* the stop's question: when it becomes the current line it grows out into a glass card */
+.ly-check.cur { padding: 18px 18px 20px; margin-inline: -8px; border-radius: 28px; background: rgba(255,255,255,.1);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.22), 0 24px 50px -24px rgba(0,0,0,.55);
+  animation: ly-ask .52s cubic-bezier(.37,0,.63,1) both; }
+.ly-check.cur .ly-badge { background: var(--np-lit); color: #14141a; }
+.ly-check.cur .opt { animation: ly-opt .42s cubic-bezier(.37,0,.63,1) both; }
+.ly-check.cur .opt:nth-child(2) { animation-delay: .06s; } .ly-check.cur .opt:nth-child(3) { animation-delay: .12s; } .ly-check.cur .opt:nth-child(4) { animation-delay: .18s; }
+@keyframes ly-ask { from { transform: scale(.9); opacity: .4; } 60% { transform: scale(1.015); opacity: 1; } to { transform: scale(1); } }
+@keyframes ly-opt { from { opacity: 0; transform: translateY(10px); } }
 .ly-q { display: block; font-size: 1em; line-height: 1.5; }
 .ly-opts { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .np .opt { justify-content: flex-start; text-align: start; white-space: normal; min-height: 54px; padding: 10px 16px; border-radius: 20px; font-size: 16px; font-weight: 600; line-height: 1.5; gap: 12px; }
@@ -282,15 +291,34 @@ html.as-on:has(.np) body { overflow: hidden; }
 .np-track { position: relative; display: block; width: 100%; height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
 .np-track i { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--v) * 100%); background: #fff; border-radius: inherit; transition: width .9s cubic-bezier(.16,1,.3,1); }
 .np-mark { position: absolute; top: 50%; inset-inline-start: calc(var(--x) * 100%); width: 9px; height: 9px; margin-inline-start: -4.5px; margin-top: -4.5px; border-radius: 50%; background: rgba(255,255,255,.45); box-shadow: 0 0 0 2px rgba(0,0,0,.25); transition: transform .5s cubic-bezier(.34,1.56,.64,1), background .4s; pointer-events: none; }
-.np-mark.done { background: #4be3b5; }
-.np-mark.cur { transform: scale(1.45); background: #fff; }
+/* stops on the line: ahead = dim dot, passed = lit in the course colour, current = grown with a halo,
+   a stop with a question = a ring, and while its question is open the dot breathes */
+.np-mark.q { background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6), 0 0 0 2px rgba(0,0,0,.2); }
+.np-mark.passed { background: var(--np-lit); box-shadow: 0 0 0 2px rgba(0,0,0,.2), 0 0 10px 1px color-mix(in srgb, var(--np-lit) 70%, transparent); }
+.np-mark.done { background: #4be3b5; box-shadow: 0 0 0 2px rgba(0,0,0,.2), 0 0 10px 1px rgba(75,227,181,.55); }
+.np-mark.cur { transform: scale(1.9); background: #fff; box-shadow: 0 0 0 2px var(--np-lit), 0 0 16px 3px color-mix(in srgb, var(--np-lit) 75%, transparent); z-index: 2; }
+.np-mark.cur.ask { animation: np-ask 1.8s cubic-bezier(.37,0,.63,1) infinite; }
+@keyframes np-ask { 50% { transform: scale(2.3); box-shadow: 0 0 0 2px var(--np-lit), 0 0 22px 6px color-mix(in srgb, var(--np-lit) 85%, transparent); } }
+.np-ripple { position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid var(--np-lit); animation: np-ripple 1.1s cubic-bezier(.16,1,.3,1) forwards; }
+.np-ripple::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1px solid #fff; animation: np-ripple 1.1s .18s cubic-bezier(.16,1,.3,1) forwards; opacity: 0; }
+@keyframes np-ripple { from { transform: scale(1); opacity: 1; } to { transform: scale(2.8); opacity: 0; } }
+/* arriving at a stop: a small glass card names it above the controls, then folds away */
+.np-arrive { position: absolute; bottom: calc(100% + 12px); left: 50%; translate: -50% 0; z-index: 3; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); width: max-content;
+  padding: 9px 16px; border-radius: 20px; color: #fff; background: rgba(20,20,26,.55); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.2), 0 16px 34px -14px rgba(0,0,0,.6);
+  animation: np-arrive 2.6s cubic-bezier(.37,0,.63,1) forwards; pointer-events: none; }
+.np-arrive > span { flex: none; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 10px; background: var(--np-lit); color: #14141a; }
+.np-arrive b { min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-arrive small { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; opacity: .8; }
+@keyframes np-arrive { 0% { opacity: 0; transform: translateY(10px) scale(.86); } 9% { opacity: 1; transform: none; } 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(6px) scale(.94); } }
+@media (max-width: 380px) { .np-arrive small { display: none; } }
 .np-times { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: rgba(255,255,255,.7); line-height: 1.4; }
 .np-times > span { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .np-times .np-times-ch { flex: 1; min-width: 0; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; text-align: center; }
 .np-btns { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px; }
 .np-btns .lg-btn.ghost b { font-size: 15px; font-weight: 700; }
-.np-row2 { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.np-row2 .lg-cap { min-height: 38px; padding: 0 14px; font-size: 13.5px; background: rgba(255,255,255,.1); }
+.np-row2 { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.np-row2 .lg-cap { min-height: 38px; padding: 0 12px; gap: 6px; font-size: 13.5px; background: rgba(255,255,255,.1); }
 
 @media (min-width: 900px) {
   .np { grid-template-columns: minmax(320px, 42%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "art lyr" "ctrl lyr";
@@ -299,7 +327,11 @@ html.as-on:has(.np) body { overflow: hidden; }
   .np-cover { width: min(100%, 44vh, 400px); align-self: center; box-shadow: 0 40px 80px -30px rgba(0,0,0,.65), inset 0 0 0 .5px rgba(255,255,255,.25) !important; transition: transform .9s cubic-bezier(.16,1,.3,1); }
   .np:not(.is-playing) .np-cover { transform: scale(.9); }
   .np-art-t { display: flex; flex-direction: column; gap: 6px; width: min(100%, 44vh, 400px); align-self: center; }
-  .np-kicker { font-size: 13px; font-weight: 650; color: rgba(255,255,255,.66); }
+  .np-kicker { align-self: flex-start; font-size: 13px; font-weight: 650; color: rgba(255,255,255,.66); padding: 3px 10px; margin-inline-start: -10px; border-radius: 10px; transition: background .23s, color .23s; }
+  /* big screens: the stop name already sits beside the cover, so arriving lights its label instead of a floating card */
+  .np-kicker.lit { background: var(--np-lit); color: #14141a; animation: np-kick .52s cubic-bezier(.37,0,.63,1) both; }
+  @keyframes np-kick { from { transform: scale(.8); } 60% { transform: scale(1.08); } }
+  .np-arrive { display: none; }
   .np-art h1 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.35; }
   .np-ch { margin: 0; font-size: 15px; color: rgba(255,255,255,.78); line-height: 1.6; }
   .np-ctrl { width: min(100%, 460px); justify-self: center; }
@@ -315,5 +347,14 @@ html.as-on:has(.np) body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .pl-stage i, .np-amb i, .pv-hero-glow, .pl-eq i { animation: none !important; }
   .ly { transition-duration: .01s; }
+  .np-mark.cur.ask, .np-ripple, .ly-check.cur, .ly-check.cur .opt { animation: none !important; }
+  .np-arrive { animation: none; }
 }
 html[data-motion=less] .pl-stage i, html[data-motion=less] .np-amb i, html[data-motion=less] .pv-hero-glow { animation: none; }
+/* ---------------------------------------------------------------- the Focus mode button on the lesson page */
+.lesson-head .as-start { white-space: nowrap; gap: 8px; }
+@media (max-width: 899px) {
+  /* phones: finish on its own row, then video · Focus mode · more, all on one line */
+  .lesson-head .actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .lesson-head .actions .as-start { width: 100%; justify-content: center; padding-inline: 10px; }
+}
