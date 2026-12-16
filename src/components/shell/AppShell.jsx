@@ -12,7 +12,7 @@ import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
 import { reduce } from '../../lib/motion.js'
 import { choreograph, enableTilt } from '../../lib/fx.js'
-import Terrain3D from '../fx/Terrain3D.jsx'
+// Terrain3D (three.js lines behind the pages) is switched off: Ahmed found it noisy on every page (16 Dec).
 import { morphSidebar, drawerMorph } from './sbMotion.jsx'
 import CrystalChrome from '../crystal/Chrome.jsx'
 
@@ -103,7 +103,6 @@ export default function AppShell({ data, store, route, children }) {
   const isActive = v => (route.view === v) || (v === 'courses' && ['course', 'lesson', 'quiz'].includes(route.view))
   return <>
     <Stage />
-    <Terrain3D route={route.view} />
     <div ref={shellRef} className={'shell ' + mode}>
       {!mobile && !crystal && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={toggleSb} />}
       <div className="main-col">
