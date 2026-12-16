@@ -44,8 +44,9 @@
 .pm-dot.bad { background: var(--bad); }
 @keyframes pm-pulse { 50% { transform: scale(.7); opacity: .6; } }
 /* progress ring around the big orb */
-.pm-orb.has-ring { padding: 5px; box-sizing: content-box; }
-.pm-orb.has-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--lime) calc(var(--v) * 360deg), var(--sb-row-line) 0); -webkit-mask: radial-gradient(circle, transparent calc(50% - 4px), #000 calc(50% - 3.5px)); mask: radial-gradient(circle, transparent calc(50% - 4px), #000 calc(50% - 3.5px)); }
+.pm-orb.has-ring { padding: 11px; box-sizing: content-box; }
+/* warm brass ring, apart from the lime orb (Ahmed: green on green got lost); a clear gap keeps them two objects */
+.pm-orb.has-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--gold-hi, #e3c64a), var(--amber, #f1a33a) calc(var(--v) * 360deg), color-mix(in srgb, var(--text) 12%, transparent) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px)); }
 
 /* the panel: starts as the chip (same corner, same size), grows out of it */
 .pm-pop { position: absolute; top: 0; inset-inline-end: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; color: var(--text); transform-origin: 100% 0%;
