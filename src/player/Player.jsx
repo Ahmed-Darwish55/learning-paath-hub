@@ -24,6 +24,7 @@ import { buildBeats, beatSecs, stopStarts } from './beats.js'
 import Cover, { toneVars } from './Cover.jsx'
 import { np, useNp } from './np.js'
 import { PopSheet, Ring, PlayGlyph } from './kit.jsx'
+import StopFigure from '../components/lesson/StopFigure.jsx'
 
 const BASE = import.meta.env.BASE_URL || './'
 const SPEEDS = [0.75, 1, 1.25, 1.5]
@@ -35,7 +36,7 @@ let voices = []
 const loadVoices = () => { voices = synth?.getVoices?.() || [] }
 if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices) }
 const voiceFor = lang => voices.find(v => v.lang?.toLowerCase().startsWith(lang === 'ar' ? 'ar' : 'en'))
-const beatText = b => b.k === 'item' ? `${b.t}. ${b.d}` : b.k === 'stop' ? b.text : b.k === 'check' ? b.q : b.k === 'tip' || b.k === 'warn' || b.k === 'work' || b.k === 'p' || b.k === 'lead' ? b.text : b.k === 'img' ? b.cap : ''
+const beatText = b => b.k === 'item' ? `${b.t}. ${b.d}` : b.k === 'stop' ? b.text : b.k === 'check' ? b.q : b.k === 'tip' || b.k === 'warn' || b.k === 'work' || b.k === 'p' || b.k === 'lead' ? b.text : b.k === 'img' ? b.cap : b.k === 'fig' ? (b.fig.cap ? (b.fig.cap[document.documentElement.lang === 'en' ? 'en' : 'ar'] || '') : '') : ''
 const clean = s => String(s || '').replace(/`/g, '')
 
 export default function Player({ data, store, route, onExit }) {
@@ -241,6 +242,7 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
         <span className="ly-badge"><Icon name={x.k === 'tip' ? 'bulb' : x.k === 'warn' ? 'warning' : 'briefcase'} size={16} accent="none" />{x.k === 'tip' ? p({ ar: 'لمسة', en: 'Tip' }) : x.k === 'warn' ? p({ ar: 'انتبه', en: 'Careful' }) : p({ ar: 'في عملنا', en: 'At work' })}</span>
         <span className="ly-txt"><Rich text={x.text} /></span>{runBar}</div>
       case 'img': return <figure key={n} data-i={n} className={cls} style={style} onClick={tap}><img src={BASE + x.src} alt={x.cap} loading="lazy" />{x.cap && <figcaption><Rich text={x.cap} /></figcaption>}{runBar}</figure>
+      case 'fig': return <div key={n} data-i={n} className={cls + ' ly-fig'} style={style} onClick={tap}><StopFigure fig={x.fig} />{runBar}</div>
       case 'shots': return <div key={n} data-i={n} className={cls} style={style} onClick={tap}><div className="ly-shots">{x.shots.map((s, k) => <figure key={k}><img src={BASE + s.src} alt={s.cap} loading="lazy" />{s.cap && <figcaption><span className="num">{k + 1}</span> <Rich text={s.cap} /></figcaption>}</figure>)}</div>{runBar}</div>
       case 'cmds': return <div key={n} data-i={n} className={cls} style={style} onClick={tap}>
         <span className="ly-badge"><Icon name="terminal" size={16} accent="none" />{p({ ar: 'جرّب بنفسك', en: 'Try it yourself' })}</span>
