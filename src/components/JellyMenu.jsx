@@ -196,6 +196,11 @@ function place(tr, pw, ph, { align, side, gap = GAP }) {
 const JellyCtx = createContext({ close: () => {}, open: false, menu: false })
 export const useJelly = () => useContext(JellyCtx)
 
+/* open panels, oldest first: a menu opened from inside another panel (e.g. the model menu inside Darwish AI) is on top,
+ * so a tap or Esc inside it must not close the panel underneath */
+const openStack = new Set()
+let openSeq = 0
+
 const ITEM_SEL = '[role^="menuitem"]:not([aria-disabled="true"]):not([disabled])'
 
 /* ------------------------------------------------------------------ base */
@@ -210,13 +215,14 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
   const gooBRef = useRef(null)
   const tlRef = useRef(null)
   const viaKeyboard = useRef(false)
+  const openedAt = useRef(0) // order among open panels (see openStack)
   const fid = 'jelly-goo-' + useId().replace(/[^a-zA-Z0-9]/g, '')
 
   /* morphFrom: a selector inside the trigger the panel grows out of (e.g. a robot's belly lens) instead of the whole trigger */
   const srcOf = t => (morphFrom && t?.querySelector(morphFrom)) || t
   const emit = useCallback(o => { onOpenChange?.(o) }, [onOpenChange])
 
-  const doOpen = useCallback((kb = false) => { viaKeyboard.current = kb; setMounted(true); setOpen(true); emit(true) }, [emit])
+  const doOpen = useCallback((kb = false) => { viaKeyboard.current = kb; openedAt.current = ++openSeq; setMounted(true); setOpen(true); emit(true) }, [emit])
 
   const close = useCallback(() => {
     if (!open) return
@@ -281,8 +287,10 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
   /* outside click, Esc, scroll, resize */
   useEffect(() => {
     if (!open) return
-    const onDown = e => { const t = triggerRef.current, p = panelRef.current; if (p?.contains(e.target) || t?.contains(e.target)) return; close() }
-    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close() } }
+    const me = openedAt.current; openStack.add(me)
+    const onTop = () => Math.max(...openStack) === me
+    const onDown = e => { const t = triggerRef.current, p = panelRef.current; if (p?.contains(e.target) || t?.contains(e.target)) return; if (!onTop() && e.target?.closest?.('.jelly-panel')) return; close() }
+    const onKey = e => { if (e.key === 'Escape' && onTop()) { e.preventDefault(); close() } }
     const reposition = () => {
       const t = triggerRef.current, p = panelRef.current
       if (!t || !p || (tlRef.current && tlRef.current.isActive())) return
@@ -297,7 +305,7 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     }
     // the keyboard opening scrolls the page to reveal the focused field: that must not close the panel
     const typing = () => panelRef.current?.contains(document.activeElement)
-    const onScroll = e => { if (e.target instanceof Node && panelRef.current?.contains(e.target)) return; if (side === 'center') return // a mid-screen panel is not tied to its button's spot: scrolling the page (focus, a tap near the edge) must not close it
+    const onScroll = e => { if (e.target instanceof Node && panelRef.current?.contains(e.target)) return; if (e.target?.closest?.('.jelly-panel')) return; if (side === 'center') return // a mid-screen panel is not tied to its button's spot: scrolling the page (focus, a tap near the edge) must not close it
        coarse() && !typing() ? close() : reposition() }
     const vv = window.visualViewport
     const onFocus = e => { if (panelRef.current?.contains(e.target)) setTimeout(reposition, 320) }
@@ -308,6 +316,7 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', reposition)
     return () => {
+      openStack.delete(me)
       document.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', onScroll, true)

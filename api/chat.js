@@ -1,7 +1,8 @@
 // Study buddy: answers in clear Modern Standard Arabic (فصحى), grounded on the lesson excerpts the browser retrieved.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, MODEL, useGemini } from './_lib.js'
-import { geminiStream, GeminiError } from './_gemini.js'
+import { ai, guard } from './_lib.js'
+import { geminiStream, GeminiError, hasGemini } from './_gemini.js'
+import { choose, claudeExtras } from './_model.js'
 import { GUIDE } from './_guide.js'
 
 export const config = { maxDuration: 60 }
@@ -43,29 +44,38 @@ export default async function handler(req, res) {
   ]
   // the API needs the first message to be from the user
   while (messages.length && messages[0].role !== 'user') messages.shift()
+  const pick = await choose(req)
   res.setHeader('content-type', 'text/plain; charset=utf-8')
   res.setHeader('cache-control', 'no-store')
+  res.setHeader('x-ai-model', pick.provider === 'claude' ? pick.choice : 'gemini')
+  const viaGemini = async () => {
+    const r = await geminiStream({ system: SYS, messages, onText: d => res.write(d) })
+    if (r.blocked && !r.text) res.write(lang === 'ar' ? '(لا أستطيع الإجابة عن هذا.)' : '(I can’t help with that one.)')
+    return res.end()
+  }
+  let wrote = false
   try {
-    if (useGemini()) {
-      const r = await geminiStream({ system: SYS, messages, onText: d => res.write(d) })
-      if (r.blocked && !r.text) res.write(lang === 'ar' ? '(لا أستطيع الإجابة عن هذا.)' : '(I can’t help with that one.)')
+    if (pick.provider === 'gemini') return await viaGemini()
+    try {
+      const stream = ai().beta.messages.stream({
+        model: pick.model,
+        max_tokens: 2000,
+        system: SYS,
+        output_config: { effort: 'low' },
+        ...claudeExtras(pick.model),
+        messages
+      })
+      for await (const ev of stream) {
+        if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') { wrote = true; res.write(ev.delta.text) }
+      }
+      const final = await stream.finalMessage()
+      if (final.stop_reason === 'refusal') res.write(lang === 'ar' ? '\n\n(لا أستطيع الإجابة عن هذا.)' : '\n\n(I can’t help with that one.)')
       return res.end()
+    } catch (e) {
+      // Claude failed before saying anything (no credit, bad key, overloaded): Gemini answers instead
+      if (!wrote && hasGemini()) { if (!res.headersSent) res.setHeader('x-ai-model', 'gemini'); return await viaGemini() }
+      throw e
     }
-    const stream = ai().beta.messages.stream({
-      model: MODEL,
-      max_tokens: 2000,
-      system: SYS,
-      output_config: { effort: 'low' },
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      messages
-    })
-    for await (const ev of stream) {
-      if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') res.write(ev.delta.text)
-    }
-    const final = await stream.finalMessage()
-    if (final.stop_reason === 'refusal') res.write(lang === 'ar' ? '\n\n(لا أستطيع الإجابة عن هذا.)' : '\n\n(I can’t help with that one.)')
-    res.end()
   } catch (e) {
     const msg = e instanceof Anthropic.RateLimitError || e?.status === 429 ? 'AI is busy, try again in a minute' : e instanceof Anthropic.APIError || e instanceof GeminiError ? `AI error ${e.status}` : 'AI error'
     if (!res.headersSent) res.status(502).send(msg); else res.end('\n\n[' + msg + ']')

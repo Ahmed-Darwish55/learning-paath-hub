@@ -22,6 +22,12 @@ const emit = patch => { snap = { ...snap, ...patch }; subs.forEach(f => f()) }
 export const useAccount = () => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb) }, () => snap)
 export const account = () => snap
 
+/** The signed-in user's access token (sent to our own /api so the server can find the team's chosen AI model). */
+export async function accessToken() {
+  if (MODE !== 'cloud' || !snap.user) return null
+  try { const c = await sb(); const { data } = await c.auth.getSession(); return data.session?.access_token || null } catch { return null }
+}
+
 let sbp
 async function sb() {
   if (!sbp) sbp = import('@supabase/supabase-js').then(({ createClient }) => createClient(SB_URL, SB_KEY, { auth: { persistSession: true, detectSessionInUrl: true } }))
@@ -199,7 +205,7 @@ export async function updateProfile(patch) {
 }
 
 /* ------------------------------------------------------------------ progress sync */
-const SYNC_KEYS = ['done', 'quiz', 'book', 'tasks', 'card', 'plan', 'lab', 'srs', 'custom', 'last', 'where', 'fix', 'mo']
+const SYNC_KEYS = ['done', 'quiz', 'book', 'tasks', 'card', 'plan', 'lab', 'srs', 'custom', 'last', 'where', 'fix', 'mo', 'ai']
 const pickSync = s => Object.fromEntries(SYNC_KEYS.map(k => [k, s[k]]))
 
 /** Merge two progress states without losing work done on either device. */
@@ -219,6 +225,7 @@ export function mergeState(a = {}, b = {}) {
   out.fix = union(a.fix, b.fix, (x, y) => ((x?.score || 0) >= (y?.score || 0) ? x : y))
   out.mo = mergeMo(a.mo, b.mo)
   out.plan = a.plan || b.plan
+  out.ai = (a.ai?.at || '') >= (b.ai?.at || '') ? a.ai || b.ai : b.ai // Darwish AI model (managers): newest choice wins
   out.where = (a.where?.at || '') >= (b.where?.at || '') ? a.where || b.where : b.where
   out.last = out.where === a.where ? a.last || b.last : b.last || a.last
   return out

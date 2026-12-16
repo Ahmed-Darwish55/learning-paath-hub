@@ -12,6 +12,8 @@ import { lessonsOf } from '../lib/data.js'
 import { reduce } from '../lib/motion.js'
 import { learnerProfile } from '../lib/learner.js'
 import { useAccount } from '../lib/cloud.js'
+import ModelMenu from './ModelMenu.jsx'
+import { modelOf } from '../lib/aiModel.js'
 
 /** Tiny markdown: "- " bullets, **bold**, `code`, blank-line paragraphs. Code spans stay LTR. */
 export function MiniMd({ text }) {
@@ -45,6 +47,8 @@ export default function Buddy({ data, route, store }) {
   const [busy, setBusy] = useState(false)
   const [quiz, setQuiz] = useState(null) // offline quiz in progress {q, course, sec}
   const list = useRef(), abort = useRef(), fileIn = useRef(), rec = useRef()
+  const answered = useRef(null) // which model wrote the answer being streamed (server tells us)
+  useEffect(() => { const f = e => { answered.current = e.detail }; addEventListener('hub:ai-model', f); return () => removeEventListener('hub:ai-model', f) }, [])
   const [shot, setShot] = useState(null) // screenshot waiting to be sent {media_type,data,url}
   const [listening, setListening] = useState(false)
   const [speakOn, setSpeakOn] = useState(() => { try { return localStorage.getItem('learningHub.buddyVoice') === '1' } catch { return false } })
@@ -82,6 +86,7 @@ export default function Buddy({ data, route, store }) {
       return m
     })
     let full = '', via = 'free'
+    answered.current = null
     const ctxOut = ctx.map(c => ({ title: p(c.title), text: c.text.slice(0, 1800) }))
     try {
       if (status.ai) {
@@ -89,7 +94,7 @@ export default function Buddy({ data, route, store }) {
         catch (e) { if (signal.aborted) throw e; patchMsg(id, m => ({ ...m, text: '', research: { ...m.research, phase: 'search' } })) }
       }
       if (!full) full = await webAskFree({ question, lang, onEvent, signal })
-      patchMsg(id, m => ({ ...m, research: { ...m.research, phase: 'done', via } }))
+      patchMsg(id, m => ({ ...m, research: { ...m.research, phase: 'done', via }, by: via === 'ai' ? answered.current : null }))
       if (speakOn) say(full)
     } catch (e) {
       if (signal.aborted) return
@@ -146,8 +151,11 @@ export default function Buddy({ data, route, store }) {
     setBusy(true); push({ role: 'assistant', text: '', pending: true, refs: ctx.slice(0, 3) })
     abort.current = new AbortController()
     const history = msgs.filter(x => x.text && !x.pending).map(x => ({ role: x.role, text: x.text }))
+    answered.current = null
     try {
       const full = await ask({ question, history, context: ctx, lang, mode: image ? 'screen' : m, lessonTitle, profile: profile(), image: image && { media_type: image.media_type, data: image.data }, signal: abort.current.signal, onToken: (_, all) => patchLast(all) })
+      const by = answered.current
+      setMsgs(ms => ms.map((x, i) => (i === ms.length - 1 ? { ...x, by } : x)))
       if (speakOn) say(full)
     } catch (e) {
       const a = offlineAnswer(question || lessonTitle || '')
@@ -343,7 +351,7 @@ export default function Buddy({ data, route, store }) {
     <div className="bd-head">
       <DarwishOrb busy={busy} />
       <span className="bd-ttl"><b className="dw-name" dir="ltr">Darwish <i>AI</i></b>
-        <small><span className={'dw-live' + (status.ai ? ' on' : '')} />{!status.checked ? '…' : status.ai ? p({ ar: `يبحث في الويب · بقوة ${status.provider === 'gemini' ? 'Gemini' : 'Claude'}`, en: `Searches the web · powered by ${status.provider === 'gemini' ? 'Gemini' : 'Claude'}` }) : p({ ar: 'يبحث في الويب · مصادر مفتوحة', en: 'Searches the web · open sources' })}</small></span>
+        <small><span className={'dw-live' + (status.ai ? ' on' : '')} />{!status.checked ? '…' : status.ai ? p({ ar: 'يبحث في الويب', en: 'Searches the web' }) : p({ ar: 'يبحث في الويب · مصادر مفتوحة', en: 'Searches the web · open sources' })}<ModelMenu store={store} /></small></span>
       {msgs.length > 0 && <button type="button" className="ibtn round sm" onClick={() => { abort.current?.abort(); setMsgs([]); setQuiz(null) }} aria-label="clear"><Icon name="undo" size={16} /></button>}
       {canSpeak && <button type="button" className={'ibtn round sm bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
       <CloseBtn />
@@ -359,6 +367,7 @@ export default function Buddy({ data, route, store }) {
         {m.research && <Research r={m.research} />}
         {m.pending && !m.text ? (!m.research && <span className="bd-typing" aria-label="typing"><i /><i /><i /></span>) : <div className={m.pending && m.research ? 'dw-writing' : undefined}><MiniMd text={m.text} /></div>}
         {m.research && !m.pending && m.research.sources.length > 0 && <Sources list={m.research.sources} />}
+        {m.by && !m.pending && modelOf(m.by) && <span className="dw-by" dir="ltr" title={p({ ar: 'النموذج الذي كتب هذه الإجابة', en: 'The model that wrote this answer' })}>{modelOf(m.by).name}</span>}
         {m.role === 'assistant' && !m.pending && canSpeak && m.text && <button type="button" className="bd-say" onClick={() => say(m.text)} aria-label={p({ ar: 'استمع إلى الرد', en: 'Listen' })}><SpeakerIcon on /></button>}
         {m.quiz && <div className="bd-opts">{m.quiz.map((o, i) => <button key={i} type="button" className="chip" onClick={() => send(String(i + 1))} dir="auto">{i + 1}) {o}</button>)}</div>}
         {m.refs?.length > 0 && !m.pending && <div className="bd-refs">{m.refs.filter(r => r.kind === 'lesson').map(r => <a key={r.course + r.lesson} className="chip sm" href={`#lesson-${r.course}-${r.lesson}`}><Icon name="lesson" size={12} />{p(r.title)}</a>)}</div>}

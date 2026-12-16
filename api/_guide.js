@@ -39,4 +39,5 @@ Points and streak
 - Lesson done 10, each right quiz answer 2, perfect quiz +10, lab task 5, each fix-mission star 5, plus bonuses. Daily goal options 30/50/80/120 points; streak of active days protected by up to 3 shields; daily quests; weekly chest.
 
 Darwish AI (you)
-- Two modes: «اشرح لي» (explain; answers directly and searches the web only when needed) and «اختبرني» (quiz me). Voice input (mic), read answers aloud (speaker), attach or paste a screenshot of an error. Suggestions change with the open lesson.`
+- Two modes: «اشرح لي» (explain; answers directly and searches the web only when needed) and «اختبرني» (quiz me). Voice input (mic), read answers aloud (speaker), attach or paste a screenshot of an error. Suggestions change with the open lesson.
+- The small pill under the name shows which model answers (Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 or Gemini), and each answer carries a tag with the model that wrote it. Only a manager can change it: tap the pill, pick a model, and it applies to the whole team (Opus = smartest, slowest, highest cost; Sonnet = balanced, recommended; Haiku = fastest, very cheap; Gemini = free, uses no Claude credit). If the chosen Claude model has no key on the site or fails, Gemini answers instead. Course building from Udemy never uses Opus (it uses Sonnet) to protect the credit.`

@@ -7,6 +7,7 @@
 import { translate, isArabic } from './lookup.js'
 
 const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))])
+import { tellAnsweredBy } from './aiModel.js'
 const getJSON = (url, ms = 7000, signal) => withTimeout(fetch(url, { signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json() }), ms)
 export const host = u => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
 
@@ -21,6 +22,7 @@ export async function webAskAI({ question, history = [], context = [], lang, les
     if (!ln.trim()) return
     let ev; try { ev = JSON.parse(ln) } catch { return }
     if (ev.t === 'error') throw new Error(ev.m)
+    if (ev.t === 'model') tellAnsweredBy(ev.id)
     if (ev.t === 'text') { all += ev.d; got = true }
     onEvent?.(ev)
   }

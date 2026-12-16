@@ -2,7 +2,8 @@
 // a quick check per stop, commands, recap and 1–2 quiz questions. Same shape as public/data/courses/linux.json lessons.
 // The browser calls this for each lecture (a few in parallel) while the extension is still reading the next ones.
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, MODEL, useGemini } from './_lib.js'
+import { ai, guard } from './_lib.js'
+import { choose, claudeExtras, CHOICES } from './_model.js'
 import { geminiJSON, GeminiError } from './_gemini.js'
 
 export const config = { maxDuration: 300 }
@@ -51,14 +52,16 @@ export default async function handler(req, res) {
   if (!text.trim()) return res.status(400).send('no transcript')
   const USER = `Course: ${String(courseTitle).slice(0, 200)}\nSection: ${String(section).slice(0, 200)}\nLecture: ${String(lecture.title || '').slice(0, 200)} (${+lecture.min || '?'} min)\n\n<transcript>\n${text}\n</transcript>`
   try {
-    if (useGemini()) return res.status(200).json(await geminiJSON({ system: SYSTEM, user: USER, schema: SCHEMA, maxTokens: 32000 }))
+    const pick = await choose(req)
+    // bulk course building: Opus is capped to Sonnet so one import can't eat the monthly credit
+    const model = pick.choice === 'opus' ? CHOICES.sonnet.id : pick.model
+    if (pick.provider === 'gemini') return res.status(200).json(await geminiJSON({ system: SYSTEM, user: USER, schema: SCHEMA, maxTokens: 32000 }))
     const stream = ai().beta.messages.stream({
-      model: MODEL,
+      model,
       max_tokens: 24000,
       system: SYSTEM,
       output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      ...claudeExtras(model),
       messages: [{ role: 'user', content: USER }]
     })
     const msg = await stream.finalMessage()

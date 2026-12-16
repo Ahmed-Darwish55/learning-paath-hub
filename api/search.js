@@ -6,8 +6,9 @@
 //   {"t":"cite","url":"…","title":"…"} the answer cites this page
 //   {"t":"done"} | {"t":"error","m":"…"}
 import Anthropic from '@anthropic-ai/sdk'
-import { ai, guard, MODEL, useGemini } from './_lib.js'
-import { geminiStream, GeminiError } from './_gemini.js'
+import { ai, guard } from './_lib.js'
+import { choose, claudeExtras } from './_model.js'
+import { geminiStream, GeminiError, hasGemini } from './_gemini.js'
 import { GUIDE } from './_guide.js'
 import { freeSources } from './_websrc.js'
 
@@ -110,17 +111,22 @@ export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store')
   res.setHeader('x-accel-buffering', 'no')
   const seen = new Set()
+  const pick = await choose(req)
+  const base = messages.slice() // the conversation before any Claude search turn, for the Gemini fallback
+  let wrote = false
   try {
-    if (useGemini()) { await viaGemini(res, messages, q, lang); line(res, { t: 'done' }); return res.end() }
+    res.setHeader('x-ai-model', pick.provider === 'claude' ? pick.choice : 'gemini')
+    line(res, { t: 'model', id: pick.provider === 'claude' ? pick.choice : 'gemini' })
+    if (pick.provider === 'gemini') { await viaGemini(res, messages, q, lang); line(res, { t: 'done' }); return res.end() }
+    try {
     // a long search turn can pause (stop_reason "pause_turn"); send it back to let it continue
     for (let turn = 0; turn < 3; turn++) {
       const stream = ai().beta.messages.stream({
-        model: MODEL,
+        model: pick.model,
         max_tokens: 8000,
         system: SYS,
         output_config: { effort: 'low' },
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
+        ...claudeExtras(pick.model),
         tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 4 }],
         messages
       })
@@ -134,7 +140,7 @@ export default async function handler(req, res) {
             if (list.length) line(res, { t: 'sources', list })
           }
         } else if (ev.type === 'content_block_delta') {
-          if (ev.delta.type === 'text_delta') line(res, { t: 'text', d: ev.delta.text })
+          if (ev.delta.type === 'text_delta') { wrote = true; line(res, { t: 'text', d: ev.delta.text }) }
           else if (ev.delta.type === 'input_json_delta' && inputs.has(ev.index)) inputs.set(ev.index, inputs.get(ev.index) + ev.delta.partial_json)
           else if (ev.delta.type === 'citations_delta') {
             const c = ev.delta.citation
@@ -151,6 +157,12 @@ export default async function handler(req, res) {
       if (final.stop_reason === 'refusal') { line(res, { t: 'text', d: lang === 'ar' ? '\n\n(لا أستطيع الإجابة عن هذا.)' : '\n\n(I can’t help with that one.)' }); break }
       if (final.stop_reason !== 'pause_turn') break
       messages.push({ role: 'assistant', content: final.content })
+    }
+    } catch (e) {
+      // Claude failed before writing the answer (no credit, bad key, overloaded): Gemini answers instead
+      if (wrote || !hasGemini()) throw e
+      line(res, { t: 'model', id: 'gemini', fallback: true })
+      await viaGemini(res, base, q, lang)
     }
     line(res, { t: 'done' })
     res.end()
