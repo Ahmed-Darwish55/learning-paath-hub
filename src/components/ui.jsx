@@ -172,7 +172,7 @@ export function Notice({ id, kind = 'info', title, children, icon, auto = 6000 }
     {open
       ? <div ref={box} className={'callout ' + kind} role="status"><Icon name={ic} size={22} />{title && <b>{title}</b>}<div>{children}</div>
           <button type="button" className="notice-x" onClick={collapse} aria-label="close"><Icon name="close" size={16} /></button></div>
-      : <button ref={box} type="button" className={'notice-pin ' + kind} onClick={expand} title={title} aria-label={title} aria-expanded="false"><Icon name={ic} size={18} /></button>}
+      : <button ref={box} type="button" className={'notice-pin ' + kind} onClick={expand} title={title} aria-label={title} aria-expanded="false"><Icon name={ic} size={18} />{title && <span className="notice-pin-t">{title}</span>}</button>}
   </div>
 }
 

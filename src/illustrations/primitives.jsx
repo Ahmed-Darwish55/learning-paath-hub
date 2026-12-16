@@ -83,7 +83,7 @@ export function FitText({ x, y, max, children, fontSize = 10, minSize = 8, ...re
 }
 
 /** Label chip. anchor: 'middle' (default), 'start', 'end'. Width is measured from the rendered text and the chip is kept inside the viewBox. */
-export function Tag({ x, y, text, tone: t = 'neutral', mono = false, anchor = 'middle', size = 12, pop = true, max }) {
+export function Tag({ x, y, text, tone: t = 'neutral', mono = false, anchor = 'middle', size = 12, pop = true, max, solid = false }) {
   const str = String(text ?? '')
   const ar = isAr(str)
   const tref = useRef()
@@ -103,6 +103,7 @@ export function Tag({ x, y, text, tone: t = 'neutral', mono = false, anchor = 'm
   const fills = { neutral: ['var(--glass-solid-2)', C.text, 'var(--line)'], gold: ['var(--gold-soft)', 'var(--gold-ink)', 'var(--gold-line)'], green: ['var(--accent-soft)', 'var(--accent)', 'var(--accent-line)'], blue: ['var(--info-soft)', 'var(--info)', 'var(--info-line)'], red: ['var(--bad-soft)', 'var(--bad)', 'var(--bad-line)'], dark: [C.slot, '#e9efec', C.slot] }
   const [bg, ink, br] = fills[t] || fills.neutral
   return <g {...(pop ? { 'data-pop': '' } : {})}>
+    {solid && <rect x={x0} y={y0} width={w} height={22} rx={7} fill="var(--bg)" />}
     <rect x={x0} y={y0} width={w} height={22} rx={7} fill={bg} stroke={br} strokeWidth="1" />
     <text ref={tref} x={x0 + w / 2} y={y0 + 15} textAnchor="middle" fontSize={size} fontWeight="600" fill={ink} fontFamily={ar ? 'var(--font)' : mono ? 'var(--mono)' : 'var(--font)'} style={{ direction: ar ? 'rtl' : 'ltr' }} ><title>{str}</title>{shown}</text>
   </g>

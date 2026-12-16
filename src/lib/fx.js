@@ -8,18 +8,19 @@
         tiles  → cards in a grid swing in like glass panes on a hinge, in a diagonal wave
         rows   → list rows slide in from the reading side as one ribbon
         blocks → condense out of a blur and unveil downwards
-   2. Scroll (CSS scroll-driven animation): everything below the first screen is scrubbed by the scroll
-      itself (no JS per frame): it rises out of a soft blur as it enters, tiles cascade column by column,
-      and scrolling back rewinds it. Browsers without scroll timelines simply show the content.
+   2. Scroll (GSAP ScrollTrigger): everything below the first screen plays as you reach it: tiles swing up
+      on a hinge column by column, rows slide in from the reading side, big blocks are unveiled like a curtain.
    3. Touch (GSAP): cards you can press lean towards the pointer in 3D on desktop.
-   Nothing is ever left hidden: arrival tweens clear their styles, and the scroll layer is pure CSS.
+   Nothing is ever left hidden: arrival tweens clear their styles, and the scroll layer clears them when it lands.
    "Less motion" (Settings or the OS) turns all of it off. */
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { reduce } from './motion.js'
 
 const SKIP = '[data-fx="off"], .jelly-root, script, style, template, .island-wrap, .tabbar, .ft-peng, .buddy, .bb-root'
 const HERO = '.page-hero, .ct-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero, .cr-hero'
 const ROW = '.lrow, .row, li, .sb-row, .gl-row, .lb-row, .tl-row'
+gsap.registerPlugin(ScrollTrigger)
 const vis = el => { const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 }
 
 /** Split a page into the pieces that move on their own. */
@@ -60,13 +61,26 @@ export function choreograph(root) {
   let n = 0
   for (const b of all) {
     const el = b.el, r = el.getBoundingClientRect()
-    if (r.top > vh * 0.96) { // below the first screen: the scroll itself reveals it (CSS, see fx.css)
-      el.classList.add('fx-sv', 'fx-' + b.kind)
-      if (b.kind === 'tile') {
-        const col = Math.round(((rtl ? innerWidth - r.right : r.left) - 0) / Math.max(120, r.width))
-        el.style.setProperty('--fxd', Math.min(col, 4) * 36 + 'px')
+    if (r.top > vh * 0.96) { // below the first screen: it plays when you scroll to it (GSAP ScrollTrigger)
+      const col = b.kind === 'tile' ? Math.min(4, Math.round((rtl ? innerWidth - r.right : r.left) / Math.max(120, r.width))) : 0
+      const R = radius(el)
+      const CLEAR = 'transform,opacity,filter,clipPath,transformOrigin,transformPerspective'
+      const st = gsap.timeline({ delay: col * 0.09, defaults: { ease: 'power3.out', duration: phone ? 0.8 : 1.05 },
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onComplete: () => gsap.set(el, { clearProps: CLEAR }) })
+      if (b.kind === 'tile' && r.width <= 720) {
+        // glass panes swing up on a hinge, one column after another
+        st.from(el, { opacity: 0, y: 90, rotationX: -22, rotationY: rtl ? -26 : 26, scale: 0.86, transformPerspective: 900, transformOrigin: '50% 100%' }, 0)
+        st.fromTo(el, { filter: 'blur(10px)' }, { filter: 'blur(0px)', duration: 0.7 }, 0)
+      } else if (b.kind === 'row') {
+        st.from(el, { opacity: 0, x: rtl ? 90 : -90, duration: 0.8 }, 0)
+        st.fromTo(el, { filter: 'blur(6px)' }, { filter: 'blur(0px)', duration: 0.6 }, 0)
+      } else {
+        // big blocks are unveiled like a curtain from the reading side while they rise and sharpen
+        st.from(el, { opacity: 0, y: 80, scale: 0.94, duration: 1.1 }, 0)
+        st.fromTo(el, { clipPath: rtl ? `inset(0% 0% 0% 55% round ${R})` : `inset(0% 55% 0% 0% round ${R})`, filter: 'blur(12px)' },
+          { clipPath: `inset(0% 0% 0% 0% round ${R})`, filter: 'blur(0px)', duration: 1.1, ease: 'power4.out' }, 0)
       }
-      scrollEls.push(el); continue
+      scrollEls.push({ el, st }); continue
     }
     const side = rtl ? innerWidth - r.right : r.left
     const at = 0.04 + Math.max(0, (r.top - top0) / vh) * 0.42 + (side / innerWidth) * 0.22
@@ -95,6 +109,8 @@ export function choreograph(root) {
     }
   }
   live = { tl, scrollEls }
+  // late content (lazy pages, images, charts) moves things: re-measure the scroll starts a few times
+  live.timers = [600, 1600, 3200].map(ms => setTimeout(() => ScrollTrigger.refresh(), ms))
   // safety net: if frames are throttled (background tab), never leave anything half-drawn
   const safe = setTimeout(() => { if (live?.tl === tl && tl.progress() < 1) tl.progress(1) }, 3200)
   live.safe = safe
@@ -104,6 +120,8 @@ export function choreograph(root) {
 export function stop() {
   if (!live) return
   clearTimeout(live.safe)
+  live.timers?.forEach(clearTimeout)
+  for (const { el, st } of live.scrollEls) { st.scrollTrigger?.kill(); st.kill(); gsap.set(el, { clearProps: 'transform,opacity,filter,clipPath,transformOrigin,transformPerspective' }) }
   live.tl.progress(1).kill()
   live = null
 }
