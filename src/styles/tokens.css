@@ -42,7 +42,7 @@
   /* ---- 2. Type ---------------------------------------------------------- */
   --font-display: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font:         "IBM Plex Sans Arabic", "Cairo", Tahoma, "Segoe UI", sans-serif;
-  --mono:         "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --mono:         "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, "SF Mono", Consolas, monospace;
 
   /* fluid scale: 12 → 44 (step names used in DESIGN.md §7) */
   --fs-2xs: 0.75rem;                              /* 12 */

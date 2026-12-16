@@ -6,18 +6,16 @@ import { useT } from '../lib/i18n.jsx'
 import { Icon } from '../icons/index.jsx'
 
 import { reduce } from '../lib/motion.js'
+import { choreograph } from '../lib/fx.js'
 
-/** Fades + lifts direct children in sequence when mounted or when `k` changes. */
+/** A block whose pieces re-assemble when `k` changes (next quiz question, next lesson). The first arrival of
+    a page is played by the motion director in AppShell (src/lib/fx.js), so mount itself is left to it. */
 export function Reveal({ children, k, as: Tag = 'div', className, stagger = 0.06, ...rest }) {
-  const ref = useRef()
-  useEffect(() => {
+  const ref = useRef(), first = useRef(true)
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
     if (!ref.current || reduce()) return
-    const ctx = gsap.context(() => {
-      gsap.from(ref.current.children, { opacity: 0, y: 14, duration: 0.5, ease: 'power2.out', stagger, clearProps: 'all' })
-    }, ref)
-    // safety net: if rAF is throttled (hidden tab, iframe), never leave content invisible
-    const safe = setTimeout(() => ctx.revert(), 1600)
-    return () => { clearTimeout(safe); ctx.revert() }
+    return choreograph(ref.current)
   }, [k])
   return <Tag ref={ref} className={className} {...rest}>{children}</Tag>
 }

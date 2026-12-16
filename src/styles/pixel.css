@@ -1,0 +1,65 @@
+/* pixel.css — 16 Dec full pass (Ahmed: "pixel perfect, every screen, every look").
+   Loaded last. Each block says what was wrong and on which screens. */
+
+/* 1) Crystal light: page heroes inherited Contour's white hero text (made for its dark green slab), so on the
+      clear glass the title was white on white (path, courses, course page, glossary, notebook, plan, report, rooms).
+      Crystal heroes now use the theme's own text colours in both themes. */
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) :is(.h1, h1, h2, .h2, b, strong) { color: var(--text); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) :is(.lead, p, .muted) { color: var(--text-2); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) .chip { background: var(--cr-fill); color: var(--text); border-color: transparent; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) .eyebrow { color: var(--cr-acc-ink); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .pl-next b { color: var(--cr-acc-ink); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .seg2 .seg-b { color: var(--text-2) !important; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .seg2 .seg-b.on { color: var(--text) !important; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .gl-search input { color: var(--text) !important; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .gl-search input::placeholder { color: var(--muted); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .gl-search kbd { background: var(--cr-fill); color: var(--text-2); border-color: transparent; }
+
+/* 2) Arabic must never be letter-spaced: tracking breaks the joined letters apart («أ ي ا م» on the streak card).
+      Code and keyboard keys keep their own spacing. */
+html[lang="ar"] body :not(code, kbd, pre, samp, .mono, .xterm *) { letter-spacing: 0 !important; }
+
+/* 3) Top bar crumbs on phones (Contour): «أساسيات Ubuntu Linux Server» ran under the look button. The trail now
+      measures itself: when it does not fit, earlier crumbs step aside (.tight, set in Topbar.jsx) and the current
+      page keeps its whole name. As a last guard the trail clips inside its own box and never paints outside it. */
+.island .crumbs { min-width: 0; overflow: hidden; }
+.island .crumbs.tight .crumb:not(.last) { display: none !important; }
+.island .crumbs.tight .crumb.last > .sep { display: none !important; }
+.island .crumbs .crumb.last { min-width: 0; flex-shrink: 1; }
+.island .crumbs .crumb.last :is(.cur, a) { min-width: 0; max-width: 100%; overflow: hidden; }
+.island .crumbs .crumb.last .ct { min-width: 0; overflow: hidden; white-space: nowrap; }
+
+/* 4) Focus mode, light theme: the lesson title under the cover took the light theme's near-black text and sat on
+      the dark red stage at about 2:1 contrast. The stage is always dark, so its title is always white. */
+html .np-art-t h1 { color: #fff !important; }
+
+/* 5) Settings › «حركة أقل»: the live motion preview was a pill with a dot, so it read as a second on/off switch next to
+      the real «كاملة / أقل» control. It is now a small square stage, clearly a picture of the motion, not a control. */
+.mo-prev { width: 52px !important; height: 40px !important; border-radius: 12px !important; border-style: dashed !important; }
+
+/* 6) Small print: nothing a learner must read is under 11px (week board hours, planner marks, course route labels,
+      progress counters). Decorative miniatures (the certificate preview, the BIOS screen in the install simulator)
+      keep their scale on purpose. */
+:is(.wb-block span.num, .wb-day b, .wb-block small, .pl-day small, .rw-mark small, .ct-stop span, .ct-stop em, .cg-prog small, .bd-view .cur small, .rv-step small, .lab-live, .seg-n, .sb-search kbd, .gl-search kbd) { font-size: max(11px, 1em) !important; }
+:is(.wb-block span.num, .wb-day b, .wb-block small, .pl-day small, .rw-mark small, .ct-stop em) { font-size: 11px !important; }
+:is(.tab-ic b.num, .cr-ring b.num) { font-size: 10px !important; letter-spacing: 0; }
+
+/* 7) Touch: on phones every control a thumb aims at is at least 40px tall (Apple asks 44pt; 40 keeps the existing
+      rows intact). Chips, pills and segments grow their hit area, not their look, where a taller box would
+      change the layout. */
+@media (pointer: coarse) {
+  .island .island-btn, .island .look-btn { min-width: 40px; min-height: 40px; }
+  .island .crumbs :is(a, .cur) { min-height: 40px; }
+  :where(.notice-x, .ct-stop, .qz-dot, .isim-pwr, .gm-zoom button, a.chip, .chip.link, .pill.info, .seg2 .seg-b, .lq-toggle, .rf-tok, .cr-lv, .cr-alt, a.jat, .pr-course, .hero-link, .sk-parts a) { position: relative; }
+  :is(.notice-x, .ct-stop, .isim-pwr, .gm-zoom button, a.chip, .chip.link, .pill.info, .lq-toggle, .rf-tok, .cr-lv, .cr-alt, a.jat, .pr-course, .hero-link, .sk-parts a)::before { content: ''; position: absolute; inset: -6px -2px; }
+  .seg2 .seg-b { min-height: 40px; }
+}
+/* desktop: the planner's half-hour cells and the small chip buttons meet the 24px web minimum */
+@media (pointer: fine) { .tg-halves .tg-c { min-width: 24px; min-height: 24px; } .row > button.chip { min-height: 26px; } }
+/*    (2b) The real cause of «أ ي ا م»: Arabic words inside number styling (.num) fell through the monospace font to a
+      system mono font that draws Arabic letters unjoined. The mono stack now carries IBM Plex Sans Arabic right after
+      IBM Plex Mono (tokens.css --mono), so digits stay tabular and Arabic always joins. */
+
+/* 8) Contour light, course page: the «المطلوب: …» pill inside the dark hero kept the light theme's white fill with the
+      hero's pale text (1.9:1). Inside Contour's dark heroes pills use the hero's own glass and ink. */
+html[data-design="contour"]:not([data-skin="crystal"]) :is(.ct-hero, .page-hero, .hero-glass, .course-head, .cg-hero) .pill { background: rgba(255,255,255,.08) !important; color: #e6f2c4 !important; border-color: rgba(255,255,255,.16) !important; }
