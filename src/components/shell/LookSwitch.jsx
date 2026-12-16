@@ -31,19 +31,19 @@ export default function LookSwitch({ store, mobile }) {
   }, [hint])
   const name = p(LOOKS.find(l => l.id === cur))
   return <span className="look-sw">
-    <JellyMenu align="end" width={290} label={p({ ar: 'شكل المنصة', en: 'Platform look' })} onOpenChange={o => o && hint && seen()}
+    <JellyMenu align="end" width={200} label={p({ ar: 'شكل المنصة', en: 'Platform look' })} onOpenChange={o => o && hint && seen()}
       trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="island-act look-btn" {...props} onClick={toggle}
         title={p({ ar: 'غيّر شكل المنصة', en: 'Change the platform look' })} aria-label={p({ ar: 'شكل المنصة: ', en: 'Platform look: ' }) + name}>
         <span className="look-sw-dots" aria-hidden="true"><i data-l="contour" /><i data-l="crystal" /><i data-l="classic" /><i data-l="focus" className={store.state.focus ? 'on' : ''} /></span>
         {!mobile && <span className="look-sw-t">{name}</span>}
       </button>}>
       <JellyHeading>{p({ ar: 'شكل المنصة', en: 'Platform look' })}</JellyHeading>
-      {LOOKS.map(l => <JellyItem key={l.id} checked={cur === l.id} onSelect={() => store.set('design', l.id)} className="look-item">
+      {LOOKS.map(l => <JellyItem key={l.id} checked={cur === l.id} onSelect={() => store.set('design', l.id)} className="look-item" title={p(l.hint)}>
         <span className="look-sw-sw" data-l={l.id} aria-hidden="true" />
         <span className="look-sw-txt"><b>{p(l)}</b><small>{p(l.hint)}</small></span>
       </JellyItem>)}
-      <JellyHeading>{p({ ar: 'طريقة عرض الدروس', en: 'How lessons play' })}</JellyHeading>
-      <JellyItem checked={!!store.state.focus} className="look-item look-focus" onSelect={() => { focusMode.set(null); store.set('focus', !store.state.focus) }}>
+      <JellyHeading>{p({ ar: 'عرض الدروس', en: 'Lessons' })}</JellyHeading>
+      <JellyItem checked={!!store.state.focus} className="look-item look-focus" title={p({ ar: 'الدرس فكرةً فكرة، بصوت مسموع، وسؤال في كل محطة', en: 'One idea at a time, read aloud, a question at each stop' })} onSelect={() => { focusMode.set(null); store.set('focus', !store.state.focus) }}>
         <span className="look-sw-sw" data-l="focus" aria-hidden="true"><Icon name="focus" size={16} accent="none" /></span>
         <span className="look-sw-txt"><b>{p({ ar: 'وضع التركيز', en: 'Focus mode' })}</b><small>{p({ ar: 'الدرس فكرةً فكرة، بصوت مسموع، وسؤال في كل محطة', en: 'One idea at a time, read aloud, a question at each stop' })}</small></span>
         <span className="look-tg" aria-hidden="true"><i /></span>

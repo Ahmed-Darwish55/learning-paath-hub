@@ -133,7 +133,7 @@ export function Entry({ e, onUpdate, onDelete, compact, extra }) {
           <b className="ag-kind">{p({ ar: kd.ar, en: kd.en })}</b>
           <span className="ag-when num" dir="ltr">{timeOf(e.at)} · {dayOf(e.at, lang)}</span>
         </div>
-        <JellyMenu align="end" width={230} label={p({ ar: 'خيارات الملاحظة', en: 'Entry options' })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="ibtn round ag-more" aria-label="more" {...props} onClick={toggle}><Icon name="more" size={18} /></button>}>
+        <JellyMenu align="end" width={190} label={p({ ar: 'خيارات الملاحظة', en: 'Entry options' })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="ibtn round ag-more" aria-label="more" {...props} onClick={toggle}><Icon name="more" size={18} /></button>}>
           <JellyItem icon="edit" onSelect={() => { setTxt(e.text); ep.setIds(e.imgs || []); setEdit(true) }}>{p({ ar: 'تعديل', en: 'Edit' })}</JellyItem>
           {isQ && <JellyItem icon="reply" onSelect={openAnswer}>{p({ ar: e.ans ? 'عدّل الإجابة' : 'اكتب الإجابة', en: e.ans ? 'Edit answer' : 'Write the answer' })}</JellyItem>}
           <JellyItem icon="flag" checked={!!e.pin} onSelect={() => onUpdate({ pin: !e.pin })}>{p({ ar: e.pin ? 'إلغاء التثبيت' : 'ثبّتها في الأعلى', en: e.pin ? 'Unpin' : 'Pin to top' })}</JellyItem>
