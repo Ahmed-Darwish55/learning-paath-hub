@@ -118,12 +118,22 @@ html[data-design] .lesson-rail .ag-actions > .lq-wrap .lq-btn { width: 100%; jus
     background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 86%, transparent) 45%, transparent);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
-  /* b) the chart uses the whole card instead of leaving its lower third empty */
-  html[data-skin="crystal"] .cr-w-chart .chart-wrap > div { height: 296px !important; min-height: 296px !important; }
-  /* c) paired cards share one height: the shorter one spreads its parts instead of ending in a blank block */
-  html[data-skin="crystal"] .cr-band .mo-row > :is(.mo-rank, .mo-team) { justify-content: space-between; }
+  /* b) one rhythm on the whole page: every gap between cards = the card grid's gap (18px), also between the two
+        rows of the motivation band (they touched, 0px), and both columns share the grid's two column edges */
+  html[data-skin="crystal"] .cr-band { margin-top: var(--gap); display: flex; flex-direction: column; gap: var(--gap); }
+  html[data-skin="crystal"] .cr-band > * { margin: 0 !important; }
+  html[data-skin="crystal"] .cr-band .mo-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: var(--gap) !important; }
+  /* c) a card that is taller than its content spreads its parts instead of ending in a blank block */
+  html[data-skin="crystal"] .cr-band .mo-row > .card { display: flex; flex-direction: column; justify-content: space-between; }
   /* d) the courses of a week spread across the row instead of bunching on one side */
   html[data-skin="crystal"] .cr-icons { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+}
+/* f) no hole beside «خطة اليوم»: the plan is two rows tall and the left column had one card for it, leaving an
+      empty 180px block. The minutes chart now fills that slot (half width, one row), so both columns end together. */
+@media (min-width: 1181px) {
+  html[data-skin="crystal"] .cr-w-chart { grid-column: span 3; grid-row: span 1; }
+  html[data-skin="crystal"] .cr-w-chart .chart { margin-top: 6px; }
+  html[data-skin="crystal"] .cr-w-chart .chart-wrap > div { height: 112px !important; min-height: 112px !important; }
 }
 /* e) a closed note is a small labelled chip, not a bare icon floating under the page (Contour + Crystal) */
 .notice-pin-t { display: none; }

@@ -133,7 +133,7 @@ export default function HomeCrystal({ data, store, NextSession }) {
   const left = daysLeft(hub.path.deadline), total = daysBetween(hub.path.start, hub.path.deadline)
   const tokens = useChartTheme()
   const now = today()
-  const optMinutes = useMemo(() => minutesPerDay(data, st, { tokens, lang, start: hub.path.start, today: now, target: 45 }), [data, st, tokens, lang, now])
+  const optMinutes = useMemo(() => minutesPerDay(data, st, { tokens, lang, start: hub.path.start, today: now, target: 45, compact: true }), [data, st, tokens, lang, now])
   const optGauge = useMemo(() => daysGauge(left, total, { tokens, lang }), [left, total, tokens, lang])
   const states = Object.fromEntries(hub.path.steps.map(s => [s.id, stepState(s, step, st, courses)]))
   const first = p(hub.owner.name).split(' ')[0]
