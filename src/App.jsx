@@ -11,7 +11,7 @@ import AppShell from './components/shell/AppShell.jsx'
 import Home from './views/Home.jsx'
 import Courses from './views/Courses.jsx'
 import CourseView from './views/CourseView.jsx'
-import LessonView from './views/LessonView.jsx'
+import AutoLesson from './player/AutoLesson.jsx'
 import QuizView from './views/QuizView.jsx'
 import LivePill from './components/LivePill.jsx'
 import Buddy from './components/Buddy.jsx'
@@ -59,7 +59,7 @@ const RoomView = lazyView(() => import('./views/RoomView.jsx'))
 const BadgesView = lazyView(() => import('./views/BadgesView.jsx'))
 const preloadViews = () => [Glossary, Report, Settings, NotebookView, PlannerView, LabView, GisView, SkillsView, TeamView, StudioView, ReviewView, CertView, RootFsView, InstallView, FixView, TaskView, PathView, LeagueView, RoomView, BadgesView].forEach(v => v.preload().catch(() => {}))
 
-const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: LessonView, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView, fix: FixView, league: LeagueView, room: RoomView, badges: BadgesView }
+const VIEWS = { home: Home, path: PathView, courses: Courses, course: CourseView, lesson: AutoLesson, quiz: QuizView, task: TaskView, glossary: Glossary, report: Report, settings: Settings, notes: NotebookView, plan: PlannerView, lab: LabView, gis: GisView, skills: SkillsView, account: Account, team: TeamView, studio: StudioView, review: ReviewView, cert: CertView, rootfs: RootFsView, install: InstallView, fix: FixView, league: LeagueView, room: RoomView, badges: BadgesView }
 
 export default function App() {
   const [data, setData] = useState(null)
