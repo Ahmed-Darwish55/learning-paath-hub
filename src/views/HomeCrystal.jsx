@@ -20,7 +20,6 @@ import MotivationBand from '../components/motivation/Band.jsx'
 import { dayStreak, weekDots, mo, todayXp, goalOf, totalXp, rankOf } from '../lib/xp.js'
 import { spring, calm } from '../components/crystal/spring.js'
 import { zoomTo } from '../components/crystal/zoom.js'
-import { CourseCover } from '../components/CourseCard.jsx'
 
 const ICONS = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group', postgresql: 'database', qgis: 'map', postgis: 'map', 'data-modelling': 'database', dashboards: 'dashboard', geoserver: 'globe', 'maps-apps-admin': 'map', 'office-apps': 'file', field: 'tablet', review: 'quiz', print: 'print', handover: 'briefcase', 'practice-case': 'trophy' }
 const TERM = { linux: [['uname -o', 'GNU/Linux'], ['uname -r', '6.17.0-ubuntu'], ['ls /', 'bin  etc  home  usr  var']], networks: [['ip a', 'inet 10.0.0.12/24'], ['ping -c1 hub', '1 packets received']], docker: [['docker ps', 'CONTAINER ID   IMAGE'], ['docker run hello-world', 'Hello from Docker!']], postgresql: [['psql -c "select 1"', '?column? 1'], ['\\dt', 'public | parcels']] }
@@ -73,53 +72,44 @@ function Levels({ rows }) {
   </div>
 }
 
-function AppIcon({ c, st, href, icon, title, sub, badge, locked }) {
-  const ref = useRef()
-  return <a ref={ref} href={href} className={'cr-app' + (locked ? ' locked' : '')} onClick={e => { e.preventDefault(); zoomTo(ref.current.querySelector('.cr-icon'), href, { art: ref.current.querySelector('.cr-icon-art') }) }}>
-    <span className="cr-iconwrap">
-      <span className="cr-icon">
-        <span className="cr-icon-art"><CourseCover id={c?.id || href} image={c?.image} title={title} icon={icon} /></span>
-        <span className="cr-icon-lay"><Icon name={icon} size={30} /></span>
-      </span>
-      {badge != null && <span className="cr-badge num">{badge}</span>}
-      {locked && <span className="cr-lockpin"><Icon name="lock" size={13} /></span>}
-    </span>
-    <b dir="auto">{title}</b>
-    {sub && <small>{sub}</small>}
-  </a>
-}
-
-function Pages({ data, st, step }) {
+/** The training path as one glass board: week pills on top (done / current / locked), the chosen week's
+ * courses below as tiles with their icon, state and a progress bar. Replaces the swipe pages with dots. */
+function WeekBoard({ data, st, step }) {
   const { t, p } = useT()
   const { hub, courses } = data
-  const box = useRef()
   const [at, setAt] = useState(Math.max(0, step.n - 1))
-  useEffect(() => { const el = box.current; if (!el) return; el.scrollLeft = (document.dir === 'rtl' ? -1 : 1) * at * el.clientWidth }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const onScroll = e => setAt(Math.round(Math.abs(e.currentTarget.scrollLeft) / Math.max(1, e.currentTarget.clientWidth)))
-  const goPage = i => box.current?.scrollTo({ left: (document.dir === 'rtl' ? -1 : 1) * i * box.current.clientWidth, behavior: calm() ? 'auto' : 'smooth' })
-  return <>
-    <div className="cr-pages" ref={box} onScroll={onScroll}>
-      {hub.path.steps.map(s => {
-        const state = stepState(s, step, st, courses)
-        const task = data.tasks?.find(x => x.id === s.task)
-        return <section key={s.id} className="cr-pg" aria-label={p({ ar: `الأسبوع ${s.n}`, en: `Week ${s.n}` })}>
-          <a className={'cr-pg-h cr-glass cr-lg ' + state} href={'#week-' + s.n}>{state === 'locked' && <Icon name="lock" size={13} />}{state === 'done' && <Icon name="check" size={13} />}{p({ ar: `الأسبوع ${s.n}`, en: `Week ${s.n}` })} · {p(s.title)}</a>
-          <div className="cr-icons">
-            {(s.courses || []).map(id => courses[id]).filter(Boolean).map(c => {
-              const cs = courseStats(c, st), ready = c.status === 'ready'
-              return <AppIcon key={c.id} c={c} st={st} href={'#course-' + c.id} icon={c.icon && c.icon !== 'people' ? c.icon : ICONS[c.id] || 'courses'} title={p(c.title)}
-                sub={ready ? `${cs.done}/${cs.total}` : c.status === 'session' ? t('session') : t('soon')}
-                badge={ready && cs.total - cs.done > 0 && state === 'current' ? cs.total - cs.done : null} locked={state === 'locked'} />
-            })}
-            {task && <AppIcon c={{ id: 'task-' + s.id }} href={'#task-' + s.task} icon="task" title={t('nav.task')} sub={`${task.items.filter(i => st.tasks?.[i.id]).length}/${task.items.length}`} locked={state === 'locked'} />}
-          </div>
-        </section>
-      })}
+  const s = hub.path.steps[at] || hub.path.steps[0]
+  const state = stepState(s, step, st, courses)
+  const task = data.tasks?.find(x => x.id === s.task)
+  const list = (s.courses || []).map(id => courses[id]).filter(Boolean)
+  const tiles = list.map(c => {
+    const cs = courseStats(c, st), ready = c.status === 'ready'
+    return { key: c.id, href: '#course-' + c.id, icon: c.icon && c.icon !== 'people' ? c.icon : ICONS[c.id] || 'courses', title: p(c.title),
+      sub: ready ? p({ ar: `${cs.done} من ${cs.total} درسًا`, en: `${cs.done} of ${cs.total} lessons` }) : c.status === 'session' ? t('session') : t('soon'),
+      ratio: ready && cs.total ? cs.done / cs.total : 0, ready }
+  })
+  if (task) { const d = task.items.filter(i => st.tasks?.[i.id]).length; tiles.push({ key: 'task', href: '#task-' + s.task, icon: 'task', title: t('nav.task'), sub: p({ ar: `${d} من ${task.items.length} بنود`, en: `${d} of ${task.items.length} items` }), ratio: task.items.length ? d / task.items.length : 0, ready: true }) }
+  return <section className="cr-wb cr-glass cr-lg" aria-label={p({ ar: 'مسار التدريب', en: 'Training path' })}>
+    <div className="cr-wb-top">
+      <div className="cr-k"><Icon name="calendar" size={15} />{p({ ar: 'مسار التدريب', en: 'Training path' })}</div>
+      <div className="cr-wb-weeks" role="tablist" aria-label={p({ ar: 'أسابيع المسار', en: 'Path weeks' })}>
+        {hub.path.steps.map((w, i) => { const ws = stepState(w, step, st, courses)
+          return <button key={w.id} type="button" role="tab" aria-selected={i === at} className={'cr-wb-pill ' + ws + (i === at ? ' on' : '')} onClick={() => setAt(i)}
+            title={p(w.title)}>{ws === 'locked' ? <Icon name="lock" size={12} /> : ws === 'done' ? <Icon name="check" size={12} /> : null}<span className="num">{p({ ar: `الأسبوع ${w.n}`, en: `Week ${w.n}` })}</span></button> })}
+      </div>
     </div>
-    <div className="cr-pdots-wrap"><div className="cr-pdots cr-glass cr-lg" role="tablist" aria-label={p({ ar: 'أسابيع المسار', en: 'Path weeks' })}>
-      {hub.path.steps.map((s, i) => <button key={s.id} type="button" role="tab" aria-selected={i === at} className={i === at ? 'on' : ''} onClick={() => goPage(i)} aria-label={p({ ar: `الأسبوع ${s.n}`, en: `Week ${s.n}` })} />)}
-    </div></div>
-  </>
+    <div className="cr-wb-head">
+      <a className="cr-wb-title" href={'#week-' + s.n}><b>{p(s.title)}</b><Icon name="chevron" size={14} /></a>
+      <span className={'cr-wb-state ' + state}>{state === 'locked' ? p({ ar: 'مقفل حتى تُنهي ما قبله', en: 'Locked until the previous week' }) : state === 'done' ? p({ ar: 'مكتمل', en: 'Done' }) : state === 'current' ? p({ ar: 'أسبوعك الحالي', en: 'Your current week' }) : p({ ar: 'قادم', en: 'Next' })}</span>
+    </div>
+    <div className={'cr-wb-grid' + (state === 'locked' ? ' locked' : '')} role="tabpanel">
+      {tiles.map(x => <a key={x.key} className={'cr-wb-tile' + (x.ready ? '' : ' soon')} href={x.href}>
+        <span className="cr-wb-ic"><Icon name={x.icon} size={20} /></span>
+        <span className="cr-wb-tx"><b dir="auto">{x.title}</b><small>{x.sub}</small>
+          {x.ready && <span className="cr-wb-bar" aria-hidden="true"><i style={{ width: Math.round(x.ratio * 100) + '%' }} /></span>}</span>
+      </a>)}
+    </div>
+  </section>
 }
 
 export default function HomeCrystal({ data, store, NextSession }) {
@@ -156,6 +146,13 @@ export default function HomeCrystal({ data, store, NextSession }) {
       <h1 className="cr-title">{hello}{p({ ar: '، ', en: ', ' })}{first}</h1>
       <p className="cr-sub">{p({ ar: 'أنت في: ', en: 'You are on: ' })}<b>{p(step.title)}</b></p>
     </header>
+
+    <section className="cr-w cr-w-journey cr-glass cr-lg">
+      <div className="cr-k"><Icon name="path" size={15} />{p(hub.path.title)}<a className="cr-alt" href="#path">{p({ ar: 'المسار كاملًا', en: 'Whole path' })} ‹</a></div>
+      <Suspense fallback={<Loader height={220} />}>
+        <JourneyMap steps={hub.path.steps} states={states} current={step.id} progress={all.ratio} onPick={() => go('path')} />
+      </Suspense>
+    </section>
 
     <section className="cr-widgets">
       {res && <a ref={nowRef} href={`#lesson-${res.c.id}-${res.l.id}`} onClick={openResume} className="cr-w cr-w-now cr-glass cr-lg">
@@ -232,15 +229,8 @@ export default function HomeCrystal({ data, store, NextSession }) {
 
     <div className="cr-band"><MotivationBand data={data} store={store} /></div>
 
-    <div className="cr-sec"><h2>{p({ ar: 'مسار التدريب', en: 'Training path' })}</h2><small>{p({ ar: 'اسحب لترى الأسابيع الأخرى', en: 'Swipe to see the other weeks' })}</small></div>
-    <Pages data={data} st={st} step={step} />
+    <WeekBoard data={data} st={st} step={step} />
 
-    <section className="cr-w cr-w-journey cr-glass cr-lg">
-      <div className="cr-k"><Icon name="path" size={15} />{p(hub.path.title)}<a className="cr-alt" href="#path">{p({ ar: 'المسار كاملًا', en: 'Whole path' })} ‹</a></div>
-      <Suspense fallback={<Loader height={220} />}>
-        <JourneyMap steps={hub.path.steps} states={states} current={step.id} progress={all.ratio} onPick={() => go('path')} />
-      </Suspense>
-    </section>
     <Notice id="noexam" kind="ok" title={t('noExam')}>{p(hub.path.about)}</Notice>
   </Reveal>
 }

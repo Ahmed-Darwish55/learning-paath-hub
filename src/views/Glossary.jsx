@@ -54,7 +54,7 @@ export default function Glossary({ data }) {
   useLayoutEffect(() => {
     const el = list.current; if (!el || reduce()) return
     const items = [...el.querySelectorAll('.gl-item')].slice(0, 40)
-    const tw = gsap.fromTo(items, { opacity: 0, y: 10, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.5, stagger: 0.03, ease: 'power3.out', clearProps: 'filter,transform,opacity' })
+    const tw = gsap.fromTo(items, { opacity: 0 }, { opacity: 1, duration: 0.25, stagger: 0.015, ease: 'power1.out', clearProps: 'opacity' })
     const line = el.querySelector('.gl-line')
     if (line) gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: 'power3.out', transformOrigin: '50% 0' })
     return () => tw.kill()

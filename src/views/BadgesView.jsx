@@ -21,7 +21,7 @@ export default function BadgesView({ data, store }) {
   const got = list.filter(b => b.ok).length
   const xp = totalXp(st), rk = rankOf(xp)
   const grid = useRef()
-  useEffect(() => { if (!grid.current || reduce()) return; const ctx = gsap.context(() => gsap.from('.bd-card', { y: 24, opacity: 0, rotateX: -25, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.05, clearProps: 'all' }), grid); return () => ctx.revert() }, [])
+  useEffect(() => { if (!grid.current || reduce()) return; const ctx = gsap.context(() => gsap.from('.bd-card', { opacity: 0, duration: 0.3, ease: 'power1.out', stagger: 0.03, clearProps: 'opacity' }), grid); return () => ctx.revert() }, [])
   const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long' })
   return <Reveal className="view bd-view">
     <section className="card ct-hero bd-hero">

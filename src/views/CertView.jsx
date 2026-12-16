@@ -30,8 +30,7 @@ export default function CertView({ data, store }) {
   useTilt(sheet, 6)
   useLayoutEffect(() => {
     const el = sheet.current; if (!el || reduce()) return
-    gsap.fromTo(el, { rotationX: 24, y: 40, opacity: 0, scale: 0.9 }, { rotationX: 0, y: 0, opacity: 1, scale: 1, duration: 1, ease: 'elastic.out(1, 0.7)' })
-    gsap.fromTo(el.querySelector('.ct-seal'), { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.9, delay: 0.5, ease: 'back.out(2)' })
+    gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out', clearProps: 'opacity' })
   }, [unlocked])
   const date = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 

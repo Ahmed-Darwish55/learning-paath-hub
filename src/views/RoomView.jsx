@@ -86,7 +86,7 @@ function Room({ room, data, store }) {
   // seats around an ellipse
   const pos = i => { const n = Math.max(4, seats.length), a = Math.PI / 2 + (i / n) * Math.PI * 2; return { left: 50 + Math.cos(a) * 38 + '%', top: 50 + Math.sin(a) * 37 + '%' } }
   const table = useRef()
-  useEffect(() => { if (!table.current || reduce()) return; const ctx = gsap.context(() => gsap.from('.rm-seat', { scale: 0.4, opacity: 0, duration: 0.6, ease: 'back.out(2)', stagger: 0.08 }), table); return () => ctx.revert() }, [])
+  useEffect(() => { if (!table.current || reduce()) return; const ctx = gsap.context(() => gsap.from('.rm-seat', { opacity: 0, duration: 0.3, ease: 'power1.out', stagger: 0.04, clearProps: 'opacity' }), table); return () => ctx.revert() }, [])
   const [msg, setMsg] = useState('')
   const send = e => { e.preventDefault(); const v = msg.trim(); if (!v || !api) return; api.chat(v); setMsg(''); sfx.key() }
   const feedEnd = useRef()

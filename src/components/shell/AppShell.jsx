@@ -93,10 +93,10 @@ export default function AppShell({ data, store, route, children }) {
     enableTilt()
     return () => { clearTimeout(t); mo.disconnect() }
   }, [route.view, route.course, route.lesson, route.section, route.task])
-  // page enter: jelly pop of the new view
+  // page enter: a short fade of the new view
   useEffect(() => {
     const el = contentRef.current?.firstElementChild; if (!el || reduce()) return
-    const tw = gsap.fromTo(el, { opacity: 0, scale: 0.97, y: 16, transformOrigin: '50% 0%' }, { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: 'elastic.out(1, 0.8)', clearProps: 'transform,opacity' })
+    const tw = gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power1.out', clearProps: 'opacity' }) // opacity only: a scaled page repainted every glass blur (lag)
     return () => tw.kill()
   }, [route.view, route.course, route.lesson, route.section, route.task])
   const prog = overall(data, store.state)

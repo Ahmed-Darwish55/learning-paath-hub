@@ -56,9 +56,7 @@ export default function Courses({ data, store, route }) {
   useLayoutEffect(() => {
     const el = root.current; if (!el || reduce()) return
     const ctx = gsap.context(() => {
-      gsap.fromTo('.ccard', { opacity: 0, y: 26, scale: 0.92, rotateX: 10, transformPerspective: 900, transformOrigin: '50% 100%' },
-        { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 0.9, ease: 'elastic.out(1, 0.72)', stagger: 0.045, clearProps: 'opacity,transform' })
-      gsap.fromTo('.cg-week-h .snode', { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(2.4)', stagger: 0.07, clearProps: 'transform' })
+      gsap.fromTo('.ccard', { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out', stagger: 0.03, clearProps: 'opacity' })
       gsap.fromTo('.cg-bar i', { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'power3.out', stagger: 0.07, delay: 0.2, transformOrigin: document.dir === 'rtl' ? '100% 50%' : '0 50%', clearProps: 'transform' })
     }, el)
     const safe = setTimeout(() => ctx.revert(), 2600) // never leave a card invisible if rAF is throttled

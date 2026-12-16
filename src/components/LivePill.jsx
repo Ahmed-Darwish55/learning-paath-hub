@@ -17,7 +17,7 @@ export default function LivePill({ data, store, route }) {
   const show = live && hide !== live.id && route.view !== 'lesson'
   useLayoutEffect(() => {
     if (!show || !ref.current || reduce()) return
-    gsap.fromTo(ref.current, { y: 60, scaleX: 0.4, scaleY: 0.7, opacity: 0, filter: 'blur(8px)' }, { y: 0, scaleX: 1, scaleY: 1, opacity: 1, filter: 'blur(0px)', duration: 0.9, ease: 'elastic.out(1, 0.6)', clearProps: 'filter' })
+    gsap.fromTo(ref.current, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'transform,opacity' })
   }, [show])
   if (!show) return null
   const left = Math.max(1, Math.round((live.end - Date.now()) / 60000))
