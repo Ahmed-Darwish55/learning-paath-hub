@@ -178,7 +178,7 @@ export function quizRadar(course, state, { tokens, lang }) {
 /* =========================================================================
    4. Minutes per day — line/area with dashed target
    ========================================================================= */
-export function minutesPerDay(data, state, { tokens, lang, start, today, target = 45 }) {
+export function minutesPerDay(data, state, { tokens, lang, start, today, target = 45, compact = false }) {
   const byDay = minutesByDay(data, state)
   const dates = Object.keys(byDay).sort()
   const from = start || dates[0] || today
@@ -188,13 +188,13 @@ export function minutesPerDay(data, state, { tokens, lang, start, today, target 
   for (let i = 0; i <= n; i++) { const d = addDays(from, i); xs.push(d); ys.push(byDay[d] || 0) }
   const maxY = Math.max(target, ...ys)
   return {
-    grid: { left: 8, right: 16, top: 24, bottom: 8, containLabel: true },
+    grid: compact ? { left: 4, right: 30, top: 14, bottom: 2, containLabel: true } : { left: 8, right: 16, top: 24, bottom: 8, containLabel: true },
     tooltip: {
       trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: tokens.muted, type: 'dashed' } },
       formatter: ps => `<b>${shortDate(ps[0].axisValue, lang)}</b><br/>${ps[0].value} ${L(lang, 'دقيقة', 'min')} · ${L(lang, 'الهدف', 'target')} ${target}`
     },
     xAxis: { type: 'category', data: xs, boundaryGap: false, ...axisBase(tokens), splitLine: { show: false }, axisLabel: { ...axisBase(tokens).axisLabel, formatter: v => shortDate(v, lang), hideOverlap: true } },
-    yAxis: { type: 'value', max: Math.ceil(maxY / 15) * 15, minInterval: 15, ...axisBase(tokens), axisLine: { show: false }, name: L(lang, 'دقيقة', 'min'), nameGap: 10 },
+    yAxis: { type: 'value', max: Math.ceil(maxY / 15) * 15, minInterval: 15, ...axisBase(tokens), axisLine: { show: false }, ...(compact ? { splitNumber: 2 } : { name: L(lang, 'دقيقة', 'min'), nameGap: 10 }) },
     series: [{
       type: 'line', data: ys.map(v => (v ? v : { value: 0, symbol: 'none' })), smooth: 0.2, showSymbol: true, showAllSymbol: true, symbol: 'circle', symbolSize: 8,
       lineStyle: { color: tokens.accent, width: 2 },

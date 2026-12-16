@@ -8,8 +8,8 @@
         tiles  → cards in a grid swing in like glass panes on a hinge, in a diagonal wave
         rows   → list rows slide in from the reading side as one ribbon
         blocks → condense out of a blur and unveil downwards
-   2. Scroll (GSAP ScrollTrigger): everything below the first screen plays as you reach it: tiles swing up
-      on a hinge column by column, rows slide in from the reading side, big blocks are unveiled like a curtain.
+   2. Scroll (GSAP ScrollTrigger): everything below the first screen fades up as you reach it, cards in one
+      row one after another. (16 Dec night: Ahmed found the hinge/blur/curtain version ugly; keep it calm.)
    3. Touch (GSAP): cards you can press lean towards the pointer in 3D on desktop.
    Nothing is ever left hidden: arrival tweens clear their styles, and the scroll layer clears them when it lands.
    "Less motion" (Settings or the OS) turns all of it off. */
@@ -44,7 +44,6 @@ function blocksOf(root, depth = 0, out = []) {
 }
 
 let live = null // { tl, scrollEls }
-const radius = el => getComputedStyle(el).borderTopLeftRadius || '0px'
 
 /** Run the arrival for a page root. Returns a cleanup. */
 export function choreograph(root) {
@@ -56,57 +55,29 @@ export function choreograph(root) {
   const all = blocksOf(root)
   if (!all.length) return () => {}
   const top0 = Math.min(...all.map(b => b.el.getBoundingClientRect().top))
-  const tl = gsap.timeline({ defaults: { ease: 'power4.out', duration: phone ? 1 : 1.2 } })
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.7 } })
   const scrollEls = []
   let n = 0
   for (const b of all) {
     const el = b.el, r = el.getBoundingClientRect()
     if (r.top > vh * 0.96) { // below the first screen: it plays when you scroll to it (GSAP ScrollTrigger)
       const col = b.kind === 'tile' ? Math.min(4, Math.round((rtl ? innerWidth - r.right : r.left) / Math.max(120, r.width))) : 0
-      const R = radius(el)
       const CLEAR = 'transform,opacity,filter,clipPath,transformOrigin,transformPerspective'
-      const st = gsap.timeline({ delay: col * 0.09, defaults: { ease: 'power3.out', duration: phone ? 0.8 : 1.05 },
-        scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onComplete: () => gsap.set(el, { clearProps: CLEAR }) })
-      if (b.kind === 'tile' && r.width <= 720) {
-        // glass panes swing up on a hinge, one column after another
-        st.from(el, { opacity: 0, y: 90, rotationX: -22, rotationY: rtl ? -26 : 26, scale: 0.86, transformPerspective: 900, transformOrigin: '50% 100%' }, 0)
-        st.fromTo(el, { filter: 'blur(10px)' }, { filter: 'blur(0px)', duration: 0.7 }, 0)
-      } else if (b.kind === 'row') {
-        st.from(el, { opacity: 0, x: rtl ? 90 : -90, duration: 0.8 }, 0)
-        st.fromTo(el, { filter: 'blur(6px)' }, { filter: 'blur(0px)', duration: 0.6 }, 0)
-      } else {
-        // big blocks are unveiled like a curtain from the reading side while they rise and sharpen
-        st.from(el, { opacity: 0, y: 80, scale: 0.94, duration: 1.1 }, 0)
-        st.fromTo(el, { clipPath: rtl ? `inset(0% 0% 0% 55% round ${R})` : `inset(0% 55% 0% 0% round ${R})`, filter: 'blur(12px)' },
-          { clipPath: `inset(0% 0% 0% 0% round ${R})`, filter: 'blur(0px)', duration: 1.1, ease: 'power4.out' }, 0)
-      }
+      // calm and clean (Ahmed, 16 Dec night: the tilted, blurred panes looked broken mid-flight): each block simply
+      // rises 28px and fades in as it is reached; cards in one row follow each other by 70ms, reading side first.
+      const st = gsap.timeline({ delay: col * 0.07, defaults: { ease: 'power3.out', duration: phone ? 0.55 : 0.7 },
+        scrollTrigger: { trigger: el, start: 'top 94%', once: true }, onComplete: () => gsap.set(el, { clearProps: CLEAR }) })
+      st.from(el, { opacity: 0, y: b.kind === 'row' ? 16 : 28 }, 0)
       scrollEls.push({ el, st }); continue
     }
     const side = rtl ? innerWidth - r.right : r.left
-    const at = 0.04 + Math.max(0, (r.top - top0) / vh) * 0.42 + (side / innerWidth) * 0.22
-    const R = radius(el), blur = phone ? 6 : 12
+    const at = 0.03 + Math.max(0, (r.top - top0) / vh) * 0.3 + (side / innerWidth) * 0.12
     const clear = { clearProps: 'transform,opacity,filter,clipPath,transformOrigin,transformPerspective' }
     if (n++ > 26) continue
-    // opacity and transforms use from(): each piece lands on its own resting look (a dimmed locked card stays dimmed)
-    const film = (from, to, pos, dur) => tl.fromTo(el, from, { ...to, ...(dur ? { duration: dur } : {}), ...clear }, pos)
-    if (b.kind === 'hero') {
-      tl.from(el, { opacity: 0, scale: 1.04, duration: 1.15 }, at)
-      film({ clipPath: `inset(16% 10% 16% 10% round ${R})`, filter: `blur(${blur}px) saturate(1.7)` }, { clipPath: `inset(0% 0% 0% 0% round ${R})`, filter: 'blur(0px) saturate(1)' }, at, 1.15)
-      const h = el.querySelector('h1, .h1, .display')
-      if (h) tl.fromTo(h, { clipPath: rtl ? 'inset(-20% 0% -20% 100%)' : 'inset(-20% 100% -20% 0%)', y: 14 },
-        { clipPath: 'inset(-20% 0% -20% 0%)', y: 0, duration: 1.1, ease: 'power4.out', ...clear }, at + 0.22)
-      const lead = [...el.querySelectorAll(':scope :is(.lead, p, .chip, .btn)')].filter(x => x !== h && !h?.contains(x)).slice(0, 8)
-      if (lead.length) tl.from(lead, { opacity: 0, y: 12, stagger: 0.045, duration: 0.7, ...clear }, at + 0.4)
-    } else if (b.kind === 'tile') {
-      tl.from(el, { opacity: 0, rotationY: rtl ? -32 : 32, rotationX: 10, z: -90, y: 34, transformPerspective: 900, transformOrigin: rtl ? '100% 50%' : '0% 50%', ...clear }, at)
-      film({ filter: `blur(${blur / 2}px)` }, { filter: 'blur(0px)' }, at)
-    } else if (b.kind === 'row') {
-      tl.from(el, { opacity: 0, x: rtl ? 40 : -40, duration: 0.75, ...clear }, at * 0.6)
-      film({ filter: 'blur(4px)' }, { filter: 'blur(0px)' }, at * 0.6, 0.75)
-    } else {
-      tl.from(el, { opacity: 0, y: 44, scale: 0.965, ...clear }, at)
-      film({ filter: `blur(${blur}px)`, clipPath: `inset(0% 0% 24% 0% round ${R})` }, { filter: 'blur(0px)', clipPath: `inset(0% 0% 0% 0% round ${R})` }, at)
-    }
+    // calm arrival (16 Dec night): no 3D hinge, no blur, no clipping; each piece fades up a little, in reading order
+    if (b.kind === 'hero') tl.from(el, { opacity: 0, y: 18, duration: 0.7, ...clear }, at)
+    else if (b.kind === 'row') tl.from(el, { opacity: 0, x: rtl ? 20 : -20, duration: 0.6, ...clear }, at * 0.6)
+    else tl.from(el, { opacity: 0, y: 24, scale: 0.985, duration: 0.7, ...clear }, at)
   }
   live = { tl, scrollEls }
   // late content (lazy pages, images, charts) moves things: re-measure the scroll starts a few times
