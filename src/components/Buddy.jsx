@@ -351,16 +351,21 @@ export default function Buddy({ data, route, store }) {
     <div className="bd-head">
       <DarwishOrb busy={busy} />
       <span className="bd-ttl"><b className="dw-name" dir="ltr">Darwish <i>AI</i></b>
-        <small><span className={'dw-live' + (status.ai ? ' on' : '')} />{!status.checked ? '…' : status.ai ? p({ ar: 'يبحث في الويب', en: 'Searches the web' }) : p({ ar: 'يبحث في الويب · مصادر مفتوحة', en: 'Searches the web · open sources' })}<ModelMenu store={store} /></small></span>
-      {msgs.length > 0 && <button type="button" className="ibtn round sm" onClick={() => { abort.current?.abort(); setMsgs([]); setQuiz(null) }} aria-label="clear"><Icon name="undo" size={16} /></button>}
-      {canSpeak && <button type="button" className={'ibtn round sm bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
-      <CloseBtn />
+        <small><span className={'dw-live' + (status.ai ? ' on' : '')} />{!status.checked ? '…' : status.ai ? p({ ar: 'متصل ويبحث في الويب', en: 'Online · searches the web' }) : p({ ar: 'يبحث في مصادر مفتوحة', en: 'Searches open sources' })}</small></span>
+      <span className="bd-acts">
+        {msgs.length > 0 && <button type="button" className="bd-act" onClick={() => { abort.current?.abort(); setMsgs([]); setQuiz(null) }} aria-label={p({ ar: 'محادثة جديدة', en: 'New chat' })} title={p({ ar: 'محادثة جديدة', en: 'New chat' })}><Icon name="undo" size={16} /></button>}
+        {canSpeak && <button type="button" className={'bd-act bd-voice' + (speakOn ? ' on' : '')} onClick={toggleSpeak} aria-pressed={speakOn} aria-label={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })} title={p({ ar: 'اقرأ الرد بصوت', en: 'Read answers aloud' })}><SpeakerIcon on={speakOn} /></button>}
+        <CloseBtn />
+      </span>
     </div>
+    <ModelMenu store={store} />
     <Seg value={mode === 'check' ? 'quiz' : mode} onChange={v => { setMode(v); if (v === 'quiz') send('', 'quiz') }} ariaLabel="mode" items={[{ id: 'explain', label: p({ ar: 'اشرح لي', en: 'Explain' }) }, { id: 'quiz', label: p({ ar: 'اختبرني', en: 'Quiz me' }) }]} />
     <div ref={list} className="bd-list" aria-live="polite">
       {msgs.length === 0 && <div className="bd-empty">
-        <p>{lessonTitle ? p({ ar: 'تذاكر الآن: ', en: 'Studying: ' }) + lessonTitle : p({ ar: 'اسألني أي سؤال، وسأبحث لك في الويب وأعود بالإجابة.', en: 'Ask me anything. I will search the web and come back with the answer.' })}</p>
-        <div className="bd-sugs">{suggestions.map(s => <button key={s} type="button" className="chip" onClick={() => send(s)}>{s}</button>)}</div>
+        <span className="bd-hello" aria-hidden="true"><DarwishOrb /></span>
+        <b className="bd-hi">{p({ ar: 'كيف أساعدك اليوم؟', en: 'How can I help today?' })}</b>
+        <p>{lessonTitle ? <>{p({ ar: 'تذاكر الآن: ', en: 'Studying: ' })}<span className="bd-now">{lessonTitle}</span></> : p({ ar: 'اسألني أي سؤال، وسأبحث لك في الويب وأعود بالإجابة.', en: 'Ask me anything. I will search the web and come back with the answer.' })}</p>
+        <div className="bd-sugs">{suggestions.map((s, i) => <button key={s} type="button" className="bd-sug" style={{ '--i': i }} onClick={() => send(s)}><Icon name={['lesson', 'search', 'laptop'][i] || 'search'} size={16} /><span>{s}</span><svg className="bd-sug-go" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M7.5 3 4.5 6l3 3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>)}</div>
       </div>}
       {msgs.map(m => <div key={m.id} className={'bd-msg ' + m.role + (m.tone ? ' ' + m.tone : '')}>
         {m.img && <img className="bd-shot" src={m.img} alt="screenshot" />}
@@ -389,7 +394,7 @@ export default function Buddy({ data, route, store }) {
 
 function CloseBtn() {
   const { close } = useJelly()
-  return <button type="button" className="ibtn round sm" onClick={close} aria-label="close"><Icon name="close" size={16} /></button>
+  return <button type="button" className="bd-act" onClick={close} aria-label="close"><Icon name="close" size={16} /></button>
 }
 
 function SpeakerIcon({ on }) {

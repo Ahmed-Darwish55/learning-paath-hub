@@ -17,11 +17,16 @@ function Glyph({ id }) {
 export default function ModelMenu({ store }) {
   const { p } = useT()
   const st = useAiStatus()
-  if (!st.checked || !st.ai) return null
+  if (!st.checked) return <div className="mm-bar mm-static mm-wait" aria-hidden="true" />
+  if (!st.ai) return null
   const live = modelOf(st.provider === 'gemini' ? 'gemini' : st.choice) || modelOf('sonnet')
   const wanted = modelOf(st.wanted) || live
-  const pill = <><Glyph id={live.id} /><span className="mm-name" dir="ltr">{live.name}</span></>
-  if (!st.manager) return <span className="mm-pill mm-static" title={p({ ar: 'النموذج الذي يجيب الآن', en: 'The model answering now' })}>{pill}</span>
+  const bar = <>
+    <span className="mm-sw sm" data-m={live.id}><Glyph id={live.id} /></span>
+    <span className="mm-now"><small>{p({ ar: 'يجيب الآن', en: 'Answering now' })}</small><b dir="ltr">{live.brand} {live.name}</b></span>
+    <span className="mm-what">{p(live.short)}</span>
+  </>
+  if (!st.manager) return <div className="mm-bar mm-static">{bar}</div>
 
   const pick = m => {
     noteChoice(m.id)
@@ -31,10 +36,10 @@ export default function ModelMenu({ store }) {
       ? p({ ar: `Darwish AI يعمل الآن بـ ${m.name}، للفريق كله`, en: `Darwish AI now runs on ${m.name}, for the whole team` })
       : p({ ar: `حُفظ ${m.name}. سيعمل فور إضافة مفتاحه، وحتى ذلك يجيب البديل`, en: `${m.name} saved. It starts once its key is set; until then the backup answers` }))
   }
-  return <JellyMenu align="start" width={300} label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
-    trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="mm-pill" {...props} onClick={toggle}
+  return <JellyMenu align="start" width={340} label={p({ ar: 'نموذج Darwish AI', en: 'Darwish AI model' })}
+    trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="mm-bar" {...props} onClick={toggle}
       aria-label={p({ ar: 'غيّر نموذج Darwish AI. الحالي: ', en: 'Change the Darwish AI model. Now: ' }) + live.name}>
-      {pill}<svg className="mm-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      {bar}<span className="mm-change">{p({ ar: 'تغيير', en: 'Change' })}<svg className="mm-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
     </button>}>
     <JellyHeading>{p({ ar: 'عقل Darwish AI · للفريق كله', en: 'Darwish AI brain · whole team' })}</JellyHeading>
     {MODELS.map(m => {

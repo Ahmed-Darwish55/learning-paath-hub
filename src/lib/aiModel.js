@@ -7,16 +7,16 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { accessToken } from './cloud.js'
 
 export const MODELS = [
-  { id: 'opus', name: 'Opus 5.5', brand: 'Claude', tier: 3,
+  { id: 'opus', name: 'Opus 5.5', brand: 'Claude', tier: 3, short: { ar: 'الأذكى', en: 'Smartest' },
     hint: { ar: 'الأذكى: للأسئلة الصعبة والشرح العميق', en: 'Smartest: hard questions, deep explanations' },
     cost: { ar: 'الأبطأ والأعلى تكلفة', en: 'Slowest, highest cost' } },
-  { id: 'sonnet', name: 'Sonnet 5.5', brand: 'Claude', tier: 2, best: true,
+  { id: 'sonnet', name: 'Sonnet 5.5', brand: 'Claude', tier: 2, best: true, short: { ar: 'متوازن', en: 'Balanced' },
     hint: { ar: 'متوازن: ذكاء عالٍ وسرعة جيدة', en: 'Balanced: very smart and quick' },
     cost: { ar: 'نصف تكلفة Opus تقريبًا', en: 'About half the cost of Opus' } },
-  { id: 'haiku', name: 'Haiku 5.5', brand: 'Claude', tier: 1,
+  { id: 'haiku', name: 'Haiku 5.5', brand: 'Claude', tier: 1, short: { ar: 'الأسرع', en: 'Fastest' },
     hint: { ar: 'الأسرع: للأسئلة القصيرة والسريعة', en: 'Fastest: short, quick questions' },
     cost: { ar: 'تكلفة زهيدة جدًا', en: 'Very low cost' } },
-  { id: 'gemini', name: 'Gemini', brand: 'Google', tier: 0,
+  { id: 'gemini', name: 'Gemini', brand: 'Google', tier: 0, short: { ar: 'مجاني', en: 'Free' },
     hint: { ar: 'مجاني: لا يستهلك رصيد Claude', en: 'Free: uses no Claude credit' },
     cost: { ar: 'بلا تكلفة', en: 'No cost' } },
 ]
