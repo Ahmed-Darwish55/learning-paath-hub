@@ -2,12 +2,12 @@
  *  - a calm wallpaper (dim colour pools in the corners + faint contour lines) for the glass to bend;
  *  - a floating tab bar (top centre on desktop like iPadOS, bottom on phones like iOS) with a liquid droplet you can
  *    drag from tab to tab; it swells while held and settles on the nearest tab with a spring;
- *  - a separate round search button (opens the side panel with its search focused);
+ *  - a separate round search button that morphs into a Spotlight-style search sheet (Search.jsx);
  *  - floating round buttons: platform look, side panel (desktop), light/dark, account;
- *  - on phones, a "now learning" accessory above the bar (like iOS's mini player), and the bar shrinks on scroll.
+ *  - on phones, a "now learning" accessory above the bar (like iOS's mini player).
  * Every function is the same as before: the tabs are the old tabs (home, courses, tools, report, path), the tools
  * tab is the same ToolsFab panel, the path tab and the side-panel button open the same sidebar (as a glass panel). */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useT } from '../../lib/i18n.jsx'
 import { Icon } from '../../icons/index.jsx'
 import ToolsFab from '../ToolsFab.jsx'
@@ -20,6 +20,7 @@ import { spring, lerp } from './spring.js'
 import Glass from './Glass.jsx'
 import Press from './Press.jsx'
 import { zoomTo } from './zoom.js'
+import Search from './Search.jsx'
 
 function Wall() {
   const paths = useMemo(() => {
@@ -74,7 +75,8 @@ function Tabs({ isActive, ratio, onPath, desktop }) {
 
   // drag the droplet between tabs: it follows the finger, stretches with speed, and the tab under it is opened on release
   const down = e => {
-    if (e.button > 0 || e.target.closest('.tf-panel')) return
+    // like iOS, only the selected tab's droplet can be dragged; a tap on any other tab is a plain tap, never swallowed
+    if (e.button > 0 || e.target.closest('.tf-panel') || !e.target.closest('.on')) return
     const s = st.current, b = nav.current.getBoundingClientRect()
     s.drag = { x0: e.clientX, moved: false, lx: e.clientX, lt: performance.now(), b }
     drop.current.style.opacity = 1
@@ -83,7 +85,7 @@ function Tabs({ isActive, ratio, onPath, desktop }) {
   }
   const move = e => {
     const s = st.current, g = s.drag; if (!g) return
-    if (!g.moved && Math.abs(e.clientX - g.x0) < 8) return
+    if (!g.moved && Math.abs(e.clientX - g.x0) < (e.pointerType === 'touch' ? 14 : 8)) return
     if (!g.moved) { g.moved = true; nav.current.setPointerCapture?.(e.pointerId); s.sx?.stop() }
     const now = performance.now(), vel = (e.clientX - g.lx) / Math.max(1, now - g.lt); g.lx = e.clientX; g.lt = now
     s.x = Math.max(0, Math.min(g.b.width - s.w, e.clientX - g.b.left - s.w / 2)); paint(Math.min(0.3, Math.abs(vel) * 0.3))
@@ -116,27 +118,13 @@ function Tabs({ isActive, ratio, onPath, desktop }) {
 export default function Chrome({ data, store, route, isActive, ratio, onPath, mobile }) {
   const { p } = useT()
   const theme = store.state.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-  const openSearch = e => {
-    onPath(e)
-    const go = (n = 0) => { const i = document.querySelector('.drawer .sb-search input'); if (i) i.focus(); else if (n < 20) setTimeout(() => go(n + 1), 60) }
-    setTimeout(go, 120)
-  }
-  // phones: the bar shrinks to its current tab while scrolling down, and comes back on the way up (iOS 26/27)
-  const [mini, setMini] = useState(false)
-  useEffect(() => {
-    if (!mobile) { setMini(false); return }
-    let last = scrollY
-    const f = () => { const y = scrollY; setMini(y > last && y > 140); last = y }
-    addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f)
-  }, [mobile])
-  useEffect(() => { document.body.classList.toggle('cr-mini', mini); return () => document.body.classList.remove('cr-mini') }, [mini])
   const res = mobile && !['lesson', 'quiz'].includes(route.view) ? resumeLesson(data, store.state) : null
   return <>
     <Wall />
     <Glass />
     <Press />
     <div className="cr-top">
-      {!mobile && <a href="#home" className="cr-brand cr-glass cr-lg" aria-label={p(data.ui.appName)}><i className="cr-orb">LH</i><span>{p(data.ui.appName)}</span></a>}
+      <a href="#home" className="cr-brand cr-glass cr-lg" aria-label={p(data.ui.appName)}><i className="cr-orb">LH</i><span>{p(data.ui.appName)}</span></a>
       <div className="cr-cluster">
         <LookSwitch store={store} mobile={mobile} />
         {!mobile && <button type="button" className="cr-circle cr-glass cr-lg" onClick={onPath} aria-label={p({ ar: 'القائمة الجانبية', en: 'Side panel' })} title={p({ ar: 'القائمة الجانبية: المسار والمقررات والبحث', en: 'Side panel: path, courses, search' })}><Icon name="collapse" size={20} /></button>}
@@ -146,7 +134,7 @@ export default function Chrome({ data, store, route, isActive, ratio, onPath, mo
     </div>
     <div className={'cr-tabwrap' + (mobile ? ' phone' : ' desk')}>
       <Tabs isActive={isActive} ratio={ratio} onPath={onPath} desktop={!mobile} />
-      <button type="button" className="cr-circle cr-search cr-glass cr-lg" onClick={openSearch} aria-label={p({ ar: 'ابحث في الدروس', en: 'Search lessons' })}><Icon name="search" size={22} /></button>
+      <Search data={data} mobile={mobile} />
     </div>
     {res && <a className="cr-acc cr-glass" href={`#lesson-${res.c.id}-${res.l.id}`} onClick={e => { e.preventDefault(); zoomTo(e.currentTarget, `#lesson-${res.c.id}-${res.l.id}`) }}>
       <span className="cr-acc-art" aria-hidden="true"><Icon name="terminal" size={20} /></span>
