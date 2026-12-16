@@ -297,7 +297,8 @@ function JellyBase({ trigger, children, align = 'start', side = 'bottom', width 
     }
     // the keyboard opening scrolls the page to reveal the focused field: that must not close the panel
     const typing = () => panelRef.current?.contains(document.activeElement)
-    const onScroll = e => { if (e.target instanceof Node && panelRef.current?.contains(e.target)) return; coarse() && !typing() ? close() : reposition() }
+    const onScroll = e => { if (e.target instanceof Node && panelRef.current?.contains(e.target)) return; if (side === 'center') return // a mid-screen panel is not tied to its button's spot: scrolling the page (focus, a tap near the edge) must not close it
+       coarse() && !typing() ? close() : reposition() }
     const vv = window.visualViewport
     const onFocus = e => { if (panelRef.current?.contains(e.target)) setTimeout(reposition, 320) }
     vv?.addEventListener('resize', reposition); vv?.addEventListener('scroll', reposition)

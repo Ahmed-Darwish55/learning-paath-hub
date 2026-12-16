@@ -10,7 +10,8 @@ import { useT } from '../lib/i18n.jsx'
 import { reduce } from '../lib/motion.js'
 import { Rich, toast } from './ui.jsx'
 import { LiquidButton, droplets } from './liquid/Liquid.jsx'
-import { JellyMenu, JellyItem, JellyDivider } from './JellyMenu.jsx'
+import { JellyMenu, JellyItem, JellyDivider, JellyPopover, useJelly } from './JellyMenu.jsx'
+import { addImage, dropImage, useImage, imageFiles, MAX_IMGS } from '../lib/noteImages.js'
 import { KINDS, kindOf, startReview, timeOf, dayOf } from '../lib/notebook.js'
 
 const KCOL = { note: '#5ccf9b', key: '#e3c64a', question: '#3fae86', todo: '#22c37a' }
@@ -30,12 +31,66 @@ function squish(ev) {
   window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up)
 }
 
+/** A picture inside an entry. Tapping it turns the thumbnail itself into the big view (jelly morph, mid-screen). */
+function Big({ id, alt }) {
+  const v = useImage(id), { close } = useJelly()
+  return <figure className="ag-big">
+    {v ? <img src={v.src} alt={alt} /> : <span className="ag-img-wait" />}
+    <button type="button" className="ibtn round ag-big-x" onClick={close} aria-label="close"><Icon name="close" size={18} accent="none" /></button>
+  </figure>
+}
+function Thumb({ id, alt, onRemove, zoom = true }) {
+  const v = useImage(id)
+  const pic = v ? <img src={v.src} alt="" draggable={false} /> : <span className="ag-img-wait" aria-hidden />
+  return <span className="ag-thumb">
+    {zoom
+      ? <JellyPopover width={Math.min(980, (typeof window !== 'undefined' ? window.innerWidth : 980) - 24)} side="center" align="center" label={alt} className="ag-big-pop"
+          trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="ag-thumb-b" {...props} onClick={toggle} aria-label={alt}>{pic}</button>}>
+          <Big id={id} alt={alt} />
+        </JellyPopover>
+      : <span className="ag-thumb-b">{pic}</span>}
+    {onRemove && <button type="button" className="ag-thumb-x" onClick={onRemove} aria-label="remove"><Icon name="close" size={12} accent="none" /></button>}
+  </span>
+}
+export function Pics({ ids, onRemove, zoom, label }) {
+  if (!ids?.length) return null
+  return <div className={'ag-pics n' + Math.min(ids.length, 3)}>{ids.map((id, i) => <Thumb key={id} id={id} zoom={zoom} alt={label + ' ' + (i + 1)} onRemove={onRemove ? () => onRemove(id) : undefined} />)}</div>
+}
+/** Hidden file input + the visible button that opens it. */
+function PicButton({ onFiles, label, compact }) {
+  const inp = useRef()
+  return <>
+    <input ref={inp} type="file" accept="image/*" multiple hidden onChange={ev => { onFiles(imageFiles(ev.target.files)); ev.target.value = '' }} />
+    <button type="button" className={'ag-pic-btn' + (compact ? ' sm' : '')} onClick={() => inp.current?.click()} aria-label={label}><Icon name="image" size={18} accent="none" />{!compact && <span>{label}</span>}</button>
+  </>
+}
+/** Shared picture state for the compose box and the edit box: adds files (shrunk), paste and drop. */
+function usePics(initial = []) {
+  const { p } = useT()
+  const [ids, setIds] = useState(initial)
+  const [busy, setBusy] = useState(0)
+  const take = async files => {
+    const room = MAX_IMGS - ids.length
+    if (!files.length) return
+    if (room <= 0) { toast(p({ ar: `الحد الأقصى ${MAX_IMGS} صور لكل ملاحظة`, en: `Up to ${MAX_IMGS} pictures per entry` })); return }
+    const list = files.slice(0, room); setBusy(b => b + list.length)
+    for (const f of list) {
+      try { const id = await addImage(f); setIds(x => [...x, id]) } catch { toast(p({ ar: 'تعذّر فتح هذه الصورة', en: 'Could not open this picture' })) }
+      setBusy(b => b - 1)
+    }
+  }
+  const onPaste = ev => { const f = imageFiles([...(ev.clipboardData?.items || [])].map(i => i.kind === 'file' ? i.getAsFile() : null)); if (f.length) { ev.preventDefault(); take(f) } }
+  const onDrop = ev => { const f = imageFiles(ev.dataTransfer?.files); if (f.length) { ev.preventDefault(); take(f) } }
+  return { ids, setIds, busy, take, onPaste, onDrop }
+}
+
 /** One entry card (used by the lesson agenda and the course notebook). */
 export function Entry({ e, onUpdate, onDelete, compact, extra }) {
   const { p, lang } = useT()
   const li = useRef(), ansBox = useRef()
   const [edit, setEdit] = useState(false)
   const [txt, setTxt] = useState(e.text)
+  const ep = usePics(e.imgs || [])
   const [answering, setAnswering] = useState(false)
   const [ans, setAns] = useState(e.ans || '')
   const kd = kindOf(e.k)
@@ -49,12 +104,19 @@ export function Entry({ e, onUpdate, onDelete, compact, extra }) {
   }
   const remove = () => {
     const el = li.current
-    if (!el || reduce()) { onDelete(); return }
-    gsap.timeline({ onComplete: onDelete })
+    const done = () => { (e.imgs || []).forEach(dropImage); onDelete() }
+    if (!el || reduce()) { done(); return }
+    gsap.timeline({ onComplete: done })
       .to(el, { rotateX: -75, y: -6, opacity: 0, transformOrigin: '50% 0%', duration: 0.38, ease: 'power2.in' })
       .to(el, { height: 0, paddingBlock: 0, borderWidth: 0, duration: 0.28, ease: 'power2.inOut' }, '-=0.08')
   }
-  const save = () => { const v = txt.trim(); if (!v) return; onUpdate({ text: v }); setEdit(false) }
+  const save = () => {
+    const v = txt.trim(); if (!v && !ep.ids.length) return
+    ;(e.imgs || []).filter(id => !ep.ids.includes(id)).forEach(dropImage)
+    onUpdate({ text: v, imgs: ep.ids.length ? ep.ids : null }); setEdit(false)
+  }
+  const cancelEdit = () => { ep.ids.filter(id => !(e.imgs || []).includes(id)).forEach(dropImage); ep.setIds(e.imgs || []); setTxt(e.text); setEdit(false) }
+  const picLabel = p({ ar: 'صورة', en: 'Picture' })
   const openAnswer = () => { setAns(e.ans || ''); setAnswering(true) }
   const saveAns = () => {
     const v = ans.trim(); onUpdate({ ans: v || null, done: !!v }); setAnswering(false)
@@ -72,7 +134,7 @@ export function Entry({ e, onUpdate, onDelete, compact, extra }) {
           <span className="ag-when num" dir="ltr">{timeOf(e.at)} · {dayOf(e.at, lang)}</span>
         </div>
         <JellyMenu align="end" width={230} label={p({ ar: 'خيارات الملاحظة', en: 'Entry options' })} trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="ibtn round ag-more" aria-label="more" {...props} onClick={toggle}><Icon name="more" size={18} /></button>}>
-          <JellyItem icon="edit" onSelect={() => { setTxt(e.text); setEdit(true) }}>{p({ ar: 'تعديل', en: 'Edit' })}</JellyItem>
+          <JellyItem icon="edit" onSelect={() => { setTxt(e.text); ep.setIds(e.imgs || []); setEdit(true) }}>{p({ ar: 'تعديل', en: 'Edit' })}</JellyItem>
           {isQ && <JellyItem icon="reply" onSelect={openAnswer}>{p({ ar: e.ans ? 'عدّل الإجابة' : 'اكتب الإجابة', en: e.ans ? 'Edit answer' : 'Write the answer' })}</JellyItem>}
           <JellyItem icon="flag" checked={!!e.pin} onSelect={() => onUpdate({ pin: !e.pin })}>{p({ ar: e.pin ? 'إلغاء التثبيت' : 'ثبّتها في الأعلى', en: e.pin ? 'Unpin' : 'Pin to top' })}</JellyItem>
           <JellyItem icon="calendar" checked={!!e.rv} onSelect={() => { onUpdate({ rv: e.rv ? null : startReview() }); toast(p(e.rv ? { ar: 'أُزيلت من المراجعة', en: 'Removed from review' } : { ar: 'ستظهر لك للمراجعة غدًا', en: 'You will review it tomorrow' })) }}>{p({ ar: e.rv ? 'أزلها من المراجعة' : 'أضفها إلى المراجعة', en: e.rv ? 'Remove from review' : 'Add to review' })}</JellyItem>
@@ -82,9 +144,10 @@ export function Entry({ e, onUpdate, onDelete, compact, extra }) {
         </JellyMenu>
       </div>
       {edit
-        ? <div className="ag-edit"><textarea value={txt} rows={3} autoFocus onChange={ev => setTxt(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) save(); if (ev.key === 'Escape') setEdit(false) }} />
-            <div className="row"><button type="button" className="btn sm" onClick={save}><Icon name="check" size={16} />{p({ ar: 'احفظ', en: 'Save' })}</button><button type="button" className="btn sm ghost" onClick={() => { setTxt(e.text); setEdit(false) }}>{p({ ar: 'إلغاء', en: 'Cancel' })}</button></div></div>
-        : <p className="ag-txt"><Rich text={e.text} /></p>}
+        ? <div className="ag-edit" onDragOver={ev => ev.preventDefault()} onDrop={ep.onDrop}><textarea value={txt} rows={3} autoFocus onPaste={ep.onPaste} onChange={ev => setTxt(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) save(); if (ev.key === 'Escape') cancelEdit() }} />
+            <Pics ids={ep.ids} zoom={false} label={picLabel} onRemove={id => ep.setIds(x => x.filter(y => y !== id))} />
+            <div className="row"><button type="button" className="btn sm" onClick={save} disabled={ep.busy > 0}><Icon name="check" size={16} />{p({ ar: 'احفظ', en: 'Save' })}</button><button type="button" className="btn sm ghost" onClick={cancelEdit}>{p({ ar: 'إلغاء', en: 'Cancel' })}</button><PicButton compact onFiles={ep.take} label={p({ ar: 'أضف صورة', en: 'Add picture' })} /></div></div>
+        : <>{e.text && <p className="ag-txt"><Rich text={e.text} /></p>}<Pics ids={e.imgs} label={picLabel} /></>}
       {(e.pin || e.rv || extra) && <div className="ag-tags">
         {e.pin && <span className="ag-tag pin"><Icon name="flag" size={12} accent="none" />{p({ ar: 'مثبّتة', en: 'Pinned' })}</span>}
         {e.rv && <span className="ag-tag rv"><Icon name="calendar" size={12} accent="none" />{p({ ar: 'مراجعة', en: 'Review' })} <span className="num" dir="ltr">{e.rv.due.slice(5)}</span></span>}
@@ -112,6 +175,7 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
   const [kind, setKind] = useState('note')
   const [filter, setFilter] = useState('all')
   const [txt, setTxt] = useState('')
+  const cp = usePics([])
   const page = useRef(), list = useRef(), chips = useRef(), lastNew = useRef(null), tabs = useRef()
   const now = new Date()
   const counts = useMemo(() => Object.fromEntries(KINDS.map(k => [k.id, entries.filter(e => e.k === k.id).length])), [entries])
@@ -154,11 +218,11 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
     if (list.current && !reduce()) gsap.fromTo(list.current.children, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.03, ease: 'power2.out', clearProps: 'opacity,transform' })
   }
   const add = () => {
-    const v = txt.trim(); if (!v) return
+    const v = txt.trim(); if ((!v && !cp.ids.length) || cp.busy) return
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
     lastNew.current = id
-    onAdd({ id, k: kind, text: v })
-    setTxt('')
+    onAdd({ id, k: kind, text: v, ...(cp.ids.length ? { imgs: cp.ids } : {}) })
+    setTxt(''); cp.setIds([])
     if (filter !== 'all' && filter !== kind) setFilter('all')
     if (listening) rec.current?.stop()
   }
@@ -186,19 +250,22 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
         {courseHref && <a className="btn sm ghost ag-book-link" href={courseHref}><Icon name="lesson" size={16} />{p({ ar: 'دفتر الكورس كله', en: 'Whole course notebook' })}</a>}
       </header>
 
-      <div className="ag-compose" style={{ '--kc': KCOL[kind] }}>
+      <div className="ag-compose" style={{ '--kc': KCOL[kind] }} onDragOver={ev => ev.preventDefault()} onDrop={cp.onDrop}>
         <Seg className={'ag-kseg k-' + kind} ariaLabel={p({ ar: 'نوع الملاحظة', en: 'Entry type' })} value={kind} onChange={setKind}
           items={KINDS.map(k => ({ id: k.id, icon: k.icon, label: p({ ar: k.ar, en: k.en }) }))} />
         <div className="ag-input">
-          <textarea rows={2} value={txt} placeholder={p({ ar: kd.hintAr, en: kd.hintEn }) + ' …'} aria-label={p({ ar: 'اكتب الملاحظة', en: 'Write the entry' })}
+          <textarea rows={2} value={txt} onPaste={cp.onPaste} placeholder={p({ ar: kd.hintAr, en: kd.hintEn }) + ' …'} aria-label={p({ ar: 'اكتب الملاحظة', en: 'Write the entry' })}
             onChange={e => setTxt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) add() }} />
+          <Pics ids={cp.ids} zoom={false} label={p({ ar: 'صورة', en: 'Picture' })} onRemove={id => { dropImage(id); cp.setIds(x => x.filter(y => y !== id)) }} />
+          {cp.busy > 0 && <span className="ag-pic-busy muted"><i className="ag-img-wait" aria-hidden />{p({ ar: 'تجهيز الصورة…', en: 'Preparing the picture…' })}</span>}
           <div className="ag-actions">
+          <PicButton onFiles={cp.take} label={p({ ar: 'صورة', en: 'Picture' })} />
           {SR && <button type="button" className={'ag-mic' + (listening ? ' on' : '')} aria-pressed={listening} aria-label={p({ ar: listening ? 'أوقف التسجيل' : 'اكتب بصوتك', en: listening ? 'Stop dictation' : 'Dictate' })} onClick={dictate}>
             <i className="ag-mic-wave" aria-hidden /><i className="ag-mic-wave w2" aria-hidden /><Icon name="mic" size={18} accent="none" /><span>{listening ? p({ ar: 'أستمع إليك…', en: 'Listening…' }) : p({ ar: 'بصوتك', en: 'Voice' })}</span></button>}
-          <LiquidButton size="sm" color={{ note: 'info', key: 'gold', question: 'violet', todo: 'ok' }[kind]} icon="plus" label={p({ ar: 'إضافة', en: 'Add' })} doneLabel={p({ ar: 'أُضيفت', en: 'Added' })} revert={700} disabled={!txt.trim()} onAction={add} />
+          <LiquidButton size="sm" color={{ note: 'info', key: 'gold', question: 'violet', todo: 'ok' }[kind]} icon="plus" label={p({ ar: 'إضافة', en: 'Add' })} doneLabel={p({ ar: 'أُضيفت', en: 'Added' })} revert={700} disabled={(!txt.trim() && !cp.ids.length) || cp.busy > 0} onAction={add} />
           </div>
         </div>
-        <small className="muted ag-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {p({ ar: 'للإضافة السريعة', en: 'to add quickly' })}</small>
+        <small className="muted ag-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> {p({ ar: 'للإضافة السريعة', en: 'to add quickly' })} · {p({ ar: 'الصق صورة أو اسحبها إلى هنا', en: 'Paste or drop a picture here' })}</small>
       </div>
 
       {shown.length
