@@ -154,6 +154,7 @@ html[data-skin="crystal"] .island-wrap .crumbs { gap: 2px; }
 html[data-skin="crystal"] .island-wrap .crumbs :is(a, span, b) { background: none !important; box-shadow: none !important; }
 html[data-skin="crystal"] .island-wrap .crumbs .ic-home { background: none !important; box-shadow: none !important; color: var(--text-2) !important; width: 16px !important; height: 16px !important; min-width: 0 !important; padding: 0 !important; border-radius: 0 !important; }
 html[data-skin="crystal"] .island-wrap .crumbs :is(a, .cur) { padding-inline: 2px; }
+html[data-skin="crystal"] .island-wrap .crumbs .crumb.last .cur { padding-inline: 14px; }
 /*  f) Lesson stops on desktop (Ahmed 16 Dec): the sticky horizontal bar slid under the top chrome and over the
       stop cards. From 1200px the stops are a vertical column beside the stops: it stays in view while you read,
       inside its own column, so it never covers anything. Where the reading column is too narrow for a side
