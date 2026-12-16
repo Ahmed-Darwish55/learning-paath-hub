@@ -134,7 +134,9 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
     const box = lyr.current, cl = col.current; if (!box || !cl) return
     const el = cl.querySelector(`[data-i="${i}"]`); if (!el) return
     const anchor = box.clientHeight * (innerWidth < 900 ? 0.3 : 0.36)
-    const y = anchor - el.offsetTop - Math.min(el.offsetHeight, box.clientHeight * 0.5) / 2
+    box.style.setProperty('--lyr-h', box.clientHeight + 'px')
+    const tall = el.classList.contains('ly-fig') && el.offsetHeight > box.clientHeight * 0.5
+    const y = tall ? box.clientHeight * 0.13 - el.offsetTop : anchor - el.offsetTop - Math.min(el.offsetHeight, box.clientHeight * 0.5) / 2
     if (instant || reduce()) gsap.set(cl, { y }); else gsap.to(cl, { y, duration: 0.95, ease: 'expo.out', overwrite: 'auto' })
   }, [i])
   useLayoutEffect(() => { center(!col.current?.dataset.ready); if (col.current) col.current.dataset.ready = '1' }, [i, center])
@@ -144,10 +146,12 @@ function PlayerInner({ data, store, c, l, all, idx, p, lang, onExit }) {
   useEffect(() => {
     const box = lyr.current; if (!box) return
     let acc = 0, lock = 0, y0 = null
+    /* a tall drawing scrolls inside itself first; the step happens once it reaches its end */
+    const inner = (e, d) => { const sc = e.target.closest?.('.ly-fig.cur .sf'); return !!sc && sc.scrollHeight > sc.clientHeight + 2 && (d > 0 ? sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2 : sc.scrollTop > 2) }
     const step = d => { const now = performance.now(); if (now - lock < 260) return; lock = now; go(i + d) }
-    const wheel = e => { e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) > 40) { step(acc > 0 ? 1 : -1); acc = 0 } }
+    const wheel = e => { if (inner(e, e.deltaY)) return; e.preventDefault(); acc += e.deltaY; if (Math.abs(acc) > 40) { step(acc > 0 ? 1 : -1); acc = 0 } }
     const ts = e => { y0 = e.touches[0].clientY }
-    const tm = e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (Math.abs(dy) > 46) { step(dy < 0 ? 1 : -1); y0 = e.touches[0].clientY } e.preventDefault() }
+    const tm = e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (inner(e, -dy)) { y0 = e.touches[0].clientY; return } if (Math.abs(dy) > 46) { step(dy < 0 ? 1 : -1); y0 = e.touches[0].clientY } e.preventDefault() }
     const te = () => { y0 = null }
     box.addEventListener('wheel', wheel, { passive: false }); box.addEventListener('touchstart', ts, { passive: true }); box.addEventListener('touchmove', tm, { passive: false }); box.addEventListener('touchend', te)
     return () => { box.removeEventListener('wheel', wheel); box.removeEventListener('touchstart', ts); box.removeEventListener('touchmove', tm); box.removeEventListener('touchend', te) }

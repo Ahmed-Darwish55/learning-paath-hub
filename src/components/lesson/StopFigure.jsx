@@ -59,7 +59,7 @@ function Arrow({ via, p, i, tone }) {
 
 function Flow({ steps, via, p, long }) {
   const labelled = (via || []).some(v => v && p(v))
-  return <ol className={'sf-flow' + (long ? ' long' : steps.length <= 3 && !labelled ? ' short' : '')} style={{ '--n': steps.length }}>
+  return <ol className={'sf-flow' + (long ? ' long' : steps.length <= 3 && !labelled && !steps.some(x => (x.c || '').length > 16) ? ' short' : '')} style={{ '--n': steps.length }}>
     {steps.map((s, k) => <li key={k} className="sf-fi">
       <Node n={s} p={p} i={k * 2} />
       {k < steps.length - 1 && <Arrow via={via?.[k]} p={p} i={k * 2 + 1} tone={s.linkTone} />}
@@ -102,7 +102,7 @@ function Body({ f, p }) {
       {f.bottom && <span className="sf-axis bottom">{p(f.bottom)}</span>}
     </div>
     case 'ladder': return <ol className="sf-ladder" style={{ '--kw': Math.max(44, 14 + Math.max(...f.items.map(x => String(p(x.k) || '').length)) * 9.5) + 'px' }}>{f.items.map((x, k) => <li key={k} className={'sf-rung' + toneCls(x.tone)} style={{ '--i': k }}>
-      <span className="sf-k" dir="ltr">{x.k}</span>
+      <span className="sf-k" dir={typeof x.k === 'string' ? 'ltr' : undefined}>{p(x.k)}</span>
       <span className="sf-tx">{x.t && <b>{p(x.t)}</b>}{x.c && <code className="sf-c" dir="ltr">{x.c}</code>}{x.d && <small>{p(x.d)}</small>}</span>
       {x.tag && <em className="sf-tag">{p(x.tag)}</em>}
     </li>)}</ol>
@@ -143,9 +143,9 @@ function Anatomy({ f, p }) {
   const nums = f.parts.map(x => (x.t ? ++n : 0))
   return <div className="sf-anat">
     <div className="sf-cmd" dir="ltr">{f.prompt && (/→\s*$/.test(f.prompt) ? <span className="sf-src">{f.prompt.replace(/\s*→\s*$/, '')}</span> : <span className="sf-pr">{f.prompt}</span>)}{f.parts.map((x, k) => <span key={k} className={'sf-tok' + (x.t ? ' has' : '') + (on === k ? ' on' : '') + toneCls(x.tone)} style={{ '--i': k, '--h': nums[k] % 2 }} onMouseEnter={() => x.t && setOn(k)} onMouseLeave={() => setOn(-1)} onClick={() => x.t && setOn(on === k ? -1 : k)}>
-      {!x.join && k > 0 && <span className="sp"> </span>}<span className="tk">{x.x}{nums[k] > 0 && <sup className="num">{nums[k]}</sup>}</span>
+      {k > 0 && (x.join ? <wbr /> : <span className="sp"> </span>)}<span className={'tk' + (x.x.length > 22 ? ' wrap' : '')}>{x.x}{nums[k] > 0 && <sup className="num">{nums[k]}</sup>}</span>
     </span>)}</div>
-    <ol className="sf-legend">{f.parts.map((x, k) => x.t && <li key={k} className={(on === k ? 'on' : '') + toneCls(x.tone)} style={{ '--i': k }} onMouseEnter={() => setOn(k)} onMouseLeave={() => setOn(-1)} onClick={() => setOn(on === k ? -1 : k)}>
+    <ol className="sf-legend">{f.parts.map((x, k) => x.t && <li key={k} className={(on === k ? 'on' : '') + (x.x.length > 22 ? ' wide' : x.x.length > 12 ? ' mid' : '') + toneCls(x.tone)} style={{ '--i': k }} onMouseEnter={() => setOn(k)} onMouseLeave={() => setOn(-1)} onClick={() => setOn(on === k ? -1 : k)}>
       <span className="num sf-n">{nums[k]}</span><code className="sf-c" dir="ltr">{x.x}</code><span className="sf-tx"><b>{p(x.t)}</b>{x.d && <small>{p(x.d)}</small>}</span>
     </li>)}</ol>
   </div>

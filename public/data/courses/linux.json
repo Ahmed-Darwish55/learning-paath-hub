@@ -14290,7 +14290,7 @@
            "n"
           ],
           "h": {
-           "ar": "1: الافتراضي",
+           "ar": "الوضع 1: الافتراضي",
            "en": "1: default"
           }
          },
@@ -14300,7 +14300,7 @@
            "y"
           ],
           "h": {
-           "ar": "2: الافتراضي",
+           "ar": "الوضع 2: الافتراضي",
            "en": "2: default"
           },
           "tone": "hi"
@@ -14311,7 +14311,7 @@
            "n"
           ],
           "h": {
-           "ar": "3 بعد تعديلك",
+           "ar": "الوضع 3 بعد تعديلك",
            "en": "3, customised"
           }
          },
@@ -14321,7 +14321,7 @@
            "y"
           ],
           "h": {
-           "ar": "4 بعد تعديلك",
+           "ar": "الوضع 4 بعد تعديلك",
            "en": "4, customised"
           }
          }
@@ -25340,10 +25340,10 @@
         "type": "disks",
         "groups": [
          {
-          "h": [
-           "mirror 1",
-           "mirror 1"
-          ],
+          "h": {
+           "ar": "mirror 1",
+           "en": "mirror 1"
+          },
           "disks": [
            {
             "name": "sdb",
@@ -25362,10 +25362,10 @@
           ]
          },
          {
-          "h": [
-           "mirror 2",
-           "mirror 2"
-          ],
+          "h": {
+           "ar": "mirror 2",
+           "en": "mirror 2"
+          },
           "disks": [
            {
             "name": "sdd",
@@ -27044,7 +27044,7 @@
             "en": "Looks for an array that is gone"
            }
           ],
-          "c": "/etc/mdadm/mdadm.conf"
+          "c": "mdadm.conf"
          },
          {
           "v": [
@@ -27056,7 +27056,7 @@
             "en": "Boot may hang looking for it"
            }
           ],
-          "c": "/etc/fstab",
+          "c": "fstab",
           "tone": "bad"
          }
         ],
@@ -27065,8 +27065,8 @@
          "en": "File"
         },
         "cap": {
-         "ar": "ثم sudo update-initramfs -u كي تنسى ملفات الإقلاع الـ array أيضًا.",
-         "en": "Then sudo update-initramfs -u so the boot files forget the array too."
+         "ar": "الملفان: /etc/mdadm/mdadm.conf و /etc/fstab. ثم sudo update-initramfs -u كي تنسى ملفات الإقلاع الـ array أيضًا.",
+         "en": "The files: /etc/mdadm/mdadm.conf and /etc/fstab. Then sudo update-initramfs -u so the boot files forget the array too."
         }
        },
        "cmds": [

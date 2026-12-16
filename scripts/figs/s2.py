@@ -282,10 +282,10 @@ F['l-2-7/c3'] = timeline([
         'telinit jumps straight to a mode, skipping the shutdown steps. To power off or restart, always use shutdown.'))
 
 F['l-2-7/c4'] = matrix([('الشبكة', 'Network'), ('مستخدمون كثيرون', 'Many users')], [
-    (('1: الافتراضي', '1: default'), ['n', 'n']),
-    (('2: الافتراضي', '2: default'), ['y', 'y'], 'hi'),
-    (('3 بعد تعديلك', '3, customised'), ['y', 'n']),
-    (('4 بعد تعديلك', '4, customised'), ['n', 'y']),
+    (('الوضع 1: الافتراضي', '1: default'), ['n', 'n']),
+    (('الوضع 2: الافتراضي', '2: default'), ['y', 'y'], 'hi'),
+    (('الوضع 3 بعد تعديلك', '3, customised'), ['y', 'n']),
+    (('الوضع 4 بعد تعديلك', '4, customised'), ['n', 'y']),
 ], corner='runlevel',
    cap=('الـ runlevel مثل preset: تقول للجهاز «في هذا الوضع شغّل هذه الخدمات». المدرّس لم يعدّلها قط.',
         'A runlevel is a preset: "in this mode, run these services". The instructor never had to change them.'))

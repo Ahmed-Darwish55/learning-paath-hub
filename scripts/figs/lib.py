@@ -99,6 +99,7 @@ def bars(items, cap=None):
 
 
 def disks(groups, cap=None, file=None, total=None, fileLabel=None):
+    groups = [clean({'h': T(g.get('h')), 'disks': g['disks']}) for g in groups]
     return fig('disks', cap, groups=groups, file=file, total=total, fileLabel=fileLabel)
 
 

@@ -107,10 +107,10 @@ F['l-4-3/c2'] = routes([
 ], cap=('الـ superblock ختم صغير يقول «هذا الـ partition جزء من array». امسحه من كل قرص.', 'The superblock is a small stamp saying "this partition belongs to an array". Wipe it from each disk.'))
 
 F['l-4-3/c3'] = matrix([('السطر الذي تحذفه', 'Line to delete'), ('إن تركته', 'If you leave it')], [
-    ({'c': '/etc/mdadm/mdadm.conf'}, [{'c': 'ARRAY /dev/md0 …'}, ('يبحث عن array لم تعد موجودة', 'Looks for an array that is gone')]),
-    ({'c': '/etc/fstab'}, [{'c': 'UUID=… /mnt/raid …'}, ('قد يتوقف الـ boot بحثًا عنه', 'Boot may hang looking for it')], 'bad'),
+    ({'c': 'mdadm.conf'}, [{'c': 'ARRAY /dev/md0 …'}, ('يبحث عن array لم تعد موجودة', 'Looks for an array that is gone')]),
+    ({'c': 'fstab'}, [{'c': 'UUID=… /mnt/raid …'}, ('قد يتوقف الـ boot بحثًا عنه', 'Boot may hang looking for it')], 'bad'),
 ], corner=('الملف', 'File'),
-   cap=('ثم sudo update-initramfs -u كي تنسى ملفات الإقلاع الـ array أيضًا.', 'Then sudo update-initramfs -u so the boot files forget the array too.'))
+   cap=('الملفان: /etc/mdadm/mdadm.conf و /etc/fstab. ثم sudo update-initramfs -u كي تنسى ملفات الإقلاع الـ array أيضًا.', 'The files: /etc/mdadm/mdadm.conf and /etc/fstab. Then sudo update-initramfs -u so the boot files forget the array too.'))
 
 # ---- 4.4 Samba
 F['l-4-4/c1'] = flow([
