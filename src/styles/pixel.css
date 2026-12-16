@@ -164,3 +164,12 @@ html[data-skin="crystal"] .shell.none .main-col { max-width: calc(var(--page-max
 html[data-design="classic"] .shell.full .lesson-grid > article { max-width: none; }
 /* Contour: the top bar lines up with the page container instead of running edge to edge */
 @media (min-width: 900px) { html[data-design="contour"]:not([data-skin="crystal"]) .island-wrap .island-dock { max-width: var(--page-max) !important; margin-inline: auto !important; } }
+
+/* ===== §14 inner padding pass (16 Dec night, Ahmed: «التقرير» pill had no padding; check every pill) ===== */
+/* install simulator steps: the text side had 6px, the number side 12px */
+.isim-strip button { padding-inline: 6px 14px !important; }
+/* team: avatars were squeezed to 19px on phones, initials spilled out */
+.tm-who .tm-ava { flex: none; }
+/* small segmented filters (notes kinds) scroll sideways on phones instead of cutting the last options */
+.seg2.sm { overflow-x: auto; scrollbar-width: none; }
+.seg2.sm::-webkit-scrollbar { display: none; }
