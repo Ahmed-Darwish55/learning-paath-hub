@@ -3,6 +3,7 @@
  * asks for the old names when it moves to another page, gets 404 and used to end on a black screen.
  *  - watchRelease(): checks quietly for a new release (on tab focus and every few minutes); when there is one, the
  *    next page change does a normal reload at the new address, so nobody ever requests a removed file.
+ *    When the person comes back to the tab (iPhone Safari resumes old tabs without reloading), it reloads right away.
  *  - if a removed file is requested anyway (the check has not run yet), the page reloads once, straight away.
  * Progress is safe: it is written to the browser on every change and flushed to the account before the reload. */
 import { flush } from './cloud.js'
@@ -23,13 +24,13 @@ export function reloadOnce() {
 
 let stale = false
 const mine = () => [...document.scripts].map(s => s.getAttribute('src') || '').find(s => /assets\/index-[\w-]+\.js/.test(s))?.match(/assets\/index-[\w-]+\.js/)[0]
-async function check() {
+async function check(back) {
   if (stale || !import.meta.env.PROD) return
   const cur = mine(); if (!cur) return
   try {
     const html = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.text() : ''))
     const now = html.match(/assets\/index-[\w-]+\.js/)?.[0]
-    if (now && now !== cur) stale = true
+    if (now && now !== cur) { stale = true; if (back) reloadOnce() }
   } catch { /* offline: try again later */ }
 }
 
@@ -40,7 +41,7 @@ export function watchRelease() {
   addEventListener('error', e => { const t = e.target; if (t && (t.tagName === 'LINK' || t.tagName === 'SCRIPT') && /\/assets\//.test(t.href || t.src || '')) reloadOnce() }, true)
   // a new release is out: take it on the next page change (runs before the router, so the old page never renders)
   addEventListener('hashchange', e => { if (stale) { e.stopImmediatePropagation(); reloadOnce() } }, true)
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check() })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(true) })
   setInterval(check, 3 * 60 * 1000)
   setTimeout(check, 15000)
 }
