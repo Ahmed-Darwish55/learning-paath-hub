@@ -83,8 +83,8 @@ export function ChapterBar({ chapters, js, onJump }) {
   const ratio = js.total ? js.count / js.total : 0
   useLayoutEffect(() => {
     if (!fill.current) return
-    if (first.current || reduce()) { gsap.set(fill.current, { scaleX: ratio }); first.current = false; return }
-    gsap.to(fill.current, { scaleX: ratio, duration: 0.9, ease: 'elastic.out(1, 0.7)' })
+    if (first.current || reduce()) { gsap.set(fill.current, { '--r': ratio }); first.current = false; return }
+    gsap.to(fill.current, { '--r': ratio, duration: 0.9, ease: 'elastic.out(1, 0.7)' })
   }, [ratio])
   return <nav className="jbar glass" aria-label={p({ ar: 'محطات الدرس', en: 'Lesson stops' })}>
     <div className="jbar-head">

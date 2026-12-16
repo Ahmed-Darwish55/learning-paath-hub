@@ -156,3 +156,32 @@ html[data-skin="crystal"] .island-wrap .crumbs { gap: 2px; }
 html[data-skin="crystal"] .island-wrap .crumbs :is(a, span, b) { background: none !important; box-shadow: none !important; }
 html[data-skin="crystal"] .island-wrap .crumbs .ic-home { background: none !important; box-shadow: none !important; color: var(--text-2) !important; width: 16px !important; height: 16px !important; min-width: 0 !important; padding: 0 !important; border-radius: 0 !important; }
 html[data-skin="crystal"] .island-wrap .crumbs :is(a, .cur) { padding-inline: 2px; }
+/*  f) Lesson stops on desktop (Ahmed 16 Dec): the sticky horizontal bar slid under the top chrome and over the
+      stop cards. From 1200px the stops are a vertical column beside the stops: it stays in view while you read,
+      inside its own column, so it never covers anything. Where the reading column is too narrow for a side
+      column, the row stays at the top of the stops and scrolls away with the page (no sticky bar riding over cards). */
+.jbar-fill { transform: scaleX(var(--r, 0)); }
+.lesson-grid > article { container: lart / inline-size; }
+@media (min-width: 900px) { .journey > .jbar { position: relative; top: auto; } }
+@container lart (min-width: 720px) {
+  .journey { display: grid !important; grid-template-columns: 200px minmax(0, 1fr); column-gap: 20px; row-gap: var(--sp-6, 24px); align-items: start; }
+  .journey > .jbar { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 104px; z-index: 1; padding: 14px 12px; gap: 12px; max-height: calc(100dvh - 124px); overflow: auto; scrollbar-width: none; }
+  .journey > .jstops, .journey > .jdone { grid-column: 2; min-width: 0; }
+  .journey > .jbar .jbar-head { flex-wrap: wrap; }
+  .journey > .jbar .jbar-track { flex-direction: column; gap: 6px; overflow: visible; padding: 0; }
+  .journey > .jbar .jbar-rail { inset-inline: auto; inset-inline-start: 15px; top: 18px; bottom: 18px; width: 4px; height: auto; }
+  .journey > .jbar .jbar-fill { transform: scaleY(var(--r, 0)); transform-origin: center top; }
+  .journey > .jbar .jbar-stop { flex: none; flex-direction: row; align-items: flex-start; gap: 10px; min-width: 0; min-height: 44px; padding: 2px 0; text-align: start; }
+  .journey > .jbar .jbar-dot { flex: none; position: relative; }
+  .journey > .jbar .jbar-t { max-width: none; text-align: start; padding-top: 8px; -webkit-line-clamp: 3; font-size: 12px; }
+}
+/*  g) Account button = one 48px circle in every look and at every width (the name and role are in the panel it
+      opens). The wide name chip pushed Crystal's look button under the search circle and squeezed the Classic
+      breadcrumb until its last item was clipped. */
+html:root .pm-chip:not(.pm-in) { width: 48px !important; height: 48px !important; padding: 0 !important; gap: 0 !important; display: inline-grid !important; place-items: center; aspect-ratio: 1; }
+html:root .pm-chip:not(.pm-in) :is(.pm-who, .pm-chev) { display: none !important; }
+html[data-skin="crystal"] .cr-cluster .pm-chip:not(.pm-in) { width: 52px !important; height: 52px !important; }
+@media (min-width: 1400px) { .island-wrap:has(.pm-chip:not(.pm-in)) { padding-inline: 70px; } }
+/*  h) Phones: the one-time «جديد» note and the top-bar progress slot sat on top of the breadcrumb text.
+      The note is skipped on phones; the slot's numbers are already on the page itself. */
+@media (max-width: 899px) { .look-hint { display: none !important; } .island .tb-slot, .island .island-div { display: none !important; } }
