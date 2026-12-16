@@ -227,12 +227,13 @@ export default function Agenda({ entries = [], onAdd, onUpdate, onDelete, title,
     if (listening) rec.current?.stop()
   }
 
-  return <section className="agenda" aria-label={p({ ar: 'أجندة الدرس', en: 'Lesson agenda' })}>
+  return <section className={'agenda' + (entries.length ? '' : ' ag-none')} aria-label={p({ ar: 'أجندة الدرس', en: 'Lesson agenda' })}>
     <Seg className={'ag-fseg f-' + filter} size="sm" ariaLabel={p({ ar: 'تصفية', en: 'Filter' })} value={filter} onChange={id => pickTab(id)}
       items={[{ id: 'all', icon: 'lesson', label: p({ ar: 'الكل', en: 'All' }), count: entries.length }, ...KINDS.map(k => ({ id: k.id, icon: k.icon, label: p({ ar: k.ar, en: k.en }), count: counts[k.id] }))]} />
-    <div className="ag-tabs" ref={tabs} role="tablist" aria-label={p({ ar: 'تصفية', en: 'Filter' })}>
-      <button type="button" role="tab" aria-selected={filter === 'all'} className={'ag-tab all' + (filter === 'all' ? ' on' : '')} onClick={e => pickTab('all', e)}><Icon name="lesson" size={15} accent="none" /><span>{p({ ar: 'الكل', en: 'All' })}</span><b className="num">{entries.length}</b></button>
-      {KINDS.map(k => <button key={k.id} type="button" role="tab" aria-selected={filter === k.id} className={'ag-tab k-' + k.id + (filter === k.id ? ' on' : '')} style={{ '--kc': KCOL[k.id] }} onClick={e => pickTab(k.id, e)}><Icon name={k.icon} size={15} accent="none" /><span>{p({ ar: k.ar, en: k.en })}</span><b className="num">{counts[k.id]}</b></button>)}
+    <div className="ag-tabs" ref={tabs} role="tablist" aria-label={p({ ar: 'تصفية ملاحظاتك', en: 'Filter your notes' })}>
+      <span className="ag-tabs-l">{p({ ar: 'اعرض من ملاحظاتك', en: 'Show from your notes' })}</span>
+      <button type="button" role="tab" aria-selected={filter === 'all'} title={p({ ar: 'كل ما كتبته في هذا الدرس', en: 'Everything you wrote in this lesson' })} className={'ag-tab all' + (filter === 'all' ? ' on' : '')} onClick={e => pickTab('all', e)}><Icon name="lesson" size={15} accent="none" /><span>{p({ ar: 'الكل', en: 'All' })}</span><b className="num">{entries.length}</b></button>
+      {KINDS.map(k => <button key={k.id} type="button" role="tab" aria-selected={filter === k.id} title={p({ ar: 'اعرض فقط: ' + k.ar, en: 'Show only: ' + k.en })} aria-label={p({ ar: k.ar, en: k.en })} className={'ag-tab k-' + k.id + (filter === k.id ? ' on' : '')} style={{ '--kc': KCOL[k.id] }} onClick={e => pickTab(k.id, e)}><Icon name={k.icon} size={15} accent="none" /><span>{p({ ar: k.ar, en: k.en })}</span><b className="num">{counts[k.id]}</b></button>)}
     </div>
     <div className="ag-page" ref={page}>
       <div className="ag-binder" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} />)}</div>

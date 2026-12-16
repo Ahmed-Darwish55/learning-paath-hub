@@ -1,0 +1,5 @@
+/* fx.css — the scroll layer of the motion director now runs in GSAP ScrollTrigger (src/lib/fx.js). */
+/* three.js terrain behind the pages (src/components/fx/Terrain3D.jsx) */
+.fx-terrain { position: fixed; inset: 0; z-index: calc(var(--z-content, 1) - 0); /* above the page wall, under the page */ isolation: isolate; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+.fx-terrain.on { opacity: 1; }
+.fx-terrain canvas { width: 100% !important; height: 100% !important; display: block; }

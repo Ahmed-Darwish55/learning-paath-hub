@@ -593,7 +593,7 @@ export function JourneyMap({ steps = [], states = {}, current, progress = 0, onP
         {st === 'locked' && <Padlock x={x + 36} y={y - 14} size={16} locked />}
         {st === 'current' && <g><Halo x={x} y={y} r={30} /><g ref={marker}><Person x={x + 36} y={y - 30} size={30} active /></g></g>}
         <g data-pop=""><circle cx={x - 44} cy={y - 10} r={11} fill={st === 'current' ? 'url(#illu-gold)' : st === 'done' ? C.green : C.body} stroke={C.edge} strokeWidth="1" /><text x={x - 44} y={y - 6} textAnchor="middle" fontSize="11" fontWeight="800" fontFamily={MONO} fill={st === 'done' ? '#fff' : '#1a1a12'}>{s.n ?? i + 1}</text></g>
-        {wide && <Tag x={x} y={y + 36} text={p(s.title)} max={124} tone={st === 'current' ? 'gold' : st === 'done' ? 'green' : 'neutral'} size={11} pop={false} />}
+        {wide && <Tag x={x} y={y + 36} text={p(s.title)} max={210} solid tone={st === 'current' ? 'gold' : st === 'done' ? 'green' : 'neutral'} size={11} pop={false} />}
       </g>
     })}
   </svg>

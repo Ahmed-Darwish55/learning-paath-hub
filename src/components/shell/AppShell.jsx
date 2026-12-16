@@ -11,6 +11,8 @@ import { Icon } from '../../icons/index.jsx'
 import { useT } from '../../lib/i18n.jsx'
 import { overall } from '../../lib/progress.js'
 import { reduce } from '../../lib/motion.js'
+import { choreograph, enableTilt } from '../../lib/fx.js'
+// Terrain3D (three.js lines behind the pages) is switched off: Ahmed found it noisy on every page (16 Dec).
 import { morphSidebar, drawerMorph } from './sbMotion.jsx'
 import CrystalChrome from '../crystal/Chrome.jsx'
 
@@ -80,6 +82,17 @@ export default function AppShell({ data, store, route, children }) {
   }, [mode, mobile])
   // (13 Dec) the old JS-measured sliding indicator was removed: it was measured mid-animation and stayed stuck
   // behind the wrong row after leaving a course. The active row now carries its own highlight in CSS.
+  // page arrival: every piece of the new page assembles itself (src/lib/fx.js). Layout effect = no flash of the
+  // finished page first. A lazily loaded page swaps its placeholder later, so the new child is choreographed too.
+  useLayoutEffect(() => {
+    const host = contentRef.current; if (!host) return
+    let stopFx = choreograph(host.firstElementChild)
+    const mo = new MutationObserver(() => { stopFx(); stopFx = choreograph(host.firstElementChild) })
+    mo.observe(host, { childList: true })
+    const t = setTimeout(() => mo.disconnect(), 2500)
+    enableTilt()
+    return () => { clearTimeout(t); mo.disconnect() }
+  }, [route.view, route.course, route.lesson, route.section, route.task])
   // page enter: jelly pop of the new view
   useEffect(() => {
     const el = contentRef.current?.firstElementChild; if (!el || reduce()) return

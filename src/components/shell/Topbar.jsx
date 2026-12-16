@@ -1,5 +1,5 @@
 import { isContour } from '../contour/Topo.jsx'
-import { useRef } from 'react'
+import { useRef, useLayoutEffect } from 'react'
 import gsap from 'gsap'
 import { useT } from '../../lib/i18n.jsx'
 import { reduce } from '../../lib/motion.js'
@@ -59,7 +59,17 @@ export default function Topbar({ data, store, route, onMenu, mobile, bare }) {
   // "you came from": a round back button at the start of the bar, named by the page it returns to
   const prev = useTrail()
   const back = prev && prev !== location.hash ? routeInfo(prev, data, lang) : null
-  const dock = useRef(), bump = useRef(), tip = useRef(), hot = useRef(null)
+  const dock = useRef(), bump = useRef(), tip = useRef(), hot = useRef(null), navRef = useRef()
+  /* No crumb may slide under the look button or the back button (Ahmed: nothing rides on anything).
+     When the trail does not fit, the earlier crumbs step aside (home stays one tap away in the tab bar
+     and the back button), so the current page keeps its whole name. */
+  const crumbKey = crumbs.map(x => x.label).join('|')
+  useLayoutEffect(() => {
+    const n = navRef.current; if (!n) return
+    const over = () => n.scrollWidth > n.clientWidth + 1 || [...n.querySelectorAll('.ct')].some(c => c.offsetWidth && c.scrollWidth > c.clientWidth + 1)
+    const fit = () => { n.classList.remove('tight'); if (over()) n.classList.add('tight') }
+    fit(); const ro = new ResizeObserver(fit); ro.observe(n); return () => ro.disconnect()
+  }, [crumbKey])
   const ITEM = '.crumb a, .crumb .cur, .island-act, .island-btn, .tb-slot > *'
   const over = e => {
     const it = e.target.closest(ITEM); if (!it || it === hot.current || !dock.current) return
@@ -94,7 +104,7 @@ export default function Topbar({ data, store, route, onMenu, mobile, bare }) {
     <div className="island" role="navigation" aria-label="breadcrumb">
       {mobile && !bare && <button type="button" className="island-btn" onClick={onMenu} aria-label="menu"><Icon name="menu" size={18} /></button>}
       {back && <button type="button" className="island-btn island-back" onClick={goBack} title={p({ ar: 'عُد إلى: ', en: 'Back to: ' }) + back.label} aria-label={p({ ar: 'عُد إلى: ', en: 'Back to: ' }) + back.label}><Icon name="chevron" size={16} className="ic-back" /></button>}
-      <nav className="crumbs">{crumbs.map((x, i) => {
+      <nav ref={navRef} className="crumbs">{crumbs.map((x, i) => {
         const last = i === crumbs.length - 1
         const inner = <>{x.icon && <Icon name={x.icon} size={15} />}<span className="ct">{x.label}</span></>
         return <span key={i} className={'crumb' + (last ? ' last' : '') + (x.grow ? ' grow' : '')}>{i > 0 && <Icon name="chevron" size={12} className="sep" />}{x.href && (!last || x.linkLast) ? <a href={x.href} title={x.title}>{inner}</a> : <span className="cur" title={x.title} aria-current="page">{inner}</span>}</span>

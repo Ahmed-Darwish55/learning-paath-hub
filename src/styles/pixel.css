@@ -1,0 +1,132 @@
+/* pixel.css — 16 Dec full pass (Ahmed: "pixel perfect, every screen, every look").
+   Loaded last. Each block says what was wrong and on which screens. */
+
+/* 1) Crystal light: page heroes inherited Contour's white hero text (made for its dark green slab), so on the
+      clear glass the title was white on white (path, courses, course page, glossary, notebook, plan, report, rooms).
+      Crystal heroes now use the theme's own text colours in both themes. */
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) :is(.h1, h1, h2, .h2, b, strong) { color: var(--text); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) :is(.lead, p, .muted) { color: var(--text-2); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) .chip { background: var(--cr-fill); color: var(--text); border-color: transparent; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .hero-glass, .rep-head, .course-head, .qz-head, .nb-hero, .pl-hero, .cg-hero) .eyebrow { color: var(--cr-acc-ink); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .pl-next b { color: var(--cr-acc-ink); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .seg2 .seg-b { color: var(--text-2) !important; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .seg2 .seg-b.on { color: var(--text) !important; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .gl-search input { color: var(--text) !important; }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .gl-search input::placeholder { color: var(--muted); }
+html[data-design="contour"][data-skin="crystal"] :is(.ct-hero, .page-hero, .pl-hero, .cg-hero, .nb-hero) .gl-search kbd { background: var(--cr-fill); color: var(--text-2); border-color: transparent; }
+
+/* 2) Arabic must never be letter-spaced: tracking breaks the joined letters apart («أ ي ا م» on the streak card).
+      Code and keyboard keys keep their own spacing. */
+html[lang="ar"] body :not(code, kbd, pre, samp, .mono, .xterm *) { letter-spacing: 0 !important; }
+
+/* 3) Top bar crumbs on phones (Contour): «أساسيات Ubuntu Linux Server» ran under the look button. The trail now
+      measures itself: when it does not fit, earlier crumbs step aside (.tight, set in Topbar.jsx) and the current
+      page keeps its whole name. As a last guard the trail clips inside its own box and never paints outside it. */
+.island .crumbs { min-width: 0; overflow: hidden; }
+.island .crumbs.tight .crumb:not(.last) { display: none !important; }
+.island .crumbs.tight .crumb.last > .sep { display: none !important; }
+.island .crumbs .crumb.last { min-width: 0; flex-shrink: 1; }
+.island .crumbs .crumb.last :is(.cur, a) { min-width: 0; max-width: 100%; overflow: hidden; }
+.island .crumbs .crumb.last .ct { min-width: 0; overflow: hidden; white-space: nowrap; }
+
+/* 4) Focus mode, light theme: the lesson title under the cover took the light theme's near-black text and sat on
+      the dark red stage at about 2:1 contrast. The stage is always dark, so its title is always white. */
+html .np-art-t h1 { color: #fff !important; }
+
+/* 5) Settings › «حركة أقل»: the live motion preview was a pill with a dot, so it read as a second on/off switch next to
+      the real «كاملة / أقل» control. It is now a small square stage, clearly a picture of the motion, not a control. */
+.mo-prev { width: 52px !important; height: 40px !important; border-radius: 12px !important; border-style: dashed !important; }
+
+/* 6) Small print: nothing a learner must read is under 11px (week board hours, planner marks, course route labels,
+      progress counters). Decorative miniatures (the certificate preview, the BIOS screen in the install simulator)
+      keep their scale on purpose. */
+:is(.wb-block span.num, .wb-day b, .wb-block small, .pl-day small, .rw-mark small, .ct-stop span, .ct-stop em, .cg-prog small, .bd-view .cur small, .rv-step small, .lab-live, .seg-n, .sb-search kbd, .gl-search kbd) { font-size: max(11px, 1em) !important; }
+:is(.wb-block span.num, .wb-day b, .wb-block small, .pl-day small, .rw-mark small, .ct-stop em) { font-size: 11px !important; }
+:is(.tab-ic b.num, .cr-ring b.num) { font-size: 10px !important; letter-spacing: 0; }
+
+/* 7) Touch: on phones every control a thumb aims at is at least 40px tall (Apple asks 44pt; 40 keeps the existing
+      rows intact). Chips, pills and segments grow their hit area, not their look, where a taller box would
+      change the layout. */
+@media (pointer: coarse) {
+  .island .island-btn, .island .look-btn { min-width: 40px; min-height: 40px; }
+  .island .crumbs :is(a, .cur) { min-height: 40px; }
+  :where(.notice-x, .ct-stop, .qz-dot, .isim-pwr, .gm-zoom button, a.chip, .chip.link, .pill.info, .seg2 .seg-b, .lq-toggle, .rf-tok, .cr-lv, .cr-alt, a.jat, .pr-course, .hero-link, .sk-parts a) { position: relative; }
+  :is(.notice-x, .ct-stop, .isim-pwr, .gm-zoom button, a.chip, .chip.link, .pill.info, .lq-toggle, .rf-tok, .cr-lv, .cr-alt, a.jat, .pr-course, .hero-link, .sk-parts a)::before { content: ''; position: absolute; inset: -6px -2px; }
+  .seg2 .seg-b { min-height: 40px; }
+}
+/* desktop: the planner's half-hour cells and the small chip buttons meet the 24px web minimum */
+@media (pointer: fine) { .tg-halves .tg-c { min-width: 24px; min-height: 24px; } .row > button.chip { min-height: 26px; } }
+/*    (2b) The real cause of «أ ي ا م»: Arabic words inside number styling (.num) fell through the monospace font to a
+      system mono font that draws Arabic letters unjoined. The mono stack now carries IBM Plex Sans Arabic right after
+      IBM Plex Mono (tokens.css --mono), so digits stay tabular and Arabic always joins. */
+
+/* 8) Contour light, course page: the «المطلوب: …» pill inside the dark hero kept the light theme's white fill with the
+      hero's pale text (1.9:1). Inside Contour's dark heroes pills use the hero's own glass and ink. */
+html[data-design="contour"]:not([data-skin="crystal"]) :is(.ct-hero, .page-hero, .hero-glass, .course-head, .cg-hero) .pill { background: rgba(255,255,255,.08) !important; color: #e6f2c4 !important; border-color: rgba(255,255,255,.16) !important; }
+
+/* 9) Lesson side rail (Ahmed 16 Dec, screenshot): three things were glued.
+      a) The rail scrolls on its own; in Crystal and Classic its lime scrollbar sat flush against the notebook card.
+         The rail keeps scrolling (wheel, touch, keyboard) with no bar drawn, as Contour already did.
+      b) The rail's blocks had no gap in Crystal (filter row touching the outline card): one 16px rhythm everywhere.
+      c) The note filter was five unexplained icons. It is hidden until the lesson has notes; then it is a labelled
+         row («اعرض من ملاحظاتك») of chips with their counts, the chosen one shows its name, each has a tooltip.
+      d) The «إضافة» button was wider than its slot and ran into «بصوتك»: picture and voice share one row,
+         add sits on its own full-width row. */
+.lesson-rail { display: flex; flex-direction: column; gap: 16px; }
+html body .lesson-rail:not(#_) { scrollbar-width: none; }
+html body .lesson-rail::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.lesson-rail > * { margin-block: 0 !important; flex: none; }
+html[data-design] .lesson-rail .agenda { gap: 16px; }
+html[data-design] body .lesson-rail .agenda.ag-none .ag-tabs, .agenda.ag-none .ag-tabs { display: none !important; }
+.ag-tabs-l { display: none; }
+html[data-design] .lesson-rail .ag-tabs { flex-wrap: wrap !important; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 16px; }
+html[data-design] .lesson-rail .ag-tabs-l { display: block; flex: 1 0 100%; font-size: 12px; font-weight: 600; color: var(--text-2); margin-block-end: 2px; }
+html[data-design] .lesson-rail .ag-tab { flex: 1 1 0; min-width: 44px; min-height: 36px; font-size: 0; gap: 4px; padding: 0 8px; }
+html[data-design] .lesson-rail .ag-tab b { display: inline; position: static; min-width: 0; height: auto; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; border-radius: 0; font-size: 12px; font-weight: 700; line-height: 1; color: inherit; }
+html[data-design] .lesson-rail .ag-tab.on { flex: 2 1 0; font-size: 12px; }
+html[data-design] .lesson-rail .ag-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html[data-design] .lesson-rail .ag-actions > :is(button, .ag-pic-btn, .ag-mic) { width: 100%; justify-content: center; min-width: 0; }
+html[data-design] .lesson-rail .ag-actions > .lq-wrap { grid-column: 1 / -1; display: flex; }
+html[data-design] .lesson-rail .ag-actions > .lq-wrap .lq-btn { width: 100%; justify-content: center; }
+
+/* ══ 10. Wide screens (Ahmed, 16 Dec: "a big gap on the right, the left is squeezed, a dark cut-off band on top").
+   a) A collapsed sidebar no longer keeps the open panel's 300px column: the rail sits one gap from the screen
+      edge and the page takes the freed space. The glass still narrows / widens with the same motion; the column
+      follows it with the same sine ease.
+   b) Classic: the page fills the space between the tools column and the sidebar on wide screens (it used to stop
+      at 1240px and float in the middle with empty space on both sides).
+   c) The fade behind the top bar runs the full width of the screen, so it never ends in a visible edge. ══ */
+@media (min-width: 900px) {
+  .shell { transition: grid-template-columns .34s cubic-bezier(.37, 0, .63, 1); }
+  .shell.rail { grid-template-columns: var(--sidebar-w-rail) minmax(0, 1fr); }
+  .shell .sidebar { margin-inline-start: var(--sb-gap, 18px); }
+  html[dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w-rail) + 20px); }
+  html[data-design="contour"][dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w-rail) + var(--ct-gap) + (var(--ct-dock-w) - 52px) / 2) !important; }
+  html:not([data-skin="crystal"]) .island-wrap::before { position: fixed; inset-inline: 0; top: 0; height: 104px; }
+}
+@media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
+@media (min-width: 1500px) {
+  html[data-design="classic"] #main.content { max-width: none; }
+  html[data-design="classic"] .shell.full .lesson-grid > article { max-width: none; }
+}
+
+/* ══ 11. Crystal home (Ahmed, 16 Dec: empty areas inside cards, the tab bar sitting on the content while
+   scrolling, week icons pushed to one side, a stray little badge, cut labels). ══ */
+/* a) what scrolls under the floating bar dissolves into frosted glass instead of showing through it */
+@media (min-width: 900px) {
+  html[data-skin="crystal"] .shell::after { content: ""; position: fixed; inset-inline: 0; top: 0; height: 116px; z-index: 20; pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 86%, transparent) 45%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+  /* b) the chart uses the whole card instead of leaving its lower third empty */
+  html[data-skin="crystal"] .cr-w-chart .chart-wrap > div { height: 296px !important; min-height: 296px !important; }
+  /* c) paired cards share one height: the shorter one spreads its parts instead of ending in a blank block */
+  html[data-skin="crystal"] .cr-band .mo-row > :is(.mo-rank, .mo-team) { justify-content: space-between; }
+  /* d) the courses of a week spread across the row instead of bunching on one side */
+  html[data-skin="crystal"] .cr-icons { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); }
+}
+/* e) a closed note is a small labelled chip, not a bare icon floating under the page (Contour + Crystal) */
+.notice-pin-t { display: none; }
+html[data-design="contour"] .notice-pin { width: auto; min-height: 40px; height: auto; padding: 0 14px 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; }
+html[data-design="contour"] .notice-pin::after { display: none; }
+html[data-design="contour"] .notice-pin-t { display: inline; font: 600 13px var(--font); color: var(--text); }
