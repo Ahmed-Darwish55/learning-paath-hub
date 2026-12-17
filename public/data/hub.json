@@ -448,6 +448,25 @@
         "en": "A full client solution in 2.5 hands-on days"
       },
       "icon": "trophy"
+    },
+    {
+      "id": "claude",
+      "file": "courses/claude.json",
+      "status": "ready",
+      "extra": true,
+      "read": true,
+      "provider": "Anthropic",
+      "hours": 13,
+      "title": {
+        "ar": "Claude خطوة بخطوة",
+        "en": "Claude, step by step"
+      },
+      "scope": {
+        "ar": "كل مقررات Anthropic المجانية",
+        "en": "Every free Anthropic course"
+      },
+      "url": "https://academy.claude.com/",
+      "icon": "sparkle"
     }
   ]
 }

@@ -62,12 +62,12 @@ export default function LessonView({ data, store, route }) {
         <div className="row actions">
           <LiquidButton color="ok" icon="check" label={t('markDone')} doneLabel={t('lessonDone')} done={done} onAction={toggle} />
           {isMobile()
-            ? <MobileStudyButton url={lessonUrl(c, l)} lessonKey={doneKey(c.id, l.id)} label={p({ ar: 'شغّل الفيديو', en: 'Play video' })} />
-            : <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon="play" label={p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>}
+            ? <MobileStudyButton url={lessonUrl(c, l)} lessonKey={doneKey(c.id, l.id)} label={c.read ? p({ ar: 'الدرس الأصلي', en: 'Source lesson' }) : p({ ar: 'شغّل الفيديو', en: 'Play video' })} />
+            : <span onClickCapture={() => openSide(lessonUrl(c, l))}><LiquidButton color="info" icon={c.read ? 'external' : 'play'} label={c.read ? p({ ar: 'افتح الدرس الرسمي هنا', en: 'Open the official lesson here' }) : p({ ar: 'شغّل الفيديو هنا', en: 'Play video here' })} revert={900} /></span>}
           <button type="button" className="btn as-start" onClick={() => focusMode.set(true)} title={p({ ar: 'الدرس يُعرض فكرةً فكرة، ويُقرأ بصوت مسموع، والأسئلة عند كل محطة', en: 'The lesson plays one idea at a time, read aloud, with a question at each stop' })}><Icon name="focus" size={17} />{p({ ar: 'وضع التركيز', en: 'Focus mode' })}</button>
           <JellyMenu align="end" label={p({ ar: 'خيارات الدرس', en: 'Lesson options' })} trigger={({ ref, props, toggle: tg }) => <button ref={ref} type="button" className="ibtn round" aria-label="more" {...props} onClick={tg}><Icon name="more" /></button>}>
             <JellyItem icon="copy" onSelect={async () => { if (await copyText(location.href)) toast(t('copied')) }}>{p({ ar: 'انسخ رابط الدرس', en: 'Copy lesson link' })}</JellyItem>
-            <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{l.video ? p({ ar: 'افتح الفيديو', en: 'Open video' }) : t('openUdemy')}</JellyItem>
+            <JellyItem icon="external" as="a" href={lessonUrl(c, l)} rest-target="_blank">{c.read ? p({ ar: 'الدرس الرسمي في تبويب جديد', en: 'Official lesson in a new tab' }) : l.video ? p({ ar: 'افتح الفيديو', en: 'Open video' }) : t('openUdemy')}</JellyItem>
             <JellyItem icon="quiz" as="a" href={`#quiz-${c.id}-${sec.id}`} title={p(sec.title)}>{p({ ar: 'اختبار القسم', en: 'Section quiz' })}</JellyItem>
             <JellyItem icon="edit" as="a" href={'#notes-' + c.id}>{p({ ar: 'دفتر ملاحظات الكورس', en: 'Course notebook' })}</JellyItem>
             <JellyItem icon="calendar" as="a" href="#plan">{p({ ar: 'جدول المذاكرة', en: 'Study planner' })}</JellyItem>
@@ -102,7 +102,7 @@ export default function LessonView({ data, store, route }) {
           {l.work && <Callout kind="warn" title={t('work')} icon="briefcase"><Rich text={p(l.work)} /></Callout>}
         </div>}
         {!chapters.length && l.tryIt && <section className="card"><div className="sec-h"><h2 className="h2"><Icon name="terminal" />{t('tryIt')}</h2></div><Steps steps={p(l.tryIt).map(x => ({ ar: x, en: x }))} p={p} /></section>}
-        {!c.generated && <CmdReview key={'cr' + l.id} c={c} l={l} store={store} last={idx === all.length - 1} />}
+        {c.id === 'linux' && <CmdReview key={'cr' + l.id} c={c} l={l} store={store} last={idx === all.length - 1} />}
         {!railAgenda && <Agenda key={l.id} entries={store.state.book[doneKey(c.id, l.id)] || []} title={p({ ar: l.ar, en: l.title })} subtitle={t('notesHint')} courseHref={'#notes-' + c.id}
           onAdd={e => store.addEntry(doneKey(c.id, l.id), e)} onUpdate={(id, patch) => store.updEntry(doneKey(c.id, l.id), id, patch)} onDelete={id => store.delEntry(doneKey(c.id, l.id), id)} />}
       </Reveal>

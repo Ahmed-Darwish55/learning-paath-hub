@@ -108,7 +108,7 @@ export default function Courses({ data, store, route }) {
               meta={<span className="chip sm">{p({ ar: `مهمة الأسبوع ${s.n}`, en: `Week ${s.n} task` })}</span>} />}
           </div>
         </section>)}
-        {!wk && loose.length > 0 && <section className="cg-week"><div className="sec-label"><i className="dot" />{p({ ar: 'مقررات أخرى', en: 'Other courses' })}</div><div className="ccard-grid cg-grid">{loose.map(c => <Card key={c.id} c={c} st={st} />)}</div></section>}
+        {!wk && loose.length > 0 && <section className="cg-week"><div className="sec-label"><i className="dot" />{p({ ar: 'مقررات إضافية', en: 'Extra courses' })}</div><div className="ccard-grid cg-grid">{loose.map(c => <Card key={c.id} c={c} st={st} />)}</div></section>}
       </> : <>
         <LibraryCare store={store} />
         {mine.length ? <div className="ccard-grid cg-grid">{mine.map(c => <Card key={c.id} c={c} st={st} />)}</div>

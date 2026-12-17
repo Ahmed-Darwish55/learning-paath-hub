@@ -27,3 +27,8 @@
 :root { --dot-blue: #6aa6ff; --dot-violet: #9b7cff; }
 .sb-steps .ldot.sky, .sb-list .ldot.sky { background: var(--dot-blue); }
 .sb-steps .ldot.violet, .sb-list .ldot.violet { background: var(--dot-violet); }
+
+/* «مقررات إضافية»: one week-style category under the path (courses outside the weekly plan) */
+.sb-extra { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--sb-row-line); }
+.sb-extra::before { display: none; }
+.sidebar.rail .sb-extra { margin-top: 6px; padding-top: 6px; }

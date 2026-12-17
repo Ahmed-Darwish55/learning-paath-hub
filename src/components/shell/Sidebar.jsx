@@ -17,7 +17,7 @@ import { SbCollapse, pushOut, pushIn, revealRows, useRailTip, RailTip } from './
 /** "2.2" for a lesson object inside its course. */
 const numOf = (c, l) => { const si = (c.sections || []).findIndex(s => s.lessons.includes(l)); return si < 0 ? '' : lessonNo(si, c.sections[si].lessons.indexOf(l)) }
 
-const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold' }
+const COURSE_DOT = { linux: 'lime', networks: 'sky', docker: 'violet', 'buddy-demo': 'amber', postgresql: 'sky', qgis: 'lime', postgis: 'violet', 'data-modelling': 'amber', dashboards: 'rose', geoserver: 'lime', 'maps-apps-admin': 'sky', 'office-apps': 'amber', field: 'lime', review: 'sky', print: 'violet', handover: 'amber', 'practice-case': 'gold', claude: 'amber' }
 export const STEP_ICON = ['server', 'database', 'map', 'globe', 'dashboard', 'tablet', 'trophy']
 
 /** Step state: done | current | todo | locked (start date in the future, or final step before its date). */
@@ -88,6 +88,9 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
     const r = el.getBoundingClientRect(), b = sb.getBoundingClientRect()
     if (r.top < b.top + 80 || r.bottom > b.bottom - 80) sb.scrollTo({ top: sb.scrollTop + (r.top - b.top) - b.height / 2 + r.height / 2, behavior: 'smooth' })
   }, [route.lesson, route.course, level])
+  // courses that belong to no week (flag `extra` in hub.json) live in their own category under the path
+  const extras = hub.courses.filter(c => c.extra && !c.generated).map(c => courses[c.id]).filter(Boolean)
+  useEffect(() => { if (inCourse?.extra && !open.extra) setOpen(o => ({ ...o, extra: true })) }, [route.course])
   const stepOfCourse = inCourse ? hub.path.steps.find(s => s.courses?.includes(route.course)) : null
   useEffect(() => { if (stepOfCourse && !open[stepOfCourse.id]) setOpen(o => ({ ...o, [stepOfCourse.id]: true })) }, [route.course])
 
@@ -214,6 +217,16 @@ export function SideContent({ data, store, route, mode = 'full', onToggle, onNav
             </div>
           })}
         </nav>
+        {/* courses outside the weekly path (e.g. «Claude خطوة بخطوة»): ONE category at the bottom, styled like a week row */}
+        {extras.length > 0 && <div className="sb-steps sb-extra"><div className={'sstep' + (!rail && open.extra ? ' open' : '')}>
+          <button type="button" className="srow step" onClick={e => { e.currentTarget.blur(); if (rail) location.hash = '#courses'; else setOpen(o => ({ ...o, extra: !o.extra })) }} aria-expanded={rail ? undefined : !!open.extra} data-tip={rail ? p({ ar: 'مقررات إضافية', en: 'Extra courses' }) : undefined}>
+            <span className="snode mine-node" style={{ width: rail ? 30 : 26, height: rail ? 30 : 26 }} aria-hidden><Icon name="sparkle" size={rail ? 16 : 14} accent="none" /></span>
+            {!rail && <span className="slabel"><span className="st">{p({ ar: 'مقررات إضافية', en: 'Extra courses' })}</span></span>}
+            {!rail && (extras.length > 1 ? <span className="sbadge">{extras.length}</span> : <span />)}
+            {!rail && <Icon name="chevron" size={14} className={'schev' + (open.extra ? ' open' : '')} />}
+          </button>
+          {!rail && <SbCollapse open={!!open.extra}><div className="stree">{extras.map(c => <Leaf key={c.id} c={c} />)}</div></SbCollapse>}
+        </div></div>}
       </>}
     </div>
 
