@@ -17,7 +17,7 @@ export default function CertView({ data, store }) {
   const labs = useLabs() || []
   const [subs, setSubs] = useState([])
   useEffect(() => { if (a.user) mySubmissions().then(setSubs) }, [a.user])
-  const ready = data.hub.courses.map(c => data.courses[c.id]).filter(c => c?.status === 'ready' && c.sections?.length && !c.generated)
+  const ready = data.hub.courses.map(c => data.courses[c.id]).filter(c => c?.status === 'ready' && c.sections?.length && !c.generated && !c.extra)
   const reqs = [
     ...ready.map(c => { const s = courseStats(c, store.state); return { id: c.id, icon: 'lesson', label: p(c.title), ratio: s.ratio, ok: s.ratio === 1 } }),
     ...labs.map(l => { const r = labProgress(l, store.state); return { id: l.id, icon: 'terminal', label: p(l.title), ratio: r.ratio, ok: r.ratio === 1 } }),

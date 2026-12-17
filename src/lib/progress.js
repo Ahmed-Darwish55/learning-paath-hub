@@ -13,7 +13,7 @@ export const isDone = (state, courseId, lessonId) => !!state.done[doneKey(course
 export function overall(data, state) {
   let total = 0, done = 0
   const imported = new Set((data.hub?.courses || []).filter(c => c.generated).map(c => c.id)) // imported Udemy courses are hidden for now
-  Object.values(data.courses).filter(c => !c.generated && !imported.has(c.id)).forEach(c => lessonsOf(c).forEach(l => { total++; if (isDone(state, c.id, l.id)) done++ }))
+  Object.values(data.courses).filter(c => !c.generated && !c.extra && !imported.has(c.id)) // extra courses (outside the weekly path) keep their own counts.forEach(c => lessonsOf(c).forEach(l => { total++; if (isDone(state, c.id, l.id)) done++ }))
   return { total, done, ratio: total ? done / total : 0 }
 }
 
