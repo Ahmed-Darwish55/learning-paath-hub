@@ -60,10 +60,13 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
  * a separate demo copy any more: it forwards to the official site and carries this browser's lesson progress along
  * in the URL fragment (never sent to any server), where it is merged once and saved to the account after sign-in. */
 const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
+// Vercel builds every pull request at learning-paath-hub-git-<branch>-<team>.vercel.app (or learning-paath-hub-<hash>-…)
+const PREVIEW = typeof location !== 'undefined' && /^learning-paath-hub-[a-z0-9-]+\.vercel\.app$/.test(location.hostname)
 const KEY = 'learningHub.v1', CARRY = ['done', 'quiz', 'lab', 'tasks', 'srs']
 const b64 = { enc: o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), dec: t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/'))))) }
 function forwardToOfficial() {
   if (!import.meta.env.PROD || MODE !== 'demo' || !/\.vercel\.app$/.test(location.hostname) || location.hostname === new URL(OFFICIAL).hostname) return false
+  if (PREVIEW) return false // this project's own pull-request previews stay put, so a design can be reviewed before merging
   let carry = ''
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); const pick = Object.fromEntries(CARRY.filter(k => s[k] && Object.keys(s[k]).length).map(k => [k, s[k]])); if (Object.keys(pick).length) carry = '#carry=' + b64.enc(pick) } catch { /* nothing to carry */ }
   location.replace(OFFICIAL + (carry.length < 60000 ? carry : ''))

@@ -34,6 +34,7 @@ import { routeInfo } from './lib/trail.js'
 // accounts and saves nothing. Say so on screen and point to the real site instead of failing silently.
 const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
 const WRONG_LINK = MODE === 'demo' && typeof location !== 'undefined' && /\.vercel\.app$/.test(location.hostname) && location.hostname !== new URL(OFFICIAL).hostname
+  && !/^learning-paath-hub-[a-z0-9-]+\.vercel\.app$/.test(location.hostname) // a pull-request preview, opened on purpose to review a change
 
 // Tool pages load their code on first visit (and quietly in the background once the hub is idle), so the first
 // screen on a phone downloads only what it shows.
