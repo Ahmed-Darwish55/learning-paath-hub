@@ -16,52 +16,6 @@
    Shared signature: the notch (MacBook notch reel) → NowNotch.jsx, §0.
    ========================================================================== */
 
-/* ---------- 0. the notch (all looks, desktop only) ---------- */
-.nn { display: none; }
-@media (min-width: 900px) and (hover: hover) {
-  .nn {
-    --nn-w: 440px; --nn-h: 78px; --nn-cw: 150px; --nn-ch: 12px;
-    display: block; position: fixed; top: 0; left: 50%; z-index: calc(var(--z-topbar, 60) + 6);
-    width: var(--nn-w); height: var(--nn-h); margin-left: calc(var(--nn-w) / -2);
-    color: #f4f6f3; font-family: var(--font);
-    background: #050605; border-radius: 0 0 28px 28px;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset, 0 18px 40px -14px rgba(0,0,0,.55);
-    clip-path: inset(0 calc((var(--nn-w) - var(--nn-cw)) / 2) calc(var(--nn-h) - var(--nn-ch)) calc((var(--nn-w) - var(--nn-cw)) / 2) round 0 0 9px 9px);
-    transition: clip-path .34s cubic-bezier(.32,.72,0,1);
-  }
-  .nn.open { clip-path: inset(0 0 0 0 round 0 0 28px 28px); transition-duration: .42s; }
-  .nn-hit { position: absolute; top: 0; left: calc((var(--nn-w) - var(--nn-cw)) / 2); width: var(--nn-cw); height: var(--nn-ch); padding: 0; border: 0; background: transparent; cursor: pointer; }
-  .nn.open .nn-hit { pointer-events: none; }
-  .nn-hit:focus-visible { outline: none; }
-  .nn:has(.nn-hit:focus-visible) { box-shadow: 0 0 0 2px var(--lime, #c6f24d) inset; }
-  .nn-line { position: absolute; left: 22px; right: 22px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
-  .nn-line::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 100%; border-radius: inherit; background: #c6f24d; transform: scaleX(max(.04, var(--nn-p, 0))); transform-origin: right; box-shadow: 0 0 8px #c6f24d; }
-  [dir="ltr"] .nn-line::after { transform-origin: left; }
-  .nn.open .nn-line { opacity: 0; }
-  .nn-body { position: absolute; inset: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 12px 18px 14px; opacity: 0; transform: translateY(-6px); transition: opacity .18s, transform .3s cubic-bezier(.32,.72,0,1); }
-  .nn.open .nn-body { opacity: 1; transform: none; transition-delay: .08s; }
-  .nn-ring { position: relative; width: 46px; height: 46px; display: grid; place-items: center; }
-  .nn-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-  .nn-ring circle { fill: none; stroke-width: 3.5; stroke-linecap: round; }
-  .nn-ring .tr { stroke: rgba(255,255,255,.12); }
-  .nn-ring .fg { stroke: #c6f24d; filter: drop-shadow(0 0 4px rgba(198,242,77,.6)); }
-  .nn-ring b { font-size: 13px; font-weight: 700; } .nn-ring small { font-size: 9px; opacity: .7; }
-  .nn-txt { min-width: 0; display: grid; gap: 2px; }
-  .nn-eb { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #c6f24d; }
-  .nn-dot { width: 6px; height: 6px; border-radius: 50%; background: #c6f24d; box-shadow: 0 0 0 3px rgba(198,242,77,.18); }
-  .nn-t { display: flex; gap: 8px; align-items: baseline; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; }
-  .nn-t > span { overflow: hidden; text-overflow: ellipsis; }
-  .nn-t b { color: #c6f24d; font-weight: 700; }
-  .nn-m { font-size: 12px; color: rgba(244,246,243,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nn-go { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #11170a; background: linear-gradient(180deg, #e6ff97, #b9ec3a); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 8px 22px -6px rgba(198,242,77,.7); transition: transform .2s; }
-  .nn-go:hover { transform: scale(1.06); } .nn-go:active { transform: scale(.94); }
-  .nn-go .ic { --icon-accent: #11170a; }
-  [dir="rtl"] .nn-go .ic { transform: scaleX(-1); }
-  .nn-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-}
-@media (prefers-reduced-motion: reduce) { .nn, .nn-body { transition: none !important; } }
-html[data-motion="less"] :is(.nn, .nn-body) { transition: none !important; }
-
 /* ==========================================================================
    1. CONTOUR · dark · "Moss"
    ========================================================================== */
