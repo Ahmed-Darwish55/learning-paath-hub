@@ -14,6 +14,7 @@ import CourseView from './views/CourseView.jsx'
 import AutoLesson from './player/AutoLesson.jsx'
 import QuizView from './views/QuizView.jsx'
 import LivePill from './components/LivePill.jsx'
+import NowNotch from './components/shell/NowNotch.jsx'
 import Buddy from './components/Buddy.jsx'
 import Account from './views/Account.jsx'
 import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState, saveCourseCloud, loadCourseCloud } from './lib/cloud.js'
@@ -179,6 +180,7 @@ export default function App() {
         <ErrorBoundary k={location.hash}><Suspense fallback={<Loader height={320} />}><View key={location.hash} data={full} store={store} route={route} /></Suspense></ErrorBoundary>
       </AppShell>
       <LivePill data={full} store={store} route={route} />
+      <NowNotch data={full} store={store} route={route} />
       <ImportDock store={store} route={route} />
       <Buddy data={full} route={route} store={store} />
       <WordPop data={full} store={store} />
