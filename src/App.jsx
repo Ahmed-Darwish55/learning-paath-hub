@@ -14,6 +14,7 @@ import CourseView from './views/CourseView.jsx'
 import AutoLesson from './player/AutoLesson.jsx'
 import QuizView from './views/QuizView.jsx'
 import LivePill from './components/LivePill.jsx'
+import NowNotch from './components/shell/NowNotch.jsx'
 import Buddy from './components/Buddy.jsx'
 import Account from './views/Account.jsx'
 import { MODE, initAccount, useAccount, pull, flush, teamCourses, mergeState, saveCourseCloud, loadCourseCloud } from './lib/cloud.js'
@@ -33,6 +34,7 @@ import { routeInfo } from './lib/trail.js'
 // accounts and saves nothing. Say so on screen and point to the real site instead of failing silently.
 const OFFICIAL = import.meta.env.VITE_OFFICIAL_URL || 'https://learning-paath-hub.vercel.app/'
 const WRONG_LINK = MODE === 'demo' && typeof location !== 'undefined' && /\.vercel\.app$/.test(location.hostname) && location.hostname !== new URL(OFFICIAL).hostname
+  && !/^learning-paath-hub-[a-z0-9-]+\.vercel\.app$/.test(location.hostname) // a pull-request preview, opened on purpose to review a change
 
 // Tool pages load their code on first visit (and quietly in the background once the hub is idle), so the first
 // screen on a phone downloads only what it shows.
@@ -179,6 +181,7 @@ export default function App() {
         <ErrorBoundary k={location.hash}><Suspense fallback={<Loader height={320} />}><View key={location.hash} data={full} store={store} route={route} /></Suspense></ErrorBoundary>
       </AppShell>
       <LivePill data={full} store={store} route={route} />
+      <NowNotch data={full} store={store} route={route} />
       <ImportDock store={store} route={route} />
       <Buddy data={full} route={route} store={store} />
       <WordPop data={full} store={store} />
