@@ -9,6 +9,7 @@ import { courseStats, isDone, resumeLesson } from '../lib/progress.js'
 import { useEffect } from 'react'
 import CourseArt from '../components/studio/CourseArt.jsx'
 import { isContour } from '../components/contour/Topo.jsx'
+import { cover, hasCover } from '../components/tower/covers.js'
 import { useImport, translateCourse } from '../lib/importer.js'
 import { canTranslate } from '../lib/translate.js'
 
@@ -22,6 +23,7 @@ export default function CourseView({ data, store, route }) {
   const here = resumeLesson(data, st)
   const hereId = here && here.c.id === c.id ? here.l.id : null
   return <div className="view">
+    {document.documentElement.dataset.skin === 'tower' && hasCover(c.id) && <span className="tw-chead-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: cover(c.id) }} />}
     <div className="card course-head" style={{ flexDirection: 'row', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
       {c.generated ? <CourseArt c={c} ratio={s.ratio} /> : <Ring value={s.ratio} />}
       {isContour() && <dl className="ct-cstats">

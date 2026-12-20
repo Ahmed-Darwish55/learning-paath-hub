@@ -11,7 +11,7 @@
   html:root body .bd-fab.bd-fab:is(.open, .summon) { inset-inline-end: auto !important; inset-inline-start: auto !important; left: 8px !important; right: auto !important; scale: .9 !important; translate: none !important; }
   html:root body .bd-fab.bd-fab { transition: scale .45s var(--ease-spring), bottom .45s var(--ease-spring), opacity .25s ease; }
   /* Crystal: the penguin tab goes back to the same edge as everywhere else (it floated over the mini player) */
-  html:root[data-skin="crystal"] body .ft-peng:not(.running) { top: auto !important; bottom: calc(var(--tabbar-h, 64px) + 96px + env(safe-area-inset-bottom)) !important;
+  html:root:is([data-skin="crystal"], [data-skin="tower"]) body .ft-peng:not(.running) { top: auto !important; bottom: calc(var(--tabbar-h, 64px) + 96px + env(safe-area-inset-bottom)) !important;
     left: 0 !important; right: auto !important; width: 32px; height: 44px; border-radius: 0 14px 14px 0; }
   /* Crystal: the mini player no longer shares its row with the robot */
   html:root[data-skin="crystal"] .cr-acc { inset-inline-end: 12px; }
@@ -146,15 +146,15 @@ html[data-design="contour"] .lesson-rail .ag-kseg :is(button, [role="tab"]) { fl
 :is(.st, .sb-row .t, .lrow .t):has(> .lno) > .ltx { flex: 1; min-width: 0; }
 /*  e) Crystal: the breadcrumb was a second glass capsule under the tab capsule, so the two looked scattered.
       Now it is plain text at the top of the page (no box), it scrolls with the page, and only the tab bar is glass. */
-html[data-skin="crystal"] .island-wrap { position: relative !important; top: auto !important; }
-html[data-skin="crystal"] .island-wrap :is(.island-sil, .island-bump) { background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html[data-skin="crystal"] .island-wrap .island { padding-inline: 0 !important; background: none !important; box-shadow: none !important; }
-html[data-skin="crystal"] .island-wrap :is(.island-btn.island-back, .island-act) { background: none !important; box-shadow: none !important; }
-html[data-skin="crystal"] .island-wrap .crumbs { gap: 2px; }
-html[data-skin="crystal"] .island-wrap .crumbs :is(a, span, b) { background: none !important; box-shadow: none !important; }
-html[data-skin="crystal"] .island-wrap .crumbs .ic-home { background: none !important; box-shadow: none !important; color: var(--text-2) !important; width: 16px !important; height: 16px !important; min-width: 0 !important; padding: 0 !important; border-radius: 0 !important; }
-html[data-skin="crystal"] .island-wrap .crumbs :is(a, .cur) { padding-inline: 12px; }
-html[data-skin="crystal"] .island-wrap .crumbs .crumb.last .cur { padding-inline: 14px; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap { position: relative !important; top: auto !important; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap :is(.island-sil, .island-bump) { background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap .island { padding-inline: 0 !important; background: none !important; box-shadow: none !important; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap :is(.island-btn.island-back, .island-act) { background: none !important; box-shadow: none !important; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap .crumbs { gap: 2px; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap .crumbs :is(a, span, b) { background: none !important; box-shadow: none !important; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap .crumbs .ic-home { background: none !important; box-shadow: none !important; color: var(--text-2) !important; width: 16px !important; height: 16px !important; min-width: 0 !important; padding: 0 !important; border-radius: 0 !important; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap .crumbs :is(a, .cur) { padding-inline: 12px; }
+html:is([data-skin="crystal"], [data-skin="tower"]) .island-wrap .crumbs .crumb.last .cur { padding-inline: 14px; }
 /*  f) Lesson stops on desktop (Ahmed 16 Dec): the sticky horizontal bar slid under the top chrome and over the
       stop cards. From 1200px the stops are a vertical column beside the stops: it stays in view while you read,
       inside its own column, so it never covers anything. Where the reading column is too narrow for a side

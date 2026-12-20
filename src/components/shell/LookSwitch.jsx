@@ -1,4 +1,4 @@
-/* The platform look switcher, right in the top bar so everyone sees that the platform has three looks,
+/* The platform look switcher, right in the top bar so everyone sees that the platform has four looks,
  * plus a 4th choice: «وضع التركيز» (Focus mode), which plays every lesson as the player (src/player/).
  * Focus mode sits on top of whichever look is chosen, so it is a switch, not one more radio choice.
  * A jelly menu (the button grows into the panel and back, like every menu here). The first time,
@@ -14,9 +14,10 @@ const SEEN = 'learningHub.lookHint2' // 2 = shown again once for Focus mode
 export const LOOKS = [
   { id: 'contour', ar: 'الجديد', en: 'New', hint: { ar: 'خطوط الخرائط والترتيب الجديد', en: 'Map contour lines, new layout' } },
   { id: 'crystal', ar: 'كريستال', en: 'Crystal', hint: { ar: 'زجاج مدخّن وحركة جيلي', en: 'Smoked glass, jelly motion' } },
+  { id: 'tower', ar: 'المبنى', en: 'Building', hint: { ar: 'مسارك مبنى يرتفع مع كل درس', en: 'Your path is a building that rises with every lesson' } },
   { id: 'classic', ar: 'الكلاسيكي', en: 'Classic', hint: { ar: 'الشكل السابق كما كان', en: 'The previous look' } },
 ]
-const lookOf = v => (['classic', 'crystal'].includes(v) ? v : 'contour')
+const lookOf = v => (['classic', 'crystal', 'tower'].includes(v) ? v : 'contour')
 
 export default function LookSwitch({ store, mobile }) {
   const { p } = useT()
@@ -34,7 +35,7 @@ export default function LookSwitch({ store, mobile }) {
     <JellyMenu align="end" width={200} label={p({ ar: 'شكل المنصة', en: 'Platform look' })} onOpenChange={o => o && hint && seen()}
       trigger={({ ref, props, toggle }) => <button ref={ref} type="button" className="island-act look-btn" {...props} onClick={toggle}
         title={p({ ar: 'غيّر شكل المنصة', en: 'Change the platform look' })} aria-label={p({ ar: 'شكل المنصة: ', en: 'Platform look: ' }) + name}>
-        <span className="look-sw-dots" aria-hidden="true"><i data-l="contour" /><i data-l="crystal" /><i data-l="classic" /><i data-l="focus" className={store.state.focus ? 'on' : ''} /></span>
+        <span className="look-sw-dots" aria-hidden="true"><i data-l="contour" /><i data-l="crystal" /><i data-l="tower" /><i data-l="classic" /><i data-l="focus" className={store.state.focus ? 'on' : ''} /></span>
         {!mobile && <span className="look-sw-t">{name}</span>}
       </button>}>
       <JellyHeading>{p({ ar: 'شكل المنصة', en: 'Platform look' })}</JellyHeading>

@@ -22,6 +22,7 @@ import '../styles/courses.css'
 import MotivationBand from '../components/motivation/Band.jsx'
 import { dayStreak, weekDots, mo } from '../lib/xp.js'
 import HomeCrystal from './HomeCrystal.jsx'
+import HomeTower from './HomeTower.jsx'
 
 function NextSession({ data, store }) {
   const { p, lang } = useT()
@@ -44,6 +45,8 @@ function NextSession({ data, store }) {
 
 export default function Home(props) {
   // third look «كريستال» (iOS 27 Liquid Glass): the home screen of an iPhone, same data and widgets
+  // fourth look «المبنى»: the path as a building you raise floor by floor
+  if (props.store.state.design === 'tower') return <HomeTower {...props} NextSession={NextSession} />
   if (props.store.state.design === 'crystal') return <HomeCrystal {...props} NextSession={NextSession} />
   return isContour() ? <HomeContour {...props} /> : <HomeClassic {...props} />
 }
