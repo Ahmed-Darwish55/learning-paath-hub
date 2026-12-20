@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import { useTilt } from './FeatureHero.jsx'
 import { Icon } from '../icons/index.jsx'
 import Topo, { isContour } from './contour/Topo.jsx'
+import { cover, hasCover } from './tower/covers.js'
 
 const TONES = ['lime', 'sky', 'violet', 'amber', 'rose', 'teal']
 const ICONS = { linux: 'terminal', networks: 'network', docker: 'container', 'buddy-demo': 'group', postgresql: 'database', qgis: 'map', postgis: 'map-pin', 'data-modelling': 'database', dashboards: 'dashboard', geoserver: 'globe', 'maps-apps-admin': 'map', 'office-apps': 'file', field: 'tablet', review: 'quiz', print: 'print', handover: 'briefcase', 'practice-case': 'trophy' }
@@ -14,6 +15,8 @@ const hash = s => [...String(s)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >
 /** Cover: the real image when there is one, otherwise a drawn cover in the course's own colour. */
 export function CourseCover({ id, image, title, icon }) {
   const [bad, setBad] = useState(null)
+  // «المبنى» look: the course's own illustrated world, even when it has a Udemy thumbnail (one identity)
+  if (typeof document !== 'undefined' && document.documentElement.dataset.skin === 'tower' && hasCover(id)) return <span className="ccv-art tw-ccv" aria-hidden dangerouslySetInnerHTML={{ __html: cover(id) }} />
   if (image && bad !== image) return <img className="ccv-img" src={image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBad(image)} />
   const h = hash(id || title), tone = TONES[h % TONES.length]
   if (isContour()) return <span className={'ccv-art tone-' + tone} aria-hidden>

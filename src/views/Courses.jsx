@@ -17,6 +17,8 @@ import { StepNode, stepState, fmtDay, countWord } from '../components/shell/Side
 import { reduce } from '../lib/motion.js'
 import '../styles/courses.css'
 import { Route, isContour } from '../components/contour/Topo.jsx'
+import { floor as isoFloor } from '../components/tower/iso.js'
+import { floorsOf, initialsOf } from '../components/tower/floors.js'
 
 const minutes = c => (c.sections || []).reduce((a, s) => a + s.lessons.reduce((b, l) => b + (l.min || 0), 0), 0)
 
@@ -64,6 +66,11 @@ export default function Courses({ data, store, route }) {
   }, [tab])
 
   const fmtRange = s => `${fmtDay(s.start, lang)} – ${fmtDay(s.end, lang)}`
+  // «المبنى» look: every week is a floor of the building, drawn with its real progress
+  const tower = typeof document !== 'undefined' && document.documentElement.dataset.skin === 'tower'
+  const floors = tower ? floorsOf(data, st) : null
+  const me = tower ? initialsOf(p(hub.owner.name)) : null
+  const floorArt = n => floors ? isoFloor(floors[n - 1], n - 1, { me, mini: true }) : ''
   return <div className="view cg-view">
     <header className="cg-hero page-hero glass">
       <span className="cg-eyebrow"><i className="dot" />{wk ? (wk.s.label ? p(wk.s.label) : `${t('sb.week')} ${wk.s.n}`) : p(hub.path.title)}</span>
@@ -79,6 +86,7 @@ export default function Courses({ data, store, route }) {
         </div>}</>}
       {isContour() && tab === 'path' && !wk && <Route steps={hub.path.steps} states={Object.fromEntries(shown.map(x => [x.s.id, x.state]))} current={cur.id} label={p({ ar: 'أنت هنا', en: 'You are here' })} name={s => p(s.title).split(' ').slice(-2).join(' ')} />}
       {/* the «مقرراتي» tab is hidden for now (13 Dec); #courses-mine still opens the imported courses */}
+      {tower && wk && <span className="tw-hero-floor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: isoFloor(floors[wk.s.n - 1], wk.s.n - 1, { me }) }} />}
     </header>
 
     <div ref={root} className="cg-body">
@@ -90,7 +98,7 @@ export default function Courses({ data, store, route }) {
         </div></>}
         {shown.map(({ s, items, state, tot, dn }) => <section key={s.id} className={'cg-week ' + state} id={'week-' + s.n}>
           <div className="cg-week-h">
-            <StepNode state={state} n={s.n} size={34} />
+            {tower ? <span className="tw-wk-floor" aria-hidden="true" dangerouslySetInnerHTML={{ __html: floorArt(s.n) }} /> : <StepNode state={state} n={s.n} size={34} />}
             <div className="cg-week-t">
               <span className="cg-week-k">{s.label ? p(s.label) : `${t('sb.week')} ${s.n}`}{state === 'current' && <em className="cg-here"><i />{t('sb.now')}</em>}{state === 'done' && <em className="cg-ok">{t('sb.finished')}</em>}{state === 'locked' && <em className="cg-lock"><Icon name="lock" size={11} accent="none" />{t('sb.starts')} {fmtDay(s.start, lang)}</em>}</span>
               <h2 className="cg-week-title">{p(s.title)}</h2>

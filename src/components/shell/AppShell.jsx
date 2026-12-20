@@ -15,6 +15,7 @@ import { choreograph, enableTilt } from '../../lib/fx.js'
 // Terrain3D (three.js lines behind the pages) is switched off: Ahmed found it noisy on every page (16 Dec).
 import { morphSidebar, drawerMorph } from './sbMotion.jsx'
 import CrystalChrome from '../crystal/Chrome.jsx'
+import TowerChrome, { TowerTop } from '../tower/Chrome.jsx'
 
 function useMedia(q) {
   const [m, setM] = useState(() => matchMedia(q).matches)
@@ -29,7 +30,9 @@ export default function AppShell({ data, store, route, children }) {
   const stored = store.state.sidebar
   // Crystal (iOS 27 look): no sidebar column. The same sidebar opens as a floating glass panel from the
   // side-panel button, the search button or the path tab, on every screen size.
-  const crystal = store.state.design === 'crystal'
+  // «المبنى» works the same way: no sidebar column, its own chrome (top row + ornament rail)
+  const tower = store.state.design === 'tower'
+  const crystal = store.state.design === 'crystal' || tower
   const mode = mobile || crystal ? 'none' : stored || (wide ? 'full' : 'rail')
   const panel = mobile || crystal
   const [drawer, setDrawer] = useState(false)
@@ -106,13 +109,15 @@ export default function AppShell({ data, store, route, children }) {
     <div ref={shellRef} className={'shell ' + mode}>
       {!mobile && !crystal && <Sidebar data={data} store={store} route={route} mode={mode} onToggle={toggleSb} />}
       <div className="main-col">
+        {tower && <TowerTop data={data} store={store} mobile={mobile} />}
         {!(crystal && route.view === 'home') && <Topbar data={data} store={store} route={route} mobile={mobile} onMenu={openDrawer} bare={crystal} />}
         <main ref={contentRef} className="content" id="main">{children}</main>
         
       </div>
     </div>
     {!mobile && !crystal && <><div className="edge-dock" aria-hidden="true" /><ToolsFab isActive={isActive} /></>}
-    {crystal && <CrystalChrome data={data} store={store} route={route} isActive={isActive} ratio={prog.ratio} onPath={openDrawer} mobile={mobile} />}
+    {crystal && !tower && <CrystalChrome data={data} store={store} route={route} isActive={isActive} ratio={prog.ratio} onPath={openDrawer} mobile={mobile} />}
+    {tower && <TowerChrome data={data} store={store} route={route} isActive={isActive} ratio={prog.ratio} onPath={openDrawer} mobile={mobile} />}
     <FloatTerm data={data} route={route} hidden={mobile && drawer} store={store} />
     <Tour store={store} route={route} data={data} />
     {mobile && !crystal && <Tabbar isActive={isActive} ratio={prog.ratio} onPath={openDrawer} tools={<ToolsFab asTab isActive={isActive} />} />}

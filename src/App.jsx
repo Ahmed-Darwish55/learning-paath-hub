@@ -126,7 +126,7 @@ export default function App() {
     return { ...data, courses, hub: { ...data.hub, courses: list } }
   }, [data, shared, store.state.custom, bv])
   // set before children render so isContour() is right in the same render as a Settings switch
-  if (typeof document !== 'undefined') { const h = document.documentElement; h.dataset.design = store.state.design === 'classic' ? 'classic' : 'contour'; h.dataset.skin = store.state.design === 'crystal' ? 'crystal' : 'none' }
+  if (typeof document !== 'undefined') { const h = document.documentElement; h.dataset.design = store.state.design === 'classic' ? 'classic' : 'contour'; h.dataset.skin = ['crystal', 'tower'].includes(store.state.design) ? store.state.design : 'none' }
   useEffect(() => {
     const h = document.documentElement
     h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = theme
@@ -134,7 +134,8 @@ export default function App() {
     h.dataset.palette = store.state.palette || 'forest'
     h.dataset.design = store.state.design === 'classic' ? 'classic' : 'contour'
     // third look «كريستال» (Apple liquid glass): Contour's layout + a crystal skin on top
-    h.dataset.skin = store.state.design === 'crystal' ? 'crystal' : 'none'
+    // fourth look «المبنى» (the path as a building): also Contour's routes + its own chrome, home and skin
+    h.dataset.skin = ['crystal', 'tower'].includes(store.state.design) ? store.state.design : 'none'
     h.style.setProperty('--ct-topo-img', topoBg(theme === 'light' ? 'rgba(47,111,94,.16)' : 'rgba(198,244,50,.10)'))
     h.style.setProperty('--ct-topo-page', topoBg(theme === 'light' ? 'rgba(23,64,40,.07)' : 'rgba(198,244,50,.055)', 7))
     h.style.setProperty('--ct-topo-hero', topoBg('rgba(198,244,50,.09)', 3))

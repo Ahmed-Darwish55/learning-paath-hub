@@ -62,7 +62,7 @@ html .np-art-t h1 { color: #fff !important; }
 
 /* 8) Contour light, course page: the «المطلوب: …» pill inside the dark hero kept the light theme's white fill with the
       hero's pale text (1.9:1). Inside Contour's dark heroes pills use the hero's own glass and ink. */
-html[data-design="contour"]:not([data-skin="crystal"]) :is(.ct-hero, .page-hero, .hero-glass, .course-head, .cg-hero) .pill { background: rgba(255,255,255,.08) !important; color: #e6f2c4 !important; border-color: rgba(255,255,255,.16) !important; }
+html[data-design="contour"]:not([data-skin="crystal"]):not([data-skin="tower"]) :is(.ct-hero, .page-hero, .hero-glass, .course-head, .cg-hero) .pill { background: rgba(255,255,255,.08) !important; color: #e6f2c4 !important; border-color: rgba(255,255,255,.16) !important; }
 
 /* 9) Lesson side rail (Ahmed 16 Dec, screenshot): three things were glued.
       a) The rail scrolls on its own; in Crystal and Classic its lime scrollbar sat flush against the notebook card.
@@ -102,7 +102,7 @@ html[data-design] .lesson-rail .ag-actions > .lq-wrap .lq-btn { width: 100%; jus
   .shell .sidebar { margin-inline-start: var(--sb-gap, 18px); }
   html[dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w-rail) + 20px); }
   html[data-design="contour"][dir=ltr] body:has(.shell.rail) :is(.tf-fab, .ft-peng) { left: calc(var(--sidebar-w-rail) + var(--ct-gap) + (var(--ct-dock-w) - 52px) / 2) !important; }
-  html:not([data-skin="crystal"]) .island-wrap::before { position: fixed; inset-inline: 0; top: 0; height: 104px; }
+  html:not([data-skin="crystal"]):not([data-skin="tower"]) .island-wrap::before { position: fixed; inset-inline: 0; top: 0; height: 104px; }
 }
 @media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
 /* (PR 92 let Classic fill the screen; replaced by the shared page container in §13) */
@@ -163,7 +163,7 @@ html #main.content > * { width: 100%; max-width: var(--page-max); margin-inline:
 html[data-skin="crystal"] .shell.none .main-col { max-width: calc(var(--page-max) + 48px); }
 html[data-design="classic"] .shell.full .lesson-grid > article { max-width: none; }
 /* Contour: the top bar lines up with the page container instead of running edge to edge */
-@media (min-width: 900px) { html[data-design="contour"]:not([data-skin="crystal"]) .island-wrap .island-dock { max-width: var(--page-max) !important; margin-inline: auto !important; } }
+@media (min-width: 900px) { html[data-design="contour"]:not([data-skin="crystal"]):not([data-skin="tower"]) .island-wrap .island-dock { max-width: var(--page-max) !important; margin-inline: auto !important; } }
 
 /* ===== §14 inner padding pass (16 Dec night, Ahmed: «التقرير» pill had no padding; check every pill) ===== */
 /* install simulator steps: the text side had 6px, the number side 12px */
